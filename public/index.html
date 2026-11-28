@@ -347,7 +347,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div><b>Spezialisierung (ab Stufe 10):</b> <kbd>T</kbd> – wähle eine von zwei Rollen für deine Klasse, zum Beispiel Schaden oder Tank beim Ritter, Schaden oder Gruppenheilung bei der Priesterin, Feuer oder Frost beim Magier. Jede Rolle bringt feste Boni und eine eigene Fähigkeit. Wechseln kannst du jederzeit in der Stadt. In einer Gruppe heilt die Heilerin ihre Mitspieler mit, und ein Tank schützt alle in seiner Nähe.</div>
   <div><b>Skillbuch:</b> <kbd>K</kbd> – zieh eine Fähigkeit aus dem Buch auf einen Platz der Leiste (am Handy: Fähigkeit antippen, dann den Platz). Bei offenem Buch kannst du auch Plätze tauschen oder eine Fähigkeit aus der Leiste herausziehen.</div>
   <div><b>Tränke:</b> <kbd>Q</kbd> Heiltrank · <kbd>E</kbd> Manatrank</div>
-  <div><b>Zusatzwerte (✦):</b> Erbeutete Ausrüstung trägt neben ihren Grundwerten 1 bis 10 verborgene Zusatzwerte (❓) – Stärke, Krit, Lebensraub und mehr. Meist sind es ein bis drei, zehn sind extrem selten. Aufdecken: im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil, oder „Alle aufdecken“. Schriftrollen verkauft Händlerin Mira, und Monster lassen sie fallen. Bis dahin zählen nur die Grundwerte. Ware von Garrick und Kira hat keine Zusatzwerte.</div>
+  <div><b>Zusatzwerte (✦):</b> Erbeutete Ausrüstung trägt neben ihren Grundwerten 1 bis 10 verborgene Zusatzwerte (❓) – Stärke, Krit, Lebensraub und mehr. Meist sind es ein bis drei, zehn sind extrem selten. Aufdecken: im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil, oder „Alle aufdecken“. Schriftrollen verkauft Händlerin Mira, und Monster lassen sie fallen. Bis dahin zählen nur die Grundwerte. Garrick und Kira verkaufen Gewöhnliches und Seltenes, ebenfalls mit verborgenen Zusatzwerten. Episches lassen Monster fallen; Legendäres gibt es für jeden Platz, aber nur selten und nur von Bossen.</div>
   <div><b>Fenster:</b> <kbd>I</kbd> Inventar · <kbd>C</kbd> Charakter · <kbd>T</kbd> Talente · <kbd>G</kbd> Gruppe · <kbd>J</kbd> Chronik · <kbd>M</kbd> Karte · <kbd>O</kbd> Einstellungen · <kbd>R</kbd> Angeln · <kbd>Enter</kbd> Chat · <kbd>Esc</kbd> schließen</div>
   <div><b>Einstellungen:</b> <kbd>O</kbd> oder Menü → ⚙ Einstellungen – Lautstärke (gesamt, Geräusche, Musik), Vorlesestimme, Grafikqualität, Schadenszahlen und mehr</div>
   <div><b>Speichern:</b> <kbd>Strg</kbd>+<kbd>S</kbd> oder Knopf 💾 Speichern (zusätzlich speichert das Spiel alle 20 Sekunden automatisch)</div>
@@ -561,6 +561,7 @@ const WINGS={weiss:{n:'Himmelsflügel',lbl:'Weiß',c:'#ffffff',e:'#a8c0ff',tc:'#
 const SUFFIX=['des Bären','des Adlers','der Flamme','der Schatten','des Sturms','der Wölfe','des Mondes','des Frosts','der Ahnen','des Titanen','der Leere','des Phönix','der Vergeltung','des Wächters'];
 const EPIC=['Aschenbringer','Sturmruf','Morgenrot','Nachtfrost','Drachenzahn','Seelenfeuer','Frostherz','Schattenbiss','Sternensplitter','Blutmond','Donnerkeil','Leerenflüstern'];
 const LEGW=['Weltenspalter','Sternenfall','Ignaroths Zorn','Königsmörder','Ewigkeit','Morgathuls Ende'];
+const LEGN=['Drachenerbe','Sternenglanz','Ewige Wacht','Urzeit','Himmelszorn','Leerenherz','Königswürde','Aschenkrone','Weltenwanderer','Sonnenfeuer'];   // legendäre Teile außer Waffe und Rüstung
 const TIERS=[[8,''],[16,'Eisen-'],[24,'Stahl-'],[32,'Mithril-'],[42,'Drachen-'],[99,'Leeren-']];
 const SLOTS=['waffe','ruestung','helm','schultern','umhang','handschuhe','stiefel','amulett','ring'];
 const SLOTN={waffe:'Waffe',ruestung:'Rüstung',helm:'Kopf',schultern:'Schulter',umhang:'Umhang',ring:'Ring',handschuhe:'Hände',stiefel:'Füße',amulett:'Amulett'};
@@ -780,7 +781,7 @@ let STOCK={},STOCK_K='';
 const VSEL={};   // beim Händler gewählte Form und Farbe je Platz
 function vsel(sl){return VSEL[P.ck+sl]||(VSEL[P.ck+sl]={lk:sl==='helm'?HELMW[CLS.armor][0]:0,pal:0});}
 function setLook(sl,k,v){const q=vsel(sl);q[k]=v;for(let r=0;r<4;r++)delete STOCK[sl+r];TRY=openNpcId?{[sl]:[lookNames(sl,P.ck)?q.lk:-1,q.pal,1]}:null;recalc();renderNpc();}
-function stockItem(sl,r){const k=P.name+'|'+P.lvl+'|'+CLS.n;if(STOCK_K!==k){STOCK={};STOCK_K=k;}if(STOCK[sl+r])return STOCK[sl+r];const q=hasPal(sl)?vsel(sl):null;return STOCK[sl+r]=q?genItem0(P.lvl,sl,r,undefined,undefined,q.lk,q.pal):genItem0(P.lvl,sl,r);}
+function stockItem(sl,r){const k=P.name+'|'+P.lvl+'|'+CLS.n;if(STOCK_K!==k){STOCK={};STOCK_K=k;}if(STOCK[sl+r])return STOCK[sl+r];const q=hasPal(sl)?vsel(sl):null;return STOCK[sl+r]=q?genItem(P.lvl,sl,r,undefined,undefined,q.lk,q.pal):genItem(P.lvl,sl,r);}
 function buyGear(slot,rar){TRY=null;const p=gearPrice(slot,rar);if(P.gold<p){log('Nicht genug Geld.','#ff7b6b');return;}const it=stockItem(slot,rar);if(!addItem(it)){log('Inventar voll!','#ff7b6b');return;}
  delete STOCK[slot+rar];P.gold-=p;markBought(it);snd('coin');log(`Gekauft: <span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span> für ${mny(p)}. Im Inventar anklicken zum Ausrüsten.`,'#f0d28a');refreshInv();renderNpc();save();}
 const BUFFS=[['Segen der Kraft','💪','atk',.15,'+15% Angriff'],['Segen des Schutzes','🛡️','def',.2,'+20% Verteidigung'],['Segen des Lebens','❤️','hp',.15,'+15% Lebenspunkte'],['Segen der Weisheit','📘','xp',.25,'+25% Erfahrung von Monstern'],['Segen der Eile','💨','spd',.1,'+10% Lauftempo']];
@@ -799,9 +800,7 @@ const SHOP=[
  {n:'Schriftrolle der Erkenntnis',ic:'📜',d:'deckt die Zusatzwerte eines erbeuteten Teils auf',p:()=>20,it:()=>({type:'scroll',count:1})},
  {n:'5 Schriftrollen',ic:'📜',d:'Vorratspack',p:()=>90,it:()=>({type:'scroll',count:5})},
  {n:'Aufwertungsstein',ic:'💎',d:'für den Schmied',p:()=>350,it:()=>({type:'stone',count:1})},
- {n:'Legendäre Flügelrüstung',ic:'🪽',d:'zufällige Flügelfarbe',p:()=>150000,it:()=>genItem(P.lvl,'ruestung',4)},
- {n:'Ausrüstungstruhe',ic:'🎁',d:'zufällige Ausrüstung deiner Stufe',p:()=>60*P.lvl,it:()=>genItem(P.lvl,null,Math.random()<.5?1:2)},
- {n:'Epische Truhe',ic:'🧰',d:'epische Ausrüstung deiner Stufe',p:()=>450*P.lvl,it:()=>genItem(P.lvl,null,3)},
+ {n:'Ausrüstungstruhe',ic:'🎁',d:'gewöhnliche oder seltene Ausrüstung deiner Stufe',p:()=>60*P.lvl,it:()=>genItem(P.lvl,null,Math.random()<.6?0:2)},
  {n:'5 Aufwertungssteine',ic:'💎',d:'Vorratspack',p:()=>1600,it:()=>({type:'stone',count:5})},
 ];
 
@@ -889,7 +888,7 @@ function spawnAll(){
 function spawnBots(){BOTS=[];}
 // ---------- Zusatzwerte ----------
 // Erbeutete Ausrüstung trägt neben ihren Grundwerten 1–10 Zusatzwerte (it.ex = [[Art, Wert], …]). Sie sind verborgen (it.un), bis eine
-// Schriftrolle der Erkenntnis sie aufdeckt – erst dann zählen sie. XCH = Wahrscheinlichkeit für 1, 2, … 10 Zusatzwerte (zehn Stück: 0,05 %).
+// Schriftrolle der Erkenntnis sie aufdeckt – erst dann zählen sie. XCH = Wahrscheinlichkeit für 1, 2, … 10 Zusatzwerte (zehn Stück: 0,13 %, also etwa jedes 770. Teil).
 // XST je Art: [Name, 0 = fester Wert / 1 = Prozent, Grundwert, Zuwachs je Gegenstandsstufe, Obergrenze über alle getragenen Teile zusammen]
 const XST={str:['Stärke',0,1,.18],dex:['Geschick',0,1,.18],int:['Intelligenz',0,1,.18],con:['Konstitution',0,1,.18],
  atk:['Angriff',0,1.5,.45],def:['Verteidigung',0,1,.35],hp:['Lebenspunkte',0,5,2.5],mp:['Mana',0,4,1.6],
@@ -897,7 +896,7 @@ const XST={str:['Stärke',0,1,.18],dex:['Geschick',0,1,.18],int:['Intelligenz',0
  ls:['Lebensraub',1,.003,.00006,.06],regen:['LP-Regeneration pro Sekunde',1,.0008,.00002,.012],mpreg:['Manaregeneration',1,.04,.0008,.8],red:['weniger erlittener Schaden',1,.004,.00008,.2],
  cdr:['kürzere Abklingzeiten',1,.008,.00012,.2],dodge:['Ausweichchance',1,.004,.00006,.15],xp:['Erfahrung',1,.015,.0002,.3],gold:['Münzen aus Beute',1,.03,.0004,.6]};
 const XSH={crit:'Krit. Treffer',critDmg:'Krit. Schaden',regen:'LP-Regeneration /s',red:'Schadensminderung',cdr:'Abklingzeiten',gold:'Münzen',xp:'Erfahrung',mpreg:'Manaregeneration'};   // Kurzname fürs Charakterfenster
-const XKEYS=Object.keys(XST),XRM=[1,1.1,1.2,1.35,1.5],XCH=[.40,.27,.16,.09,.045,.02,.009,.004,.0015,.0005],
+const XKEYS=Object.keys(XST),XRM=[1,1.1,1.2,1.35,1.5],XCH=[.399,.265,.16,.09,.046,.022,.010,.0045,.0022,.0013],
  XCOL=['#c8c8c8','#c8c8c8','#c8c8c8','#7fe07f','#7fe07f','#6fb8ff','#6fb8ff','#c56bff','#c56bff','#ff9a3d','#ffd34d'];   // Farbe nach Anzahl
 function rollCount(){let r=Math.random();for(let i=0;i<XCH.length;i++){r-=XCH[i];if(r<0)return i+1;}return 1;}
 function rollStat(k,lvl,rar){const d=XST[k],v=(d[2]+lvl*d[3])*XRM[rar]*rnd(.8,1.2);return d[1]?Math.max(.0001,Math.round(v*10000)/10000):Math.max(1,Math.round(v));}
@@ -927,13 +926,12 @@ function identify(it,many){
 function afterIdent(){if(!scrollN()||!unidList().length)IDM=false;recalc();refreshInv();refreshChar();if(openNpcId)renderNpc();save();}
 function identifyAll(){let n=0,best=0;for(const it of unidList()){if(!scrollN())break;if(identify(it,true)){n++;best=Math.max(best,it.ex?it.ex.length:0);}}if(n)snd(best>=5?'quest':'item');afterIdent();}
 function eqClick(sl){const it=P.equip[sl];if(IDM){if(it&&it.un)identify(it);else{IDM=false;refreshInv();refreshChar();}return;}unequip(sl);}
-// Beute: mit verborgenen Zusatzwerten. genItem0 = blanke Ware ohne Zusatzwerte (Händler, Startausrüstung).
+// Beute und Händlerware: mit verborgenen Zusatzwerten. genItem0 = blankes Teil ohne Zusatzwerte (Startwaffe, Einstiegsaufträge).
 function genItem(lvl,slot,rar,ck,wing,lk,pal){const it=genItem0(lvl,slot,rar,ck,wing,lk,pal);rollExtras(it);it.un=1;return it;}
 function genItem0(lvl,slot,rar,ck,wing,lk,pal){
  ck=ck||P.ck;const c=CLASSES[ck];
  slot=slot||pick(['waffe','waffe','ruestung','helm','ring','handschuhe','stiefel','amulett','schultern','umhang']);
  if(rar==null){const r=Math.random();rar=r<.58?0:r<.85?1:r<.97?2:3;}
- if(rar===4&&slot!=='waffe')slot='ruestung';
  const mult=[1,1.25,1.55,2,2.6][rar];
  const it={type:'equip',id:UID++,slot,rar,lvl,req:Math.max(1,lvl-2),upg:0,atk:0,def:0,hp:0,crit:0,ck};
  let base;
@@ -950,7 +948,8 @@ function genItem0(lvl,slot,rar,ck,wing,lk,pal){
   if(ln){it.lk=lk!=null?clamp(lk,0,ln.length-1):slot==='helm'?pick(HELMW[c.armor]):Math.floor(Math.random()*ln.length);base=ln[it.lk];}}
  base=TIERS.find(t=>lvl<t[0])[1]+(it.pal?PALS[it.pal].n+'-':'')+base;
  if(rar===4&&slot==='waffe'){it.crit=.05;it.name=`${base} »${pick(LEGW)}«`;return it;}
- if(rar===4){it.wing=WINGS[wing]?wing:pick(Object.keys(WINGS));it.crit=.03;it.name=`${base} »${WINGS[it.wing].n}«`;return it;}
+ if(rar===4&&slot==='ruestung'){it.wing=WINGS[wing]?wing:pick(Object.keys(WINGS));it.crit=.03;it.name=`${base} »${WINGS[it.wing].n}«`;return it;}
+ if(rar===4){it.crit=(it.crit||0)+.02;it.name=`${base} »${pick(LEGN)}«`;return it;}
  it.name=rar===0?base:rar===3?`${base} »${pick(EPIC)}«`:`${base} ${pick(SUFFIX)}`;
  return it;
 }
@@ -2049,11 +2048,9 @@ function dropLoot(m){
  if(m.b.boss||Math.random()<.07)at({type:'scroll',count:m.b.boss&&!m.b.dg?3:1});
  if(Math.random()<.05+(m.lv>10?.03:0))at({type:'stone',count:1});
  if(Math.random()<(m.b.boss?1:MAT_CHANCE))at({type:'mat',kind:m.type,count:1});
- if(m.b.dg){if(m.b.dg===4&&Math.random()<.06)at(genItem(Math.max(m.lv,P.lvl),'waffe',4));return;}
- if(m.b.boss&&Math.random()<.4)at(genItem(m.lv,'ruestung',4));
- if(m.b.boss&&Math.random()<(m.type==='boss2'?.6:.3))at(genItem(m.lv,'waffe',4));
- if(!m.b.boss&&m.lv>=40&&Math.random()<.002)at(genItem(m.lv,'ruestung',4));
- if(m.type==='drachling'&&Math.random()<.005)at(genItem(m.lv,'ruestung',4));
+ // Legendäres: nur Bosse, selten, zufälliger Platz. Verlies 1,5 % je Boss (Brocken 4 %), Ignaroth 8 %, Morgathul 12 %.
+ if(m.b.dg){if(Math.random()<(m.b.dg===4?.04:.015))at(genItem(Math.max(m.lv,P.lvl),null,4));return;}
+ if(m.b.boss&&Math.random()<(m.type==='boss2'?.12:.08))at(genItem(m.lv,null,4));
  if(m.b.boss){at(genItem(m.lv,'waffe',3));at(genItem(m.lv,null,3));at(genItem(m.lv,null,3));at({type:'stone',count:m.type==='boss2'?12:6});}
 }
 function pickup(it){
@@ -4190,12 +4187,12 @@ function renderNpc(){
   SHOP.forEach((s,i)=>h+=`<div class="row"><span>${s.ic} ${s.n}<br><span class="muted">${s.d}</span></span><button class="btn" onclick="buy(${i})" ${P.gold<s.p()?'disabled':''}>${mny(s.p())}</button></div>`);
   h+=`<p class="muted" style="margin-top:10px">Zum Verkaufen klicke im Inventar auf einen Gegenstand. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken benutzt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`;
  }else if(GEARSHOP[n.id]){
-  const G=GEARSHOP[n.id];h+=`<div class="pvS"><div id="pvShop"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div><div class="pvT"><p class="muted">„${G.txt}“</p><div class="row" style="border:0;padding:0"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div><div class="muted pvH">👁 Vorschau – so sieht deine Auswahl an dir aus</div><div class="muted" style="font-size:11px;margin-top:3px">Händlerware hat nur Grundwerte. ✦ Zusatzwerte trägt nur erbeutete Ausrüstung.</div></div></div>`;
+  const G=GEARSHOP[n.id];h+=`<div class="pvS"><div id="pvShop"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div><div class="pvT"><p class="muted">„${G.txt}“</p><div class="row" style="border:0;padding:0"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div><div class="muted pvH">👁 Vorschau – so sieht deine Auswahl an dir aus</div><div class="muted" style="font-size:11px;margin-top:3px">Hier gibt es Gewöhnliches und Seltenes – auch mit verborgenen ✦ Zusatzwerten (❓). Episches lassen Monster fallen, Legendäres nur Bosse.</div></div></div>`;
   for(const sl of G.slots){const cur=P.equip[sl];h+=`<div class="qt" style="margin-top:8px">${sl==='waffe'?CLS.wIc:SLOTI[sl]} ${SLOTN[sl]} <span class="muted" style="font-family:system-ui">· Stufe ${P.lvl}${cur?` · trägst: <span style="color:${RAR[cur.rar].c}">${esc(itemName(cur))}</span>`:''}</span></div>`;
    if(hasPal(sl)){const q=vsel(sl),ln=lookNames(sl,P.ck);if(ln)h+=`<div class="lks">Form: ${ln.map((n,i)=>`<button class="btn lkb${q.lk===i?' on':''}" onclick="setLook('${sl}','lk',${i})">${n}</button>`).join('')}</div>`;
     h+=`<div class="lks">Farbe: ${PALS.map((c,i)=>`<span class="sw${q.pal===i?' on':''}" style="background:${i?c.sw:CLS.col}" title="${i?c.n:'Klassenfarbe'}" onclick="setLook('${sl}','pal',${i})"></span>`).join('')}<span style="margin-left:4px">${q.pal?PALS[q.pal].n:'Klassenfarbe'}</span></div>`;}
    h+=`<div class="gshop">`;
-   for(let r=0;r<4;r++){const it=stockItem(sl,r),pr=gearPrice(sl,r),key=it.atk?'atk':it.def?'def':'hp',df=it[key]-(cur?iv(cur,key):0);
+   for(const r of[0,2]){const it=stockItem(sl,r),pr=gearPrice(sl,r),key=it.atk?'atk':it.def?'def':'hp',df=it[key]-(cur?iv(cur,key):0);
     h+=`<button class="btn" style="border-color:${RAR[r].c}" onclick="buyGear('${sl}',${r})" ${P.gold<pr?'disabled':''}><b style="color:${RAR[r].c}">${RAR[r].n}</b> <span style="color:${df>0?'#7fe07f':df<0?'#ff7b6b':'#aaa'}">${df>0?'▲':df<0?'▼':'='}</span><br><span class="gs">${gearStats(it)}</span><br>${mny(pr)}</button>`;}
    h+=`</div>`;}
   h+=`<p class="muted" style="margin-top:10px">▲ = besser als das, was du trägst. Wählst du eine Form oder Farbe, zeigen die Vorschau oben und dein Held sie zur Probe – dauerhaft erst nach Kauf und Anlegen. Zum Verkaufen klicke im Inventar auf einen Gegenstand. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken angelegt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`;
@@ -4357,7 +4354,7 @@ function renderDev(){
  h+=sec('Spieler')+`<div class="dvg"><button class="btn" onclick="devLevel(P.lvl+1)">Stufe +1</button><button class="btn" onclick="devLevel(P.lvl+5)">Stufe +5</button><button class="btn" onclick="devLevel(MAXLV)">Max. Stufe</button><button class="btn" onclick="devLevel(1)">Stufe 1</button>
   <button class="btn" onclick="devXp(1000)">+1.000 EP</button><button class="btn" onclick="devGold(10000)">+100 Gold</button><button class="btn" onclick="devGold(1000000)">+10.000 Gold</button><button class="btn" onclick="devStats()">+10 Statuspunkte</button><button class="btn" onclick="devHeal()">Voll heilen</button></div>`;
  h+=sec('Gegenstände')+`<div class="row"><select id="dvRar">${RAR.map((r,i)=>`<option value="${i}" ${i===3?'selected':''}>${r.n}</option>`).join('')}</select><select id="dvSlot"><option value="">Zufälliger Platz</option>${Object.entries(SLOTN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="dvLv" type="number" min="1" max="${MAXLV}" value="${P.lvl}" title="Gegenstandsstufe"><button class="btn" onclick="devItem()">Erzeugen</button></div>
-  <div class="row"><span>🪽 Flügelfarbe (für Legendär)</span><span><select id="dvWing">${Object.entries(WINGS).map(([k,w])=>`<option value="${k}">${w.lbl}</option>`).join('')}</select> <button class="btn" onclick="$('dvRar').value=4;devItem()">🪽 Flügelrüstung</button></span></div>
+  <div class="row"><span>🪽 Flügelfarbe (für Legendär)</span><span><select id="dvWing">${Object.entries(WINGS).map(([k,w])=>`<option value="${k}">${w.lbl}</option>`).join('')}</select> <button class="btn" onclick="$('dvRar').value=4;$('dvSlot').value='ruestung';devItem()">🪽 Flügelrüstung</button></span></div>
   <div class="row"><span>✦ Zusatzwerte</span><span><select id="dvXn"><option value="">Anzahl gewürfelt</option>${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}</option>`).join('')}</select> <label style="font-size:12px;white-space:nowrap"><input type="checkbox" id="dvXid"> gleich aufgedeckt</label></span></div>
   <div class="dvx">${XKEYS.map(k=>`<label><input type="checkbox" class="dvXk" value="${k}"> ${XST[k][0]}</label>`).join('')}</div>
   <div class="muted" style="font-size:11px;margin-bottom:6px">Angehakte Werte sind sicher auf dem Teil (höchstens 10). Ist die Anzahl größer, kommen zufällige dazu. Nichts angehakt und „gewürfelt“ = wie echte Beute.</div>
@@ -4376,7 +4373,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-11-28 21:44';
+const BUILD='2026-11-28 22:00';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
