@@ -199,6 +199,10 @@ body.mob .gp{display:block;position:absolute;top:5px;left:0;right:0;text-align:c
 .mny{white-space:nowrap}.coin{display:inline-block;width:.74em;height:.74em;border-radius:50%;vertical-align:-.05em;margin:0 .1em 0 .2em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset -1px -1px 1px rgba(0,0,0,.3)}.coin.g{background:radial-gradient(circle at 35% 30%,#fff6c4,#f0c030 48%,#9a6c06)}.coin.s{background:radial-gradient(circle at 35% 30%,#ffffff,#c6d0da 48%,#727d8a)}
 .cell .n{position:absolute;right:2px;bottom:0;font-size:10px;font-weight:700;text-shadow:0 1px 2px #000}
 .cell .u{position:absolute;left:2px;top:0;font-size:10px;font-weight:800;color:#7fe07f;text-shadow:0 1px 2px #000}
+.cell .q,.cell .xs{position:absolute;left:2px;bottom:0;font-size:9.5px;font-weight:800;text-shadow:0 1px 2px #000;line-height:1.15}.cell .q{color:#c9a0ff;font-size:11px}
+.idm .cell.unq{box-shadow:0 0 0 2px #c9a0ff,0 0 9px #c9a0ff;cursor:pointer}.idm .cell:not(.unq):not(.sca){opacity:.4}.cell.sca{box-shadow:inset 0 0 0 2px #c9a0ff}
+.xg{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}body.mob.land .xg{grid-template-columns:1fr}
+.dvx{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 8px;font-size:12px;margin:4px 0}.dvx label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eq{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:20px}.eq .cell{font-size:17px}
 .eq .lbl{position:absolute;bottom:-13px;font-size:7.5px;white-space:nowrap;color:#aaa;left:0;right:0;text-align:center}
 .empty{opacity:.25}
@@ -343,6 +347,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div><b>Spezialisierung (ab Stufe 10):</b> <kbd>T</kbd> – wähle eine von zwei Rollen für deine Klasse, zum Beispiel Schaden oder Tank beim Ritter, Schaden oder Gruppenheilung bei der Priesterin, Feuer oder Frost beim Magier. Jede Rolle bringt feste Boni und eine eigene Fähigkeit. Wechseln kannst du jederzeit in der Stadt. In einer Gruppe heilt die Heilerin ihre Mitspieler mit, und ein Tank schützt alle in seiner Nähe.</div>
   <div><b>Skillbuch:</b> <kbd>K</kbd> – zieh eine Fähigkeit aus dem Buch auf einen Platz der Leiste (am Handy: Fähigkeit antippen, dann den Platz). Bei offenem Buch kannst du auch Plätze tauschen oder eine Fähigkeit aus der Leiste herausziehen.</div>
   <div><b>Tränke:</b> <kbd>Q</kbd> Heiltrank · <kbd>E</kbd> Manatrank</div>
+  <div><b>Zusatzwerte (✦):</b> Erbeutete Ausrüstung trägt neben ihren Grundwerten 1 bis 10 verborgene Zusatzwerte (❓) – Stärke, Krit, Lebensraub und mehr. Meist sind es ein bis drei, zehn sind extrem selten. Aufdecken: im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil, oder „Alle aufdecken“. Schriftrollen verkauft Händlerin Mira, und Monster lassen sie fallen. Bis dahin zählen nur die Grundwerte. Ware von Garrick und Kira hat keine Zusatzwerte.</div>
   <div><b>Fenster:</b> <kbd>I</kbd> Inventar · <kbd>C</kbd> Charakter · <kbd>T</kbd> Talente · <kbd>G</kbd> Gruppe · <kbd>J</kbd> Chronik · <kbd>M</kbd> Karte · <kbd>O</kbd> Einstellungen · <kbd>R</kbd> Angeln · <kbd>Enter</kbd> Chat · <kbd>Esc</kbd> schließen</div>
   <div><b>Einstellungen:</b> <kbd>O</kbd> oder Menü → ⚙ Einstellungen – Lautstärke (gesamt, Geräusche, Musik), Vorlesestimme, Grafikqualität, Schadenszahlen und mehr</div>
   <div><b>Speichern:</b> <kbd>Strg</kbd>+<kbd>S</kbd> oder Knopf 💾 Speichern (zusätzlich speichert das Spiel alle 20 Sekunden automatisch)</div>
@@ -775,7 +780,7 @@ let STOCK={},STOCK_K='';
 const VSEL={};   // beim Händler gewählte Form und Farbe je Platz
 function vsel(sl){return VSEL[P.ck+sl]||(VSEL[P.ck+sl]={lk:sl==='helm'?HELMW[CLS.armor][0]:0,pal:0});}
 function setLook(sl,k,v){const q=vsel(sl);q[k]=v;for(let r=0;r<4;r++)delete STOCK[sl+r];TRY=openNpcId?{[sl]:[lookNames(sl,P.ck)?q.lk:-1,q.pal,1]}:null;recalc();renderNpc();}
-function stockItem(sl,r){const k=P.name+'|'+P.lvl+'|'+CLS.n;if(STOCK_K!==k){STOCK={};STOCK_K=k;}if(STOCK[sl+r])return STOCK[sl+r];const q=hasPal(sl)?vsel(sl):null;return STOCK[sl+r]=q?genItem(P.lvl,sl,r,undefined,undefined,q.lk,q.pal):genItem(P.lvl,sl,r);}
+function stockItem(sl,r){const k=P.name+'|'+P.lvl+'|'+CLS.n;if(STOCK_K!==k){STOCK={};STOCK_K=k;}if(STOCK[sl+r])return STOCK[sl+r];const q=hasPal(sl)?vsel(sl):null;return STOCK[sl+r]=q?genItem0(P.lvl,sl,r,undefined,undefined,q.lk,q.pal):genItem0(P.lvl,sl,r);}
 function buyGear(slot,rar){TRY=null;const p=gearPrice(slot,rar);if(P.gold<p){log('Nicht genug Geld.','#ff7b6b');return;}const it=stockItem(slot,rar);if(!addItem(it)){log('Inventar voll!','#ff7b6b');return;}
  delete STOCK[slot+rar];P.gold-=p;markBought(it);snd('coin');log(`Gekauft: <span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span> für ${mny(p)}. Im Inventar anklicken zum Ausrüsten.`,'#f0d28a');refreshInv();renderNpc();save();}
 const BUFFS=[['Segen der Kraft','💪','atk',.15,'+15% Angriff'],['Segen des Schutzes','🛡️','def',.2,'+20% Verteidigung'],['Segen des Lebens','❤️','hp',.15,'+15% Lebenspunkte'],['Segen der Weisheit','📘','xp',.25,'+25% Erfahrung von Monstern'],['Segen der Eile','💨','spd',.1,'+10% Lauftempo']];
@@ -791,6 +796,8 @@ const SHOP=[
  {n:'Heiltrank',ic:'🧪',d:'stellt 40% LP her',p:()=>25,it:()=>({type:'potion',kind:'hp',count:1})},
  {n:'Manatrank',ic:'🔷',d:'stellt 50% MP her',p:()=>25,it:()=>({type:'potion',kind:'mp',count:1})},
  {n:'10 Heiltränke',ic:'🧪',d:'Vorratspack',p:()=>220,it:()=>({type:'potion',kind:'hp',count:10})},
+ {n:'Schriftrolle der Erkenntnis',ic:'📜',d:'deckt die Zusatzwerte eines erbeuteten Teils auf',p:()=>20,it:()=>({type:'scroll',count:1})},
+ {n:'5 Schriftrollen',ic:'📜',d:'Vorratspack',p:()=>90,it:()=>({type:'scroll',count:5})},
  {n:'Aufwertungsstein',ic:'💎',d:'für den Schmied',p:()=>350,it:()=>({type:'stone',count:1})},
  {n:'Legendäre Flügelrüstung',ic:'🪽',d:'zufällige Flügelfarbe',p:()=>150000,it:()=>genItem(P.lvl,'ruestung',4)},
  {n:'Ausrüstungstruhe',ic:'🎁',d:'zufällige Ausrüstung deiner Stufe',p:()=>60*P.lvl,it:()=>genItem(P.lvl,null,Math.random()<.5?1:2)},
@@ -880,7 +887,49 @@ function spawnAll(){
  const bk=WORLDS[WORLD].boss,b=newMon(bk,MOBS[bk].lv,C,bossPos().y);b.zone=ZONES.length-1;MONS.push(b);
 }
 function spawnBots(){BOTS=[];}
-function genItem(lvl,slot,rar,ck,wing,lk,pal){
+// ---------- Zusatzwerte ----------
+// Erbeutete Ausrüstung trägt neben ihren Grundwerten 1–10 Zusatzwerte (it.ex = [[Art, Wert], …]). Sie sind verborgen (it.un), bis eine
+// Schriftrolle der Erkenntnis sie aufdeckt – erst dann zählen sie. XCH = Wahrscheinlichkeit für 1, 2, … 10 Zusatzwerte (zehn Stück: 0,05 %).
+// XST je Art: [Name, 0 = fester Wert / 1 = Prozent, Grundwert, Zuwachs je Gegenstandsstufe, Obergrenze über alle getragenen Teile zusammen]
+const XST={str:['Stärke',0,1,.18],dex:['Geschick',0,1,.18],int:['Intelligenz',0,1,.18],con:['Konstitution',0,1,.18],
+ atk:['Angriff',0,1.5,.45],def:['Verteidigung',0,1,.35],hp:['Lebenspunkte',0,5,2.5],mp:['Mana',0,4,1.6],
+ crit:['kritische Trefferchance',1,.01,.0004,.4],critDmg:['kritischer Schaden',1,.03,.0006,.8],aspd:['Angriffstempo',1,.012,.0003,.35],spd:['Lauftempo',1,.01,.0001,.25],
+ ls:['Lebensraub',1,.003,.00006,.06],regen:['LP-Regeneration pro Sekunde',1,.0008,.00002,.012],mpreg:['Manaregeneration',1,.04,.0008,.8],red:['weniger erlittener Schaden',1,.004,.00008,.2],
+ cdr:['kürzere Abklingzeiten',1,.008,.00012,.2],dodge:['Ausweichchance',1,.004,.00006,.15],xp:['Erfahrung',1,.015,.0002,.3],gold:['Münzen aus Beute',1,.03,.0004,.6]};
+const XSH={crit:'Krit. Treffer',critDmg:'Krit. Schaden',regen:'LP-Regeneration /s',red:'Schadensminderung',cdr:'Abklingzeiten',gold:'Münzen',xp:'Erfahrung',mpreg:'Manaregeneration'};   // Kurzname fürs Charakterfenster
+const XKEYS=Object.keys(XST),XRM=[1,1.1,1.2,1.35,1.5],XCH=[.40,.27,.16,.09,.045,.02,.009,.004,.0015,.0005],
+ XCOL=['#c8c8c8','#c8c8c8','#c8c8c8','#7fe07f','#7fe07f','#6fb8ff','#6fb8ff','#c56bff','#c56bff','#ff9a3d','#ffd34d'];   // Farbe nach Anzahl
+function rollCount(){let r=Math.random();for(let i=0;i<XCH.length;i++){r-=XCH[i];if(r<0)return i+1;}return 1;}
+function rollStat(k,lvl,rar){const d=XST[k],v=(d[2]+lvl*d[3])*XRM[rar]*rnd(.8,1.2);return d[1]?Math.max(.0001,Math.round(v*10000)/10000):Math.max(1,Math.round(v));}
+// n = Anzahl (ohne Angabe gewürfelt), keys = Arten, die sicher dabei sein sollen (Entwicklerwerkzeug). Jede Art höchstens einmal je Teil.
+function rollExtras(it,n,keys){
+ const ex=[],pool=XKEYS.slice();if(keys)for(const k of keys){const i=pool.indexOf(k);if(i>=0&&ex.length<10){pool.splice(i,1);ex.push([k,rollStat(k,it.lvl,it.rar)]);}}
+ n=clamp(n==null?(ex.length||rollCount()):n,ex.length,10);
+ while(ex.length<n&&pool.length){const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];ex.push([k,rollStat(k,it.lvl,it.rar)]);}
+ ex.sort((a,b)=>XKEYS.indexOf(a[0])-XKEYS.indexOf(b[0]));it.ex=ex;return it;
+}
+const xval=(k,v)=>{const d=XST[k];if(!d)return'';if(!d[1])return'+'+v;const q=v*100;return'+'+(q>=1?q.toFixed(1):q.toFixed(2)).replace(/\.?0+$/,'').replace('.',',')+' %';};
+const xfmt=(k,v)=>XST[k]?xval(k,v)+' '+XST[k][0]:'';
+const scrollN=()=>P.inv.reduce((a,x)=>a+(x&&x.type==='scroll'?x.count:0),0);
+const unidList=()=>[...SLOTS.map(sl=>P.equip[sl]),...P.inv].filter(x=>x&&x.type==='equip'&&x.un);
+let IDM=false,HINTUN=false;   // IDM: Schriftrolle angeklickt – der nächste Klick auf ein Teil mit ❓ deckt es auf
+function identify(it,many){
+ if(!it||!it.un)return false;
+ const i=P.inv.findIndex(x=>x&&x.type==='scroll');if(i<0){IDM=false;log('Keine 📜 Schriftrolle der Erkenntnis mehr – Händlerin Mira verkauft welche, und Monster lassen sie fallen.','#ff7b6b');return false;}
+ if(--P.inv[i].count<=0)P.inv[i]=null;
+ delete it.un;const n=it.ex?it.ex.length:0;
+ log(`📜 <span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span> aufgedeckt: <b style="color:${XCOL[n]}">✦ ${n} Zusatzwert${n===1?'':'e'}</b>${n?' – '+it.ex.map(q=>xfmt(q[0],q[1])).join(' · '):''}`,'#d8c8ff');
+ if(n>=5)toast(`✦ <b style="color:${XCOL[n]}">${n} Zusatzwerte</b> auf ${esc(itemName(it))}!`,XCOL[n]);
+ if(n>=8){burst(P.x,P.y,XCOL[n],70,1.5);shake(.25);}
+ if(!many){snd(n>=5?'quest':'item');afterIdent();}
+ return true;
+}
+function afterIdent(){if(!scrollN()||!unidList().length)IDM=false;recalc();refreshInv();refreshChar();if(openNpcId)renderNpc();save();}
+function identifyAll(){let n=0,best=0;for(const it of unidList()){if(!scrollN())break;if(identify(it,true)){n++;best=Math.max(best,it.ex?it.ex.length:0);}}if(n)snd(best>=5?'quest':'item');afterIdent();}
+function eqClick(sl){const it=P.equip[sl];if(IDM){if(it&&it.un)identify(it);else{IDM=false;refreshInv();refreshChar();}return;}unequip(sl);}
+// Beute: mit verborgenen Zusatzwerten. genItem0 = blanke Ware ohne Zusatzwerte (Händler, Startausrüstung).
+function genItem(lvl,slot,rar,ck,wing,lk,pal){const it=genItem0(lvl,slot,rar,ck,wing,lk,pal);rollExtras(it);it.un=1;return it;}
+function genItem0(lvl,slot,rar,ck,wing,lk,pal){
  ck=ck||P.ck;const c=CLASSES[ck];
  slot=slot||pick(['waffe','waffe','ruestung','helm','ring','handschuhe','stiefel','amulett','schultern','umhang']);
  if(rar==null){const r=Math.random();rar=r<.58?0:r<.85?1:r<.97?2:3;}
@@ -906,12 +955,12 @@ function genItem(lvl,slot,rar,ck,wing,lk,pal){
  return it;
 }
 const iv=(it,k)=>Math.round((it[k]||0)*(1+.12*it.upg));
-function itemName(it){if(it.type==='fish')return fishInfo(it.kind).n;if(it.type==='mat')return MATS[it.kind].n;if(it.type==='potion')return it.kind==='hp'?'Heiltrank':'Manatrank';if(it.type==='stone')return 'Aufwertungsstein';if(it.type==='gold')return mnyT(it.amt);return(it.upg?`+${it.upg} `:'')+it.name;}
-function itemColor(it){return it.type==='fish'?(it.kind==='boot'?'#aaa':RAR[fishInfo(it.kind).r].c):it.type==='mat'?'#ffb35c':it.type==='equip'?RAR[it.rar].c:it.type==='stone'?'#8fd8ff':'#ddd';}
-function itemIcon(it){if(it.wing)return '🪽';if(it.type==='fish')return fishInfo(it.kind).ic;if(it.type==='mat')return MATS[it.kind].ic;if(it.type==='potion')return it.kind==='hp'?'🧪':'🔷';if(it.type==='stone')return '💎';return it.slot==='waffe'?(it.lk!=null&&WPNI[it.ck]?WPNI[it.ck][it.lk]:null)||CLASSES[it.ck].wIc:it.slot==='helm'&&it.lk!=null?HELMI[it.lk]||SLOTI.helm:SLOTI[it.slot];}
-function sellVal(it){if(it.type==='fish')return fishInfo(it.kind).v;if(it.type==='mat')return MATS[it.kind].v;if(it.type==='potion')return 6;if(it.type==='stone')return 80;return Math.round(it.lvl*6*(it.rar+1)*(1+it.upg*.5));}
+function itemName(it){if(it.type==='fish')return fishInfo(it.kind).n;if(it.type==='mat')return MATS[it.kind].n;if(it.type==='potion')return it.kind==='hp'?'Heiltrank':'Manatrank';if(it.type==='stone')return 'Aufwertungsstein';if(it.type==='scroll')return 'Schriftrolle der Erkenntnis';if(it.type==='gold')return mnyT(it.amt);return(it.upg?`+${it.upg} `:'')+it.name;}
+function itemColor(it){return it.type==='fish'?(it.kind==='boot'?'#aaa':RAR[fishInfo(it.kind).r].c):it.type==='mat'?'#ffb35c':it.type==='equip'?RAR[it.rar].c:it.type==='stone'?'#8fd8ff':it.type==='scroll'?'#c9a0ff':'#ddd';}
+function itemIcon(it){if(it.wing)return '🪽';if(it.type==='fish')return fishInfo(it.kind).ic;if(it.type==='mat')return MATS[it.kind].ic;if(it.type==='potion')return it.kind==='hp'?'🧪':'🔷';if(it.type==='stone')return '💎';if(it.type==='scroll')return '📜';return it.slot==='waffe'?(it.lk!=null&&WPNI[it.ck]?WPNI[it.ck][it.lk]:null)||CLASSES[it.ck].wIc:it.slot==='helm'&&it.lk!=null?HELMI[it.lk]||SLOTI.helm:SLOTI[it.slot];}
+function sellVal(it){if(it.type==='fish')return fishInfo(it.kind).v;if(it.type==='mat')return MATS[it.kind].v;if(it.type==='potion')return 6;if(it.type==='stone')return 80;if(it.type==='scroll')return 5;return Math.round(it.lvl*6*(it.rar+1)*(1+it.upg*.5)*(it.ex&&!it.un?1+.15*it.ex.length:1));}
 function addItem(it){
- if(it.type==='potion'||it.type==='stone'||it.type==='mat'||it.type==='fish'){const ex=P.inv.find(x=>x&&x.type===it.type&&x.kind===it.kind);if(ex){ex.count+=it.count;return true;}}
+ if(it.type==='potion'||it.type==='stone'||it.type==='scroll'||it.type==='mat'||it.type==='fish'){const ex=P.inv.find(x=>x&&x.type===it.type&&x.kind===it.kind);if(ex){ex.count+=it.count;return true;}}
  const i=P.inv.findIndex(x=>!x);if(i<0)return false;P.inv[i]=it;return true;
 }
 
@@ -1424,8 +1473,8 @@ function refreshTal(){
 function newPlayer(name,ck){
  const c=CLASSES[ck];
  const p={kind:'player',name,ck,lvl:1,xp:0,gold:40,stats:{...c.stats},free:0,inv:new Array(30).fill(null),equip:{waffe:null,ruestung:null,helm:null,ring:null,handschuhe:null,stiefel:null,amulett:null},world:0,w2:false,x:C,y:C+60,q:0,qk:0,qDone:false,q2:0};
- P=p;p.equip.waffe=genItem(1,'waffe',0,ck,undefined,0,0);
- addItem({type:'potion',kind:'hp',count:5});addItem({type:'potion',kind:'mp',count:3});
+ P=p;p.equip.waffe=genItem0(1,'waffe',0,ck,undefined,0,0);
+ addItem({type:'potion',kind:'hp',count:5});addItem({type:'potion',kind:'mp',count:3});addItem({type:'scroll',count:3});
  return p;
 }
 function initRuntime(p){
@@ -1433,9 +1482,13 @@ function initRuntime(p){
  CLS=CLASSES[p.ck];recalc();p.hp=p.maxHp;p.mp=p.maxMp;
 }
 function recalc(){
- const c=CLS,p=P,s=p.stats,L=p.lvl-1,T=p.T=talCalc(p);
- let eA=0,eD=0,eH=0,eC=0,eM=0,eS=0;
- for(const k in p.equip){const it=p.equip[k];if(!it)continue;eA+=iv(it,'atk');eD+=iv(it,'def');eH+=iv(it,'hp');eM+=iv(it,'mp');eS+=it.spd||0;eC+=it.crit||0;}
+ const c=CLS,p=P,L=p.lvl-1,T=p.T=talCalc(p);
+ let eA=0,eD=0,eH=0,eC=0,eM=0,eS=0;const B=p.xb={};for(const k in XST)B[k]=0;   // B = aufgedeckte Zusatzwerte aller getragenen Teile
+ for(const k in p.equip){const it=p.equip[k];if(!it)continue;eA+=iv(it,'atk');eD+=iv(it,'def');eH+=iv(it,'hp');eM+=iv(it,'mp');eS+=it.spd||0;eC+=it.crit||0;if(it.ex&&!it.un)for(const q of it.ex)if(B[q[0]]!=null)B[q[0]]+=q[1];}
+ for(const k in XST){const cap=XST[k][4];if(cap&&B[k]>cap)B[k]=cap;if(XST[k][1])B[k]=Math.round(B[k]*10000)/10000;}
+ const s={str:p.stats.str+B.str,dex:p.stats.dex+B.dex,int:p.stats.int+B.int,con:p.stats.con+B.con};
+ eA+=B.atk;eD+=B.def;eH+=B.hp;eM+=B.mp;eC+=B.crit;eS+=B.spd;
+ T.critDmg+=B.critDmg;T.aspd+=B.aspd;T.ls+=B.ls;T.regen+=B.regen;T.mpreg+=B.mpreg;T.red=Math.min(.6,T.red+B.red);T.cdr=Math.min(.5,T.cdr+B.cdr);T.dodge+=B.dodge;
  p.maxHp=Math.round((c.hp+L*c.hpL+s.con*10+eH)*(1+T.hp));
  p.maxMp=Math.round((c.mp+L*c.mpL+s.int*6+eM)*(1+T.mp));
  let atk=c.atk+L*2.2+s[c.main]*1.3+(c.main!=='str'?s.str*.3:0)+eA;
@@ -1446,7 +1499,7 @@ function recalc(){
  p.hp=Math.min(p.hp,p.maxHp);p.mp=Math.min(p.mp,p.maxMp);p.lookS=lookStr(p.equip);
 }
 function gainXp(x,noBonus){
- if(!noBonus){const fn=Math.min(3,friendsNear());if(fn)x=Math.round(x*(1+.1*fn));const xb=P.buffs&&P.buffs.find(b=>b.s==='xp');if(xb)x=Math.round(x*(1+xb.v));}
+ if(!noBonus){const fn=Math.min(3,friendsNear());if(fn)x=Math.round(x*(1+.1*fn));const xb=P.buffs&&P.buffs.find(b=>b.s==='xp');if(xb)x=Math.round(x*(1+xb.v));if(P.xb&&P.xb.xp)x=Math.round(x*(1+P.xb.xp));}
  if(P.lvl>=MAXLV)return;
  P.xp+=x;floatText(P.x,P.y,`+${x} EP`,'#e8c25a',13,3.1);
  let up=false;
@@ -1945,7 +1998,7 @@ function q0Ev(t,a){const q=P&&QUESTS0[P.q0];if(!q||q.t!==t)return;
 function q0Done(){const q=QUESTS0[P.q0];if(!q)return;P.q0++;P.q0k=0;
  if(q.gold)P.gold+=q.gold;
  if(q.pot){if(q.pot[0])q0Give({type:'potion',kind:'hp',count:q.pot[0]});if(q.pot[1])q0Give({type:'potion',kind:'mp',count:q.pot[1]});}
- if(q.gear)q0Give(genItem(Math.max(1,P.lvl),q.gear[0],q.gear[1]),q.gear[2]);
+ if(q.gear)q0Give(genItem0(Math.max(1,P.lvl),q.gear[0],q.gear[1]),q.gear[2]);
  if(q.stones)q0Give({type:'stone',count:q.stones});
  if(q.buff!=null){giveBuff(q.buff);recalc();}
  snd('quest');toast(`✅ <b>${q.n}</b> geschafft!<br><span class="muted">${q0Reward(q)}</span>`,'#7fe07f');
@@ -1993,6 +2046,7 @@ function dropLoot(m){
  if(Math.random()<.13)at({type:'potion',kind:'hp',count:1});
  if(Math.random()<.09)at({type:'potion',kind:'mp',count:1});
  if(Math.random()<.14)at(genItem(m.lv));
+ if(m.b.boss||Math.random()<.07)at({type:'scroll',count:m.b.boss&&!m.b.dg?3:1});
  if(Math.random()<.05+(m.lv>10?.03:0))at({type:'stone',count:1});
  if(Math.random()<(m.b.boss?1:MAT_CHANCE))at({type:'mat',kind:m.type,count:1});
  if(m.b.dg){if(m.b.dg===4&&Math.random()<.06)at(genItem(Math.max(m.lv,P.lvl),'waffe',4));return;}
@@ -2003,11 +2057,13 @@ function dropLoot(m){
  if(m.b.boss){at(genItem(m.lv,'waffe',3));at(genItem(m.lv,null,3));at(genItem(m.lv,null,3));at({type:'stone',count:m.type==='boss2'?12:6});}
 }
 function pickup(it){
- if(it.type==='gold'){snd('coin');P.gold+=it.amt;floatText(P.x,P.y,`+${mnyT(it.amt)}`,'#f0d28a',13,2.9);return true;}
+ if(it.type==='gold'){const a=Math.round(it.amt*(1+(P.xb&&P.xb.gold||0)));snd('coin');P.gold+=a;floatText(P.x,P.y,`+${mnyT(a)}`,'#f0d28a',13,2.9);return true;}
  if(!addItem(it)){if(time-lastFull>3){log('Inventar voll!','#ff7b6b');lastFull=time;}return false;}
  snd(it.type==='mat'?'mat':'item');
  if(it.type==='mat'){floatText(P.x,P.y,`${MATS[it.kind].ic} ${MATS[it.kind].n}!`,'#ffb35c',16,3.3);burst(P.x,P.y,'#ffb35c',20,1.2);}
- log(`Erhalten: <span style="color:${itemColor(it)}">${esc(itemName(it))}${it.count>1?' ×'+it.count:''}</span>`);refreshInv();return true;
+ log(`Erhalten: <span style="color:${itemColor(it)}">${esc(itemName(it))}${it.count>1?' ×'+it.count:''}</span>${it.type==='equip'&&it.un?' <span style="color:#c9a0ff">❓</span>':''}`);
+ if(it.type==='equip'&&it.un&&!HINTUN){HINTUN=true;log('❓ = verborgene Zusatzwerte. Im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil – oder „Alle aufdecken“.','#d8c8ff');}
+ refreshInv();return true;
 }
 function skillRange(s){return s.t==='melee'?P.range:s.t==='dash'?320:s.t==='aoeTarget'?340:s.t==='proj'||s.t==='chain'?300:1e9;}
 const needsTarget=s=>['melee','proj','dash','chain'].includes(s.t);
@@ -3394,8 +3450,8 @@ function makeLoot(it){
  const g=new THREE.Group();
  if(it.type==='gold'){const c=mesh(geo('coin',()=>new THREE.CylinderGeometry(.2,.2,.06,12)),M('#f0c040',{metalness:.7,roughness:.3,emissive:'#3a2a00'}),0,0,0,g);c.rotation.x=Math.PI/2;}
  else if(it.type==='potion'){const col=it.kind==='hp'?'#e04040':'#4070e0';mesh(geo('pot',()=>new THREE.SphereGeometry(.18,10,8)),M(col,{emissive:col,emissiveIntensity:.35}),0,0,0,g);mesh(geo('pneck',()=>new THREE.CylinderGeometry(.06,.07,.15,6)),M('#ddd'),0,.2,0,g);}
- else{const col=it.type==='stone'?'#7fd0ff':it.type==='mat'?'#ffb35c':RAR[it.rar].c;mesh(geo('gem',()=>new THREE.OctahedronGeometry(.24,0)),M(col,{emissive:col,emissiveIntensity:.45,metalness:.3}),0,.05,0,g);
-  if(it.type==='equip'&&it.rar>=1||it.type==='stone'||it.type==='mat'){const b=new THREE.Mesh(geo('beam',()=>new THREE.CylinderGeometry(.07,.12,5,8,1,true)),basic(col,{transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));b.position.y=2.5;g.add(b);}}
+ else{const col=it.type==='stone'?'#7fd0ff':it.type==='scroll'?'#c9a0ff':it.type==='mat'?'#ffb35c':RAR[it.rar].c;mesh(geo('gem',()=>new THREE.OctahedronGeometry(.24,0)),M(col,{emissive:col,emissiveIntensity:.45,metalness:.3}),0,.05,0,g);
+  if(it.type==='equip'&&it.rar>=1||it.type==='stone'||it.type==='scroll'||it.type==='mat'){const b=new THREE.Mesh(geo('beam',()=>new THREE.CylinderGeometry(.07,.12,5,8,1,true)),basic(col,{transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));b.position.y=2.5;g.add(b);}}
  return g;
 }
 // ================= Effekte der Fähigkeiten =================
@@ -3919,8 +3975,11 @@ function itemTip(it,equipped){
  if(it.type==='mat'){const q=QUESTS2[P.q2||0],need=q&&q.mat===it.kind;const src=it.kind==='boss'?MOBS.boss.n:MOBS[it.kind].n;return`<b style="color:#ffb35c">${MATS[it.kind].ic} ${MATS[it.kind].n}</b><br><span class="muted">Material · erbeutet von: ${src} (${MAT_PCT(it.kind)}% Drop)</span><br>${need?`<span style="color:#7fe07f">Gesucht von Waldläuferin Lilou (${countMat(it.kind)}/${q.k})</span><br>`:''}<span class="muted">Anzahl: ${it.count} · Verkaufswert: ${mny(MATS[it.kind].v)}</span>`;}
  if(it.type==='fish'){const f=fishInfo(it.kind);return`<b style="color:${itemColor(it)}">${f.ic} ${f.n}</b><br><span class="muted">${it.kind==='boot'?'Plunder':RAR[f.r].n+'er Fisch'}</span><br>${f.heal?`Essen: stellt ${Math.round(f.heal*100)}% LP${f.mp?` und ${Math.round(f.mp*100)}% MP`:''} wieder her.${f.buff?`<br><span style="color:#7fe07f">+${Math.round(f.buff[0]*100)}% Angriff für ${f.buff[1]/60} Min.</span>`:''}`:'Nicht essbar.'}<br><span class="muted">Geangelt · Anzahl: ${it.count} · Verkaufswert: ${mny(f.v)}${f.heal?' · Klicken zum Essen':''}</span>`;}
  if(it.type==='stone')return`<b style="color:#8fd8ff">Aufwertungsstein</b><br>Bei Glutschmied Teemla verwenden, um Ausrüstung zu verstärken.<br><span class="muted">Anzahl: ${it.count}</span>`;
+ if(it.type==='scroll')return`<b style="color:#c9a0ff">📜 Schriftrolle der Erkenntnis</b><br>Deckt die verborgenen Zusatzwerte eines Ausrüstungsteils auf (❓).<br><span class="muted">Anzahl: ${it.count} · ${IDM?'jetzt ein Teil mit ❓ anklicken':'Anklicken, dann das Teil wählen'}</span>`;
  const R=RAR[it.rar];let s=`<b style="color:${R.c}">${esc(itemName(it))}</b><br><span class="muted">${R.n} · ${SLOTN[it.slot]} · Gegenstandsstufe ${it.lvl}</span><br>`;
  if(it.atk)s+=`Angriff +${iv(it,'atk')}<br>`;if(it.def)s+=`Verteidigung +${iv(it,'def')}<br>`;if(it.hp)s+=`Lebenspunkte +${iv(it,'hp')}<br>`;if(it.mp)s+=`Mana +${iv(it,'mp')}<br>`;if(it.spd)s+=`Lauftempo +${Math.round(it.spd*100)}%<br>`;if(it.wing)s+=`<span style="color:${WINGS[it.wing].tc}">🪽 Verleiht dir ${WINGS[it.wing].n} (${WINGS[it.wing].lbl})</span><br><span class="muted">Tipp: Leertaste gedrückt halten zum Gleiten</span><br>`;if(it.crit)s+=`Kritische Trefferchance +${+(it.crit*100).toFixed(1)}%<br>`;
+ if(it.ex&&it.ex.length){if(it.un)s+=`<span style="color:#c9a0ff">❓ Verborgene Zusatzwerte</span><br><span class="muted">${scrollN()?'Aufdecken: 📜 Schriftrolle anklicken, dann dieses Teil':'Aufdecken mit einer 📜 Schriftrolle der Erkenntnis (Händlerin Mira, Beute)'}</span><br>`;
+  else{const n=it.ex.length;s+=`<b style="color:${XCOL[n]}">✦ ${n} Zusatzwert${n===1?'':'e'}</b><br>`;for(const q of it.ex)s+=`<span style="color:#9fd8ff">${xfmt(q[0],q[1])}</span><br>`;}}
  if(it.pal!=null){const ln=lookNames(it.slot,it.ck);s+=`<span style="color:#d8c090">👁 Aussehen: ${ln&&it.lk!=null?ln[it.lk]:SLOTN[it.slot]}${it.pal?` · <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${PALS[it.pal].sw};border:1px solid #000;vertical-align:-1px"></span> ${PALS[it.pal].n}`:''}</span><br>`;}
  if(!equipped){const cur=P.equip[it.slot];const key=it.atk?'atk':it.def?'def':'hp';const diff=iv(it,key)-(cur?iv(cur,key):0);s+=`<span style="color:${diff>=0?'#7fe07f':'#ff7b6b'}">${diff>=0?'▲':'▼'} ${Math.abs(diff)} ${key==='atk'?'Angriff':key==='def'?'Verteidigung':'Lebenspunkte'} ggü. ausgerüstet</span><br>`;}
  s+=`<span style="color:${P.lvl>=it.req?'#aaa':'#ff6b5b'}">Benötigt Stufe ${it.req}</span><br><span class="muted">Verkaufswert: ${mny(sellVal(it))}</span>`;
@@ -4019,13 +4078,13 @@ function updateHud(){
 }
 let zoneTO=null;
 function showZone(z){const b=$('zoneBanner');b.querySelector('.z1').textContent=ZONES[z].name;b.querySelector('.z2').textContent=ZONES[z].sub;b.style.opacity=1;clearTimeout(zoneTO);zoneTO=setTimeout(()=>b.style.opacity=0,2600);}
-function toggleWin(id){const w=$(id);w.classList.toggle('hidden');tip.classList.add('hidden');if(!w.classList.contains('hidden')){if(id==='winInv')refreshInv();if(id==='winChar')refreshChar();if(id==='winTal')refreshTal();if(id==='winSkill')refreshSkill();if(id==='winGrp')refreshGrp();if(id==='winStory')refreshStory();if(id==='winMap')refreshMap();if(id==='winDev')renderDev();if(id==='winSet')renderSet();}if(id==='winSkill'){if(w.classList.contains('hidden'))SKSEL=null;skState();}}
+function toggleWin(id){const w=$(id);if(id==='winInv')IDM=false;w.classList.toggle('hidden');tip.classList.add('hidden');if(!w.classList.contains('hidden')){if(id==='winInv')refreshInv();if(id==='winChar')refreshChar();if(id==='winTal')refreshTal();if(id==='winSkill')refreshSkill();if(id==='winGrp')refreshGrp();if(id==='winStory')refreshStory();if(id==='winMap')refreshMap();if(id==='winDev')renderDev();if(id==='winSet')renderSet();}if(id==='winSkill'){if(w.classList.contains('hidden'))SKSEL=null;skState();}}
 function closeAll(){TRY=null;SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=false;for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winHelp','winDev','winSet'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
 function closeNpc(){TRY=null;document.body.classList.remove('shopOpen');$('winNpc').classList.add('hidden');openNpcId=null;tip.classList.add('hidden');if(P)for(const it of P.inv)if(it&&it.nb)delete it.nb;refreshInv();}
 function cellHtml(it,cls){
  const bg=it.type==='potion'?(it.kind==='hp'?'background:#3a1515;':'background:#15203a;'):'';
- const bc=it.type==='equip'?`border-color:${RAR[it.rar].c}aa;`:it.type==='stone'?'border-color:#8fd8ffaa;':it.type==='mat'?'border-color:#ffb35caa;background:#2a1d10;':it.type==='fish'?`border-color:${itemColor(it)}aa;background:#10202a;`:'';
- return`<div class="cell ${cls||''}${it.nb?' nb':''}" style="${bg}${bc}">${itemIcon(it)}${it.upg?`<span class="u">+${it.upg}</span>`:''}${it.nb?'<span class="nw">neu</span>':''}${it.count>1?`<span class="n">${it.count}</span>`:''}</div>`;
+ const bc=it.type==='equip'?`border-color:${RAR[it.rar].c}aa;`:it.type==='stone'?'border-color:#8fd8ffaa;':it.type==='scroll'?'border-color:#c9a0ffaa;background:#1e1730;':it.type==='mat'?'border-color:#ffb35caa;background:#2a1d10;':it.type==='fish'?`border-color:${itemColor(it)}aa;background:#10202a;`:'';
+ return`<div class="cell ${cls||''}${it.nb?' nb':''}${it.type==='equip'&&it.un?' unq':''}${it.type==='scroll'&&IDM?' sca':''}" style="${bg}${bc}">${itemIcon(it)}${it.upg?`<span class="u">+${it.upg}</span>`:''}${it.type==='equip'&&it.ex&&it.ex.length?(it.un?'<span class="q">?</span>':`<span class="xs" style="color:${XCOL[it.ex.length]}">✦${it.ex.length}</span>`):''}${it.nb?'<span class="nw">neu</span>':''}${it.count>1?`<span class="n">${it.count}</span>`:''}</div>`;
 }
 function refreshInv(){
  updateBar();
@@ -4035,9 +4094,10 @@ function refreshInv(){
  for(const sl of SLOTS){const it=P.equip[sl];h+=it?cellHtml(it,'eqc').replace('</div>',`<span class="lbl">${SLOTN[sl]}</span></div>`):`<div class="cell eqc"><span class="empty">${SLOTI[sl]}</span><span class="lbl">${SLOTN[sl]}</span></div>`;}
  h+='</div><div class="grid">';
  for(const it of P.inv)h+=it?cellHtml(it,'ic'):'<div class="cell ic"></div>';
- h+=`</div><div class="row" style="border:0;margin-top:6px"><span>💰 ${mny(P.gold)}</span><span class="muted">${isShop(openNpcId)?'Klick = verkaufen · <span style="color:#7fe07f">neu</span> = anlegen':'Klick = ausrüsten / benutzen'}</span></div>`;
- w.innerHTML=h;
- w.querySelectorAll('.eqc').forEach((el,i)=>{const sl=SLOTS[i];el.onclick=()=>unequip(sl);tipOn(el,()=>P.equip[sl]?itemTip(P.equip[sl],true):`<span class="muted">${SLOTN[sl]}: leer</span>`);});
+ h+=`</div><div class="row" style="border:0;margin-top:6px"><span>💰 ${mny(P.gold)}</span><span class="muted">${IDM?'<span style="color:#c9a0ff">📜 Teil mit ❓ anklicken</span>':isShop(openNpcId)?'Klick = verkaufen · <span style="color:#7fe07f">neu</span> = anlegen':'Klick = ausrüsten / benutzen'}</span></div>`;
+ {const u=unidList().length,sc=scrollN();if(u)h+=`<div class="row" style="border:0;margin-top:2px"><span style="color:#c9a0ff">❓ ${u} Teil${u===1?'':'e'} mit verborgenen Werten · 📜 ${sc}</span>${sc?`<button class="btn" onclick="identifyAll()">📜 Alle aufdecken</button>`:'<span class="muted">Schriftrollen: Händlerin Mira, Beute</span>'}</div>`;}
+ w.innerHTML=h;w.classList.toggle('idm',IDM);
+ w.querySelectorAll('.eqc').forEach((el,i)=>{const sl=SLOTS[i];el.onclick=()=>eqClick(sl);tipOn(el,()=>P.equip[sl]?itemTip(P.equip[sl],true):`<span class="muted">${SLOTN[sl]}: leer</span>`);});
  w.querySelectorAll('.ic').forEach((el,i)=>{el.onclick=()=>invClick(i);tipOn(el,()=>P.inv[i]?itemTip(P.inv[i],false):'<span class="muted">Leerer Platz</span>');});
 }
 // Beim Händler verkauft ein Klick im Inventar. Gerade Gekauftes (nb) ist davon ausgenommen, bis das Händlerfenster zugeht –
@@ -4046,13 +4106,15 @@ function markBought(it){const t=P.inv.includes(it)?it:P.inv.find(x=>x&&x.type===
 let EQT=-1e9;   // Zeitpunkt des letzten Anlegens: kurz danach wird am Händler nichts verkauft (Schutz vor Doppelklick)
 function invClick(i){
  const it=P.inv[i];if(!it)return;
+ if(it.type==='scroll'){const u=unidList().length;if(!u){IDM=false;log('Gerade gibt es nichts aufzudecken. Erbeutete Ausrüstung mit ❓ trägt verborgene Zusatzwerte.','#aaa');}else{IDM=!IDM;if(IDM)log('📜 Klicke jetzt ein Teil mit ❓ an – im Inventar oder an deiner Figur. (Rolle noch einmal anklicken = abbrechen)','#d8c8ff');}refreshInv();refreshChar();return;}
+ if(IDM){if(it.type==='equip'&&it.un)identify(it);else{IDM=false;refreshInv();refreshChar();}return;}
  if(isShop(openNpcId)&&!it.nb){if(performance.now()-EQT<500)return;sell(i);return;}
  if(it.type==='fish'){eatFish(i);return;}
  if(it.type==='equip')equip(i);else if(it.type==='potion')usePotion(it.kind);else if(it.type==='mat')log('Materialien bringst du Waldläuferin Lilou in Eldoria – oder verkaufst sie bei Händlerin Mira.','#aaa');else log('Aufwertungssteine verwendest du bei Glutschmied Teemla in Eldoria.','#aaa');
 }
 function equip(i){
  const it=P.inv[i];if(P.lvl<it.req){log(`Du benötigst Stufe ${it.req} für diesen Gegenstand.`,'#ff7b6b');return;}
- TRY=null;snd('equip');delete it.nb;EQT=performance.now();const old=P.equip[it.slot];P.equip[it.slot]=it;P.inv[i]=old;recalc();log(`Ausgerüstet: <span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span>`);refreshInv();refreshChar();save();q0Ev('equip');
+ TRY=null;snd('equip');delete it.nb;EQT=performance.now();const old=P.equip[it.slot];P.equip[it.slot]=it;P.inv[i]=old;recalc();log(`Ausgerüstet: <span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span>`+(it.un?' <span style="color:#c9a0ff">❓ – die verborgenen Zusatzwerte zählen erst nach dem Aufdecken</span>':''));refreshInv();refreshChar();save();q0Ev('equip');
 }
 function unequip(sl){const it=P.equip[sl];if(!it)return;const i=P.inv.findIndex(x=>!x);if(i<0){log('Inventar voll!','#ff7b6b');return;}P.inv[i]=it;P.equip[sl]=null;recalc();refreshInv();refreshChar();}
 function sell(i){
@@ -4060,7 +4122,7 @@ function sell(i){
  if(it.count>1)it.count--;else P.inv[i]=null;
  log(`Verkauft: ${esc(itemName(it))} für ${mny(v)}.`,'#f0d28a');refreshInv();save();
 }
-function sellJunk(){let n=0,g=0;P.inv.forEach((it,i)=>{if(it&&it.type==='equip'&&it.rar===0&&!it.upg&&!it.nb){g+=sellVal(it);P.inv[i]=null;n++;}});P.gold+=g;log(n?`${n} gewöhnliche Gegenstände für ${mny(g)} verkauft.`:'Nichts Gewöhnliches zum Verkaufen.','#f0d28a');refreshInv();renderNpc();save();}
+function sellJunk(){let n=0,g=0;let un=0;P.inv.forEach((it,i)=>{if(it&&it.type==='equip'&&it.rar===0&&!it.upg&&!it.nb){if(it.un){un++;return;}g+=sellVal(it);P.inv[i]=null;n++;}});P.gold+=g;log((n?`${n} gewöhnliche Gegenstände für ${mny(g)} verkauft.`:'Nichts Gewöhnliches zum Verkaufen.')+(un?` ${un} mit ❓ behalten – erst aufdecken oder einzeln anklicken.`:''),'#f0d28a');refreshInv();renderNpc();save();}
 // Vorschau der Figur: eigener kleiner Renderer, Leinwand bleibt beim Neuaufbau des Fensters erhalten
 let PV=null;
 function pvEnsure(){
@@ -4097,12 +4159,14 @@ function refreshChar(){
  h+=`<div class="doll"><div class="dcol">${['helm','schultern','umhang','ruestung'].map(dslot).join('')}</div><div id="pvBox"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div><div class="dcol">${['handschuhe','stiefel','amulett','ring'].map(dslot).join('')}</div></div>`;
  h+=`<div class="dwp">${dslot('waffe')}<span class="muted" style="max-width:250px;font-size:11px">Klick auf einen Platz legt das Teil ab. Anlegen: im Inventar (I) auf einen Gegenstand klicken. Die Figur kannst du mit der Maus oder dem Finger drehen.</span></div></div><div>`;
  h+=`<div class="dstats"><div class="dpn"><div class="ln" style="color:#f0d28a"><span>Freie Punkte</span><b style="color:#f0d28a">${P.free}</b></div>`;
- for(const[k,n,d]of st)h+=`<div class="ln" title="${d}"><span>${n}</span><span style="white-space:nowrap"><button class="btn plus" ${s[k]>CLS.stats[k]?'':'disabled'} onclick="remStat('${k}')">−</button> <b style="display:inline-block;min-width:22px;text-align:center;color:#7fe07f">${s[k]}</b> <button class="btn plus" ${P.free?'':'disabled'} onclick="addStat('${k}')">+</button></span></div>`;
+ for(const[k,n,d]of st)h+=`<div class="ln" title="${d}"><span>${n}</span><span style="white-space:nowrap"><button class="btn plus" ${s[k]>CLS.stats[k]?'':'disabled'} onclick="remStat('${k}')">−</button> <b style="display:inline-block;min-width:22px;text-align:center;color:#7fe07f">${s[k]}${P.xb&&P.xb[k]?`<span style="color:#9fd8ff;font-weight:400" title="von der Ausrüstung">+${P.xb[k]}</span>`:''}</b> <button class="btn plus" ${P.free?'':'disabled'} onclick="addStat('${k}')">+</button></span></div>`;
  h+=`<div style="text-align:right;margin-top:4px"><button class="btn" style="font-size:11px;padding:3px 7px" onclick="resetStats()">↺ Zurücksetzen</button></div></div><div class="dpn">`;
  for(const[n,v]of[['Angriff',P.atk],['Verteidigung',P.def],['Leben',P.maxHp],['Mana',P.maxMp],['Krit. Treffer',Math.round(P.crit*100)+'%'],['Angriffe / s',P.aspd.toFixed(2)],['Lauftempo',Math.round(P.spd)],['Angelstufe',fishLv()]])h+=`<div class="ln"><span>${n}</span><b>${typeof v==='number'?v.toLocaleString('de-DE'):v}</b></div>`;
- h+=`</div></div></div></div>`;
- w.innerHTML=h;$('pvBox').appendChild(pv.cv);
- w.querySelectorAll('.dslot').forEach(el=>{const sl=el.dataset.sl;el.onclick=()=>unequip(sl);tipOn(el,()=>P.equip[sl]?itemTip(P.equip[sl],true):`<span class="muted">${SLOTN[sl]}: leer</span>`);});
+ h+='</div>';
+ {const xs=XKEYS.filter(k=>P.xb&&P.xb[k]);if(xs.length){h+=`<div class="dpn" style="grid-column:1/-1"><div class="ln" style="color:#9fd8ff"><span>✦ Zusatzwerte deiner Ausrüstung</span><span class="muted" style="font-size:11px">aufgedeckt, zusammengezählt</span></div><div class="xg">`;for(const k of xs)h+=`<div class="ln"><span>${XSH[k]||XST[k][0]}</span><b style="color:#9fd8ff;white-space:nowrap">${xval(k,P.xb[k])}</b></div>`;h+='</div></div>';}}
+ h+=`</div></div></div>`;
+ w.innerHTML=h;w.classList.toggle('idm',IDM);$('pvBox').appendChild(pv.cv);
+ w.querySelectorAll('.dslot').forEach(el=>{const sl=el.dataset.sl;el.onclick=()=>eqClick(sl);tipOn(el,()=>P.equip[sl]?itemTip(P.equip[sl],true):`<span class="muted">${SLOTN[sl]}: leer</span>`);});
 }
 function addStat(k){if(P.free<=0)return;P.stats[k]++;P.free--;recalc();refreshChar();save();}
 function remStat(k){if(P.stats[k]<=CLS.stats[k])return;P.stats[k]--;P.free++;recalc();refreshChar();save();}
@@ -4126,7 +4190,7 @@ function renderNpc(){
   SHOP.forEach((s,i)=>h+=`<div class="row"><span>${s.ic} ${s.n}<br><span class="muted">${s.d}</span></span><button class="btn" onclick="buy(${i})" ${P.gold<s.p()?'disabled':''}>${mny(s.p())}</button></div>`);
   h+=`<p class="muted" style="margin-top:10px">Zum Verkaufen klicke im Inventar auf einen Gegenstand. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken benutzt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`;
  }else if(GEARSHOP[n.id]){
-  const G=GEARSHOP[n.id];h+=`<div class="pvS"><div id="pvShop"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div><div class="pvT"><p class="muted">„${G.txt}“</p><div class="row" style="border:0;padding:0"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div><div class="muted pvH">👁 Vorschau – so sieht deine Auswahl an dir aus</div></div></div>`;
+  const G=GEARSHOP[n.id];h+=`<div class="pvS"><div id="pvShop"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div><div class="pvT"><p class="muted">„${G.txt}“</p><div class="row" style="border:0;padding:0"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div><div class="muted pvH">👁 Vorschau – so sieht deine Auswahl an dir aus</div><div class="muted" style="font-size:11px;margin-top:3px">Händlerware hat nur Grundwerte. ✦ Zusatzwerte trägt nur erbeutete Ausrüstung.</div></div></div>`;
   for(const sl of G.slots){const cur=P.equip[sl];h+=`<div class="qt" style="margin-top:8px">${sl==='waffe'?CLS.wIc:SLOTI[sl]} ${SLOTN[sl]} <span class="muted" style="font-family:system-ui">· Stufe ${P.lvl}${cur?` · trägst: <span style="color:${RAR[cur.rar].c}">${esc(itemName(cur))}</span>`:''}</span></div>`;
    if(hasPal(sl)){const q=vsel(sl),ln=lookNames(sl,P.ck);if(ln)h+=`<div class="lks">Form: ${ln.map((n,i)=>`<button class="btn lkb${q.lk===i?' on':''}" onclick="setLook('${sl}','lk',${i})">${n}</button>`).join('')}</div>`;
     h+=`<div class="lks">Farbe: ${PALS.map((c,i)=>`<span class="sw${q.pal===i?' on':''}" style="background:${i?c.sw:CLS.col}" title="${i?c.n:'Klassenfarbe'}" onclick="setLook('${sl}','pal',${i})"></span>`).join('')}<span style="margin-left:4px">${q.pal?PALS[q.pal].n:'Klassenfarbe'}</span></div>`;}
@@ -4214,7 +4278,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}}
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);}
@@ -4235,11 +4299,14 @@ function devXp(n){gainXp(n);renderDev();}
 function devStats(){P.free+=10;refreshChar();log('🛠 +10 Statuspunkte','#9fd');}
 function devHeal(){P.hp=P.maxHp;P.mp=P.maxMp;P.cd.fill(0);burst(P.x,P.y,'#7fe07f',20,1.2);}
 function devItem(){
- const rar=+$('dvRar').value,slot=$('dvSlot').value||null,lv=clamp(+$('dvLv').value||P.lvl,1,40);
- const it=genItem(lv,slot,rar,null,$('dvWing').value);it.req=1;if(!addItem(it)){log('Inventar voll!','#ff7b6b');return;}
- log(`🛠 Erzeugt: <span style="color:${RAR[rar].c}">${esc(itemName(it))}</span>`);refreshInv();
+ const rar=+$('dvRar').value,slot=$('dvSlot').value||null,lv=clamp(+$('dvLv').value||P.lvl,1,MAXLV);
+ const it=genItem(lv,slot,rar,null,$('dvWing').value);it.req=1;
+ {const xn=$('dvXn').value,ks=[...document.querySelectorAll('.dvXk:checked')].map(e=>e.value);if(xn!==''||ks.length)rollExtras(it,xn===''?null:+xn,ks);if($('dvXid').checked||!it.ex.length)delete it.un;}if(!addItem(it)){log('Inventar voll!','#ff7b6b');return;}
+ log(`🛠 Erzeugt: <span style="color:${RAR[rar].c}">${esc(itemName(it))}</span> · ${it.ex.length} Zusatzwert${it.ex.length===1?'':'e'}${it.un?' (verborgen ❓)':it.ex.length?': '+it.ex.map(q=>xfmt(q[0],q[1])).join(' · '):''}`);refreshInv();
 }
-function devGive(type){const it=type==='stone'?{type:'stone',count:10}:{type:'potion',kind:type,count:20};if(!addItem(it))log('Inventar voll!','#ff7b6b');else log('🛠 Gegenstände erhalten.','#9fd');refreshInv();}
+function devIdAll(){let n=0;for(const it of unidList()){delete it.un;n++;}log(`🛠 ${n} Teile aufgedeckt (ohne Schriftrollen).`,'#9fd');afterIdent();}
+function devRollTest(){const N=100000,c=new Array(11).fill(0);for(let i=0;i<N;i++)c[rollCount()]++;log('🎲 Zusatzwerte bei 100.000 Würfen – '+c.slice(1).map((v,i)=>`${i+1}: ${(v/N*100).toFixed(v/N<.01?3:1).replace('.',',')} %`).join(' · ')+` (zehn Stück: ${c[10]}×)`,'#9fd');}
+function devGive(type){const it=type==='stone'?{type:'stone',count:10}:type==='scroll'?{type:'scroll',count:20}:{type:'potion',kind:type,count:20};if(!addItem(it))log('Inventar voll!','#ff7b6b');else log('🛠 Gegenstände erhalten.','#9fd');refreshInv();}
 function devMats(){let ok=true;for(const k in MATS)ok=addItem({type:'mat',kind:k,count:5})&&ok;log(ok?'🛠 Je 5 Materialien erhalten.':'Inventar voll!','#9fd');refreshInv();}
 function devUpgradeAll(){for(const k in P.equip)if(P.equip[k])P.equip[k].upg=Math.min(15,P.equip[k].upg+5);recalc();refreshInv();refreshChar();log('🛠 Gesamte Ausrüstung +5 aufgewertet.','#9fd');}
 function devTele(x,y){P.wside=null;P.x=x;P.y=y;P.target=null;P.chase=false;P.moveTo=null;P.pending=null;P.npc=null;burst(P.x,P.y,'#9fd',24);}
@@ -4276,7 +4343,7 @@ function devTry(pw){if(devOk())return true;const w=DEVKEY.wait();if(w){devMsg(`Z
  devMsg('Falsches Passwort.');return false;}
 function devLock(){DEVKEY.lock();for(const k of['god','infMp','noCd','fast','oneHit','fps'])DEV[k]=false;DEV.speed=1;$('winDev').classList.add('hidden');devSync();log('🔒 Dev-Modus auf diesem Gerät gesperrt.','#9ab');}
 function devAuto(){if(!devOk()){let pw=null;try{pw=localStorage.getItem('eldoria_dev');}catch(e){}if(pw&&!DEVKEY.try(pw,true))try{localStorage.removeItem('eldoria_dev');}catch(e){}}devSync();}
-for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devSpeed','devDelete']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
+for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devSpeed','devDelete']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
 function renderDev(){
  const w=$('winDev');if(w.classList.contains('hidden'))return;
  if(!devOk()){w.innerHTML=`<h3>🛠 Gamedev-Menü<span class="x" onclick="toggleWin('winDev')">✕</span></h3><p class="muted" style="margin-top:0">🔒 Dieses Menü ist gesperrt. Gib das Dev-Passwort ein:</p><div style="display:flex;gap:6px"><input id="dvPw" type="password" autocomplete="off" placeholder="Passwort" style="flex:1;min-width:0;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:13px;font-family:inherit"><button class="btn glow" onclick="devTry($('dvPw').value)">Freischalten</button></div><p id="dvMsg" style="color:#ffb08a;font-size:12.5px;min-height:16px;margin:6px 0 0"></p>`;
@@ -4289,9 +4356,12 @@ function renderDev(){
  h+=`<div class="row"><span>Spielgeschwindigkeit</span><span><input type="range" min="0.25" max="3" step="0.25" value="${DEV.speed}" oninput="devSpeed(this.value)"> <b id="dvSpdV">${DEV.speed.toFixed(2)}×</b></span></div>`;
  h+=sec('Spieler')+`<div class="dvg"><button class="btn" onclick="devLevel(P.lvl+1)">Stufe +1</button><button class="btn" onclick="devLevel(P.lvl+5)">Stufe +5</button><button class="btn" onclick="devLevel(MAXLV)">Max. Stufe</button><button class="btn" onclick="devLevel(1)">Stufe 1</button>
   <button class="btn" onclick="devXp(1000)">+1.000 EP</button><button class="btn" onclick="devGold(10000)">+100 Gold</button><button class="btn" onclick="devGold(1000000)">+10.000 Gold</button><button class="btn" onclick="devStats()">+10 Statuspunkte</button><button class="btn" onclick="devHeal()">Voll heilen</button></div>`;
- h+=sec('Gegenstände')+`<div class="row"><select id="dvRar">${RAR.map((r,i)=>`<option value="${i}" ${i===3?'selected':''}>${r.n}</option>`).join('')}</select><select id="dvSlot"><option value="">Zufälliger Platz</option>${Object.entries(SLOTN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="dvLv" type="number" min="1" max="40" value="${P.lvl}" title="Gegenstandsstufe"><button class="btn" onclick="devItem()">Erzeugen</button></div>
+ h+=sec('Gegenstände')+`<div class="row"><select id="dvRar">${RAR.map((r,i)=>`<option value="${i}" ${i===3?'selected':''}>${r.n}</option>`).join('')}</select><select id="dvSlot"><option value="">Zufälliger Platz</option>${Object.entries(SLOTN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="dvLv" type="number" min="1" max="${MAXLV}" value="${P.lvl}" title="Gegenstandsstufe"><button class="btn" onclick="devItem()">Erzeugen</button></div>
   <div class="row"><span>🪽 Flügelfarbe (für Legendär)</span><span><select id="dvWing">${Object.entries(WINGS).map(([k,w])=>`<option value="${k}">${w.lbl}</option>`).join('')}</select> <button class="btn" onclick="$('dvRar').value=4;devItem()">🪽 Flügelrüstung</button></span></div>
-  <div class="dvg"><button class="btn" onclick="devGive('stone')">💎 10 Steine</button><button class="btn" onclick="devGive('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="devGive('mp')">🔷 20 Manatränke</button><button class="btn" onclick="devUpgradeAll()">🔨 Ausrüstung +5</button><button class="btn" onclick="devMats()">🍖 Je 5 Materialien</button></div>`;
+  <div class="row"><span>✦ Zusatzwerte</span><span><select id="dvXn"><option value="">Anzahl gewürfelt</option>${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}</option>`).join('')}</select> <label style="font-size:12px;white-space:nowrap"><input type="checkbox" id="dvXid"> gleich aufgedeckt</label></span></div>
+  <div class="dvx">${XKEYS.map(k=>`<label><input type="checkbox" class="dvXk" value="${k}"> ${XST[k][0]}</label>`).join('')}</div>
+  <div class="muted" style="font-size:11px;margin-bottom:6px">Angehakte Werte sind sicher auf dem Teil (höchstens 10). Ist die Anzahl größer, kommen zufällige dazu. Nichts angehakt und „gewürfelt“ = wie echte Beute.</div>
+  <div class="dvg"><button class="btn" onclick="devGive('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="devIdAll()">❓ Alles aufdecken</button><button class="btn" onclick="devRollTest()">🎲 100.000 Würfe</button><button class="btn" onclick="devGive('stone')">💎 10 Steine</button><button class="btn" onclick="devGive('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="devGive('mp')">🔷 20 Manatränke</button><button class="btn" onclick="devUpgradeAll()">🔨 Ausrüstung +5</button><button class="btn" onclick="devMats()">🍖 Je 5 Materialien</button></div>`;
  h+=sec('Welt')+`<div class="dvg">${ZONES.map((z,i)=>`<button class="btn" onclick="devTeleZone(${i})">🌀 ${z.name}</button>`).join('')}<button class="btn" onclick="devTeleZone(99)">🐉 Zum Boss</button><button class="btn" onclick="P.w2=true;travel(WORLD?0:1);renderDev()">🌀 Welt wechseln</button></div>
   <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button></div>`;
  h+=sec('Spielstand')+`<div class="dvg"><button class="btn" onclick="manualSave()">💾 Jetzt speichern</button><button class="btn" onclick="devLock()">🔒 Dev-Modus sperren</button><button class="btn" style="${DEV.delArm?'background:#8a2a1a':''}" onclick="devDelete()">🗑 ${DEV.delArm?'Wirklich löschen? Nochmal klicken':'Spielstand löschen (Platz '+(CUR_SLOT+1)+')'}</button></div>`;
@@ -4306,7 +4376,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-11-28 11:16';
+const BUILD='2026-11-28 21:44';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -4373,6 +4443,11 @@ function startGame(p,fresh){
  {const old=(P.wver|0)<WVER&&!fresh,d=Math.hypot(P.x-C,P.y-C),out=old&&d>TOWN_R-20;if(!(d<=WORLD_R-30)||out){P.x=C;P.y=C+60;}P.wver=WVER;
   if(old)setTimeout(()=>log('🗺️ <b>Die Welt ist gewachsen:</b> viermal so groß, und zwischen den Gebieten liegt jetzt Grenzland ohne Monster. Die Weltkarte (M) zeigt die neue Lage.'+(out?' Du startest in der Stadt.':''),'#8fd8ff'),1600);}
  for(const it of P.inv)if(it)delete it.nb;
+ // Alte Spielstände: vorhandene Ausrüstung bekommt verborgene Zusatzwerte, dazu Schriftrollen für alles, was der Held trägt (+3).
+ if((P.sver|0)<1&&!fresh){let n=0,w=0;for(const it of[...SLOTS.map(sl=>P.equip[sl]),...P.inv])if(it&&it.type==='equip'&&!it.ex){rollExtras(it);it.un=1;n++;if(P.equip[it.slot]===it)w++;}
+  if(n){const sc={type:'scroll',count:w+3};if(!addItem(sc))setTimeout(()=>LOOT.push({x:P.x+10,y:P.y+14,it:sc,t:600}),1500);
+   setTimeout(()=>log(`✦ <b>Neu: Zusatzwerte.</b> Ausrüstung trägt jetzt 1 bis 10 verborgene Zusatzwerte (❓) – auch deine vorhandene. Mit einer 📜 Schriftrolle der Erkenntnis deckst du sie auf: ${w+3} Stück liegen in deinem Inventar, mehr gibt es bei Händlerin Mira und als Beute.`,'#d8c8ff'),3600);}}
+ P.sver=1;IDM=false;
  if((P.mver|0)<2&&!fresh)setTimeout(()=>log('💰 <b>Neu: Silber.</b> 100 Silber sind 1 Gold. Dein Vermögen und alle Preise sind umgerechnet – du kannst dir genauso viel leisten wie vorher. Monster und Aufträge bringen ab jetzt weniger Geld.','#f0d28a'),2600);P.mver=2;
  init3D();loadWorld();buildBar();devAuto();initNet();p2pAuto();applyQual();sndGame();
  try{[beamTex,waveTex,arcTex,streakTex,crackTex,swirlTex,runeTex,softTex].forEach(f=>f());}catch(e){}
