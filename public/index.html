@@ -221,6 +221,7 @@ body.mob .gp{display:block;position:absolute;top:5px;left:0;right:0;text-align:c
 .ccard .cd2{font-size:12px;color:#cbbd9c;min-height:50px}.ccard .tag{font-size:11px;color:#8fd8ff;margin-top:6px}
 input#nameIn{background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:9px 10px;border-radius:4px;font-size:15px;width:240px;text-align:center;font-family:inherit}
 #cont{margin-bottom:16px;padding:10px 16px;text-align:center}
+#sailFx{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at center,#1b3d5f,#050b14);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#dff2ff;opacity:0;transition:opacity .45s;pointer-events:none;text-align:center}#sailFx.on{opacity:1}#sailFx .s{font-size:56px}#sailFx b{font:700 21px Cinzel,serif;margin-top:8px}
 #death{position:fixed;inset:0;z-index:60;background:rgba(50,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #death h2{font-family:Cinzel,serif;font-size:46px;color:#ff6b5b;margin:0 0 10px;text-shadow:0 2px 10px #000}
 kbd{background:#2a2218;border:1px solid #6b5530;border-radius:3px;padding:0 5px;font-size:12px;color:#f0d28a}
@@ -352,8 +353,9 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div><b>Einstellungen:</b> <kbd>O</kbd> oder Menü → ⚙ Einstellungen – Lautstärke (gesamt, Geräusche, Musik), Vorlesestimme, Grafikqualität, Schadenszahlen und mehr</div>
   <div><b>Speichern:</b> <kbd>Strg</kbd>+<kbd>S</kbd> oder Knopf 💾 Speichern (zusätzlich speichert das Spiel alle 20 Sekunden automatisch)</div>
   <div style="margin-top:8px"><b>Eldoria (Stadt):</b> Hier regenerierst du schnell. NPCs ansprechen durch Anklicken:</div>
-  <div>👤 <b>Charakter (C)</b>: zeigt deinen Helden und alles, was er trägt. Jedes Teil sieht anders aus – Form und Farbe stehen im Hinweis des Gegenstands. Neu sind Schulterstücke und Umhänge. Bei Garrick und Kira wählst du Form und Farbe selbst.</div><div style="margin-top:8px">❗ <b>Hauptmann Andrew</b> – Aufträge &amp; Belohnungen<br>⚗️ <b>Lilou</b> – Sammelaufträge: bringt ihr Monster-Materialien (ca. 12% Drop)<br>💰 <b>Händlerin Mira</b> – Tränke, Steine &amp; Truhen<br>🛡️ <b>Rüstmeister Garrick</b> – Rüstung, Helm, Schulterstücke, Umhänge, Handschuhe, Stiefel<br>⚔️ <b>Klingenhändlerin Kira</b> – Waffen<br>💍 <b>Juwelier Oswin</b> – Ringe &amp; Amulette<br>✨ <b>Seherin Yara</b> – Segen, die dich 15 Minuten stärker machen<br>🔨 <b>Glutschmied Teemla</b> – Ausrüstung bis +15 aufwerten (ab +5 riskant!)<br>🌀 <b>DarkPrevaitor</b> – teleportiert dich in die Gebiete<br>Bei allen Händlern kannst du Beute verkaufen (im Inventar anklicken); gerade Gekauftes wird beim Anklicken angelegt.<br>💰 Bezahlt wird in Silber und Gold: 100 Silber sind 1 Gold.</div>
-  <div style="margin-top:8px">Die Stadt liegt in der Mitte. Von ihren vier Toren führen Wege in die Gebiete ringsum: rund um die Stadt ist es harmlos, je weiter weg, desto gefährlicher (bis Stufe 30). Zwischen den Gebieten liegt Grenzland ohne Monster – und kein Monster verlässt sein Gebiet. Besiegte Monster kehren nach wenigen Sekunden an ihrer Stelle zurück, sobald du ein paar Schritte weitergegangen bist – dein Jagdplatz läuft also nicht leer. Die Minikarte zeigt deine Umgebung, die Weltkarte (M) die ganze Welt. Ganz im Norden wartet der Aschenfürst – hinter ihm liegt das Portal in die Schattenwelt (Stufe 31–50).</div>
+  <div>👤 <b>Charakter (C)</b>: zeigt deinen Helden und alles, was er trägt. Jedes Teil sieht anders aus – Form und Farbe stehen im Hinweis des Gegenstands. Neu sind Schulterstücke und Umhänge. Bei Garrick und Kira wählst du Form und Farbe selbst.</div><div style="margin-top:8px">❗ <b>Hauptmann Andrew</b> – Aufträge &amp; Belohnungen<br>⚗️ <b>Lilou</b> – Sammelaufträge: bringt ihr Monster-Materialien (ca. 12% Drop)<br>💰 <b>Händlerin Mira</b> – Tränke, Steine &amp; Truhen<br>🛡️ <b>Rüstmeister Garrick</b> – Rüstung, Helm, Schulterstücke, Umhänge, Handschuhe, Stiefel<br>⚔️ <b>Klingenhändlerin Kira</b> – Waffen<br>💍 <b>Juwelier Oswin</b> – Ringe &amp; Amulette<br>✨ <b>Seherin Yara</b> – Segen, die dich 15 Minuten stärker machen<br>🔨 <b>Glutschmied Teemla</b> – Ausrüstung bis +15 aufwerten (ab +5 riskant!)<br>🌀 <b>DarkPrevaitor</b> – teleportiert dich in die Gebiete und per Stadtportal in andere Städte<br>Bei allen Händlern kannst du Beute verkaufen (im Inventar anklicken); gerade Gekauftes wird beim Anklicken angelegt.<br>💰 Bezahlt wird in Silber und Gold: 100 Silber sind 1 Gold.</div>
+  <div style="margin-top:8px">Die Welt besteht aus Ländern im Meer. Du beginnst in Eldoria in den Herzlanden: von den Stadttoren führen Wege in die Gebiete – rund um die Stadt ist es harmlos, je weiter weg, desto gefährlicher. Zwischen den Gebieten liegt Grenzland ohne Monster – und kein Monster verlässt sein Gebiet. Besiegte Monster kehren nach wenigen Sekunden an ihrer Stelle zurück, sobald du ein paar Schritte weitergegangen bist – dein Jagdplatz läuft also nicht leer. Die Minikarte zeigt deine Umgebung, die Karte (M) dein Land und – mit dem Knopf „Seekarte“ – die ganze Welt.</div>
+  <div style="margin-top:8px">⛵ <b>Schiffe</b> bringen dich günstig von Hafen zu Hafen: sprich den Fährmann am Steg an (Hafen von Eldoria vor dem Osttor, Dünenhafen im Südosten der Aschewüste). So erreichst du die Dracheninsel (Stufe 16–20) und Graufjord in der Reifmark (Stufe 21–30). 🌀 <b>Stadtportale</b> bei DarkPrevaitor kosten mehr Gold, bringen dich aber sofort in jede Stadt, die du schon einmal betreten hast. Am Nordostkap der Reifmark wartet der Aschenfürst – hinter ihm liegt das Portal in die Schattenlande (Stufe 31–50).</div>
   <div style="margin-top:8px">⚔️ <b>Verlies der Vier</b> (ab Stufe 5): rotes Portal im Südwesten der Stadt, oder über DarkPrevaitor. Vier Bosse warten nacheinander – das Arschgeweih, Meerjungfrau Nerida, der Fuß und Brocken der Riese. Ihre Stufe passt sich alle 5 Stufen an dich an (5, 10, 15 …), ihr Leben an deine Stufe, Klasse und Spezialisierung. Rote, grüne und orange Kreise am Boden zeigen, wo gleich etwas einschlägt – <b>weich aus</b>: ein Treffer kostet rund die halbe Lebensleiste, egal wie gut deine Rüstung ist. Ein Kampf dauert etwa 1–2 Minuten, der gegen Brocken 2–3. Jeder Boss lässt Ausrüstung fallen, am Ende gibt es eine Extra-Belohnung; du kannst das Verlies beliebig oft wiederholen.</div>
   <div class="muted" style="margin-top:8px">Der Fortschritt wird automatisch in deinem Browser gespeichert.</div>
 </div>
@@ -366,6 +368,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
 <div id="cine" class="hidden"><div id="cineVig"></div><div id="cineFade"></div><div class="cb t"></div><div class="cb b"></div><div id="cineTxt"></div>
  <div id="cineTitle"><div class="ck" id="cineK"></div><div class="ct">Chroniken von Eldoria</div><div class="cl"></div><div class="cs" id="cineS"></div></div>
  <div id="cineBtns"><button id="cineSnd" class="btn" onclick="sndToggle()"></button><button id="cineVox" class="btn" onclick="voxToggle()"></button></div><button id="cineSkip" class="btn" onclick="cineSkip()">Überspringen ⏭</button></div>
+<div id="sailFx" class="hidden"><div class="s">⛵</div><b></b></div>
 <div id="death" class="hidden"><h2>Du bist gefallen</h2><p>Du verlierst 5&nbsp;% der Erfahrung dieser Stufe.</p><button class="btn" onclick="revive()">In der Stadt wiederbeleben</button></div>
 
 <div id="start">
@@ -445,7 +448,8 @@ function fsLabel(){const on=!!fsEl(),ok=fsOK();for(const id of['fsBtn','fsBtn0']
 for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{fsLabel();setTimeout(resize,60);setTimeout(resize,400);if(typeof renderSet==='function')renderSet();});
 
 // WS = Maßstab der Welt: 2 = doppelte Kantenlänge = vierfache Fläche. Die Stadt bleibt gleich groß und liegt weiter bei C,C.
-const TOWN_R=480,C=2200,WS=2,WORLD_R=3000*WS,TAU=Math.PI*2,MAXLV=50,S=20;
+const TOWN_R=480,C=2200,WS=2,TAU=Math.PI*2,MAXLV=50,S=20;
+let WORLD_R=3000*WS,WCX=C,WCY=C,TR=TOWN_R,NOTOWN=false;   // Quadrat der aktuellen Landmasse (Mitte, halbe Kante), Radius der Stadt bzw. des Lagers
 const TX=x=>(x-C)/S,TZ=y=>(y-C)/S;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(rnd(a,b+1));
@@ -469,21 +473,29 @@ const BIO={
  sumpf:{fog:0x0e1a12,fn:[18,60],mote:0x8affb0},leere:{fog:0x0c0618,fn:[18,66],mote:0xb060ff,rise:1},nacht:{fog:0x100c18,fn:[30,90],mote:0xb090ff},gruft:{fog:0x0b0908,fn:[22,74],mote:0xff9a50,rise:1}};
 // sun = Stärke des Sonnenlichts im Gebiet (1 = wie in der Stadt)
 for(const[k,v]of Object.entries({wald:.65,wueste:.8,asche:.48,eis:.7,moor:.5,hoelle:.85,kristall:.65,sumpf:.5,leere:.5,gruft:.64}))BIO[k].sun=v;
+BIO.meer={fog:0x1c2a38,fn:[34,100],mote:0xffffff};BIO.nordstadt={fog:0x1b2229,fn:[32,96],mote:0xe8f6ff,snow:1,sun:.85};
+const ZSEA=()=>({name:'Meer',sub:'',col:'#2c668c',bio:'meer',sea:1}),ZFAR=()=>({name:'Ferne Küste',sub:'',col:'#66745c',bio:'meer',far:1});
 const WORLDS=[
- {name:'Eldoria',boss:'boss',zones:[
-  {name:'Eldoria',sub:'Sichere Stadt',r0:0,r1:TOWN_R,col:'#6f6a5e',bio:'stadt'},
-  {name:'Smaragdebene',sub:'Stufe 1–5',r0:300,r1:800,col:'#4e7d3a',bio:'gras',lv:[1,5],mobs:['schleim','eber','wolf'],n:36},
-  {name:'Dunkelwald',sub:'Stufe 6–10',r0:800,r1:1300,col:'#2d5732',bio:'wald',lv:[6,10],mobs:['goblin','spinne','ork'],n:38},
-  {name:'Aschewüste',sub:'Stufe 11–15',r0:1300,r1:1750,col:'#a68c5a',bio:'wueste',lv:[11,15],mobs:['skelett','skorpion','golem'],n:38},
-  {name:'Drachenhort',sub:'Stufe 16–20',r0:1750,r1:2150,col:'#4b3434',bio:'asche',lv:[16,20],mobs:['drachling','feuergeist'],n:36},
-  {name:'Frostgipfel',sub:'Stufe 21–25',r0:2150,r1:2580,col:'#f2f8ff',bio:'eis',lv:[21,25],mobs:['eiswolf','eisgeist','yeti'],n:42},
-  {name:'Schattenmoor',sub:'Stufe 26–30 · Weltboss im Norden',r0:2580,r1:3000,col:'#3a3048',bio:'moor',lv:[26,30],mobs:['geist','sumpfbestie','todesritter'],n:46}]},
- {name:'Schattenwelt',boss:'boss2',zones:[
-  {name:'Zuflucht',sub:'Sicherer Außenposten',r0:0,r1:TOWN_R,col:'#4a4650',bio:'nacht'},
-  {name:'Aschenfelder',sub:'Stufe 31–35',r0:300,r1:980,col:'#5a2a20',bio:'hoelle',lv:[31,35],mobs:['lavaschleim','hoellenhund','imp'],n:46},
-  {name:'Kristallklüfte',sub:'Stufe 36–40',r0:980,r1:1660,col:'#2a4a5a',bio:'kristall',lv:[36,40],mobs:['basilisk','splitterdrache','kristallgolem'],n:48},
-  {name:'Seelensumpf',sub:'Stufe 41–45',r0:1660,r1:2340,col:'#35452e',bio:'sumpf',lv:[41,45],mobs:['banshee','moorschrecken','knochenlord'],n:50},
-  {name:'Leerenschlund',sub:'Stufe 46–50 · Weltboss im Norden',r0:2340,r1:3000,col:'#241a36',bio:'leere',lv:[46,50],mobs:['leerenwandler','leerendrache','daemon'],n:52}]}];
+ {name:'Herzlande',land:0,o:[9500,11700],lbl:[5300,12500],cl:[0,-14],seaC:['#4f9fb4','#27587f'],sand:'#d9c896',zones:[
+  {name:'Eldoria',sub:'Hauptstadt · sicher',r0:0,r1:TOWN_R,col:'#6f6a5e',bio:'stadt'},
+  {name:'Smaragdebene',sub:'Stufe 1–5',col:'#4e7d3a',bio:'gras',lv:[1,5],mobs:['schleim','eber','wolf']},
+  {name:'Dunkelwald',sub:'Stufe 6–10',col:'#2d5732',bio:'wald',lv:[6,10],mobs:['goblin','spinne','ork']},
+  {name:'Aschewüste',sub:'Stufe 11–15 · Dünenhafen im Südosten',col:'#a68c5a',bio:'wueste',lv:[11,15],mobs:['skelett','skorpion','golem']}],
+  sites:[[-900,-100,1],[0,-2000,1],[-1500,-1400,1],[-200,1300,1],[-2500,500,1],[-5200,-1300,2],[-4200,-3100,2],[-5700,500,2],[-3800,-700,2],[-3900,-2000,2],[-2100,3200,3],[800,3800,3],[-4100,2600,3],[-700,2900,3]],
+  roads:[[[-480,0],[-1900,-200],[-3700,-800],[-5200,-1300],[-5800,100]],[[-3700,-800],[-3900,-2000],[-4200,-3100]],[[0,-480],[-150,-1300],[100,-2200]],[[0,480],[-500,1600],[-1300,2700],[-2100,3200],[-4100,2600]],[[-1300,2700],[-100,3250],[800,3800],[1800,3700],[2450,3530]],[[480,0],[600,40],[690,75]]],
+  lakes:[[-1900,-800,190],[-4800,-400,210],[-2900,2800,170]],
+  harbors:[{id:'eld',name:'Hafen von Eldoria',from:[0,0],dir:[1,.12]},{id:'dun',name:'Dünenhafen',from:[800,3800],dir:[1,-.15]}]},
+ {name:'Schattenlande',land:3,o:[18800,10700],lbl:[22300,10200],cl:[14,16],boss:'boss2',bossAt:[5950,-6400],seaC:['#5a3a8a','#1c0f38'],sand:'#4a3d48',zones:[
+  {name:'Zuflucht',sub:'Stadt der Schattenlande · sicher',r0:0,r1:TOWN_R,col:'#4a4650',bio:'nacht'},
+  {name:'Aschenfelder',sub:'Stufe 31–35',col:'#5a2a20',bio:'hoelle',lv:[31,35],mobs:['lavaschleim','hoellenhund','imp']},
+  {name:'Kristallklüfte',sub:'Stufe 36–40',col:'#2a4a5a',bio:'kristall',lv:[36,40],mobs:['basilisk','splitterdrache','kristallgolem']},
+  {name:'Seelensumpf',sub:'Stufe 41–45',col:'#35452e',bio:'sumpf',lv:[41,45],mobs:['banshee','moorschrecken','knochenlord']},
+  {name:'Leerenschlund',sub:'Stufe 46–50 · Weltboss am Nordostkap',col:'#241a36',bio:'leere',lv:[46,50],mobs:['leerenwandler','leerendrache','daemon']}],
+  sites:[[1100,400,1],[200,1300,1],[2000,-500,1],[2100,3900,2],[600,3700,2],[3800,4500,2],[4700,1000,3],[4900,2600,3],[5000,-700,3],[4500,-3000,3],[1900,-5500,4],[5900,-6100,4],[3500,-5000,4],[200,-5100,4]],
+  roads:[[[480,0],[1100,400],[2000,-400]],[[0,480],[950,1800],[1200,3300],[2100,3900],[3800,4400],[4900,2600],[4700,1000],[4700,-1000],[4500,-3000],[3500,-4800],[1900,-5500]],[[4000,-3900],[4900,-4580],[5600,-5100],[5900,-6150]],[[-480,0],[-600,10]]],
+  lakes:[[1600,1100,170],[2700,3300,200],[4600,1700,210],[1100,-4800,190]],
+  harbors:[{id:'zuf',name:'Hafen von Zuflucht',from:[0,0],dir:[-1,.05]}]},
+];
 WORLDS.push({name:'Verlies der Vier',dungeon:true,sites:[],roads:[],lakes:[],zones:[
   {name:'Vorhalle',sub:'Sicher · das Portal führt zurück in die Stadt',r0:0,r1:200,col:'#5a544c',bio:'gruft'},
   {name:'Kammer des Geweihs',sub:'Boss 1 von 4',col:'#5a3a5a',bio:'gruft'},
@@ -492,14 +504,94 @@ WORLDS.push({name:'Verlies der Vier',dungeon:true,sites:[],roads:[],lakes:[],zon
   {name:'Thron des Riesen',sub:'Boss 4 von 4',col:'#5a4a3a',bio:'gruft'},
   {name:'Fels',sub:'',col:'#0c0a09',bio:'gruft'}]});
 let ZONES=WORLDS[0].zones,WORLD=0;
-// Gebiete als Regionen um die Stadt (keine Ringe): sites=[x,y,Gebiet], roads=Wege ab den Stadttoren, lakes=[x,y,r] (alles relativ zur Stadtmitte)
-// Die Wege beginnen an den vier Toren (Abstand TOWN_R) und führen durch die Mittelpunkte der Gebiete.
-WORLDS[0].sites=[[600,1600,1],[-1000,1300,1],[500,-1200,1],[-3400,600,2],[-3800,3000,2],[-1600,4200,2],[3000,3400,3],[900,4600,3],[5000,4600,3],[3800,-600,4],[4800,1600,4],[5000,-2600,4],[-3200,-3000,5],[-4800,-1000,5],[-4800,-4800,5],[600,-4200,6],[3000,-4400,6],[0,-5500,6],[-1400,-5000,6]];
-WORLDS[0].roads=[[[0,480],[300,1300],[600,1600],[760,3000],[900,4600],[2000,4200],[3000,3400]],[[-480,0],[-1800,280],[-3400,600],[-3700,1800],[-3800,3000]],[[480,0],[2000,-320],[3800,-600],[4500,500],[4800,1600]],[[0,-480],[180,-1600],[400,-2800],[600,-4200],[240,-5000],[0,-5600]],[[180,-1600],[-1500,-2300],[-3200,-3000],[-4200,-2000],[-4800,-1000]]];
-WORLDS[0].lakes=[[820,620,120],[-1300,-700,130],[-2700,1900,180],[-4600,3000,150],[2500,4700,140],[3900,4500,150],[3300,-1700,150],[-3900,-3800,195],[2300,-3500,165]];
-WORLDS[1].sites=[[0,1500,1],[700,-1200,1],[-1200,600,1],[-3800,-600,2],[-3600,3000,2],[-5000,1200,2],[3800,600,3],[3200,3800,3],[5000,-1400,3],[400,4800,3],[-600,-4200,4],[3000,-4000,4],[0,-5500,4],[-3400,-4200,4]];
-WORLDS[1].roads=[[[0,480],[-120,1500],[200,3200],[400,4800]],[[-480,0],[-2000,-300],[-3800,-600],[-4100,1200],[-3600,3000]],[[480,0],[2000,300],[3800,600],[3800,2200],[3200,3800]],[[0,-480],[240,-1800],[-200,-3000],[-600,-4200],[-200,-5000],[0,-5600]]];
-WORLDS[1].lakes=[[-700,900,125],[1500,2300,150],[-4400,-1800,180],[-2900,2400,150],[4600,2200,195],[1800,-4600,150],[-2200,-3300,150]];
+WORLDS.push({name:'Reifmark',land:1,o:[9300,5250],lbl:[6700,3500],cl:[-6,16],boss:'boss',bossAt:[6300,-2900],gate:[6620,-3120],seaC:['#6fb2c8','#2a5a80'],sand:'#e6edf2',zones:[
+  {name:'Graufjord',sub:'Stadt im Norden · sicher',r0:0,r1:TOWN_R,col:'#7a8088',bio:'nordstadt'},
+  {name:'Frostgipfel',sub:'Stufe 21–25',col:'#f2f8ff',bio:'eis',lv:[21,25],mobs:['eiswolf','eisgeist','yeti']},
+  {name:'Schattenmoor',sub:'Stufe 26–30 · Weltboss am Nordostkap',col:'#3a3048',bio:'moor',lv:[26,30],mobs:['geist','sumpfbestie','todesritter']}],
+  sites:[[-2900,-1350,1],[300,-1750,1],[-1100,-750,1],[0,150,1],[-4500,-1750,1],[3900,-1350,2],[6100,-2750,2],[3000,-2350,2],[4600,-350,2]],
+  roads:[[[0,-480],[50,-1650],[-1100,-950],[-2900,-1350],[-4500,-1750]],[[50,-1650],[900,-2000],[2000,-1750],[3900,-1350],[5200,-2150],[6000,-2650]],[[-480,0],[-900,-500],[-1100,-950]],[[480,0],[580,30],[660,60]]],
+  lakes:[[-1900,-1750,230],[3700,-750,200]],
+  harbors:[{id:'grau',name:'Hafen von Graufjord',from:[0,0],dir:[1,.1]}]},
+ {name:'Dracheninsel',land:2,o:[12880,12710],lbl:[14600,13300],camp:1,seaC:['#4f9fb4','#27587f'],sand:'#5d4c46',zones:[
+  {name:'Glutanker',sub:'Hafenlager · sicher',r0:0,r1:230,col:'#6a5a4c',bio:'asche'},
+  {name:'Drachenhort',sub:'Stufe 16–20',col:'#4b3434',bio:'asche',lv:[16,20],mobs:['drachling','feuergeist']}],
+  sites:[[1500,300,1]],
+  roads:[[[230,20],[900,150],[1650,300],[2300,900],[2500,1500]],[[1650,300],[1500,-600],[1900,-1000]]],
+  lakes:[[1950,-150,190]],
+  harbors:[{id:'glut',name:'Glutanker',from:[0,0],dir:[-1,-.2]}]});
+for(const W of WORLDS)if(!W.dungeon)W.zones.push(ZFAR(),ZSEA());
+// ================= Welt aus Landmassen =================
+// Die Welt ist eine einzige Seekarte (38000 × 28200 Schritte). Jede Landmasse (LANDL) ist eine Summe weicher Ellipsen (b = Mitte x, Mitte y,
+// Radius x, Radius y, Drehung°), aus der Buchten (y) herausgeschnitten werden; ein Rauschen macht die Küste unregelmäßig. landF > 0 heißt Land.
+// Gespielt wird immer auf einer Landmasse: WORLDS[i] legt ihren Nullpunkt o (= Stadtmitte, im Spiel der Punkt C/C) auf der Seekarte fest,
+// alle Gebietspunkte, Wege, Seen und Häfen stehen relativ dazu. Zwischen den Landmassen fahren Schiffe (HARB/ROUTES) und Stadtportale.
+const LANDL=[
+ {n:'Herzlande',b:[[7300,11700,2900,2400,-8],[4300,10500,2300,2700,12],[5300,8600,1700,1300,-20],[7700,14700,3300,1600,6],[10300,15500,1900,1000,-14],[9600,9600,1650,1350,28],[3000,8050,950,480,-35]],y:[[10750,11950,700,480,10],[2500,10950,560,340,-20],[8100,16350,850,430,8]]},
+ {n:'Reifmark',b:[[6400,3900,2600,1800,5],[9700,3600,2400,1650,-8],[13200,3900,2300,1650,12],[15500,2500,1150,850,-25],[9300,5350,1250,800,0],[3900,3500,900,560,25]],y:[[10420,4950,300,1050,0],[7700,1950,650,430,0]]},
+ {n:'Dracheninsel',b:[[14300,13100,1800,1600,20],[15300,14200,950,750,0]],y:[]},
+ {n:'Schattenlande',b:[[19900,11100,2200,2100,0],[20900,14500,2700,1900,-10],[23500,11700,1700,2500,6],[23100,7300,1900,1700,-15],[20700,5200,2600,1700,8],[24700,4600,1000,1250,20]],y:[[17420,10760,560,400,0],[21600,16400,700,480,0],[25150,11400,480,700,0]]},
+ {n:'Möwenfels',isle:1,b:[[13300,8000,470,390,20]],y:[]},
+ {n:'Nebelholm',isle:1,b:[[16900,6900,720,560,-30],[17500,7450,380,330,0]],y:[]},
+ {n:'Krabbenriff',isle:1,b:[[1700,14900,520,430,10]],y:[]},
+ {n:'Wrackinsel',isle:1,b:[[20300,17800,600,440,-15]],y:[]},
+ {n:'Schildkrötenbank',isle:1,b:[[3300,20800,620,480,15]],y:[]},
+ {n:'Leuchtfels',isle:1,b:[[18800,22300,430,380,0]],y:[]},
+ {n:'Sturmauge',isle:1,b:[[33800,19700,700,560,-20],[34500,20300,350,300,0]],y:[]},
+ {n:'',isle:1,b:[[5000,24800,200,160,0]],y:[]},
+ {n:'',isle:1,b:[[37000,14500,180,220,0]],y:[]},
+ {n:'',isle:1,b:[[26900,26300,210,160,0]],y:[]},
+ {n:'',isle:1,b:[[21500,26000,170,150,0]],y:[]},
+ {n:'Walzahn',isle:1,b:[[1700,5700,430,520,25]],y:[]},
+ {n:'',isle:1,b:[[19300,3300,210,160,20]],y:[]},
+ {n:'',isle:1,b:[[11400,1700,180,150,0]],y:[]},
+ {n:'',isle:1,b:[[25200,14000,170,200,0]],y:[]}];
+const WKB=9;
+for(const L of LANDL){const pr=b=>{const a=b[4]*Math.PI/180;return{cx:b[0],cy:b[1],rx:b[2],ry:b[3],c:Math.cos(a),s:Math.sin(a)};};L.B=L.b.map(pr);L.Y=L.y.map(pr);
+ L.x0=1e9;L.y0=1e9;L.x1=-1e9;L.y1=-1e9;for(const b of L.B){const r=Math.max(b.rx,b.ry)*1.7;L.x0=Math.min(L.x0,b.cx-r);L.x1=Math.max(L.x1,b.cx+r);L.y0=Math.min(L.y0,b.cy-r);L.y1=Math.max(L.y1,b.cy+r);}}
+function wH2(i,j){let n=(Math.imul(i,374761393)+Math.imul(j,668265263))|0;n=Math.imul(n^(n>>>13),1274126177);n^=n>>>16;return(n>>>0)/4294967296;}
+function wVn(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=wH2(i,j),b=wH2(i+1,j),c=wH2(i,j+1),d=wH2(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+function wFbm(x,y,o){let s=0,a=.5,f=1;for(let k=0;k<o;k++){s+=a*wVn(x*f,y*f);a*=.5;f*=2.03;}return s;}
+const _lf={f:-1,li:-1};
+// x,y auf der Seekarte → f (>0 Land) und li (Landmasse)
+function landF(x,y){let best=-9,bi=-1;
+ for(let li=0;li<LANDL.length;li++){const L=LANDL[li];if(x<L.x0||x>L.x1||y<L.y0||y>L.y1)continue;
+  let s=0;for(const b of L.B){const dx=x-b.cx,dy=y-b.cy,u=(dx*b.c+dy*b.s)/b.rx,v=(-dx*b.s+dy*b.c)/b.ry;s+=Math.exp(WKB*(1-Math.sqrt(u*u+v*v)));}
+  const f=Math.log(s)/WKB;if(f>best){best=f;bi=li;}}
+ if(bi<0){_lf.f=-1;_lf.li=-1;return _lf;}
+ for(const b of LANDL[bi].Y){const dx=x-b.cx,dy=y-b.cy,u=(dx*b.c+dy*b.s)/b.rx,v=(-dx*b.s+dy*b.c)/b.ry,e=(Math.sqrt(u*u+v*v)-1)*.3;if(e<best)best=e;}
+ _lf.f=best+(wFbm(x/1250+3.7,y/1250+9.1,5)-.484)*(LANDL[bi].isle?.5:.62);_lf.li=bi;return _lf;}
+// Feld der aktuellen Landmasse: FG = eigenes Land (sonst < 0), FA = irgendein Land (für Karte und Wasser), Raster FGC Schritte
+const FGC=40;let FG=null,FA=null,FGN=0,FGX=0,FGY=0;
+function buildField(){const W=WORLDS[WORLD],ox=W.o[0]-C,oy=W.o[1]-C;FGN=Math.ceil(WORLD_R*2/FGC);FGX=WCX-WORLD_R;FGY=WCY-WORLD_R;FG=new Float32Array(FGN*FGN);FA=new Float32Array(FGN*FGN);
+ for(let j=0;j<FGN;j++)for(let i=0;i<FGN;i++){const q=landF(FGX+(i+.5)*FGC+ox,FGY+(j+.5)*FGC+oy),o=j*FGN+i;FA[o]=q.f;FG[o]=q.li===W.land?q.f:Math.min(-.05,-Math.abs(q.f));}}
+function fieldAt(A,x,y){if(!A)return -1;const u=(x-FGX)/FGC-.5,v=(y-FGY)/FGC-.5,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=FGN-1||j>=FGN-1)return -1;const a=u-i,b=v-j,o=j*FGN+i;return(A[o]*(1-a)+A[o+1]*a)*(1-b)+(A[o+FGN]*(1-a)+A[o+FGN+1]*a)*b;}
+const landAt=(x,y)=>fieldAt(FG,x,y);
+// Küste: wer ins Wasser gerät, wird entlang des Gefälles zurück an Land geschoben (COAST = Abstand zur Wasserlinie in Feld-Einheiten)
+const COAST=.004;
+function coastPush(u){let f=landAt(u.x,u.y);if(f>=COAST)return false;
+ for(let it=0;it<8&&f<COAST;it++){const e=14,gx=landAt(u.x+e,u.y)-landAt(u.x-e,u.y),gy=landAt(u.x,u.y+e)-landAt(u.x,u.y-e),gl=Math.hypot(gx,gy);if(gl<1e-7)break;
+  const st=Math.min(40,(COAST-f)/(gl/(2*e))+1);u.x+=gx/gl*st;u.y+=gy/gl*st;f=landAt(u.x,u.y);}
+ return true;}
+// Quadrat um die Landmasse (Mitte WCX/WCY, halbe Kante WORLD_R) und Häfen (Küstenpunkt von from aus in Richtung dir)
+function worldBox(W){const L=LANDL[W.land];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const b of L.B){const r=Math.max(b.rx,b.ry)*1.18;x0=Math.min(x0,b.cx-r);x1=Math.max(x1,b.cx+r);y0=Math.min(y0,b.cy-r);y1=Math.max(y1,b.cy+r);}
+ return{cx:C+(x0+x1)/2-W.o[0],cy:C+(y0+y1)/2-W.o[1],R:Math.ceil((Math.max(x1-x0,y1-y0)/2+700)/100)*100};}
+function initHarbors(){WORLDS.forEach((W,w)=>{if(!W.harbors)return;for(const h of W.harbors){let x=W.o[0]+h.from[0],y=W.o[1]+h.from[1];const l=Math.hypot(h.dir[0],h.dir[1]),dx=h.dir[0]/l,dy=h.dir[1]/l;
+  for(let i=0;i<600;i++){const q=landF(x,y);if(q.li!==W.land||q.f<=.006)break;x+=dx*8;y+=dy*8;}
+  h.w=w;h.dx=dx;h.dy=dy;h.x=C+x-W.o[0]-dx*30;h.y=C+y-W.o[1]-dy*30;HARB[h.id]=h;
+  (W.npcs||(W.npcs=[])).push({kind:'npc',id:'faehre_'+h.id,name:FNAME[h.id]||'Fährmann',title:'Schiffsreisen',tcol:'#9fd8ff',rig:h.id==='grau'?'waffenh':'ruestmeister',x:h.x-dx*58-dy*40,y:h.y-dy*58+dx*40,col:'#1f4a7a',icon:'⛵',harbor:h});}});}
+const lastZ=zs=>{let i=zs.length-1;while(i>0&&!zs[i].lv)i--;return i;};
+const worldLv=W=>{let a=99,b=0;for(const z of W.zones)if(z.lv){a=Math.min(a,z.lv[0]);b=Math.max(b,z.lv[1]);}return[a,b];};
+// Schiffsrouten: [Hafen, Hafen, Preis in Silber, 1 = erst nach dem Sieg über Ignaroth, Zwischenpunkte auf der Seekarte]
+const ROUTES=[['eld','grau',60,0,[[12000,11300],[12350,9300],[11750,7500],[10900,6700]]],['eld','glut',40,0,[[11700,12300]]],['dun','glut',35,0,[[12450,14700],[12100,13900],[12150,13100]]],
+ ['eld','zuf',150,1,[[12300,11250],[14500,10500],[16500,10650]]],['grau','zuf',120,1,[[10900,6800],[13200,6700],[15500,7900],[16500,9700]]]];
+const CAMPNPC=[{kind:'npc',id:'haendler',name:'Marketenderin Jorun',title:'Tränke & Allerlei',tcol:'#ffd9a0',rig:'haendlerin',x:C+125,y:C-95,col:'#8a5a2a',icon:'💰'}];
+function anchorIcon(g,x,y,r){g.save();g.fillStyle='#fdf6e3';g.strokeStyle='#16324f';g.lineWidth=Math.max(1.2,r*.26);g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.stroke();const s=r*.62;g.lineWidth=Math.max(1,r*.2);g.lineCap='round';g.beginPath();g.arc(x,y-s*.72,s*.2,0,TAU);g.moveTo(x,y-s*.5);g.lineTo(x,y+s*.85);g.moveTo(x-s*.45,y-s*.18);g.lineTo(x+s*.45,y-s*.18);g.stroke();g.beginPath();g.arc(x,y+s*.15,s*.7,.15*Math.PI,.85*Math.PI);g.stroke();g.restore();}
+const HARB={},FNAME={eld:'Kapitän Harm',dun:'Bootsmann Idris',grau:'Kapitänin Solveig',glut:'Steuermann Brakk',zuf:'Fährmann Nox'};
+// Stadtportale bei DarkPrevaitor: [Land, Land, Preis in Silber] – nur in Städte, die der Held schon einmal betreten hat (P.seen)
+const CPORT=[[0,3,300],[0,1,500],[3,1,400]];
+const teleCost=zi=>ZONES[zi].lv?ZONES[zi].lv[0]*5+20:25;
+const hAbs=h=>{const W=WORLDS[h.w];return[h.x-C+W.o[0],h.y-C+W.o[1]];};
+initHarbors();
 // Grenzland: an jeder Gebietsgrenze bleibt beiderseits ein Streifen ohne Monster. gapD = Breite je Seite; je größer der Stufenunterschied
 // der beiden Gebiete, desto breiter (Ebene/Wald 2×260, Ebene/Drachenhort 2×440, Ebene/Schattenmoor 2×620). BORD = Raster dieser Streifen.
 const gapD=(a,b)=>170+90*Math.abs(a-b),BG=70;
@@ -512,7 +604,7 @@ function roadDist(x,y){let b=1e9;x-=C;y-=C;for(const r of ROADS)for(let i=0;i<r.
 function roadPath(g,X,Y){for(const r of ROADS){g.beginPath();g.moveTo(X(C+r[0][0]),Y(C+r[0][1]));for(let i=1;i<r.length-1;i++){const mx=(r[i][0]+r[i+1][0])/2,my=(r[i][1]+r[i+1][1])/2;g.quadraticCurveTo(X(C+r[i][0]),Y(C+r[i][1]),X(C+mx),Y(C+my));}const l=r[r.length-1];g.lineTo(X(C+l[0]),Y(C+l[1]));g.stroke();}}
 let LAKES=[];const lakeAt=(x,y,pad)=>LAKES.find(l=>Math.hypot(x-l.x,y-l.y)<l.r+(pad||0));
 const WCOL={gras:0x2f6f9a,wald:0x1f4f6a,wueste:0x2f9a9a,asche:0xff5a10,eis:0x9fd8f0,moor:0x2a4038,hoelle:0xff5a10,kristall:0x30c8e8,sumpf:0x3a5a2a,leere:0x5a20a0,stadt:0x2f6f9a,nacht:0x2f6f9a};
-const bossPos=()=>({x:C,y:C-(WORLD_R-170)});
+const bossPos=()=>{const b=WORLDS[WORLD].bossAt;return b?{x:C+b[0],y:C+b[1]}:{x:C,y:C-900};};
 // ---------- Verlies der Vier: Vorhalle + 4 runde Kammern in einer Linie nach Norden, verbunden durch Gänge ----------
 const DGR=[[0,0,200],[0,-580,260],[0,-1220,260],[0,-1860,260],[0,-2540,300]],DGW=56;
 let INDG=false,DGT=5,DGK=[],DGG=[],ROCKS=[];
@@ -551,7 +643,8 @@ function dgDps(L){const a=DGDPS;if(L<=a[0][0])return a[0][1];for(let i=1;i<a.len
 const dgPct=m=>m.b.dg?DGP-.08*clamp((m.lv-10)/20,0,1):0;
 function dgBase(L){for(const w of WORLDS)for(const z of w.zones)if(z.lv&&z.mobs&&L>=z.lv[0]&&L<=z.lv[1]){let hp=0,atk=0,def=0;for(const k of z.mobs){hp+=MOBS[k].hp;atk+=MOBS[k].atk;def+=MOBS[k].def;}const n=z.mobs.length,d=L-z.lv[0];return{hp:hp/n*(1+d*.22),atk:atk/n*(1+d*.18),def:def/n+d};}return{hp:110,atk:15,def:6};}
 function dgStat(dg,L){const b=dgBase(L),m=DGM[dg-1];return{hp:Math.round(dgDps(P?Math.max(L,P.lvl):L)*dgCls()*DGTIME[dg-1]/10)*10,atk:Math.round(b.atk*m[1]),def:Math.round(b.def*1.2),xp:Math.round(need(L)*m[2]/.4)};}
-function zoneAt(x,y){if(INDG)return dgZone(x,y);const dx=x-C,dy=y-C;if(dx*dx+dy*dy<TOWN_R*TOWN_R)return 0;
+let ZSEAI=0,ZFARI=0;
+function zoneAt(x,y){if(INDG)return dgZone(x,y);if(landAt(x,y)<=0)return fieldAt(FA,x,y)>0?ZFARI:ZSEAI;const dx=x-C,dy=y-C;if(dx*dx+dy*dy<TR*TR)return 0;
  const wx=dx+Math.sin(dy*.0031/WS+1.3)*150*WS+Math.sin(dy*.0083/WS)*55*WS,wy=dy+Math.sin(dx*.0027/WS+.7)*150*WS+Math.sin(dx*.0071/WS)*55*WS;
  let b=1,bd=1e18;for(const q of SITES){const d=(wx-q[0])*(wx-q[0])+(wy-q[1])*(wy-q[1]);if(d<bd){bd=d;b=q[2];}}return b;}
 const inTown=u=>Math.hypot(u.x-C,u.y-C)<ZONES[0].r1;
@@ -708,9 +801,9 @@ const MATS={
 const MAT_CHANCE=.12;
 const MAT_PCT=k=>MOBS[k].boss?100:Math.round(MAT_CHANCE*100);
 const _MI={};
-function mobInfo(t){if(_MI[t])return _MI[t];if(MOBS[t]&&MOBS[t].dg)return _MI[t]={w:2,zi:MOBS[t].dg,z:WORLDS[2].zones[MOBS[t].dg]};for(let w=0;w<WORLDS.length;w++){const zs=WORLDS[w].zones;if(WORLDS[w].boss===t)return _MI[t]={w,zi:zs.length-1,z:zs[zs.length-1]};const zi=zs.findIndex(z=>z.mobs&&z.mobs.includes(t));if(zi>=0)return _MI[t]={w,zi,z:zs[zi]};}return{w:0,zi:1,z:WORLDS[0].zones[1]};}
+function mobInfo(t){if(_MI[t])return _MI[t];if(MOBS[t]&&MOBS[t].dg)return _MI[t]={w:2,zi:MOBS[t].dg,z:WORLDS[2].zones[MOBS[t].dg]};for(let w=0;w<WORLDS.length;w++){const zs=WORLDS[w].zones;if(WORLDS[w].boss===t)return _MI[t]={w,zi:lastZ(zs),z:zs[lastZ(zs)]};const zi=zs.findIndex(z=>z.mobs&&z.mobs.includes(t));if(zi>=0)return _MI[t]={w,zi,z:zs[zi]};}return{w:0,zi:1,z:WORLDS[0].zones[1]};}
 const mobZone=t=>mobInfo(t).zi;
-const zoneLabel=t=>{const i=mobInfo(t);return i.z.name+(i.w!==WORLD?` (${WORLDS[i.w].name})`:'');};
+const zoneLabel=t=>{const i=mobInfo(t);return i.z.name+(i.w!==WORLD?` (${WORLDS[i.w].name}${i.w===2?'':' · ⛵ per Schiff'})`:'');};
 const A=(n,mob,k,xp,gold,item,txt)=>{const m=MOBS[mob].boss?1:Math.ceil(k/2);return{n,mob,k,m,xp,gold,item,txt:txt+(MOBS[mob].boss?'':` Besiege ${k} und bring mir ${m}× ${MATS[mob].n} als Beweis.`)};};
 const QUESTS=[
  {n:'Schleimige Plage',mob:'schleim',k:8,m:4,xp:150,gold:50,txt:'Grünschleime verstopfen die Brunnen vor der Stadt. Besiege 8 davon in der Smaragdebene und bring mir 4 Klumpen Grünen Schleim als Beweis.'},
@@ -818,27 +911,29 @@ let CAMK=1;   // Kamera-Abstand mal CAMK: im Querformat am Handy näher heran, s
 // ================= Welt =================
 function genWorld(){
  seed=1337+WORLD*77;DECO=[];DCH=new Map();BORD=null;
- if(INDG){LAKES=[];ZPTS=ZONES.map(()=>[]);ZIMG=null;MAPBG=null;HOUSES=[];return;}
- LAKES=WORLDS[WORLD].lakes.map(([lx,ly,r])=>{const x=C+lx,y=C+ly,zi=zoneAt(x,y);return{x,y,r,zi,bio:ZONES[zi].bio};});
+ if(INDG){LAKES=[];ZPTS=ZONES.map(()=>[]);ZIMG=null;MAPBG=null;HOUSES=[];FG=FA=null;return;}
+ buildField();
+ const W=WORLDS[WORLD],nz=lastZ(ZONES),HB=W.harbors||[];
+ LAKES=W.lakes.map(([lx,ly,r])=>{const x=C+lx,y=C+ly,zi=zoneAt(x,y);return{x,y,r,zi,bio:ZONES[zi].bio};});
  // Punkte je Gebiet (für Monster, Mitspieler, Teleport) + kleine Gebietskarte
- ZPTS=ZONES.map(()=>[]);const bp=bossPos();
- {const gn=BGN=Math.ceil((WORLD_R*2-100)/BG),zg=new Int8Array(gn*gn),o0=-WORLD_R+60,RR=Math.ceil(gapD(1,ZONES.length-1)/BG);BORD=new Uint8Array(gn*gn);
-  for(let i=0;i<gn;i++)for(let j=0;j<gn;j++)zg[i*gn+j]=zoneAt(C+o0+i*BG,C+o0+j*BG);
-  // jede Zelle am Rand eines Gebiets sperrt die Zellen der Nachbargebiete in ihrem Umkreis
-  for(let i=0;i<gn;i++)for(let j=0;j<gn;j++){const o=zg[i*gn+j];if(!o)continue;
-   if(!((i&&zg[(i-1)*gn+j]!==o)||(i<gn-1&&zg[(i+1)*gn+j]!==o)||(j&&zg[i*gn+j-1]!==o)||(j<gn-1&&zg[i*gn+j+1]!==o)))continue;
-   for(let a=-RR;a<=RR;a++){const ii=i+a;if(ii<0||ii>=gn)continue;for(let b=-RR;b<=RR;b++){const jj=j+b;if(jj<0||jj>=gn)continue;const z=zg[ii*gn+jj];if(z&&z!==o){const D=gapD(z,o);if((a*a+b*b)*BG*BG<D*D)BORD[ii*gn+jj]=1;}}}}
-  for(let i=0;i<gn;i++)for(let j=0;j<gn;j++){const z=zg[i*gn+j];if(!z||BORD[i*gn+j])continue;
-   const gx=o0+i*BG,gy=o0+j*BG,x=C+gx,y=C+gy;
-   if(gx*gx+gy*gy<(TOWN_R+90)*(TOWN_R+90)||lakeAt(x,y,45)||roadDist(x,y)<34||Math.hypot(x-bp.x,y-bp.y)<420)continue;ZPTS[z].push([x,y,Math.hypot(gx,gy)]);}}
+ ZPTS=ZONES.map(()=>[]);const bp=W.boss?bossPos():null;
+ {const gn=BGN=Math.ceil((WORLD_R*2-100)/BG),zg=new Int8Array(gn*gn),ox=WCX-WORLD_R+60,oy=WCY-WORLD_R+60,RR=Math.ceil(gapD(1,Math.max(2,nz))/BG),mz=z=>z>0&&z<=nz,df=(o,z)=>z!==o&&z<=nz;BORD=new Uint8Array(gn*gn);
+  for(let i=0;i<gn;i++)for(let j=0;j<gn;j++)zg[i*gn+j]=zoneAt(ox+i*BG,oy+j*BG);
+  // jede Zelle am Rand eines Gebiets sperrt die Zellen der Nachbargebiete in ihrem Umkreis (Meer und ferne Küsten zählen nicht als Nachbar)
+  for(let i=0;i<gn;i++)for(let j=0;j<gn;j++){const o=zg[i*gn+j];if(!mz(o))continue;
+   if(!((i&&df(o,zg[(i-1)*gn+j]))||(i<gn-1&&df(o,zg[(i+1)*gn+j]))||(j&&df(o,zg[i*gn+j-1]))||(j<gn-1&&df(o,zg[i*gn+j+1]))))continue;
+   for(let a=-RR;a<=RR;a++){const ii=i+a;if(ii<0||ii>=gn)continue;for(let b=-RR;b<=RR;b++){const jj=j+b;if(jj<0||jj>=gn)continue;const z=zg[ii*gn+jj];if(mz(z)&&z!==o){const D=gapD(z,o);if((a*a+b*b)*BG*BG<D*D)BORD[ii*gn+jj]=1;}}}}
+  for(let i=0;i<gn;i++)for(let j=0;j<gn;j++){const z=zg[i*gn+j];if(!mz(z)||BORD[i*gn+j])continue;
+   const x=ox+i*BG,y=oy+j*BG,gx=x-C,gy=y-C;
+   if(gx*gx+gy*gy<(TR+90)*(TR+90)||landAt(x,y)<.012||lakeAt(x,y,45)||roadDist(x,y)<34||(bp&&Math.hypot(x-bp.x,y-bp.y)<420)||HB.some(h=>Math.hypot(x-h.x,y-h.y)<300))continue;ZPTS[z].push([x,y,Math.hypot(gx,gy)]);}}
  ZONES.forEach((z,i)=>{const pts=ZPTS[i];if(!i||!pts.length)return;let mn=1e9,mx=0,sx=0,sy=0,en=null;for(const q of pts){if(q[2]<mn)mn=q[2];if(q[2]>mx)mx=q[2];sx+=q[0];sy+=q[1];}
   z.dmin=mn;z.dmax=mx;z.cx=sx/pts.length;z.cy=sy/pts.length;z.n=Math.round(Math.min(420,Math.max(40,pts.length*BG*BG/MOBAREA)));
   let bd=1e9;for(const q of pts){const rd=roadDist(q[0],q[1]);if(rd<110&&q[2]>mn+120&&q[2]<bd){bd=q[2];en=q;}}z.entry=en||pts.reduce((a,b)=>a[2]<b[2]?a:b);});
- {const n=512,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const z=zoneAt(C+((i+.5)/n*2-1)*WORLD_R,C+((j+.5)/n*2-1)*WORLD_R),h=ZONES[z].col,o=(j*n+i)*4;im.data[o]=parseInt(h.slice(1,3),16);im.data[o+1]=parseInt(h.slice(3,5),16);im.data[o+2]=parseInt(h.slice(5,7),16);im.data[o+3]=255;}g.putImageData(im,0,0);ZIMG=c;MAPBG=null;}
- for(let i=0;i<3500*WS*WS;i++){
-  const x=C+(srnd()*2-1)*(WORLD_R-30),y=C+(srnd()*2-1)*(WORLD_R-30),z=zoneAt(x,y),bio=ZONES[z].bio;
+ {const n=512,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const z=zoneAt(WCX+((i+.5)/n*2-1)*WORLD_R,WCY+((j+.5)/n*2-1)*WORLD_R),h=ZONES[z].col,o=(j*n+i)*4;im.data[o]=parseInt(h.slice(1,3),16);im.data[o+1]=parseInt(h.slice(3,5),16);im.data[o+2]=parseInt(h.slice(5,7),16);im.data[o+3]=255;}g.putImageData(im,0,0);ZIMG=c;MAPBG=null;}
+ for(let i=0,nd=Math.round(3500*WS*WS*WORLD_R*WORLD_R/36e6);i<nd;i++){
+  const x=WCX+(srnd()*2-1)*(WORLD_R-30),y=WCY+(srnd()*2-1)*(WORLD_R-30),z=zoneAt(x,y),bio=ZONES[z].bio;
   const r=srnd(),s=.7+srnd()*.7;
-  if(z===0||Math.hypot(x-C,y-C)<TOWN_R+45||roadDist(x,y)<40||lakeAt(x,y,30))continue;
+  if(z===0||z>nz||Math.hypot(x-C,y-C)<TR+45||landAt(x,y)<.012||roadDist(x,y)<40||lakeAt(x,y,30)||HB.some(h=>Math.hypot(x-h.x,y-h.y)<190))continue;
   let t;
   if(bio==='gras')t=r<.3?'tree':r<.5?'bush':r<.75?'flower':'patch';
   else if(bio==='wald')t=r<.65?'pine':r<.8?'bush':'patch';
@@ -852,7 +947,7 @@ function genWorld(){
   else t=r<.38?'crystal':r<.6?'rock':r<.75?'deadtree':'patch';
   DECO.push({x,y,type:t,s,z,bio});
  }
- HOUSES=[20,44,68,112,160,200,224,248,292,316,340].map((deg,i)=>({x:C+Math.cos(deg*Math.PI/180)*(TOWN_R-95),y:C+Math.sin(deg*Math.PI/180)*(TOWN_R-95),w:72,h:50,roof:['#8a3a2a','#3a5a8a','#5a6a3a','#7a4a6a'][i%4]}));
+ HOUSES=NOTOWN?[]:[20,44,68,112,160,200,224,248,292,316,340].map((deg,i)=>({x:C+Math.cos(deg*Math.PI/180)*(TOWN_R-95),y:C+Math.sin(deg*Math.PI/180)*(TOWN_R-95),w:72,h:50,roof:['#8a3a2a','#3a5a8a','#5a6a3a','#7a4a6a'][i%4]}));
 }
 function newMon(type,lv,x,y){
  const b=MOBS[type],z0=b.boss?lv:mobInfo(type).z.lv[0],f=1+(lv-z0)*.18,fh=1+(lv-z0)*.22;
@@ -882,8 +977,8 @@ function makeMonster(zi){
 function spawnAll(){
  MONS=[];DGK=[];ROCKS=[];
  if(INDG){DGT=dgTier();for(let i=1;i<=4;i++){const st=dgStat(i,DGT),m=newMon('dg'+i,DGT,C+DGR[i][0],C+DGR[i][1]);Object.assign(m,{maxHp:st.hp,hp:st.hp,atk:st.atk,def:st.def,xp:st.xp,zone:i,face:Math.PI/2});m.spT=DGS;MONS.push(m);}return;}
- for(let zi=1;zi<ZONES.length;zi++)for(let i=0;i<ZONES[zi].n;i++)MONS.push(makeMonster(zi));
- const bk=WORLDS[WORLD].boss,b=newMon(bk,MOBS[bk].lv,C,bossPos().y);b.zone=ZONES.length-1;MONS.push(b);
+ for(let zi=1;zi<=lastZ(ZONES);zi++)for(let i=0;i<ZONES[zi].n;i++)MONS.push(makeMonster(zi));
+ const bk=WORLDS[WORLD].boss;if(bk){const bp=bossPos(),b=newMon(bk,MOBS[bk].lv,bp.x,bp.y);b.zone=lastZ(ZONES);MONS.push(b);}
 }
 function spawnBots(){BOTS=[];}
 // ---------- Zusatzwerte ----------
@@ -971,7 +1066,7 @@ NET.apply=peers=>{
    const here=new Set();
    for(const pr of (NET.on?peers:peers.filter(q=>q.isMe))){if(pr.isMe){if(pr.sameTab)NET.me=pr.peer;continue;}if(pr.kind!=='viewer')continue;const d=pr.presence||{};if(typeof d.n!=='string'||!CLASSES[d.ck])continue;
     here.add(pr.peer);let r=NET.rem.get(pr.peer);
-    const tx=nNum(d.x,C-WORLD_R,C+WORLD_R,C),ty=nNum(d.y,C-WORLD_R,C+WORLD_R,C);
+    const tx=nNum(d.x,C-30000,C+30000,C),ty=nNum(d.y,C-30000,C+30000,C);
     if(!r){r={kind:'friend',peer:pr.peer,x:tx,y:ty,jz:0,lunge:0,a:nNum(d.a,0,1e9,0),h3:null,size:13,alive:true};NET.rem.set(pr.peer,r);r.name=String(d.n).slice(0,16);if(started)log(`${isFriend(r.name)?'⭐ Dein Freund ':'🟢 '}${esc(r.name)} ist jetzt online.`,'#7dffb0');}
     r.name=String(d.n).slice(0,16)||'Held';r.lo=typeof d.lo==='string'?d.lo.slice(0,90):'';if(r.ck&&r.ck!==d.ck&&r.h3){scene.remove(r.h3.g);r.h3=null;}r.ck=d.ck;r.lv=nNum(d.lv,1,MAXLV,1)|0;r.w=d.w===2?2:d.w?1:0;r.tx=tx;r.ty=ty;r.tf=nNum(d.f,-10,10,0);r.hpP=nNum(d.hp,0,1,1);r.al=d.al!==0;r.tj=nNum(d.j,0,6,0);r.wg=WINGS[d.wg]?d.wg:null;
     const a=nNum(d.a,0,1e9,0);if(a!==r.a){r.a=a;r.lunge=.18;}
@@ -1141,7 +1236,7 @@ function sendChat(){const i=$('chatIn'),t=i.value.trim().slice(0,140);i.value=''
 function openChat(){const b=$('chatBox');b.classList.remove('hidden');$('chatIn').focus();}
 
 // ================= Weltkarte =================
-function mapXf(N){if(INDG){const k=N/3300;return{k,X:x=>N*.36+(x-C)*k,Y:y=>(y-C+2950)*k+12};}const k=N/(WORLD_R*2);return{k,X:x=>(x-C+WORLD_R)*k,Y:y=>(y-C+WORLD_R)*k};}
+function mapXf(N){if(INDG){const k=N/3300;return{k,X:x=>N*.36+(x-C)*k,Y:y=>(y-C+2950)*k+12};}const k=N/(WORLD_R*2);return{k,X:x=>(x-WCX+WORLD_R)*k,Y:y=>(y-WCY+WORLD_R)*k};}
 function buildDgMap(){
  const N=720,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),{k,X,Y}=mapXf(N);
  g.fillStyle='#cdb27a';g.fillRect(0,0,N,N);
@@ -1155,12 +1250,12 @@ function buildDgMap(){
 }
 function buildMapBg(){
  if(INDG)return buildDgMap();
- const N=720,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),k=N/(WORLD_R*2),X=x=>(x-C+WORLD_R)*k,Y=y=>(y-C+WORLD_R)*k;
+ const N=720,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),{k,X,Y}=mapXf(N);
  g.fillStyle='#cdb27a';g.fillRect(0,0,N,N);
  g.globalAlpha=.68;g.filter='saturate(.7) sepia(.35) blur(3px)';g.drawImage(ZIMG,0,0,N,N);g.filter='none';g.globalAlpha=1;
- if(BORD){g.imageSmoothingEnabled=true;g.filter='blur(2px)';g.drawImage(bordImg(214,190,138,150),X(C-WORLD_R+60-BG/2),Y(C-WORLD_R+60-BG/2),BGN*BG*k,BGN*BG*k);g.filter='none';}   // Grenzland ohne Monster: heller Streifen
+ if(BORD){g.imageSmoothingEnabled=true;g.filter='blur(2px)';g.drawImage(bordImg(214,190,138,150),X(WCX-WORLD_R+60-BG/2),Y(WCY-WORLD_R+60-BG/2),BGN*BG*k,BGN*BG*k);g.filter='none';}   // Grenzland ohne Monster: heller Streifen
  // Gebietsgrenzen
- {const n=180,q=N/n;g.fillStyle='rgba(70,45,20,.55)';let prev=[];for(let j=0;j<n;j++){let pz=-1;for(let i=0;i<n;i++){const z=zoneAt(C+((i+.5)/n*2-1)*WORLD_R,C+((j+.5)/n*2-1)*WORLD_R);if((pz>=0&&z!==pz)||(prev[i]!=null&&prev[i]!==z))g.fillRect(i*q,j*q,q*.8,q*.8);pz=z;prev[i]=z;}}}
+ {const n=180,q=N/n;g.fillStyle='rgba(70,45,20,.55)';let prev=[];for(let j=0;j<n;j++){let pz=-1;for(let i=0;i<n;i++){const z=zoneAt(WCX+((i+.5)/n*2-1)*WORLD_R,WCY+((j+.5)/n*2-1)*WORLD_R);if((pz>=0&&z!==pz)||(prev[i]!=null&&prev[i]!==z))g.fillRect(i*q,j*q,q*.8,q*.8);pz=z;prev[i]=z;}}}
  // Pergament-Flecken
  seed=4242+WORLD;for(let i=0;i<260;i++){g.fillStyle=srnd()<.5?`rgba(90,60,25,${.02+srnd()*.05})`:`rgba(255,240,200,${.02+srnd()*.05})`;g.beginPath();g.ellipse(srnd()*N,srnd()*N,10+srnd()*70,8+srnd()*50,srnd()*3,0,TAU);g.fill();}
  // Wege
@@ -1168,27 +1263,31 @@ function buildMapBg(){
  // Seen
  for(const l of LAKES){g.fillStyle='#'+WCOL[l.bio].toString(16).padStart(6,'0');g.strokeStyle='rgba(40,30,20,.7)';g.lineWidth=1.5;g.beginPath();g.arc(X(l.x),Y(l.y),Math.max(6,l.r*k),0,TAU);g.fill();g.stroke();}
  // Stadt
- {const r=TOWN_R*k;g.fillStyle='#9a8f78';g.strokeStyle='#3a2a18';g.lineWidth=3;g.beginPath();g.rect(N/2-r,N/2-r,r*2,r*2);g.fill();g.stroke();g.fillStyle='#6a5a44';for(const[a,b]of[[-.5,-.5],[.15,-.5],[-.5,.15],[.15,.15]])g.fillRect(N/2+a*r,N/2+b*r,r*.35,r*.35);}
+ {const r=Math.max(7,TR*k),x0=X(C),y0=Y(C);g.fillStyle='#9a8f78';g.strokeStyle='#3a2a18';g.lineWidth=3;g.beginPath();g.rect(x0-r,y0-r,r*2,r*2);g.fill();g.stroke();g.fillStyle='#6a5a44';for(const[a,b]of[[-.5,-.5],[.15,-.5],[-.5,.15],[.15,.15]])g.fillRect(x0+a*r,y0+b*r,r*.35,r*.35);}
+ // Häfen
+ for(const h of WORLDS[WORLD].harbors||[])anchorIcon(g,X(h.x+h.dx*60),Y(h.y+h.dy*60),9);
  // Boss
- const bp=bossPos();g.font='bold 26px serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(235,215,170,.9)';g.strokeText('☠',X(bp.x),Y(bp.y)+6);g.fillStyle='#6a0a0a';g.fillText('☠',X(bp.x),Y(bp.y)+6);
+ const bp=bossPos();g.font='bold 26px serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(235,215,170,.9)';if(WORLDS[WORLD].boss){g.strokeText('☠',X(bp.x),Y(bp.y)+6);g.fillStyle='#6a0a0a';g.fillText('☠',X(bp.x),Y(bp.y)+6);}
  // Beschriftung
  g.lineJoin='round';
  const lab=(t,x,y,f,col)=>{g.font=f;g.lineWidth=4;g.strokeStyle='rgba(235,215,170,.9)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);};
- lab(ZONES[0].name,N/2,N/2-TOWN_R*k-11,'bold 15px Cinzel,serif','#3a2410');
- ZONES.forEach((z,i)=>{if(!i||z.cx==null)return;let x=clamp(X(z.cx),70,N-70),y=clamp(Y(z.cy),26,N-30);if(Math.hypot(z.cx-C,z.cy-C)<900*WS){x=N/2;y=N/2+TOWN_R*k+24;}lab(z.name,x,y-8,'bold 16px Cinzel,serif','#3a2410');lab(`Stufe ${z.lv[0]}–${z.lv[1]}`,x,y+10,'12px system-ui,sans-serif','#5a3a1a');});
+ lab(ZONES[0].name,X(C),Y(C)-Math.max(7,TR*k)-11,'bold 15px Cinzel,serif','#3a2410');
+ for(const h of WORLDS[WORLD].harbors||[])if(Math.hypot(h.x-C,h.y-C)>1500)lab(h.name,X(h.x)-10,Y(h.y)+22,'bold 13px Cinzel,serif','#16324f');
+ ZONES.forEach((z,i)=>{if(!i||z.cx==null)return;let x=clamp(X(z.cx),70,N-70),y=clamp(Y(z.cy),26,N-30);if(Math.hypot(z.cx-C,z.cy-C)<900*WS){x=X(C);y=Y(C)+Math.max(7,TR*k)+24;}lab(z.name,x,y-8,'bold 16px Cinzel,serif','#3a2410');lab(`Stufe ${z.lv[0]}–${z.lv[1]}`,x,y+10,'12px system-ui,sans-serif','#5a3a1a');});
  // Rand
  const vg=g.createRadialGradient(N/2,N/2,N*.35,N/2,N/2,N*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(40,22,8,.6)');g.fillStyle=vg;g.fillRect(0,0,N,N);
  return c;
 }
 function refreshMap(){
  const w=$('winMap');if(w.classList.contains('hidden'))return;
- if(!$('mapC'))w.innerHTML=`<h3><span>🗺️ Weltkarte · <span id="mapT"></span></span><span class="x" onclick="toggleWin('winMap')">✕</span></h3><canvas id="mapC" width="720" height="720"></canvas><div class="muted" style="margin-top:6px">✖ = du · ☠ = Boss · 🌀 = Portal · ⚔️ = Verlies der Vier · blau = See zum Angeln · heller Streifen = Grenzland ohne Monster. Die Wege führen von den vier Stadttoren in die Gebiete.</div>`;
- $('mapT').textContent=WORLDS[WORLD].name;
+ if(!$('mapC'))w.innerHTML=`<h3><span>🗺️ Karte · <span id="mapT"></span></span><span><button class="btn" id="mapSw" style="font-size:12px;padding:3px 9px;margin-right:10px" onclick="MAPW=!MAPW;refreshMap()"></button><span class="x" onclick="toggleWin('winMap')">✕</span></span></h3><canvas id="mapC" width="720" height="720"></canvas><div class="muted" style="margin-top:6px">✖ = du · ☠ = Boss · ⚓ = Hafen · 🌀 = Portal · ⚔️ = Verlies der Vier · heller Streifen = Grenzland ohne Monster. Die Wege führen von den Stadttoren in die Gebiete und zum Hafen. Der Knopf oben wechselt zur Seekarte der ganzen Welt.</div>`;
+ $('mapT').textContent=MAPW&&!INDG?'Seekarte der Welt':WORLDS[WORLD].name;$('mapSw').textContent=MAPW?'🗺️ Dieses Land':'🌍 Seekarte';$('mapSw').style.display=INDG?'none':'';
+ if(MAPW&&!INDG){const cv=$('mapC'),g=cv.getContext('2d');if(!CHARTC)CHARTC=buildChart();g.fillStyle='#16324f';g.fillRect(0,0,720,720);g.save();g.translate(0,Math.round((720-CHARTC.height)/2));drawChart({width:720,height:CHARTC.height,getContext:()=>g},null);g.restore();g.fillStyle='#dff2ff';g.font='14px system-ui,sans-serif';g.textAlign='center';g.fillText('Gestrichelt: Schiffsrouten · ⚓ Häfen · ✖ du',360,694);return;}
  if(!MAPBG)MAPBG=buildMapBg();
  const cv2=$('mapC'),g=cv2.getContext('2d'),N=720,{k,X,Y}=mapXf(N);
  g.drawImage(MAPBG,0,0);g.textAlign='center';g.textBaseline='middle';
  if(INDG)for(const m of MONS)if(m.b.dg){g.font='bold 24px serif';g.lineWidth=4;g.strokeStyle='rgba(235,215,170,.9)';const t=m.alive?'☠':'✔';g.strokeText(t,X(m.sx),Y(m.sy)+2);g.fillStyle=m.alive?'#6a0a0a':'#1a6a2a';g.fillText(t,X(m.sx),Y(m.sy)+2);}
- for(const q of PORTALS){g.font='20px serif';g.fillText(q.ic||'🌀',X(q.x)+(Math.abs(q.x-C)<200&&q.y<C-WORLD_R*.66?26:0),Y(q.y)+6);}
+ for(const q of PORTALS){g.font='20px serif';g.fillText(q.ic||'🌀',X(q.x)+(q.to===1?26:0),Y(q.y)+6);}
  for(const r of friendsHere()){g.fillStyle=inParty(r)?'#1a6ad0':'#1a8a3a';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(X(r.x),Y(r.y),5,0,TAU);g.fill();g.stroke();}
  const px=X(P.x),py=Y(P.y),sz=9+Math.sin(time*4)*1.5;g.lineCap='round';g.strokeStyle='rgba(60,0,0,.7)';g.lineWidth=7;g.beginPath();g.moveTo(px-sz,py-sz);g.lineTo(px+sz,py+sz);g.moveTo(px+sz,py-sz);g.lineTo(px-sz,py+sz);g.stroke();
  g.strokeStyle='#e01818';g.lineWidth=4;g.beginPath();g.moveTo(px-sz,py-sz);g.lineTo(px+sz,py+sz);g.moveTo(px+sz,py-sz);g.lineTo(px-sz,py+sz);g.stroke();
@@ -1296,7 +1395,7 @@ const STORY={
  ch:[
   {t:'Schatten über Eldoria',from:0,x:'Vor den Mauern häufen sich seltsame Vorfälle. Hauptmann Andrew will wissen, was dahintersteckt – und ob er dir trauen kann.'},
   {t:'Der Dunkelwald',from:2,x:'Die Spur führt in den Dunkelwald, den seit Monaten kein Händler mehr durchquert. Etwas hat die Tiere vertrieben. Und anderes angelockt.'},
-  {t:'Knochen im Sand',from:4,x:'Hinter dem Wald beginnt die Aschewüste. Durch sie führte König Aldrics Weg nach Norden. Der Sand hat seine Toten nicht behalten.'},
+  {t:'Knochen im Sand',from:4,x:'Im Süden beginnt die Aschewüste. Von ihrer Küste setzte König Aldrics Zug nach Norden über. Der Sand hat seine Toten nicht behalten.'},
   {t:'Die Brut des Feuers',from:6,x:'Der Name auf den Golemkernen führt zum Drachenhort, der Heimat Ignaroths. Einst beschützte der Drache dieses Land. Jetzt brennt es.'},
   {t:'Der gefrorene Pass',from:8,x:'Ignaroth selbst haust weiter im Norden. Der einzige Weg führt über die Frostgipfel – denselben Pass, den einst die Königsgarde nahm.'},
   {t:'Das Moor der Verlorenen',from:10,x:'Jenseits der Gipfel liegt das Schattenmoor. Kein Späher ist von dort zurückgekehrt. Andrew ahnt, wen du dort finden wirst.'},
@@ -1876,7 +1975,7 @@ let CINE=null,FOGCUT=false;
 function cineShots(sv,vo){
  const D=vo?[6.6,7.2,5.2,6.8,7.2,7.4]:[6,5.6,5.2,5.2,5.6,7.4];   // mit Vorlesestimme etwas mehr Zeit je Szene
  const A=NPCS.find(n=>n.id==='hauptmann')||{x:C,y:C-200,face:Math.PI/2},B=MONS.find(m=>m.b.boss&&m.alive)||{x:C,y:bossPos().y,face:Math.PI/2},af=Math.PI/2-(A.face||0);
- let W0=null,bd=1e9;for(const m of MONS){if(!m.alive||m.b.boss||m.zone!==2)continue;const d=Math.hypot(m.x-(C-3000),m.y-(C+700))+(m.type==='ork'?0:m.type==='spinne'?500:900);if(d<bd){bd=d;W0=m;}}
+ const HE=HARB.eld;let W0=null,bd=1e9;for(const m of MONS){if(!m.alive||m.b.boss||m.zone!==2)continue;const d=Math.hypot(m.x-(C-4300),m.y-(C-800))+(m.type==='ork'?0:m.type==='spinne'?500:900);if(d<bd){bd=d;W0=m;}}
  const y1=sv.yaw,y0=y1+1.75,gd=sv.dist*CAMK;
  const O={x:0,y:0},kd=W<H?Math.min(1.6,1+(1-W/H)*.95):1;
  const L=[
@@ -1884,11 +1983,11 @@ function cineShots(sv,vo){
    txt:'Sieben Winter ist es her, dass König Aldric mit seiner Garde nach Norden zog.'},
   {d:D[1],a:{x:C+20,y:C-600,yaw:.16,pit:.36,dist:17,ly:1.5},b:{x:C+151,y:C-1400,yaw:-.08,pit:.3,dist:15,ly:2},fn:[30,120],lin:1,
    txt:'Er suchte den alten Drachen Ignaroth, den Hüter des Nordens. Doch der Drache schwieg.'},
-  {d:D[2],o:B,a:{x:0,y:0,yaw:.8,pit:.09,dist:27,ly:3},b:{x:0,y:0,yaw:.12,pit:.18,dist:19.5,ly:3.8},fn:[16,70],fc:0x2a0b06,on(){if(B.state==='idle'&&!B.foe&&B.wT!=null){B.wx=B.x-14;B.wy=B.y+46;B.wT=9;}},
+  {d:D[2],a:{x:HE.x-230,y:HE.y-30,yaw:-1.3,pit:.2,dist:19,ly:1.6},b:{x:HE.x+70,y:HE.y+12,yaw:-1.74,pit:.1,dist:25,ly:2.4},fn:[24,110],fc:0x16222e,
    txt:'Keiner von ihnen kehrte zurück.'},
   {d:D[3],o:A,a:{x:0,y:0,yaw:af-.75,pit:.2,dist:9.5,ly:1.5},b:{x:0,y:0,yaw:af+.12,pit:.16,dist:6.4,ly:1.6},
    txt:'Seitdem hält Hauptmann Andrew die Stadt Eldoria – und wartet auf eine Antwort.'},
-  {d:D[4],o:W0||O,rel:1,clr:1,a:{x:W0?0:C-3000,y:W0?0:C+700,yaw:.75,pit:.2,dist:11.5,ly:1.2},b:{x:W0?0:C-3000,y:W0?0:C+700,yaw:.15,pit:.27,dist:8.5,ly:1.2},
+  {d:D[4],o:W0||O,rel:1,clr:1,a:{x:W0?0:C-4300,y:W0?0:C-800,yaw:.75,pit:.2,dist:11.5,ly:1.2},b:{x:W0?0:C-4300,y:W0?0:C-800,yaw:.15,pit:.27,dist:8.5,ly:1.2},
    txt:'Nun kriecht etwas aus dem Norden heran. Die Brunnen werden trüb, die Tiere fliehen.'},
   {d:D[5],o:P,a:{x:0,y:0,yaw:y0,pit:.12,dist:6.2,ly:1.5},b:{x:0,y:0,yaw:y1,pit:sv.pitch,dist:gd,ly:1},fo:0,sm:1,
    txt:[[0,'Andrew sucht jemanden, der hinausgeht.'],[.5,'Er sucht dich, <b>'+esc(P.name)+'</b>.']]},
@@ -2032,7 +2131,7 @@ function killMonster(m){
   questKill(m.type);if(!m.summon){NET.kseq++;NET.ks.push([NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
   dropLoot(m);
   if(m.b.boss){log(`${m.b.dg?'☠':'🐉'} ${m.n} wurde besiegt!`,'#ff8a3d');for(const o of MONS)if(o.summon&&o.alive){o.alive=false;o.resp=0;}
-   if(m.type==='boss'&&!P.w2){P.w2=true;toast('🌀 Das Portal zur <b>Schattenwelt</b> ist offen!','#b070ff');log('🌀 Hinter dem Aschenfürsten öffnet sich das Portal zur Schattenwelt (Stufe 31–50). Auch DarkPrevaitor kann dich jetzt hinbringen.','#c99bff');}save();}
+   if(m.type==='boss'&&!P.w2){P.w2=true;toast('🌀 Das Portal zur <b>Schattenwelt</b> ist offen!','#b070ff');log('🌀 Hinter dem Aschenfürsten öffnet sich das Portal in die Schattenlande (Stufe 31–50). Auch die Schiffe nach Zuflucht legen jetzt ab.','#c99bff');}save();}
  }
  if(m.b.dg)dgBossDown(m);
  m.tagged=false;
@@ -2227,11 +2326,12 @@ function cycleTarget(){
 function moveUnit(u,tx,ty,sp,dt){const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);if(d<1)return;const s=Math.min(d,sp*dt);u.x+=dx/d*s;u.y+=dy/d*s;u.face=Math.atan2(dy,dx);u.moving=true;}
 function collide(u){
  if(INDG){dgCollide(u);return;}
- u.x=clamp(u.x,C-WORLD_R+25,C+WORLD_R-25);u.y=clamp(u.y,C-WORLD_R+25,C+WORLD_R-25);
- if(Math.hypot(u.x-C,u.y-C)<40){const a=Math.atan2(u.y-C,u.x-C)||0;u.x=C+Math.cos(a)*40;u.y=C+Math.sin(a)*40;}
+ u.x=clamp(u.x,WCX-WORLD_R+25,WCX+WORLD_R-25);u.y=clamp(u.y,WCY-WORLD_R+25,WCY+WORLD_R-25);
+ if(coastPush(u)&&u===P&&P.moveTo&&landAt(P.moveTo.x,P.moveTo.y)<COAST)P.moveTo=null;   // Ziel liegt im Meer: am Ufer stehen bleiben
+ if(!NOTOWN&&Math.hypot(u.x-C,u.y-C)<40){const a=Math.atan2(u.y-C,u.x-C)||0;u.x=C+Math.cos(a)*40;u.y=C+Math.sin(a)*40;}
  for(const h of HOUSES){const dx=u.x-h.x,dy=u.y-h.y,d=Math.hypot(dx,dy);if(d<46&&d>0){u.x=h.x+dx/d*46;u.y=h.y+dy/d*46;}}
  for(const l of LAKES){const dx=u.x-l.x,dy=u.y-l.y,d=Math.hypot(dx,dy);if(d<l.r+6&&d>0){u.x=l.x+dx/d*(l.r+6);u.y=l.y+dy/d*(l.r+6);}}
- if(u===P){const d=Math.hypot(u.x-C,u.y-C),inside=d<WALL_R,a=Math.atan2(u.y-C,u.x-C),q=((a%(Math.PI/2))+Math.PI/2)%(Math.PI/2),off=Math.min(q,Math.PI/2-q);
+ if(u===P&&!NOTOWN){const d=Math.hypot(u.x-C,u.y-C),inside=d<WALL_R,a=Math.atan2(u.y-C,u.x-C),q=((a%(Math.PI/2))+Math.PI/2)%(Math.PI/2),off=Math.min(q,Math.PI/2-q);
   if(u.wside==null)u.wside=inside;
   if(off>GATE_A&&(Math.abs(d-WALL_R)<WALL_T||inside!==u.wside)){const r=u.wside?WALL_R-WALL_T:WALL_R+WALL_T;u.x=C+Math.cos(a)*r;u.y=C+Math.sin(a)*r;}
   else if(Math.abs(d-WALL_R)>=WALL_T)u.wside=inside;}
@@ -2403,7 +2503,7 @@ function update(dt){
  updatePlayer(dt);updateFishing(dt);
  // Monster weit weg vom Geschehen, die nur umherstreifen, werden nur jedes 8. Bild gerechnet (dann mit 8-facher Zeitspanne)
  MTICK=(MTICK+1)&7;let mi=0;const mv=CINE||P;
- for(const m of MONS){if(m.alive&&m.state==='idle'&&!m.dot&&!m.b.boss&&!(m.pend&&m.pend.length)&&(Math.abs(m.x-mv.x)>2400||Math.abs(m.y-mv.y)>2400)){if(((mi++)&7)!==MTICK)continue;updateMon(m,dt*8);}else updateMon(m,dt);if(m.alive&&!m.b.boss)for(const l of LAKES){const dx=m.x-l.x,dy=m.y-l.y,d=Math.hypot(dx,dy);if(d<l.r+m.size*.5&&d>0){m.x=l.x+dx/d*(l.r+m.size*.5);m.y=l.y+dy/d*(l.r+m.size*.5);}}}
+ for(const m of MONS){if(m.alive&&m.state==='idle'&&!m.dot&&!m.b.boss&&!(m.pend&&m.pend.length)&&(Math.abs(m.x-mv.x)>2400||Math.abs(m.y-mv.y)>2400)){if(((mi++)&7)!==MTICK)continue;updateMon(m,dt*8);}else updateMon(m,dt);if(m.alive&&!m.b.boss){for(const l of LAKES){const dx=m.x-l.x,dy=m.y-l.y,d=Math.hypot(dx,dy);if(d<l.r+m.size*.5&&d>0){m.x=l.x+dx/d*(l.r+m.size*.5);m.y=l.y+dy/d*(l.r+m.size*.5);}}if(FG)coastPush(m);}}
  if(MONS.some(m=>m.gone))MONS=MONS.filter(m=>!m.gone);
  for(const m of MONS)if(m.b.boss&&m.alive&&(onScreen(m)||CINE&&Math.abs(m.x-CINE.x)<1200&&Math.abs(m.y-CINE.y)<1200)&&Math.random()<.5)PART.push({x:m.x+rnd(-m.size,m.size),y:m.y+rnd(-m.size,m.size),h:rnd(.5,topH(m)),vx:rnd(-10,10),vy:rnd(-10,10),vh:rnd(1,3),g:0,life:.9,max:.9,col:m.enr?'#ffe060':m.b.fx,sz:rnd(2,5)});
  checkPortals();netTick(dt);
@@ -2422,9 +2522,9 @@ function update(dt){
  if(clickMark){clickMark.t-=dt;if(clickMark.t<=0)clickMark=null;}
  for(let i=ROCKS.length-1;i>=0;i--){const r=ROCKS[i];r.t+=dt;if(r.t>=r.dur){ROCKS.splice(i,1);burst(r.x1,r.y1,'#a09080',26,.4);}}
  if(!INDG&&Math.hypot(P.x-C,P.y-C)<900&&Math.random()<.7)PART.push({x:C+rnd(-4,4),y:C+rnd(-4,4),h:2.1,vx:rnd(-25,25),vy:rnd(-25,25),vh:rnd(2,3.2),life:.9,max:.9,col:'#cfeaff',sz:2.5});
- if(!INDG&&Math.hypot(P.x-C,P.y-C)<900&&Math.random()<.5){const n=NPCS[3];PART.push({x:n.x+rnd(-14,14),y:n.y+rnd(-14,14),h:rnd(0,.6),vx:rnd(-6,6),vy:rnd(-6,6),vh:rnd(.5,1.1),g:.1,life:1.6,max:1.6,col:pick(['#7a2aff','#3a0a6a','#c56bff']),sz:3});}
+ if(!NOTOWN&&Math.hypot(P.x-C,P.y-C)<900&&Math.random()<.5){const n=NPCS[3];PART.push({x:n.x+rnd(-14,14),y:n.y+rnd(-14,14),h:rnd(0,.6),vx:rnd(-6,6),vy:rnd(-6,6),vh:rnd(.5,1.1),g:.1,life:1.6,max:1.6,col:pick(['#7a2aff','#3a0a6a','#c56bff']),sz:3});}
  if(P.alive&&hasWings(P)&&Math.random()<.35){const w=WINGS[P.equip.ruestung.wing];PART.push({x:P.x-Math.cos(P.face)*10+rnd(-22,22),y:P.y-Math.sin(P.face)*10+rnd(-22,22),h:rnd(1.1,2.3)+(P.jz||0),vx:rnd(-8,8),vy:rnd(-8,8),vh:rnd(-.3,.4),g:.05,life:1,max:1,col:w.c==='#262030'?w.e:w.c,sz:2.2});}
- if(!INDG&&curZone===4&&Math.random()<.5)PART.push({x:P.x+rnd(-500,500),y:P.y+rnd(-500,500),h:0,vx:rnd(-10,10),vy:rnd(-10,10),vh:rnd(.8,1.6),g:.2,life:3,max:3,col:'#ff8a2a',sz:2.5});
+ if(!INDG&&ZONES[curZone]&&ZONES[curZone].bio==='asche'&&curZone>0&&Math.random()<.5)PART.push({x:P.x+rnd(-500,500),y:P.y+rnd(-500,500),h:0,vx:rnd(-10,10),vy:rnd(-10,10),vh:rnd(.8,1.6),g:.2,life:3,max:3,col:'#ff8a2a',sz:2.5});
  hover=pickAt(mouse.x,mouse.y);
  cv.style.cursor=rotDrag?'grabbing':hover&&hover.kind==='mon'?'crosshair':hover&&(hover.kind==='npc'||hover.it)?'pointer':'default';
 }
@@ -2459,7 +2559,7 @@ let PORTALS=[],_groundTex=null,_townTex=null,portalT=0,portalMsgT=-99,R_ROCK=new
 function newScene(){
  if(scene){scene.traverse(o=>{if(o.isInstancedMesh||(o.geometry&&!Object.values(GEO).includes(o.geometry)&&o.geometry.dispose))o.geometry.dispose();});if(_groundTex)_groundTex.dispose();if(_townTex){_townTex.dispose();_townTex=null;}renderer.renderLists.dispose();}
  R_MON=new Set();R_LOOT=new Set();R_PROJ=new Set();R_FX=new Set();R_ROCK=new Set();DGG=[];for(const r of ROCKS)r.o=null;PORTALS=[];FISHO=null;if(P)P.fishing=null;for(const r of NET.rem.values())r.h3=null;for(const m of MONS)m.m3=null;
- scene=new THREE.Scene();scene.background=new THREE.Color(0x1e1a16);scene.fog=new THREE.Fog(0x1e1a16,32,95);
+ SEASH=null;HSHIPS=[];CAMPF=null;scene=new THREE.Scene();scene.background=new THREE.Color(0x1e1a16);scene.fog=new THREE.Fog(0x1e1a16,32,95);
  camera3=new THREE.PerspectiveCamera(40,W/H,.5,500);
  hemi=new THREE.HemisphereLight(0x9fb0c8,0x2a2014,.42);scene.add(hemi);
  scene.add(new THREE.AmbientLight(0xffffff,.05));
@@ -2488,14 +2588,17 @@ function checkPortals(){
   else if(q.to===2&&P.lvl<5){if(time-portalMsgT>4){portalMsgT=time;log('🔒 Das Verlies der Vier öffnet sich erst ab Stufe 5.','#ff9b6b');}}
   else{if(q.to===2&&!INDG)P.dgFrom=WORLD;travel(q.to);return;}}}
 }
-function travel(w){
- snd('portal');P.chan=null;P.spinA=0;burst(P.x,P.y,'#b070ff',40);P.world=w;P.x=C;P.y=C+60;P.wside=null;P.target=null;P.chase=false;P.moveTo=null;P.pending=null;P.npc=null;P.buffs=P.buffs.filter(b=>b.shop);
+function travel(w,at,how){
+ const ship=how==='ship';if(!ship)snd('portal');P.chan=null;P.spinA=0;burst(P.x,P.y,ship?'#9fd8ff':'#b070ff',40);P.world=w;P.x=at?at[0]:C;P.y=at?at[1]:C+60;P.wside=null;P.target=null;P.chase=false;P.moveTo=null;P.pending=null;P.npc=null;P.buffs=P.buffs.filter(b=>b.shop);
  if(openNpcId)closeNpc();loadWorld();portalT=3;
- toast(`🌀 ${WORLDS[w].name}`,'#b070ff');log(w===2?`⚔️ Du betrittst das Verlies der Vier. Vier Bosse warten der Reihe nach im Norden – sie sind Stufe ${DGT}. Die Vorhalle ist sicher. <b>Weich den Kreisen am Boden aus</b> – ein Treffer kostet rund die halbe Lebensleiste.`:w?'🌀 Du betrittst die Schattenwelt. Die Zuflucht ist sicher – draußen warten Gegner ab Stufe 31.':'🌀 Du kehrst nach Eldoria zurück.','#c99bff');save();
+ const W=WORLDS[w],lv=W.dungeon?null:worldLv(W);toast(`${ship?'⛵':'🌀'} ${W.name}`,ship?'#6fb8e8':'#b070ff');
+ log(w===2?`⚔️ Du betrittst das Verlies der Vier. Vier Bosse warten der Reihe nach im Norden – sie sind Stufe ${DGT}. Die Vorhalle ist sicher. <b>Weich den Kreisen am Boden aus</b> – ein Treffer kostet rund die halbe Lebensleiste.`:ship?`⛵ Du gehst an Land: ${W.name} (Stufe ${lv[0]}–${lv[1]}).`:w===1?'🌀 Du betrittst die Schattenlande. Die Zuflucht ist sicher – draußen warten Gegner ab Stufe 31.':`🌀 Du erreichst ${W.zones[0].name} (${W.name}).`,ship?'#9fd8ff':'#c99bff');save();
 }
 function loadWorld(){
- WORLD=P.world||0;INDG=!!WORLDS[WORLD].dungeon;NPCS=INDG?[]:NPCS_ALL;ZONES=WORLDS[WORLD].zones;SITES=WORLDS[WORLD].sites;ROADS=WORLDS[WORLD].roads;hover=null;clickMark=null;
- genWorld();spawnAll();spawnBots();newScene();build3DWorld();regStatics();RSA.t0=performance.now();
+ WORLD=P.world||0;const W=WORLDS[WORLD];INDG=!!W.dungeon;NOTOWN=INDG||!!W.camp;ZONES=W.zones;SITES=W.sites;ROADS=W.roads;TR=NOTOWN&&!INDG?ZONES[0].r1:TOWN_R;hover=null;clickMark=null;
+ if(INDG){WORLD_R=6000;WCX=WCY=C;}else{const b=worldBox(W);WORLD_R=b.R;WCX=b.cx;WCY=b.cy;ZSEAI=ZONES.length-1;ZFARI=ZONES.length-2;if(!W.camp){if(!P.seen)P.seen={};P.seen[WORLD]=1;}}
+ NPCS=INDG?[]:(W.camp?CAMPNPC:NPCS_ALL).concat(W.npcs||[]);
+ genWorld();if(!INDG&&landAt(P.x,P.y)<COAST){P.x=C;P.y=C+60;}spawnAll();spawnBots();newScene();build3DWorld();regStatics();RSA.t0=performance.now();
  LOOT=[];PROJ=[];FX=[];TXT=[];PART=[];GZ=[];curZone=-1;camS.cx=TX(P.x);camS.cz=TZ(P.y);lastQuestHtml='';if(started)applyQual();
 }
 function groundAt(sx,sy){if(!camera3)return null;_ndc.set(sx/W*2-1,-(sy/H)*2+1);ray.setFromCamera(_ndc,camera3);if(!ray.ray.intersectPlane(gPlane,_hit))return null;return{x:_hit.x*S+C,y:_hit.z*S+C};}
@@ -2577,25 +2680,37 @@ function dirtDetail(){return ctex('ddet',512,512,(g,w,h)=>{g.fillStyle='#808080'
  for(let i=0;i<220;i++){const x=rr(0,w),y=rr(0,h),r=rr(2,7),v=rr(-30,40);wrapDraw(w,h,x,y,r+3,(X,Y)=>{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(X+r*.35,Y+r*.45,r,r*.75,0,0,TAU);g.fill();g.fillStyle=`rgb(${140+v},${136+v},${128+v})`;g.beginPath();g.ellipse(X,Y,r,r*.75,rr(0,3),0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(X-r*.3,Y-r*.3,r*.45,r*.3,0,0,TAU);g.fill();});}
  g.lineWidth=1.2;for(let i=0;i<40;i++){let x=rr(0,w),y=rr(0,h),a=rr(0,TAU);g.strokeStyle=`rgba(0,0,0,${rr(.25,.45)})`;g.beginPath();g.moveTo(x,y);for(let k=0;k<8;k++){a+=rr(-.7,.7);x+=Math.cos(a)*rr(6,14);y+=Math.sin(a)*rr(6,14);g.lineTo(x,y);}g.stroke();}
 },1,1);}
-function groundMaterial(macro,us){
+let SEASH=null;
+// Bodenmaterial. sea = {mask (Feld als Bild), a, b (flaches/tiefes Wasser), sand}: wo das Feld unter 0 liegt, malt der Shader Meer mit
+// ziehenden Wellen und Brandung an der Küste, knapp darüber einen Strand.
+function groundMaterial(macro,us,sea){
  const m=new THREE.MeshStandardMaterial({map:macro,roughness:.95,metalness:0});
  const gd=grassDetail(),dd=dirtDetail();
  m.onBeforeCompile=sh=>{sh.uniforms.detG={value:gd};sh.uniforms.detD={value:dd};sh.uniforms.detS={value:us||1};
-  sh.fragmentShader='uniform sampler2D detG;uniform sampler2D detD;uniform float detS;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  if(sea){sh.uniforms.seaM={value:sea.mask};sh.uniforms.seaA={value:sea.a};sh.uniforms.seaB={value:sea.b};sh.uniforms.sandC={value:sea.sand};sh.uniforms.uT={value:0};SEASH=sh;}
+  sh.fragmentShader='uniform sampler2D detG;uniform sampler2D detD;uniform float detS;\n'+(sea?'uniform sampler2D seaM;uniform vec3 seaA;uniform vec3 seaB;uniform vec3 sandC;uniform float uT;\n':'')+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    {vec2 du=vUv*63.0*detS;vec3 g1=texture2D(detG,du).rgb,g2=texture2D(detG,du*.37+.3).rgb;vec3 d1=texture2D(detD,du*.8).rgb,d2=texture2D(detD,du*.23+.6).rgb;
     float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*9.0,0.0,1.0);
     vec3 det=mix(d1*.6+d2*.4,g1*.6+g2*.4,gr);det=(det-.5)*1.7+.5;float big=texture2D(detD,vUv*6.0*detS).r;
-    diffuseColor.rgb*=det*2.0*(.85+big*.3);}`);};
+    diffuseColor.rgb*=det*2.0*(.85+big*.3);
+    ${sea?`float fS=(texture2D(seaM,vUv).r-.5)*.5;
+    diffuseColor.rgb=mix(diffuseColor.rgb,sandC*(.75+d1.r*.5),smoothstep(.028,.003,fS)*.7);
+    float dp=clamp(-fS/.13,0.0,1.0);
+    float w1=texture2D(detD,du*.11+vec2(uT*.011,uT*.007)).r,w2=texture2D(detD,du*.047-vec2(uT*.006,-uT*.009)).g;
+    vec3 wc=mix(seaA,seaB,dp)*(.78+(w1*.6+w2*.4)*.44*(1.0-dp*.5));
+    float fo=smoothstep(-.03,-.001,fS)*smoothstep(.72,1.0,.5+.5*sin(fS*640.0-uT*1.3+w1*5.0));
+    wc=mix(wc,vec3(.86,.93,.97),fo*.42+smoothstep(-.005,.0,fS)*.3);
+    diffuseColor.rgb=mix(diffuseColor.rgb,wc,smoothstep(.002,-.003,fS));`:''}}`);};
  return m;}
 // ---------- Boden ----------
 function buildGround(){
  const N=2048,cnv=document.createElement('canvas');cnv.width=cnv.height=N;const g=cnv.getContext('2d'),k=N/(WORLD_R*2),cx=N/2;
- const X=x=>(x-C)*k+cx,Y=y=>(y-C)*k+cx;
+ const X=x=>(x-WCX)*k+cx,Y=y=>(y-WCY)*k+cx,WW=WORLDS[WORLD];
  g.fillStyle='#3a3226';g.fillRect(0,0,N,N);
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.filter='blur(10px)';g.drawImage(ZIMG,0,0,N,N);g.filter='none';
- if(BORD){g.filter='blur(7px)';g.drawImage(bordImg(92,80,60,125),X(C-WORLD_R+60-BG/2),Y(C-WORLD_R+60-BG/2),BGN*BG*k,BGN*BG*k);g.filter='none';}   // Grenzland: kahler Streifen ohne Monster
+ if(BORD){g.filter='blur(7px)';g.drawImage(bordImg(92,80,60,125),X(WCX-WORLD_R+60-BG/2),Y(WCY-WORLD_R+60-BG/2),BGN*BG*k,BGN*BG*k);g.filter='none';}   // Grenzland: kahler Streifen ohne Monster
  seed=99;
- for(let i=0;i<70000;i++){const x=C+(srnd()*2-1)*WORLD_R,y=C+(srnd()*2-1)*WORLD_R,z=zoneAt(x,y),l=srnd();
+ for(let i=0,ns=Math.round(70000*WORLD_R*WORLD_R/36e6);i<ns;i++){const x=WCX+(srnd()*2-1)*WORLD_R,y=WCY+(srnd()*2-1)*WORLD_R,z=zoneAt(x,y),l=srnd();if(z>=ZFARI)continue;
   const bz=ZONES[z].bio;g.fillStyle=bz==='wueste'?(l<.5?'rgba(255,240,200,.10)':'rgba(90,60,30,.10)'):(bz==='asche'||bz==='hoelle')?(l<.5?'rgba(0,0,0,.14)':'rgba(255,90,40,.06)'):bz==='eis'?(l<.5?'rgba(255,255,255,.14)':'rgba(120,160,200,.10)'):(bz==='kristall'||bz==='leere'||bz==='moor')?(l<.5?'rgba(0,0,0,.14)':'rgba(170,120,255,.06)'):(l<.5?'rgba(255,255,200,.07)':'rgba(0,30,0,.10)');
   const s=1+srnd()*3;g.fillRect(X(x),Y(y),s,s);}
  for(const d of DECO){const x=X(d.x),y=Y(d.y),s=d.s*k;
@@ -2617,14 +2732,18 @@ function buildGround(){
   for(let a=0;a<TAU;a+=TAU/32){g.beginPath();g.moveTo(cx+Math.cos(a)*40*k,cx+Math.sin(a)*40*k);g.lineTo(cx+Math.cos(a)*PZ*k,cx+Math.sin(a)*PZ*k);g.stroke();}
   g.strokeStyle='rgba(60,45,25,.35)';g.lineWidth=lw*2;g.beginPath();g.arc(cx,cx,PZ*k,0,TAU);g.stroke();
   const ds=Math.max(1.5,7.3*k);seed=7;for(let i=0;i<6000;i++){const a=srnd()*TAU,d=PZ+srnd()*(TOWN_R-PZ);g.fillStyle=srnd()<.5?'rgba(0,0,0,.08)':'rgba(255,255,255,.05)';g.fillRect(cx+Math.cos(a)*d*k,cx+Math.sin(a)*d*k,ds,ds);}};
- town(g,cx,k);
+ if(!NOTOWN){g.save();g.translate(X(C)-cx,Y(C)-cx);town(g,cx,k);g.restore();}else{g.fillStyle='#6a5a48';g.beginPath();g.arc(X(C),Y(C),TR*k,0,TAU);g.fill();}
  seed=31;g.globalCompositeOperation='source-over';
  for(let i=0;i<9000;i++){const x=srnd()*N,y=srnd()*N,r=4+srnd()*22;g.fillStyle=srnd()<.7?`rgba(0,0,0,${.03+srnd()*.05})`:`rgba(255,230,190,${.02+srnd()*.03})`;g.beginPath();g.ellipse(x,y,r,r*(.4+srnd()*.6),srnd()*3,0,TAU);g.fill();}
  {const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d');tg.filter='saturate(.62) contrast(1.12) brightness(.6) sepia(.22)';tg.drawImage(cnv,0,0);g.clearRect(0,0,N,N);g.drawImage(t,0,0);}
  const tex=_groundTex=new THREE.CanvasTexture(cnv);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD_R*2/S,WORLD_R*2/S),groundMaterial(tex,WS));
- ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
- {const TN=1024,TW=(TOWN_R+32)*2,tk=TN/TW,tc=document.createElement('canvas');tc.width=tc.height=TN;const tg=tc.getContext('2d');
+ // Meer: das Feld (FA) als Bild – der Boden-Shader malt daraus Wasser, Brandung und Strand
+ const mc=document.createElement('canvas');mc.width=mc.height=FGN;{const mg=mc.getContext('2d'),im=mg.createImageData(FGN,FGN);for(let i=0;i<FGN*FGN;i++){const v=clamp(Math.round(127.5+FA[i]*510),0,255),o=i*4;im.data[o]=im.data[o+1]=im.data[o+2]=v;im.data[o+3]=255;}mg.putImageData(im,0,0);}
+ const mt=new THREE.CanvasTexture(mc);mt.generateMipmaps=false;mt.minFilter=mt.magFilter=THREE.LinearFilter;mt.wrapS=mt.wrapT=THREE.ClampToEdgeWrapping;
+ const sA=new THREE.Color(WW.seaC[0]).multiplyScalar(.62),sB=new THREE.Color(WW.seaC[1]).multiplyScalar(.62);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD_R*2/S,WORLD_R*2/S),groundMaterial(tex,WORLD_R/3000,{mask:mt,a:sA,b:sB,sand:new THREE.Color(WW.sand).multiplyScalar(.62)}));
+ ground.rotation.x=-Math.PI/2;ground.position.set(TX(WCX),0,TZ(WCY));ground.receiveShadow=true;scene.add(ground);
+ if(!NOTOWN){const TN=1024,TW=(TOWN_R+32)*2,tk=TN/TW,tc=document.createElement('canvas');tc.width=tc.height=TN;const tg=tc.getContext('2d');
   town(tg,TN/2,tk);
   tg.save();tg.beginPath();tg.arc(TN/2,TN/2,TOWN_R*tk,0,TAU);tg.clip();seed=31;
   for(let i=0;i<70;i++){const x=srnd()*TN,y=srnd()*TN,r=(4+srnd()*22)*2.9*tk;tg.fillStyle=srnd()<.7?`rgba(0,0,0,${.03+srnd()*.05})`:`rgba(255,230,190,${.02+srnd()*.03})`;tg.beginPath();tg.ellipse(x,y,r,r*(.4+srnd()*.6),srnd()*3,0,TAU);tg.fill();}
@@ -2633,20 +2752,19 @@ function buildGround(){
   const tt=_townTex=new THREE.CanvasTexture(tc);tt.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const tm=groundMaterial(tt,TW/6000);tm.alphaTest=.5;tm.polygonOffset=true;tm.polygonOffsetFactor=-2;tm.polygonOffsetUnits=-2;
   const tp=new THREE.Mesh(new THREE.PlaneGeometry(TW/S,TW/S),tm);tp.rotation.x=-Math.PI/2;tp.position.y=.006;tp.receiveShadow=true;scene.add(tp);}
- const cliff=new THREE.Mesh(new THREE.BoxGeometry(WORLD_R*2/S,14,WORLD_R*2/S),M(WORLD?'#2a2030':'#5a4a3a'));cliff.position.y=-7.03;scene.add(cliff);
- const water=new THREE.Mesh(new THREE.PlaneGeometry(WORLD_R*2/S+300,WORLD_R*2/S+300),new THREE.MeshStandardMaterial({color:WORLD?0x2a0a3a:0x2d5f80,roughness:.25,metalness:.2,emissive:WORLD?0x1a0428:0}));water.rotation.x=-Math.PI/2;water.position.y=-5;scene.add(water);
+ const water=new THREE.Mesh(new THREE.PlaneGeometry(WORLD_R*2/S+700,WORLD_R*2/S+700),new THREE.MeshStandardMaterial({color:sB.clone().multiplyScalar(.9),roughness:.95,metalness:0}));water.rotation.x=-Math.PI/2;water.position.set(TX(WCX),-.05,TZ(WCY));water.receiveShadow=true;scene.add(water);
 }
 // ---------- Vegetation & Felsen (instanziert) ----------
 function buildDeco(){
  const grp={tree:[],pine:[],cactus:[],rock:[],bush:[],lava:[],crystal:[],deadtree:[]};for(const d of DECO)if(grp[d.type])grp[d.type].push(d);
  const dm=new THREE.Object3D(),col=new THREE.Color();
  // Die Deko liegt in Kacheln von DCS×DCS; render3D blendet Kacheln außer Sichtweite aus – sonst zeichnet die Grafikkarte jeden Baum der ganzen Welt.
- const tile=d=>Math.floor((d.x-C+WORLD_R)/DCS)+64*Math.floor((d.y-C+WORLD_R)/DCS);
+ const tile=d=>Math.floor((d.x-WCX+WORLD_R)/DCS)+64*Math.floor((d.y-WCY+WORLD_R)/DCS);
  function inst(g,mat,all,fn,shadow,colFn){if(!all.length)return;const by=new Map();for(const d of all){const k=tile(d);let a=by.get(k);if(!a)by.set(k,a=[]);a.push(d);}
   for(const[tk,list]of by){const im=new THREE.InstancedMesh(g,mat,list.length);seed=list.length*7+tk+1;
    list.forEach((d,i)=>{dm.position.set(TX(d.x),0,TZ(d.y));dm.rotation.set(0,srnd()*TAU,0);dm.scale.setScalar(d.s);fn&&fn(d,dm);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);if(colFn){colFn(d,col);im.setColorAt(i,col);}});
    im.castShadow=shadow;im.receiveShadow=true;im.frustumCulled=false;im.matrixAutoUpdate=false;scene.add(im);
-   let c=DCH.get(tk);if(!c)DCH.set(tk,c={x0:C-WORLD_R+(tk%64)*DCS,y0:C-WORLD_R+Math.floor(tk/64)*DCS,v:true,ms:[]});c.ms.push(im);}}
+   let c=DCH.get(tk);if(!c)DCH.set(tk,c={x0:WCX-WORLD_R+(tk%64)*DCS,y0:WCY-WORLD_R+Math.floor(tk/64)*DCS,v:true,ms:[]});c.ms.push(im);}}
  const L=(c)=>new THREE.MeshLambertMaterial({color:c});
  const trunk=geo('trunk',()=>{const q=new THREE.CylinderGeometry(.16,.26,1.7,6);q.translate(0,.85,0);return q;});
  inst(trunk,L('#5a3d22'),grp.tree,null,true);
@@ -2671,6 +2789,11 @@ function buildDeco(){
  inst(geo('lava',()=>{const q=new THREE.CircleGeometry(1,14);q.rotateX(-Math.PI/2);q.translate(0,.04,0);return q;}),new THREE.MeshBasicMaterial({color:0xff6a1a}),grp.lava,(d,o)=>o.scale.set(d.s*1.3,1,d.s*.7),false);
 }
 // ---------- Stadt ----------
+// Ringe unter Ziel, Mauszeiger-Ziel und Klickpunkt – in jeder Welt neu (auch im Verlies und im Lager)
+function buildRings(){
+ const ring=(c,o)=>{const m=new THREE.Mesh(geo('ring',()=>{const q=new THREE.RingGeometry(.86,1,40);q.rotateX(-Math.PI/2);return q;}),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.position.y=.05;m.visible=false;scene.add(m);return m;};
+ tRing=ring(0xff3a2a,.9);hRing=ring(0xffffff,.5);cMark=ring(0x8cff8c,.9);
+}
 function buildTown(){
  const bi0=scene.children.length;
  const stone=M('#d8d2c8',{map:stoneTex(),flatShading:false}),dstone=M('#b0a898',{map:stoneTex(),flatShading:false}),wood=M('#ffffff',{map:woodTex()}),plaster=M('#ffffff',{map:plasterTex()});
@@ -2696,7 +2819,7 @@ function buildTown(){
  mesh(new THREE.CylinderGeometry(.65,.3,.3,12),stone,0,1.85,0,scene);
  // Laternen
  {const lp=[];for(let i=0;i<12;i++){const a=i*TAU/12+TAU/24;lp.push([Math.cos(a)*13.2,Math.sin(a)*13.2]);}for(const d of[15.5,20.5])for(const sg of[-1,1]){lp.push([sg*d,2.2],[sg*d,-2.2],[2.2,sg*d],[-2.2,sg*d]);}
-  const pg=geo('lpole',()=>new THREE.CylinderGeometry(.07,.09,2.6,6)),lg=geo('lbulb',()=>new THREE.SphereGeometry(.2,8,6)),pm=M('#2a2a2a'),lm=basic(WORLD?'#b080ff':'#ffe08a');for(const[x,z]of lp){mesh(pg,pm,x,1.3,z,scene);mesh(lg,lm,x,2.7,z,scene).castShadow=false;}}
+  const pg=geo('lpole',()=>new THREE.CylinderGeometry(.07,.09,2.6,6)),lg=geo('lbulb',()=>new THREE.SphereGeometry(.2,8,6)),pm=M('#2a2a2a'),lm=basic(WORLD===1?'#b080ff':'#ffe08a');for(const[x,z]of lp){mesh(pg,pm,x,1.3,z,scene);mesh(lg,lm,x,2.7,z,scene).castShadow=false;}}
  // Stände & Requisiten hinter den NPCs (von der Platzmitte aus gesehen)
  const byId=id=>NPCS.find(n=>n.id===id);
  const stall=(id,awnCol,fill)=>{const n=byId(id),a=Math.atan2(n.y-C,n.x-C),t=new THREE.Group();t.position.set(TX(n.x)+Math.cos(a)*1.9,0,TZ(n.y)+Math.sin(a)*1.9);t.rotation.y=-a;scene.add(t);
@@ -2723,15 +2846,12 @@ function buildTown(){
   const ing=mesh(new THREE.BoxGeometry(.1,.05,.38),new THREE.MeshStandardMaterial({color:0xff7a1a,emissive:0xff5a00,emissiveIntensity:1.2,roughness:.6}),0,.83,-.05,an);ing.castShadow=false;
   const fl=lightSrc(0xff7a2a,.6,6,2);fl.position.set(0,1.2,0);an.add(fl);
   FORGE={x:ax,y:ay,ing,fl,heat:0};}
- window._portal=null;if(!WORLD){const tp=byId('teleport'),ta=Math.atan2(tp.y-C,tp.x-C);
+ window._portal=null;{const tp=byId('teleport'),ta=Math.atan2(tp.y-C,tp.x-C);
  const portal=new THREE.Group();portal.position.set(TX(tp.x)+Math.cos(ta)*2.3,1.9,TZ(tp.y)+Math.sin(ta)*2.3);portal.userData.baseRot=-ta+Math.PI/2;scene.add(portal);
  mesh(new THREE.TorusGeometry(1.3,.16,8,28),M('#2a1838',{emissive:'#3a0a6a'}),0,0,0,portal);
  const pd=mesh(new THREE.CircleGeometry(1.2,28),new THREE.MeshBasicMaterial({color:0x7a2aff,transparent:true,opacity:.45,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}),0,0,0,portal);pd.castShadow=false;
  portal.userData.spin=pd;window._portal=portal;}
  batchStatic(scene.children.slice(bi0),new Set([FORGE&&FORGE.ing,window._portal].filter(Boolean)));
- // Ringe
- const ring=(c,o)=>{const m=new THREE.Mesh(geo('ring',()=>{const q=new THREE.RingGeometry(.86,1,40);q.rotateX(-Math.PI/2);return q;}),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.position.y=.05;m.visible=false;scene.add(m);return m;};
- tRing=ring(0xff3a2a,.9);hRing=ring(0xffffff,.5);cMark=ring(0x8cff8c,.9);
 }
 
 // ---------- Figuren ----------
@@ -3766,7 +3886,7 @@ function render3D(dt){
  if(P.h3.lookS!==P.lookS){const old=P.h3;scene.remove(old.g);freeHero(old);P.h3=makeHero(P.ck,CLS.col,undefined,true,P.lookS);P.h3.lookS=P.lookS;P.h3.yaw=old.yaw;scene.add(P.h3.g);}
  {const wk=(P.equip.ruestung&&P.equip.ruestung.wing)||null;if(wk!==(P.h3.wingKey||null))setWings(P.h3,wk);}
  P.h3.g.visible=P.alive;if(P.alive)animHero(P.h3,P,P.moving,P.anim,P.chan?.085:P.lunge,P.face);
- renderFriends(dt);renderFishing();
+ renderFriends(dt);renderFishing();if(SEASH)SEASH.uniforms.uT.value=time;animHarbors();
  for(const b of BOTS){b.h3.g.visible=b.alive&&near(b);if(b.h3.g.visible)animHero(b.h3,b,b.moving,b.anim,b.lunge,b.face);}
  for(const n of NPCS){const h=n.h3,nv=inVB(n.x,n.y,90),lg=h.rig==='hero'&&n.id==='schmied'?forgeTick(n):0;   // der Schmied hämmert weiter (man hört ihn), auch wenn er nicht im Bild ist
   if(nv!==h.g.visible){cullSet(h.g,nv);if(h.fz&&h.fz.on)for(const m of h.fz.ms)cullSet(m,nv);}
@@ -3812,14 +3932,88 @@ function render3D(dt){
  updLights();
  renderer.render(scene,camera3);
 }
+// ---------- Häfen: Steg, Schiff, Laternen · Lager auf Inseln ohne Stadt ----------
+let HSHIPS=[],CAMPF=null;
+function shipModel(){
+ const g=new THREE.Group(),wood=M('#7a5234',{map:woodTex()}),dark=M('#4a3220',{map:woodTex()}),sailM=M('#efe6d0',{flatShading:false,side:THREE.DoubleSide}),red=M('#b83a2a',{side:THREE.DoubleSide});
+ const outline=(a,b,c)=>{const s=new THREE.Shape();s.moveTo(-3.4,-a);s.lineTo(1.6,-b);s.quadraticCurveTo(3.7,-b*.66,c,0);s.quadraticCurveTo(3.7,b*.66,1.6,b);s.lineTo(-3.4,a);s.closePath();return s;};
+ mesh(geo('shHull',()=>{const q=new THREE.ExtrudeGeometry(outline(.95,1.2,4.6),{depth:1.5,bevelEnabled:false,curveSegments:6});q.rotateX(-Math.PI/2);q.translate(0,-.7,0);return q;}),wood,0,0,0,g);
+ mesh(geo('shDeck',()=>{const q=new THREE.ExtrudeGeometry(outline(.85,1.08,4.35),{depth:.08,bevelEnabled:false,curveSegments:6});q.rotateX(-Math.PI/2);q.translate(0,.8,0);return q;}),M('#b08a5a',{map:woodTex()}),0,0,0,g);
+ mesh(geo('shCab',()=>new THREE.BoxGeometry(1.7,.75,1.75)),dark,-2.5,1.22,0,g);mesh(geo('shCabT',()=>new THREE.BoxGeometry(1.9,.1,1.95)),wood,-2.5,1.63,0,g);
+ mesh(geo('shMast',()=>new THREE.CylinderGeometry(.1,.14,6.4,8)),dark,.4,4.0,0,g);
+ for(const y of[6.3,3.15])mesh(geo('shYard',()=>new THREE.CylinderGeometry(.06,.06,3.8,6)),dark,.4,y,0,g).rotation.x=Math.PI/2;
+ mesh(geo('shSail',()=>{const q=new THREE.PlaneGeometry(3.5,3.0,6,4),p=q.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.5*Math.cos(p.getX(i)/3.5*Math.PI)*(1-Math.abs(p.getY(i))/3*.5));q.computeVertexNormals();q.rotateY(Math.PI/2);return q;}),sailM,.5,4.72,0,g);
+ mesh(geo('shBow',()=>new THREE.CylinderGeometry(.05,.08,2.6,6)),dark,5.0,1.25,0,g).rotation.z=-Math.PI/2+.28;
+ mesh(geo('shFlag',()=>new THREE.PlaneGeometry(.9,.5)),red,.86,7.4,0,g).castShadow=false;
+ return g;}
+function buildHarbors(){HSHIPS=[];const W=WORLDS[WORLD];if(!W.harbors)return;
+ const bi0=scene.children.length,keep=new Set(),wood=M('#a8845a',{map:woodTex()}),dark=M('#5a3f28',{map:woodTex()}),iron=M('#2a2a2e',{metalness:.6,roughness:.5});
+ for(const h of W.harbors){const g=new THREE.Group();g.position.set(TX(h.x),0,TZ(h.y));g.rotation.y=-Math.atan2(h.dy,h.dx);scene.add(g);   // +x zeigt aufs Meer
+  mesh(new THREE.BoxGeometry(12.6,.2,2.5),wood,4.6,.42,0,g);
+  for(let i=0;i<7;i++)for(const s of[-1,1])mesh(geo('hpost',()=>new THREE.CylinderGeometry(.15,.18,2,7)),dark,-1.2+i*1.95,0,s*1.3,g);
+  for(const[x,z]of[[-1.5,1.7],[-1.5,-1.7],[10.4,-1.45]]){mesh(geo('hlp',()=>new THREE.CylinderGeometry(.07,.09,2.6,6)),iron,x,1.3,z,g);mesh(geo('hlb',()=>new THREE.SphereGeometry(.22,8,6)),basic('#ffd890'),x,2.75,z,g).castShadow=false;}
+  const L=lightSrc(0xffc070,1.3,15);L.position.set(-1.5,2.8,0);g.add(L);const L2=lightSrc(0xffc070,.9,12);L2.position.set(10.4,2.8,-1.2);g.add(L2);
+  mesh(new THREE.BoxGeometry(.95,.95,.95),dark,-2.7,.47,2.7,g).rotation.y=.4;mesh(new THREE.BoxGeometry(.7,.7,.7),wood,-1.8,.35,3.4,g).rotation.y=-.3;
+  mesh(geo('hbar',()=>new THREE.CylinderGeometry(.42,.42,1,10)),dark,-2.9,.5,-2.7,g);mesh(geo('hbar',()=>new THREE.CylinderGeometry(.42,.42,1,10)),wood,-2.0,.5,-3.4,g);
+  mesh(geo('hsp',()=>new THREE.CylinderGeometry(.08,.1,2.5,6)),dark,-3.5,1.25,-1.5,g);mesh(geo('hsb',()=>new THREE.BoxGeometry(.1,.5,1.7)),wood,-3.5,2.15,-1.5,g);
+  const sh=shipModel();sh.position.set(6.7,0,3.1);g.add(sh);keep.add(sh);HSHIPS.push({g:sh,ph:h.x*.01});}
+ batchStatic(scene.children.slice(bi0),keep);}
+function buildCamp(){const bi0=scene.children.length,g=new THREE.Group();scene.add(g);
+ const dark=M('#4a3626',{map:woodTex()}),st=M('#6a625a',{map:stoneTex(),flatShading:false});
+ for(let i=0;i<9;i++){const a=i/9*TAU;mesh(geo('cst',()=>new THREE.DodecahedronGeometry(.28,0)),st,Math.cos(a)*.95,.12,Math.sin(a)*.95,g);}
+ for(let i=0;i<3;i++){const l=mesh(geo('clog',()=>new THREE.CylinderGeometry(.11,.13,1.5,6)),dark,0,.3,0,g);l.rotation.z=1.1;l.rotation.y=i*2.1;}
+ CAMPF=mesh(geo('cfl',()=>new THREE.ConeGeometry(.42,1.1,7)),basic('#ff9a30'),0,.8,0,g);CAMPF.castShadow=false;
+ const L=lightSrc(0xff8a30,2,18,1.4);L.position.set(0,1.6,0);g.add(L);
+ for(const[x,z,r,c]of[[-4.6,-3.6,.6,'#8a5a3a'],[4.9,-2.7,-.7,'#5a6a4a'],[.6,5.3,2.2,'#7a4a3a']])mesh(geo('ctent',()=>{const q=new THREE.ConeGeometry(2.1,2.6,4);q.rotateY(Math.PI/4);q.translate(0,1.3,0);return q;}),M(c),x,0,z,g).rotation.y=r;
+ mesh(new THREE.CylinderGeometry(.07,.09,4.2,6),dark,-1.9,2.1,3.7,g);mesh(new THREE.BoxGeometry(.06,1.5,.9),M('#b83a2a'),-1.9,3.3,4.2,g);
+ mesh(new THREE.BoxGeometry(.9,.9,.9),dark,3.2,.45,2.6,g).rotation.y=.5;mesh(new THREE.BoxGeometry(.7,.7,.7),dark,4.0,.35,3.3,g);
+ batchStatic(scene.children.slice(bi0),new Set([CAMPF]));}
+function animHarbors(){for(const s of HSHIPS){s.g.position.y=Math.sin(time*1.1+s.ph)*.07;s.g.rotation.x=Math.sin(time*.8+s.ph)*.035;s.g.rotation.z=Math.sin(time*.6+s.ph*2)*.02;}
+ if(CAMPF){const k=1+Math.sin(time*11)*.09+Math.sin(time*17.3)*.06;CAMPF.scale.set(k,k*1.06,k);}}
+// ---------- Seekarte der ganzen Welt (Fährmann, Karte M) ----------
+const CHART={x0:300,y0:1000,x1:26300,y1:18400};let CHARTC=null,MAPW=false;
+function chartXf(Wd){const k=Wd/(CHART.x1-CHART.x0);return{k,H:Math.round((CHART.y1-CHART.y0)*k),X:x=>(x-CHART.x0)*k,Y:y=>(y-CHART.y0)*k};}
+function buildChart(){const Wd=720,{k,H,X,Y}=chartXf(Wd),c=document.createElement('canvas');c.width=Wd;c.height=H;const g=c.getContext('2d');
+ const n=360,m=Math.round(H/2),t=document.createElement('canvas');t.width=n;t.height=m;const tg=t.getContext('2d'),im=tg.createImageData(n,m),F=new Float32Array(n*m),LC=[[124,152,86],[216,226,232],[130,86,72],[112,76,108]];
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){const q=landF(CHART.x0+(i+.5)/n*(CHART.x1-CHART.x0),CHART.y0+(j+.5)/m*(CHART.y1-CHART.y0)),o=(j*n+i)*4;F[j*n+i]=q.f;let r,gg,b;
+  if(q.f>0){const cc=LC[q.li]||[156,180,112];r=cc[0];gg=cc[1];b=cc[2];if(q.f<.035){r=r*.45+228*.55;gg=gg*.45+210*.55;b=b*.45+162*.55;}}
+  else{const u=Math.min(1,-q.f/.4);r=120-74*u;gg=178-80*u;b=192-60*u;}
+  im.data[o]=r;im.data[o+1]=gg;im.data[o+2]=b;im.data[o+3]=255;}
+ for(let j=1;j<m-1;j++)for(let i=1;i<n-1;i++){const o=j*n+i;if(F[o]>0&&(F[o-1]<=0||F[o+1]<=0||F[o-n]<=0||F[o+n]<=0)){const p=o*4;im.data[p]=58;im.data[p+1]=44;im.data[p+2]=30;}}
+ tg.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(t,0,0,Wd,H);
+ g.lineCap='round';g.lineJoin='round';
+ for(const r of ROUTES){const p=[hAbs(HARB[r[0]]),...r[4],hAbs(HARB[r[1]])],path=()=>{g.beginPath();g.moveTo(X(p[0][0]),Y(p[0][1]));for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;g.quadraticCurveTo(X(p[i][0]),Y(p[i][1]),X(mx),Y(my));}const l=p[p.length-1];g.lineTo(X(l[0]),Y(l[1]));};
+  g.setLineDash([]);g.strokeStyle='rgba(12,40,70,.45)';g.lineWidth=4;path();g.stroke();g.setLineDash([6,5]);g.strokeStyle='#fff';g.lineWidth=1.8;path();g.stroke();}
+ g.setLineDash([]);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ const lab=(s,x,y,f,col,st)=>{g.font=f;g.lineWidth=4;g.strokeStyle=st||'rgba(20,14,6,.85)';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y);};
+ WORLDS.forEach(W=>{if(W.dungeon)return;const lv=worldLv(W),p=W.lbl;lab(W.name,X(p[0]),Y(p[1]),'bold 17px Cinzel,serif','#fff6dc');lab(`Stufe ${lv[0]}–${lv[1]}`,X(p[0]),Y(p[1])+17,'bold 11px system-ui,sans-serif','#ffe08a');
+  if(!W.camp){const x=X(W.o[0]),y=Y(W.o[1]);g.fillStyle='#e9dfc8';g.strokeStyle='#2c2016';g.lineWidth=1.6;g.beginPath();g.rect(x-5,y-5,10,10);g.fill();g.stroke();lab(W.zones[0].name,x+W.cl[0],y+W.cl[1],'bold 13px Cinzel,serif','#fff','rgba(20,30,70,.9)');}});
+ for(const id in HARB){const a=hAbs(HARB[id]),x=X(a[0]),y=Y(a[1]);anchorIcon(g,x,y,6.5);}
+ lab('Dünenhafen',X(hAbs(HARB.dun)[0])-8,Y(hAbs(HARB.dun)[1])+15,'bold 11px Cinzel,serif','#fff','rgba(12,40,70,.9)');lab('Glutanker',X(hAbs(HARB.glut)[0])+36,Y(hAbs(HARB.glut)[1])-11,'bold 11px Cinzel,serif','#fff','rgba(12,40,70,.9)');
+ return c;}
+// zeichnet die Seekarte in cv; h = Hafen, von dem aus gefahren wird (seine Ziele werden golden umrandet)
+function drawChart(cv,h){if(!cv)return;if(!CHARTC)CHARTC=buildChart();const g=cv.getContext('2d'),s=cv.width/CHARTC.width,{X,Y}=chartXf(cv.width);g.drawImage(CHARTC,0,0,cv.width,cv.height);
+ if(h)for(const r of ROUTES){const o=r[0]===h.id?r[1]:r[1]===h.id?r[0]:null;if(!o||(r[3]&&!P.w2))continue;const a=hAbs(HARB[o]);g.strokeStyle='#ffd34d';g.lineWidth=2.5*s;g.beginPath();g.arc(X(a[0]),Y(a[1]),9*s,0,TAU);g.stroke();}
+ const W=WORLDS[INDG?(P.dgFrom||0):WORLD],px=X(W.o[0]+(INDG?0:P.x-C)),py=Y(W.o[1]+(INDG?0:P.y-C)),z=(5+Math.sin(time*4))*s;g.lineCap='round';
+ for(const[c,w]of[['rgba(60,0,0,.75)',5],['#ff2a1a',2.6]]){g.strokeStyle=c;g.lineWidth=w*s;g.beginPath();g.moveTo(px-z,py-z);g.lineTo(px+z,py+z);g.moveTo(px+z,py-z);g.lineTo(px-z,py+z);g.stroke();}}
+// ---------- Schiffsreise und Stadtportal ----------
+let SAILT=null;
+function sail(id){const n=NPCS.find(x=>x.id===openNpcId),h=n&&n.harbor,t=HARB[id];if(!h||!t||SAILT||!P.alive)return;
+ const r=ROUTES.find(r=>(r[0]===h.id&&r[1]===id)||(r[1]===h.id&&r[0]===id));if(!r||(r[3]&&!P.w2)||P.gold<r[2])return;
+ P.gold-=r[2];closeNpc();snd('coin');const fx=$('sailFx');fx.querySelector('b').textContent='Überfahrt nach '+t.name;fx.classList.remove('hidden');void fx.offsetWidth;fx.classList.add('on');
+ SAILT=setTimeout(()=>{travel(t.w,[t.x-t.dx*95,t.y-t.dy*95],'ship');SAILT=setTimeout(()=>{fx.classList.remove('on');SAILT=setTimeout(()=>{fx.classList.add('hidden');SAILT=null;},600);},450);},600);}
+function cityPort(w){const r=CPORT.find(r=>(r[0]===WORLD&&r[1]===w)||(r[1]===WORLD&&r[0]===w));if(!r||!(P.seen&&P.seen[w])||(w===1&&!P.w2)||P.gold<r[2])return;P.gold-=r[2];travel(w);}
+function harborRows(h){let s='';for(const r of ROUTES){const o=r[0]===h.id?r[1]:r[1]===h.id?r[0]:null;if(!o)continue;const t=HARB[o],W=WORLDS[t.w],lv=worldLv(W),lock=r[3]&&!P.w2;
+  s+=`<div class="row"><span><b style="color:#9fd8ff">⛵ ${t.name}</b><br><span class="muted">${W.name} · Stufe ${lv[0]}–${lv[1]}${lock?' · 🔒 erst nach dem Sieg über den Aschenfürsten':''}</span></span><button class="btn${lock?'':' glow'}" style="white-space:nowrap;flex:none" onclick="sail('${o}')" ${lock||P.gold<r[2]?'disabled':''}>${mny(r[2])}</button></div>`;}return s;}
 function build3DWorld(){
- if(INDG)buildDungeon();else{buildGround();buildDeco();buildLakes();buildTown();}
- for(const n of NPCS){const sp=n.id==='teleport';n.h3=makeHero(n.rig,n.col);n.face=Math.atan2(C+60-n.y,C-n.x);n.h3.g.rotation.y=-Math.atan2(C+60-n.y,C-n.x);n.h3.wp.visible=sp||n.h3.rig==='hero';if(n.id==='schmied'){n.h3.g.scale.setScalar(1.14);n.fT=null;n.fS=0;}scene.add(n.h3.g);}
+ if(INDG)buildDungeon();else{buildGround();buildDeco();buildLakes();if(NOTOWN)buildCamp();else buildTown();buildHarbors();}
+ buildRings();
+ for(const n of NPCS){const sp=n.id==='teleport',fa=n.harbor?Math.atan2(-n.harbor.dy,-n.harbor.dx):Math.atan2(C+60-n.y,C-n.x);n.h3=makeHero(n.rig,n.col);n.face=fa;n.h3.g.rotation.y=-fa;n.h3.wp.visible=sp||n.h3.rig==='hero';if(n.id==='schmied'){n.h3.g.scale.setScalar(1.14);n.fT=null;n.fS=0;}scene.add(n.h3.g);}
  for(const b of BOTS){b.h3=makeHero(b.ck,b.c.col);scene.add(b.h3.g);}
  P.lookS=lookStr(P.equip);P.h3=makeHero(P.ck,CLS.col,undefined,true,P.lookS);P.h3.lookS=P.lookS;scene.add(P.h3.g);
  if(INDG){const back=P.dgFrom||0;makePortal(C-110,C+60,back,'Zurück nach '+WORLDS[back].zones[0].name,0x4ad0ff);return;}
- if(WORLD===0)makePortal(C,C-(WORLD_R-60),1,'Portal zur Schattenwelt',0x9a4aff);else makePortal(C+163,C+252,0,'Portal nach Eldoria',0x4ad0ff);
- makePortal(C-277,C+267,2,'Verlies der Vier',0xff4a2a,'⚔️');
+ const g=WORLDS[WORLD].gate;if(g)makePortal(C+g[0],C+g[1],1,'Portal in die Schattenlande',0x9a4aff);
+ if(!NOTOWN)makePortal(C-277,C+267,2,'Verlies der Vier',0xff4a2a,'⚔️');
 }
 // ---------- Verlies: Boden, Mauern, Tore, Deko ----------
 function buildDungeon(){
@@ -3888,9 +4082,9 @@ function drawMinimap(){
  const mc=$('mmc'),m=mc.getContext('2d'),SZ=170,MR=3020,k=INDG?SZ/1500:SZ/(MR*2),cx=SZ/2,cy=SZ/2,ox=P.x,oy=P.y,X=x=>cx+(x-ox)*k,Y=y=>cy+(y-oy)*k;   // zeigt die Umgebung (±3000), die ganze Welt steht auf der Weltkarte (M)
  m.fillStyle=INDG?'#080706':'#142030';m.fillRect(0,0,SZ,SZ);
  if(INDG){dgShape(m,X,Y,k,'#6a6258');m.fillStyle='#ff3a2a';for(let j=2;j<DGR.length;j++)if(!dgOpen(j))m.fillRect(X(C-DGW),Y(C+DGR[j-1][1]-DGR[j-1][2])-1.5,DGW*2*k,3);}
- else if(ZIMG){m.imageSmoothingEnabled=true;m.drawImage(ZIMG,X(C-WORLD_R),Y(C-WORLD_R),WORLD_R*2*k,WORLD_R*2*k);}
+ else if(ZIMG){m.imageSmoothingEnabled=true;m.drawImage(ZIMG,X(WCX-WORLD_R),Y(WCY-WORLD_R),WORLD_R*2*k,WORLD_R*2*k);}
  m.strokeStyle='rgba(170,135,88,.9)';m.lineWidth=1.6;m.lineCap='round';roadPath(m,X,Y);
- if(!INDG){m.fillStyle='#8a8478';m.strokeStyle='#2a2620';m.lineWidth=1;m.beginPath();m.arc(X(C),Y(C),TOWN_R*k+1,0,TAU);m.fill();m.stroke();}
+ if(!INDG){m.fillStyle='#8a8478';m.strokeStyle='#2a2620';m.lineWidth=1;m.beginPath();m.arc(X(C),Y(C),TR*k+1,0,TAU);m.fill();m.stroke();for(const h of WORLDS[WORLD].harbors||[]){m.fillStyle='#fdf6e3';m.strokeStyle='#16324f';m.lineWidth=1.5;m.beginPath();m.arc(X(h.x+h.dx*60),Y(h.y+h.dy*60),4,0,TAU);m.fill();m.stroke();}}
  for(const mo of MONS){if(!mo.alive||(!INDG&&(Math.abs(mo.x-ox)>MR||Math.abs(mo.y-oy)>MR)))continue;if(mo.b.boss){m.fillStyle='#ff7a2a';m.beginPath();m.arc(X(mo.x),Y(mo.y),4,0,TAU);m.fill();}else{m.fillStyle='rgba(255,70,60,.85)';m.fillRect(X(mo.x)-1,Y(mo.y)-1,2,2);}}
  m.fillStyle='#ffe08a';for(const n of NPCS)m.fillRect(X(n.x)-1,Y(n.y)-1,2.5,2.5);
  for(const l of LAKES){m.fillStyle='#'+WCOL[l.bio].toString(16).padStart(6,'0');m.strokeStyle='rgba(255,255,255,.5)';m.lineWidth=.6;m.beginPath();m.arc(X(l.x),Y(l.y),Math.max(2.5,l.r*k),0,TAU);m.fill();m.stroke();}
@@ -4220,12 +4414,14 @@ function renderNpc(){
    h+=c>=q.k?`<button class="btn glow" style="margin-top:10px" onclick="turnIn2()">Materialien abgeben</button>`:`<p class="muted" style="margin-top:8px">Dropchance: ${MAT_PCT(q.mat)}% pro Monster – etwa jedes ${MOBS[q.mat].boss?'Mal':Math.round(1/MAT_CHANCE)+'. Monster'}.</p>`;}
  }else if(n.id==='teleport'){
   h+=`<p class="muted">„Die Schatten tragen dich, wohin du willst … für einen kleinen Obolus. Fürchte dich nicht vor der Dunkelheit, Sterblicher.“</p>`;
-  if(P.w2){const o=1-WORLD;h+=`<div class="row"><span><b style="color:#c99bff">🌀 ${WORLDS[o].name}</b><br><span class="muted">Weltenportal · ${o?'Stufe 31–50':'Stufe 1–30'}</span></span><button class="btn glow" onclick="if(P.gold>=300){P.gold-=300;travel(${o});}" ${P.gold<300?'disabled':''}>${mny(300)}</button></div>`;}
-  else h+=`<div class="row"><span class="muted">🔒 Schattenwelt – besiege zuerst den Aschenfürsten</span></div>`;
+  for(const r of CPORT){const o=r[0]===WORLD?r[1]:r[1]===WORLD?r[0]:null;if(o==null)continue;const Wo=WORLDS[o],lv=worldLv(Wo),seen=P.seen&&P.seen[o],lock=o===1&&!P.w2;
+   h+=`<div class="row"><span><b style="color:#c99bff">🌀 ${Wo.zones[0].name}</b><br><span class="muted">Stadtportal · ${Wo.name} · Stufe ${lv[0]}–${lv[1]}${lock?' · 🔒 besiege zuerst den Aschenfürsten':seen?'':' · 🔒 reise zuerst einmal mit dem Schiff hin'}</span></span><button class="btn${seen&&!lock?' glow':''}" style="white-space:nowrap;flex:none" onclick="cityPort(${o})" ${!seen||lock||P.gold<r[2]?'disabled':''}>${mny(r[2])}</button></div>`;}
   h+=`<div class="row"><span><b style="color:#ff9b6b">⚔️ Verlies der Vier</b><br><span class="muted">Dungeon · 4 Bosse nacheinander · ab Stufe 5${P.lvl>=5?` · Bosse Stufe ${dgTier()}`:''}</span></span><button class="btn glow" style="white-space:nowrap;flex:none" onclick="enterDg()" ${P.lvl<5?'disabled':''}>${P.lvl<5?'🔒 Stufe 5':'Betreten'}</button></div>`;
-  ZONES.slice(1).forEach((z,i)=>{const zi=i+1,c=zi*25*(WORLD?4:1);h+=`<div class="row"><span>${z.name}<br><span class="muted">${z.sub}</span></span><button class="btn" onclick="tele(${zi})" ${P.gold<c?'disabled':''}>${mny(c)}</button></div>`;});
+  for(let zi=1;zi<=lastZ(ZONES);zi++){const z=ZONES[zi],c=teleCost(zi);h+=`<div class="row"><span>${z.name}<br><span class="muted">${z.sub}</span></span><button class="btn" onclick="tele(${zi})" ${P.gold<c?'disabled':''}>${mny(c)}</button></div>`;}
  }
+ if(n.harbor)h+=`<p class="muted">„Leinen los! Mit dem Schiff reist du günstig von Hafen zu Hafen. Die goldenen Ringe auf der Karte sind meine Ziele.“</p><canvas id="seaC" width="660" height="${chartXf(660).H}" style="width:100%;border-radius:6px;margin:2px 0 8px;display:block"></canvas>`+harborRows(n.harbor);
  $('winNpc').innerHTML=h;
+ if(n.harbor)drawChart($('seaC'),n.harbor);
 }
 function buy(i){
  const s=SHOP[i],p=s.p();if(P.gold<p){log('Nicht genug Geld.','#ff7b6b');return;}
@@ -4261,13 +4457,13 @@ function turnIn2(){
  const nq=QUESTS2[P.q2];if(nq)log(`Neuer Sammelauftrag: „${nq.n}“`,'#ffd34d');
 }
 function tele(zi){
- const c=zi*25*(WORLD?4:1);if(P.gold<c)return;P.gold-=c;
+ const c=teleCost(zi);if(P.gold<c)return;P.gold-=c;
  burst(P.x,P.y,'#c99bff',30);P.x=ZONES[zi].entry[0];P.y=ZONES[zi].entry[1];P.wside=null;P.target=null;P.chase=false;P.moveTo=null;P.pending=null;
  burst(P.x,P.y,'#c99bff',30);FX.push({x:P.x,y:P.y,r0:60,r1:10,t:0,dur:.6,col:'#c99bff'});closeNpc();save();
 }
 
 // ================= Speichern =================
-const WVER=2;   // Fassung der Weltkarte (2 = vierfache Fläche)
+const WVER=3;   // Fassung der Weltkarte (2 = vierfache Fläche, 3 = Länder im Meer)
 const SKEY='eldoria_save_v1',NSLOTS=8;let CUR_SLOT=0;
 const slotKey=i=>'eldoria_slot_'+i;
 function loadSlot(i){try{const s=localStorage.getItem(slotKey(i));if(!s)return null;const d=JSON.parse(s);return d&&CLASSES[d.ck]?d:null;}catch(e){return null;}}
@@ -4275,7 +4471,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}}
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,seen:P.seen||{},x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);}
@@ -4307,7 +4503,7 @@ function devGive(type){const it=type==='stone'?{type:'stone',count:10}:type==='s
 function devMats(){let ok=true;for(const k in MATS)ok=addItem({type:'mat',kind:k,count:5})&&ok;log(ok?'🛠 Je 5 Materialien erhalten.':'Inventar voll!','#9fd');refreshInv();}
 function devUpgradeAll(){for(const k in P.equip)if(P.equip[k])P.equip[k].upg=Math.min(15,P.equip[k].upg+5);recalc();refreshInv();refreshChar();log('🛠 Gesamte Ausrüstung +5 aufgewertet.','#9fd');}
 function devTele(x,y){P.wside=null;P.x=x;P.y=y;P.target=null;P.chase=false;P.moveTo=null;P.pending=null;P.npc=null;burst(P.x,P.y,'#9fd',24);}
-function devTeleZone(zi){if(zi===0)devTele(C,C+60);else if(zi===99)devTele(C,bossPos().y+330);else devTele(ZONES[zi].entry[0],ZONES[zi].entry[1]);}
+function devTeleZone(zi){if(zi===0)devTele(C,C+60);else if(zi===99){const b=bossPos();devTele(b.x-200,b.y+260);}else devTele(ZONES[zi].entry[0],ZONES[zi].entry[1]);}
 function devKillNear(){let n=0;for(const m of MONS)if(m.alive&&!m.b.boss&&dist(m,P)<700){m.tagged=true;killMonster(m);n++;}log(`🛠 ${n} Monster in der Nähe besiegt.`,'#9fd');}
 function devRespawn(){let n=0;for(const m of MONS)if(!m.alive){m.resp=0;m.rnow=1;n++;}log(`🛠 ${n} Monster wiederbelebt.`,'#9fd');}
 function devQuest(){const q=QUESTS[P.q];if(!q){log('Keine Aufträge mehr.','#aaa');return;}P.qk=q.k;P.qDone=true;const miss=q.m-countMat(q.mob);if(miss>0)addItem({type:'mat',kind:q.mob,count:miss});refreshInv();log(`🛠 Auftrag „${q.n}“ als erfüllt markiert.`,'#9fd');}
@@ -4359,7 +4555,7 @@ function renderDev(){
   <div class="dvx">${XKEYS.map(k=>`<label><input type="checkbox" class="dvXk" value="${k}"> ${XST[k][0]}</label>`).join('')}</div>
   <div class="muted" style="font-size:11px;margin-bottom:6px">Angehakte Werte sind sicher auf dem Teil (höchstens 10). Ist die Anzahl größer, kommen zufällige dazu. Nichts angehakt und „gewürfelt“ = wie echte Beute.</div>
   <div class="dvg"><button class="btn" onclick="devGive('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="devIdAll()">❓ Alles aufdecken</button><button class="btn" onclick="devRollTest()">🎲 100.000 Würfe</button><button class="btn" onclick="devGive('stone')">💎 10 Steine</button><button class="btn" onclick="devGive('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="devGive('mp')">🔷 20 Manatränke</button><button class="btn" onclick="devUpgradeAll()">🔨 Ausrüstung +5</button><button class="btn" onclick="devMats()">🍖 Je 5 Materialien</button></div>`;
- h+=sec('Welt')+`<div class="dvg">${ZONES.map((z,i)=>`<button class="btn" onclick="devTeleZone(${i})">🌀 ${z.name}</button>`).join('')}<button class="btn" onclick="devTeleZone(99)">🐉 Zum Boss</button><button class="btn" onclick="P.w2=true;travel(WORLD?0:1);renderDev()">🌀 Welt wechseln</button></div>
+ h+=sec('Welt')+`<div class="dvg">${ZONES.map((z,i)=>i>lastZ(ZONES)?'':`<button class="btn" onclick="devTeleZone(${i})">🌀 ${z.name}</button>`).join('')}<button class="btn" onclick="devTeleZone(99)">🐉 Zum Boss</button>${WORLDS.map((W,i)=>W.dungeon||i===WORLD?'':`<button class="btn" onclick="P.w2=true;travel(${i});renderDev()">⛵ ${W.name}</button>`).join('')}</div>
   <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button></div>`;
  h+=sec('Spielstand')+`<div class="dvg"><button class="btn" onclick="manualSave()">💾 Jetzt speichern</button><button class="btn" onclick="devLock()">🔒 Dev-Modus sperren</button><button class="btn" style="${DEV.delArm?'background:#8a2a1a':''}" onclick="devDelete()">🗑 ${DEV.delArm?'Wirklich löschen? Nochmal klicken':'Spielstand löschen (Platz '+(CUR_SLOT+1)+')'}</button></div>`;
  w.innerHTML=h;updateDevInfo();
@@ -4373,7 +4569,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-11-28 22:00';
+const BUILD='2026-11-30 23:27';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -4435,10 +4631,10 @@ resize();
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape'){$('chatIn').value='';sendChat();}});$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 function toCharSelect(){save();try{location.reload();}catch(e){log('Bitte lade die Seite neu, um zur Heldenauswahl zu gelangen.','#ffb08a');}}
 function startGame(p,fresh){
- P=p;if(P.q2==null)P.q2=0;P.world=P.world===1?1:0;P.w2=!!P.w2;for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
- // Spielstand aus der alten, kleineren Welt: die Gebiete liegen jetzt woanders – wer draußen gespeichert hat, startet in der Stadt.
- {const old=(P.wver|0)<WVER&&!fresh,d=Math.hypot(P.x-C,P.y-C),out=old&&d>TOWN_R-20;if(!(d<=WORLD_R-30)||out){P.x=C;P.y=C+60;}P.wver=WVER;
-  if(old)setTimeout(()=>log('🗺️ <b>Die Welt ist gewachsen:</b> viermal so groß, und zwischen den Gebieten liegt jetzt Grenzland ohne Monster. Die Weltkarte (M) zeigt die neue Lage.'+(out?' Du startest in der Stadt.':''),'#8fd8ff'),1600);}
+ P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;if(!P.seen||typeof P.seen!=='object')P.seen={};for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
+ // Spielstand aus der alten Welt (ein Stück Land um die Stadt): die Gebiete liegen jetzt auf Ländern im Meer – der Held startet in seiner Stadt.
+ {const old=(P.wver|0)<WVER&&!fresh;if(old){P.world=P.world===1?1:0;P.x=C;P.y=C+60;P.seen={0:1};if(P.w2||P.world===1)P.seen[1]=1;if(P.lvl>=21)P.seen[3]=1;}P.wver=WVER;
+  if(old)setTimeout(()=>log('🗺️ <b>Die Welt ist neu:</b> Eldoria liegt jetzt in den Herzlanden, rundherum ist Meer. Drachenhort, Frostgipfel und Schattenmoor erreichst du mit dem <b>Schiff</b> – der Hafen liegt vor dem Osttor. Für mehr Gold bringt dich DarkPrevaitor per <b>Stadtportal</b> in Städte, die du schon kennst. Karte (M) → „Seekarte“ zeigt die ganze Welt. Du startest in der Stadt.','#8fd8ff'),1600);}
  for(const it of P.inv)if(it)delete it.nb;
  // Alte Spielstände: vorhandene Ausrüstung bekommt verborgene Zusatzwerte, dazu Schriftrollen für alles, was der Held trägt (+3).
  if((P.sver|0)<1&&!fresh){let n=0,w=0;for(const it of[...SLOTS.map(sl=>P.equip[sl]),...P.inv])if(it&&it.type==='equip'&&!it.ex){rollExtras(it);it.un=1;n++;if(P.equip[it.slot]===it)w++;}
