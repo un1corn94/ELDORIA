@@ -145,6 +145,7 @@ body.mob .pvS{grid-template-columns:84px 1fr}body.mob #pvShop{height:108px}body.
 body.mob.land #winChar .dwrap{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:10px}body.mob.land .dstats{grid-template-columns:1fr;margin-top:0}
 body.mob #pvBox{height:215px}body.mob .cell.dslot{width:48px;height:48px;font-size:23px}body.mob .doll{grid-template-columns:48px 1fr 48px}body.mob .dpn .plus{width:28px;height:28px}
 #winTal{left:50%;top:50%;transform:translate(-50%,-50%);width:640px;max-width:96vw}
+.cq{border:1px solid #4a6a80;border-radius:5px;background:rgba(20,44,60,.35);padding:7px 9px;margin:10px 0 4px;font-size:13px}.cq p{margin:5px 0}
 .q0box{border:1px solid #6b5530;border-radius:5px;background:rgba(60,44,20,.4);padding:7px 9px;margin-bottom:10px;font-size:13px}.q0n{font-family:system-ui,sans-serif;font-weight:400;font-size:11px}
 .rcode{font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;color:#f0d28a;background:#15120f;border:1px solid #8a6d3b;border-radius:4px;padding:1px 8px;user-select:all;-webkit-user-select:all}
 #winSkill{left:50%;top:14px;transform:translateX(-50%);width:620px;max-width:96vw;max-height:calc(var(--vh,100vh) - 190px)}
@@ -226,7 +227,7 @@ input#nameIn{background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:9px 
 #death h2{font-family:Cinzel,serif;font-size:46px;color:#ff6b5b;margin:0 0 10px;text-shadow:0 2px 10px #000}
 kbd{background:#2a2218;border:1px solid #6b5530;border-radius:3px;padding:0 5px;font-size:12px;color:#f0d28a}
 @media (max-width:1400px){#log{bottom:140px;height:120px}}
-@media (min-width:821px){#menu{bottom:136px;flex-wrap:wrap-reverse;justify-content:flex-end;max-width:min(880px,60vw)}}
+@media (min-width:821px){#quest{max-height:calc(100vh - 490px);overflow-y:auto;scrollbar-width:thin}#menu{bottom:136px;flex-wrap:wrap-reverse;justify-content:flex-end;max-width:min(880px,60vw)}}
 @media (max-width:820px){.globe{width:66px;height:66px}.globe span{font-size:10px}#fpsBox{bottom:100px}#log{width:250px;height:110px;font-size:11px;bottom:96px}#quest{display:none}#mm canvas{width:110px;height:110px}#pframe{width:205px}#tframe{top:auto;bottom:150px;width:230px}#menu{bottom:96px;flex-direction:column}#menu .btn{font-size:11px;padding:5px 7px}.slot{width:44px;height:44px;font-size:21px}}
 
 /* ---------- Handy / Touch ---------- */
@@ -355,6 +356,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div style="margin-top:8px"><b>Eldoria (Stadt):</b> Hier regenerierst du schnell. NPCs ansprechen durch Anklicken:</div>
   <div>👤 <b>Charakter (C)</b>: zeigt deinen Helden und alles, was er trägt. Jedes Teil sieht anders aus – Form und Farbe stehen im Hinweis des Gegenstands. Neu sind Schulterstücke und Umhänge. Bei Garrick und Kira wählst du Form und Farbe selbst.</div><div style="margin-top:8px">❗ <b>Hauptmann Andrew</b> – Aufträge &amp; Belohnungen<br>⚗️ <b>Lilou</b> – Sammelaufträge: bringt ihr Monster-Materialien (ca. 12% Drop)<br>💰 <b>Händlerin Mira</b> – Tränke, Steine &amp; Truhen<br>🛡️ <b>Rüstmeister Garrick</b> – Rüstung, Helm, Schulterstücke, Umhänge, Handschuhe, Stiefel<br>⚔️ <b>Klingenhändlerin Kira</b> – Waffen<br>💍 <b>Juwelier Oswin</b> – Ringe &amp; Amulette<br>✨ <b>Seherin Yara</b> – Segen, die dich 15 Minuten stärker machen<br>🔨 <b>Glutschmied Teemla</b> – Ausrüstung bis +15 aufwerten (ab +5 riskant!)<br>🌀 <b>DarkPrevaitor</b> – teleportiert dich in die Gebiete und per Stadtportal in andere Städte<br>Bei allen Händlern kannst du Beute verkaufen (im Inventar anklicken); gerade Gekauftes wird beim Anklicken angelegt.<br>💰 Bezahlt wird in Silber und Gold: 100 Silber sind 1 Gold.</div>
   <div style="margin-top:8px">Die Welt besteht aus Ländern im Meer. Du beginnst in Eldoria in den Herzlanden: von den Stadttoren führen Wege in die Gebiete – rund um die Stadt ist es harmlos, je weiter weg, desto gefährlicher. Zwischen den Gebieten liegt Grenzland ohne Monster – und kein Monster verlässt sein Gebiet. Besiegte Monster kehren nach wenigen Sekunden an ihrer Stelle zurück, sobald du ein paar Schritte weitergegangen bist – dein Jagdplatz läuft also nicht leer. Die Minikarte zeigt deine Umgebung, die Karte (M) dein Land und – mit dem Knopf „Seekarte“ – die ganze Welt.</div>
+  <div style="margin-top:8px">🗺️ <b>Gebiets-Kampagnen:</b> Zu jedem Gebiet gibt es acht Quests in drei Etappen – bei Andrew, Lilou, DarkPrevaitor und Teemla in der Stadt des Landes (für die Dracheninsel in Eldoria). Über ihren Köpfen heißt ❗ neue Quest und ❓ abgeben. Besiege Monster, sammle leuchtende Fundstücke ein (einfach hinlaufen), entdecke Orte und stelle zum Schluss ein Elite-Monster (★). Die Ziele stehen auf Minikarte und Karte, den Überblick zeigt die Chronik (<kbd>J</kbd>).</div>
   <div style="margin-top:8px">⛵ <b>Schiffe</b> bringen dich günstig von Hafen zu Hafen: sprich den Fährmann am Steg an (Hafen von Eldoria vor dem Osttor, Dünenhafen im Südosten der Aschewüste). So erreichst du die Dracheninsel (Stufe 16–20) und Graufjord in der Reifmark (Stufe 21–30). 🌀 <b>Stadtportale</b> bei DarkPrevaitor kosten mehr Gold, bringen dich aber sofort in jede Stadt, die du schon einmal betreten hast. Am Nordostkap der Reifmark wartet der Aschenfürst – hinter ihm liegt das Portal in die Schattenlande (Stufe 31–50). Nach dem Sieg über den Leerenkönig fahren Schiffe von Zuflucht und vom Dünenhafen nach Sonnenkai in den Sonnenlanden (Stufe 51–65) und von dort nach Kupferfurt in der Eisenmark (Stufe 66–80). Am Nordostkap der Eisenmark schmiedet der Erzfürst Thalvarok – nach seinem Fall fahren Schiffe von Kupferfurt und Sonnenkai nach Rabenhorst in den Dämmerlanden (Stufe 81–90) und von Kupferfurt nach Sternwacht am Himmelsriff (Stufe 91–99), wo Aeonar wartet. Die höchste Stufe ist 99.</div>
   <div style="margin-top:8px">⚔️ <b>Verlies der Vier</b> (ab Stufe 5): rotes Portal im Südwesten der Stadt, oder über DarkPrevaitor. Vier Bosse warten nacheinander – das Arschgeweih, Meerjungfrau Nerida, der Fuß und Brocken der Riese. Ihre Stufe passt sich alle 5 Stufen an dich an (5, 10, 15 …), ihr Leben an deine Stufe, Klasse und Spezialisierung. Rote, grüne und orange Kreise am Boden zeigen, wo gleich etwas einschlägt – <b>weich aus</b>: ein Treffer kostet rund die halbe Lebensleiste, egal wie gut deine Rüstung ist. Ein Kampf dauert etwa 1–2 Minuten, der gegen Brocken 2–3. Jeder Boss lässt Ausrüstung fallen, am Ende gibt es eine Extra-Belohnung; du kannst das Verlies beliebig oft wiederholen.</div>
   <div class="muted" style="margin-top:8px">Der Fortschritt wird automatisch in deinem Browser gespeichert.</div>
@@ -1202,7 +1204,7 @@ NET.apply=peers=>{
     r.pt=typeof d.pt==='string'?d.pt.slice(0,40):'';r.zn=nNum(d.zi,0,9,0)|0;r.sp=(d.sp===0||d.sp===1)&&r.lv>=SPEC_LV?d.sp:-1;
     if(Array.isArray(d.gs)){let mx=r.gseq==null?-1:r.gseq;const first=r.gseq==null;for(const e of d.gs.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.gseq)partyFx(r,e);}r.gseq=Math.max(mx,0);}else if(r.gseq==null)r.gseq=0;
     if(Array.isArray(d.iv)&&d.iv[0]===NET.me&&NET.me){const t=nNum(d.iv[1],0,9e15,0);if(t&&t!==r.ivT){r.ivT=t;if(Date.now()-t<60000&&!(NET.pt&&NET.pt===r.pt))askInvite(r);}}
-    if(Array.isArray(d.ks)){let mx=r.kseq==null?-1:r.kseq;const first=r.kseq==null;for(const e of d.ks.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.kseq&&MOBS[e[1]])partyKill(r,e[1],nNum(e[2],1,60,1)|0);}r.kseq=Math.max(mx,0);}else if(r.kseq==null)r.kseq=0;
+    if(Array.isArray(d.ks)){let mx=r.kseq==null?-1:r.kseq;const first=r.kseq==null;for(const e of d.ks.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.kseq&&MOBS[e[1]])partyKill(r,e[1],nNum(e[2],1,MAXLV,1)|0,typeof e[3]==='string'?e[3]:null);}r.kseq=Math.max(mx,0);}else if(r.kseq==null)r.kseq=0;
     const mt=nNum(d.mt,0,9e15,0);if(mt&&mt!==r.mt){const first=r.mt==null;r.mt=mt;if(!first&&typeof d.m==='string'&&d.m)log(`<span style="color:#7dffb0">[${isFriend(r.name)?'Freund':'Spieler'}] ${esc(r.name)}:</span> ${esc(d.m.slice(0,140))}`);}else if(r.mt==null)r.mt=mt;}
    for(const[k,r]of NET.rem)if(!here.has(k)){if(r.h3&&scene)scene.remove(r.h3.g);NET.rem.delete(k);if(started&&NET.on)log(`⚪ ${esc(r.name)} hat das Spiel verlassen.`,'#9ab');}
    NET.ok=true;{const sig=[...NET.rem.values()].map(r=>r.peer+r.name+r.lv+r.pt+r.w+r.zn).join('|');if(sig!==NET.sig){NET.sig=sig;refreshGrp();}}
@@ -1299,10 +1301,10 @@ const friendsHere=()=>[...NET.rem.values()].filter(r=>r.w===WORLD);
 const inParty=r=>!!NET.pt&&r.pt===NET.pt;
 const partyList=()=>[...NET.rem.values()].filter(inParty);
 const friendsNear=()=>partyList().filter(r=>r.w===WORLD&&r.al&&hyp(r.x-P.x,r.y-P.y)<900).length;
-function partyKill(r,type,lv){
+function partyKill(r,type,lv,el){
  if(!inParty(r)||r.w!==WORLD||!P||!P.alive||hyp(r.tx-P.x,r.ty-P.y)>900)return;
  const b=MOBS[type],z0=b.boss?lv:mobInfo(type).z.lv[0];let xp=Math.max(1,Math.round((b.dg?dgStat(b.dg,lv).xp:b.xp*(1+(lv-z0)*.2))*.4*.5));if(P.lvl-lv>4)xp=Math.max(1,Math.round(xp*.25));
- gainXp(xp,true);questKill(type);if(b.dg&&INDG){const m=MONS.find(q=>q.type===type&&q.alive);if(m){m.tagged=false;killMonster(m);}}
+ gainXp(xp,true);questKill(type);if(el)campEliteParty(el);if(b.dg&&INDG){const m=MONS.find(q=>q.type===type&&q.alive);if(m){m.tagged=false;killMonster(m);}}
  if(Math.random()<(b.boss?1:MAT_CHANCE)){const it={type:'mat',kind:type,count:1};if(addItem(it)){floatText(P.x,P.y,`${MATS[type].ic} ${MATS[type].n}!`,'#ffb35c',16,3.3);log(`🤝 Gruppenbeute von ${esc(r.name)}: <span style="color:#ffb35c">${MATS[type].n}</span>`);refreshInv();}}
  if(type==='boss3'&&!P.w4){P.w4=true;toast('⛵ Die Schiffe in die <b>Dämmerlande</b> und zum <b>Himmelsriff</b> legen ab!','#6fb8e8');save();}if(type==='boss4'&&!P.w5){P.w5=true;toast('🌟 <b>Aeonar</b> ist gefallen – der Erste Stern ist erloschen!','#ffe9a0');save();}if(type==='boss2'&&!P.w3){P.w3=true;toast('⛵ Die Schiffe in die <b>Sonnenlande</b> legen ab!','#6fb8e8');save();}if(type==='boss'&&!P.w2){P.w2=true;toast('🌀 Das Portal zur <b>Schattenwelt</b> ist offen!','#b070ff');save();}
 }
@@ -1409,7 +1411,7 @@ function buildMapBg(){
 }
 function refreshMap(){
  const w=$('winMap');if(w.classList.contains('hidden'))return;
- if(!$('mapC'))w.innerHTML=`<h3><span>🗺️ Karte · <span id="mapT"></span></span><span><button class="btn" id="mapSw" style="font-size:12px;padding:3px 9px;margin-right:10px" onclick="MAPW=!MAPW;refreshMap()"></button><span class="x" onclick="toggleWin('winMap')">✕</span></span></h3><canvas id="mapC" width="720" height="720"></canvas><div class="muted" style="margin-top:6px">✖ = du · ☠ = Boss · ⚓ = Hafen · 🌀 = Portal · ⚔️ = Verlies der Vier · heller Streifen = Grenzland ohne Monster. Die Wege führen von den Stadttoren in die Gebiete und zum Hafen. Der Knopf oben wechselt zur Seekarte der ganzen Welt.</div>`;
+ if(!$('mapC'))w.innerHTML=`<h3><span>🗺️ Karte · <span id="mapT"></span></span><span><button class="btn" id="mapSw" style="font-size:12px;padding:3px 9px;margin-right:10px" onclick="MAPW=!MAPW;refreshMap()"></button><span class="x" onclick="toggleWin('winMap')">✕</span></span></h3><canvas id="mapC" width="720" height="720"></canvas><div class="muted" style="margin-top:6px">✖ = du · ☠ = Boss · ⚓ = Hafen · 🌀 = Portal · ⚔️ = Verlies der Vier · Kampagne: ◆ Ort, gelber Punkt Fundstück, ★ Elite · heller Streifen = Grenzland ohne Monster. Die Wege führen von den Stadttoren in die Gebiete und zum Hafen. Der Knopf oben wechselt zur Seekarte der ganzen Welt.</div>`;
  $('mapT').textContent=MAPW&&!INDG?'Seekarte der Welt':WORLDS[WORLD].name;$('mapSw').textContent=MAPW?'🗺️ Dieses Land':'🌍 Seekarte';$('mapSw').style.display=INDG?'none':'';
  if(MAPW&&!INDG){const cv=$('mapC'),g=cv.getContext('2d');if(!CHARTC)CHARTC=buildChart();g.fillStyle='#16324f';g.fillRect(0,0,720,720);g.save();g.translate(0,Math.round((720-CHARTC.height)/2));drawChart({width:720,height:CHARTC.height,getContext:()=>g},null);g.restore();g.fillStyle='#dff2ff';g.font='14px system-ui,sans-serif';g.textAlign='center';g.fillText('Gestrichelt: Schiffsrouten · ⚓ Häfen · ✖ du',360,694);return;}
  if(!MAPBG)MAPBG=buildMapBg();
@@ -1418,6 +1420,7 @@ function refreshMap(){
  if(INDG)for(const m of MONS)if(m.b.dg){g.font='bold 24px serif';g.lineWidth=4;g.strokeStyle='rgba(235,215,170,.9)';const t=m.alive?'☠':'✔';g.strokeText(t,X(m.sx),Y(m.sy)+2);g.fillStyle=m.alive?'#6a0a0a':'#1a6a2a';g.fillText(t,X(m.sx),Y(m.sy)+2);}
  for(const q of PORTALS){g.font='20px serif';g.fillText(q.ic||'🌀',X(q.x)+(q.to===1?26:0),Y(q.y)+6);}
  for(const r of friendsHere()){g.fillStyle=inParty(r)?'#1a6ad0':'#1a8a3a';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(X(r.x),Y(r.y),5,0,TAU);g.fill();g.stroke();}
+ campMini(g,X,Y,true,N);
  const px=X(P.x),py=Y(P.y),sz=9+Math.sin(time*4)*1.5;g.lineCap='round';g.strokeStyle='rgba(60,0,0,.7)';g.lineWidth=7;g.beginPath();g.moveTo(px-sz,py-sz);g.lineTo(px+sz,py+sz);g.moveTo(px+sz,py-sz);g.lineTo(px-sz,py+sz);g.stroke();
  g.strokeStyle='#e01818';g.lineWidth=4;g.beginPath();g.moveTo(px-sz,py-sz);g.lineTo(px+sz,py+sz);g.moveTo(px+sz,py-sz);g.lineTo(px-sz,py+sz);g.stroke();
 }
@@ -1623,8 +1626,381 @@ function refreshStory(){
  const ln=Object.keys(STORY.lil).map(Number).filter(k=>k<=(P.q2||0));
  h+=`<div class="qt" style="margin-top:12px">Nebengeschichte · Lilous Heilmittel</div>`;
  h+=ln.length?ln.map(k=>`<div class="ste"><span>„${stTxt(STORY.lil[k])}“</span></div>`).join(''):`<p class="muted">Hilf der Waldläuferin Lilou mit ihren Sammelaufträgen, um mehr zu erfahren.</p>`;
+ h+=campChron();
  w.innerHTML=h;
 }
+
+// ================= Gebiets-Kampagne =================
+// Jedes Gebiet hat acht Quests in drei Etappen (Quest 1–3, 4–6, 7–8). Eine Etappe öffnet sich, wenn die vorige ganz abgegeben ist; die Quests einer Etappe
+// laufen nebeneinander. Vergeben und abgegeben wird in der Stadt des Landes (Dracheninsel: Eldoria) bei Andrew, Lilou, DarkPrevaitor und Teemla.
+// el = Elite-Monster [Art, Name, Leben als Vielfaches eines gewöhnlichen Monsters – so gewählt, dass der Kampf mit üblicher Ausrüstung auf der Höchststufe des Gebiets 15–20 s dauert, zwei Stufen darunter etwa 30 s] · it = Fundstücke [Figur, Name, Farbe] · pl = Orte [Landmarke, Name] (die Lage rechnet campGen aus)
+// q = [Questgeber a/l/d/t, Art, Ziel, Anzahl, Titel, Text]; Art: k Monster besiegen (Ziel = Art) · s sammeln (Ziel = Nummer des Fundstücks)
+//     · o Orte entdecken (Ziel = Nummern der Orte) · e Elite besiegen
+const CAMP=[
+ {w:0,z:1,el:['wolf','Graufang der Rudelführer',10],it:[['kraut','Sonnenblatt','#e8d040'],['kiste','Vorratskiste','#a8743a']],pl:[['muehle','Alte Windmühle'],['stein','Hirtenstein'],['lager','Verlassenes Händlerlager']],q:[
+  ['a','k','schleim',8,'Vor den Toren','Bevor ich dich weiter hinausschicke, zeig mir, dass du die Ebene im Griff hast. Räum bei den Grünschleimen auf.'],
+  ['l','s',0,6,'Sonnenblatt für die Salbe','Auf der Ebene wächst Sonnenblatt, das beste Kraut gegen Wundbrand. Pflück mir sechs Büschel – die Minikarte zeigt dir, wo es steht.'],
+  ['d','o',[0,1],0,'Wege der Lebenden','Ich kenne die Pfade der Schatten, nicht die der Bauern. Sieh dir die Alte Windmühle und den Hirtenstein an und sag mir, was dort draußen vor sich geht.'],
+  ['t','s',1,5,'Was die Händler zurückließen','Die Karawanen haben auf der Flucht ihre Kisten stehen lassen. Da ist Eisen drin, das ich brauche. Hol mir fünf davon.'],
+  ['a','k','eber',10,'Zerwühlte Felder','Die Wildeber pflügen den Bauern die Saat um. Erlege zehn von ihnen.'],
+  ['l','k','wolf',10,'Hunger im Rudel','Die Steppenwölfe kommen jede Nacht näher an die Höfe. Dünn das Rudel um zehn Tiere aus, bevor jemand zu Schaden kommt.'],
+  ['d','o',[2],0,'Das letzte Lager','Weit draußen steht ein Händlerlager, das niemand mehr betreten hat. Geh hin. Ich will wissen, ob dort noch jemand lebt.'],
+  ['a','e',0,0,'Graufang','Das Rudel hat einen Anführer: Graufang, größer als jeder Wolf, den ich je gesehen habe. Er streift beim verlassenen Händlerlager umher. Erlege ihn, dann hat die Ebene Ruhe.']]},
+ {w:0,z:2,el:['ork','Grulmak der Schädelspalter',8],it:[['pilz','Mondpilz','#9ad8ff'],['erz','Dunkeleisenbrocken','#6a7a9a']],pl:[['turm','Verfallener Wachturm'],['baum','Die Alte Eiche','#2f6a34'],['lager','Lager der Orks']],q:[
+  ['a','k','goblin',10,'Wegelagerer','Die Goblins lauern jedem auf, der den Wald betritt. Vertreib zehn von ihnen von den Wegen.'],
+  ['l','s',0,6,'Licht im Dunkeln','Im Dunkelwald wachsen Mondpilze, die im Schatten leuchten. Sie bremsen die Fäule. Bring mir sechs.'],
+  ['d','o',[0,1],0,'Alte Wächter','Mein Blick reicht nicht durch dieses Blätterdach. Such den verfallenen Wachturm und die Alte Eiche auf – dort verlief einst die Grenze der Menschen.'],
+  ['t','s',1,5,'Eisen unter den Wurzeln','Unter den Wurzeln liegt Dunkeleisen offen im Boden. Fünf Brocken, und ich schmiede dir etwas, das hält.'],
+  ['a','k','spinne',12,'Netze über dem Weg','Die Nachtspinnen spinnen ganze Lichtungen zu. Zwölf weniger, und meine Boten kommen wieder durch.'],
+  ['l','k','ork',10,'Äxte im Holz','Die Orks schlagen die ältesten Bäume für ihre Feuer. Halte zehn von ihnen auf.'],
+  ['d','o',[2],0,'Rauch zwischen den Bäumen','Tief im Wald steigt Rauch auf. Die Orks haben dort ein Lager aufgeschlagen. Finde es.'],
+  ['a','e',0,0,'Der Schädelspalter','Die Orks folgen Grulmak, dem Schädelspalter. Er hält sich bei ihrem Lager auf. Ohne ihn zerfällt die Horde – bring es zu Ende.']]},
+ {w:0,z:3,el:['golem','Karzahn der Sandkoloss',12],it:[['knochen','Gebleichter Schädel','#e8e2cc'],['tafel','Sandsteintafel','#c8a868']],pl:[['obelisk','Sonnenobelisk','#c8a868'],['ruine','Versunkener Tempel','#b89a68'],['wagen','Gestrandete Karawane']],q:[
+  ['a','k','skelett',10,'Unruhe im Sand','Die Toten der Wüste stehen wieder auf. Zerschlage zehn Skelette, bevor sie die Karawanenroute erreichen.'],
+  ['l','s',0,6,'Knochenmehl','So makaber es klingt: Aus alten Schädeln mahle ich das beste Pulver gegen Skorpiongift. Im Sand liegen genug. Bring mir sechs.'],
+  ['d','o',[0,1],0,'Zeichen im Sand','In dieser Wüste standen Tempel, lange bevor Eldoria Mauern hatte. Such den Sonnenobelisken und den versunkenen Tempel.'],
+  ['t','s',1,5,'Schrift der Baumeister','Die alten Baumeister haben ihre Schmiederezepte in Sandstein geritzt. Fünf Tafeln will ich lesen.'],
+  ['a','k','skorpion',12,'Stachel im Sand','Riesenskorpione vergraben sich neben der Straße. Erlege zwölf.'],
+  ['l','k','golem',8,'Wandernde Dünen','Die Sandgolems begraben jede Quelle unter sich. Zerstöre acht, dann fließt das Wasser wieder.'],
+  ['d','o',[2],0,'Die verschollene Karawane','Vor einem Mond brach eine Karawane zum Dünenhafen auf und kam nie an. Finde, was von ihr übrig ist.'],
+  ['a','e',0,0,'Der Sandkoloss','Bei der gestrandeten Karawane geht ein Golem um, größer als ein Haus: Karzahn. Er hat sie begraben. Zerschlage ihn.']]},
+ {w:4,z:1,el:['drachling','Pyrax der Brutwächter',10.5],it:[['ei','Dracheneischale','#e86a3a'],['erz','Glutstein','#ff7a2a']],pl:[['turm','Verkohlter Wachturm','#4a3a34'],['kreis','Brutstätte','#5a3a30'],['altar','Ignaroths Schlafplatz','#5a4038']],q:[
+  ['a','k','drachling',10,'Die Brut wächst','Auf der Dracheninsel schlüpfen mehr Jungdrachen, als wir zählen können. Nimm am Hafen das Schiff zum Glutanker und erlege zehn.'],
+  ['l','s',0,6,'Schalen der Brut','Dracheneischalen halten Feuer aus, das Stahl schmilzt. Sammle sechs Schalen im Drachenhort.'],
+  ['d','o',[0,1],0,'Asche der Wächter','Die Garde hielt einst einen Turm auf der Insel. Sieh nach, was davon steht – und wo die Drachen brüten.'],
+  ['t','s',1,5,'Glut für die Esse','Glutstein vom Drachenhort brennt heißer als jede Kohle. Fünf Brocken, und meine Esse singt.'],
+  ['a','k','feuergeist',12,'Flammen ohne Herd','Feuergeister stecken an, was die Drachen übrig lassen. Lösche zwölf.'],
+  ['l','k','drachling',12,'Schuppen für die Forschung','Je mehr Jungdrachen fallen, desto mehr lerne ich über ihre Fäule. Erlege noch einmal zwölf.'],
+  ['d','o',[2],0,'Wo der Hüter schlief','Irgendwo im Hort liegt der Platz, an dem Ignaroth einst über das Land wachte. Finde ihn.'],
+  ['a','e',0,0,'Der Brutwächter','An Ignaroths Schlafplatz wacht Pyrax über die Brut. Solange er lebt, schlüpfen immer neue. Erlege ihn.']]},
+ {w:3,z:1,el:['yeti','Hrimnir der Lawinenbringer',8.3],it:[['kraut','Frostblüte','#bfe8ff'],['erz','Silberstufe','#d8e4f0']],pl:[['lager','Aldrics letztes Lager'],['stein','Runenstein am Pass','#9ab0c0'],['turm','Eingestürzte Bergwacht','#8a9aa8']],q:[
+  ['a','k','eiswolf',10,'Jäger im Schnee','Die Säbelzähne reißen jeden Späher, den ich über den Pass schicke. Erlege zehn.'],
+  ['l','s',0,6,'Blüten im Eis','Die Frostblüte blüht nur über der Schneegrenze. Ihr Saft hält das Blut warm. Sechs Blüten, bitte.'],
+  ['d','o',[0,1],0,'Spuren im Frost','König Aldric zog über diese Gipfel. Such sein letztes Lager und den Runenstein am Pass.'],
+  ['t','s',1,5,'Silber vom Berg','In den Frostgipfeln liegt Silber offen im Fels. Fünf Stufen davon, und ich fasse dir Klingen ein, die nicht rosten.'],
+  ['a','k','eisgeist',12,'Wind mit Zähnen','Eiselementare wehen die Wege zu. Zerschlage zwölf.'],
+  ['l','k','yeti',8,'Weißes Fell','Die Yetis werfen Felsen auf alles, was sich bewegt. Acht weniger, und der Pass ist wieder begehbar.'],
+  ['d','o',[2],0,'Die stumme Wacht','Oben am Grat stand eine Bergwacht. Seit dem Winter des Königs antwortet sie nicht mehr. Sieh nach.'],
+  ['a','e',0,0,'Der Lawinenbringer','An der eingestürzten Bergwacht haust Hrimnir. Er hat sie unter Schnee begraben. Räche die Wache.']]},
+ {w:3,z:2,el:['todesritter','Ser Malrik der Eidbrecher',6],it:[['kraut','Grabkraut','#9a8fd0'],['kiste','Rüstkiste der Garde','#6a6a7a']],pl:[['statue','Standbild des Königs'],['kreis','Kreis der Irrlichter','#5a5a6a'],['turm','Feldwache der Garde','#5a5a62']],q:[
+  ['a','k','geist',10,'Nebel mit Gesichtern','Im Moor gehen Geister um, und sie tragen Gesichter, die ich kenne. Erlöse zehn von ihnen.'],
+  ['l','s',0,6,'Was auf Gräbern wächst','Im Moor blüht Grabkraut. Ich glaube, meine Schwester hat es gepflanzt. Bring mir sechs Büschel.'],
+  ['d','o',[0,1],0,'Irrlichter','Die Toten im Moor sind unruhig, und ich will wissen, warum. Such das Standbild des Königs und den Kreis der Irrlichter.'],
+  ['t','s',1,5,'Stahl der Gefallenen','Die Garde hat ihre Rüstkisten im Moor zurückgelassen. Guter Stahl, zu schade für den Schlamm. Hol mir fünf.'],
+  ['l','k','sumpfbestie',12,'Gift im Wasser','Die Sumpfbestien vergiften jede Wasserstelle. Erlege zwölf, damit ich saubere Proben bekomme.'],
+  ['a','k','todesritter',8,'Die gefallene Wache','Die Todesritter waren meine Kameraden. Gib acht von ihnen die Ruhe, die ich ihnen nicht geben konnte.'],
+  ['d','o',[2],0,'Die letzte Feldwache','Am Ende des Moors hielt die Garde ihre letzte Feldwache. Geh hin und sieh, wer dort noch Wache hält.'],
+  ['a','e',0,0,'Der Eidbrecher','Ser Malrik führte die Garde – und lief als Erster über. Er wartet bei der Feldwache. Gib ihm, was er verdient.']]},
+ {w:1,z:1,el:['hoellenhund','Zerbrax der Rudelvater',6.5],it:[['erz','Obsidiansplitter','#5a3a6a'],['fass','Schwefelfass','#c8b040']],pl:[['ruine','Verbrannte Kapelle','#4a3a3a'],['obelisk','Mahnmal der Flucht','#5a4a4a'],['lager','Aufgegebener Außenposten']],q:[
+  ['a','k','hoellenhund',10,'Hunde der Asche','Höllenhunde streifen bis an die Mauern von Zuflucht. Erlege zehn.'],
+  ['l','s',1,6,'Schwefel','Die früheren Bewohner haben Schwefel in Fässern gelagert. Für meine Tinkturen brauche ich sechs davon.'],
+  ['d','o',[0,1],0,'Meine alte Heimat','Ich habe in der Kapelle dort draußen gepredigt, bevor alles brannte. Geh hin. Und zum Mahnmal der Flucht. Ich kann es nicht.'],
+  ['t','s',0,5,'Schwarzes Glas','Obsidian aus den Aschenfeldern schneidet schärfer als Stahl. Fünf Splitter.'],
+  ['a','k','imp',12,'Diebe und Brandstifter','Feuerimps stehlen, was nicht festgenagelt ist, und zünden den Rest an. Zwölf weniger.'],
+  ['l','k','lavaschleim',10,'Glut auf vier Beinen','Die Glutsalamander tragen Drüsen, die ich untersuchen will. Erlege zehn – vorsichtig.'],
+  ['d','o',[2],0,'Der erste Außenposten','Vor Zuflucht gab es einen anderen Außenposten, weiter draußen. Er hielt drei Nächte. Finde ihn.'],
+  ['a','e',0,0,'Der Rudelvater','Am aufgegebenen Außenposten haust Zerbrax, der Vater des Rudels. Er hat die Wache dort gerissen. Erlege ihn.']]},
+ {w:1,z:2,el:['kristallgolem','Prismar der Tausendäugige',4.5],it:[['kristall','Lichtkristall','#7ae0ff'],['tafel','Kristalltafel','#a8d8f0']],pl:[['kreis','Singende Klüfte','#3a6a7a'],['statue','Erstarrte Prozession','#6ab0c8'],['obelisk','Spiegelnadel','#7ad0e8']],q:[
+  ['a','k','basilisk',10,'Versteinernder Blick','Basilisken lauern zwischen den Kristallen. Erlege zehn, und sieh ihnen dabei nicht in die Augen.'],
+  ['l','s',0,6,'Gefangenes Licht','Die Lichtkristalle der Klüfte speichern Sonnenlicht aus einer Zeit, als hier noch eines schien. Bring mir sechs.'],
+  ['d','o',[0,1],0,'Bilder im Kristall','In den Singenden Klüften und bei der erstarrten Prozession sieht man, wie mein Volk endete. Sieh es dir an, damit es jemand weiß.'],
+  ['t','s',1,5,'Tafeln der Glasschleifer','Die Glasschleifer dieser Welt haben ihr Wissen in Kristall geritzt. Fünf Tafeln, und ich lerne, wie man Klingen schleift, die singen.'],
+  ['a','k','splitterdrache',12,'Schwärme in den Klüften','Splitterfledermäuse fallen in Schwärmen über jeden her, der eine Fackel trägt. Erlege zwölf.'],
+  ['l','k','kristallgolem',8,'Wandernder Kristall','Kristallgolems tragen die reinsten Kerne. Acht Stück, und mein Trank wird stark genug für ganze Wälder.'],
+  ['d','o',[2],0,'Die Spiegelnadel','Am Rand der Klüfte steht die Spiegelnadel. Wer hineinsieht, sieht, was er verloren hat. Geh hin – und bleib nicht zu lange.'],
+  ['a','e',0,0,'Der Tausendäugige','Bei der Spiegelnadel wacht Prismar. In jedem seiner Splitter steckt ein Auge. Zerschlage ihn.']]},
+ {w:1,z:3,el:['knochenlord','Feldherr Vorax',3.8],it:[['kraut','Seelenlilie','#b0ffd8'],['knochen','Feldzeichen','#c8c0a0']],pl:[['kreis','Kreis der Klagenden','#4a5a48'],['wrack','Versunkener Kahn'],['altar','Opferstein','#4a5448']],q:[
+  ['a','k','banshee',10,'Stimmen im Schilf','Die Banshees rauben meinen Leuten den Schlaf und den Verstand. Erlöse zehn.'],
+  ['l','s',0,6,'Lilien der Toten','Seelenlilien wachsen nur dort, wo viele gestorben sind. Hier wachsen sehr viele. Bring mir sechs.'],
+  ['d','o',[0,1],0,'Wo sie klagen','Die Seelen meines Volkes sammeln sich am Kreis der Klagenden. Und im Sumpf liegt ein Kahn, mit dem die Letzten fliehen wollten. Such beides.'],
+  ['t','s',1,5,'Sternsilber','Die Feldzeichen von Morgathuls Generälen sind mit Sternsilber beschlagen. Fünf davon, und ich schmelze sie ein.'],
+  ['a','k','knochenlord',10,'Generäle ohne Heer','Jeder Knochenlord, der fällt, kann kein Heer mehr führen. Erlege zehn.'],
+  ['l','k','moorschrecken',10,'Das schlagende Moor','Die Moorschrecken sind mehr Sumpf als Tier. Zehn Proben brauche ich, frisch.'],
+  ['d','o',[2],0,'Der Opferstein','Am Opferstein gab mein König sein Volk hin. Ich war dabei und habe geschwiegen. Geh für mich hin.'],
+  ['a','e',0,0,'Der Feldherr','Am Opferstein sammelt Feldherr Vorax die Toten zu einem neuen Heer. Zerschlage ihn, bevor es marschiert.']]},
+ {w:1,z:4,el:['daemon','Azgorath der Thronwächter',3.2],it:[['kristall','Leerensplitter','#b060ff'],['tafel','Thronsiegel','#8a6aff']],pl:[['obelisk','Riss im Himmel','#5a3a8a'],['ruine','Zerbrochene Brücke','#3a2a50'],['altar','Vorhof des Throns','#3a2458']],q:[
+  ['a','k','leerenwandler',10,'Schritte im Nichts','Leerenwandler tauchen auf, wo eben noch nichts war. Erlege zehn.'],
+  ['l','s',0,6,'Splitter der Leere','In den Leerensplittern steckt dieselbe Fäule wie in Ignaroths Herz. Sechs Stück, in Blei gewickelt.'],
+  ['d','o',[0,1],0,'Wo der Himmel riss','Sieh dir den Riss im Himmel an und die Brücke, die einmal zum Palast führte. Dort hat es begonnen.'],
+  ['t','s',1,5,'Siegel des Throns','Morgathuls Thronsiegel sind aus einem Metall, das ich nicht kenne. Fünf Stück will ich im Feuer prüfen.'],
+  ['a','k','leerendrache',12,'Blicke aus dem Dunkel','Die Leerenaugen melden dem Thron jeden unserer Schritte. Blende zwölf.'],
+  ['l','k','daemon',8,'Hörner der Wächter','Dämonen bewachen den Weg zum Thron. Acht weniger, und ich weiß, woraus sie gemacht sind.'],
+  ['d','o',[2],0,'Der Vorhof','Vor dem Thron liegt ein Vorhof. Kein Lebender hat ihn gesehen, seit ich floh. Sei der erste.'],
+  ['a','e',0,0,'Der Thronwächter','Im Vorhof steht Azgorath. An ihm kam noch keiner vorbei. Du schon.']]},
+ {w:5,z:1,el:['pirat','Kapitän Schwarzflut',3.9],it:[['kiste','Strandgut','#a8743a'],['ei','Perlmuschel','#f0d8e8']],pl:[['wrack','Wrack der Seeschwalbe'],['turm','Alter Leuchtturm','#d8d0c0'],['lager','Piratennest']],q:[
+  ['a','k','krabbe',10,'Scheren im Sand','Die Riesenkrabben zerlegen jedes Boot, das am Strand liegt. Erlege zehn.'],
+  ['l','s',1,6,'Perlmutt','Perlmuscheln von der Korallenküste geben das feinste Pulver für meine Salben. Sammle sechs.'],
+  ['d','o',[0,1],0,'Lichter an der Küste','An dieser Küste strandete die Seeschwalbe, und der alte Leuchtturm brennt seit Jahren nicht mehr. Sieh dir beides an.'],
+  ['t','s',0,5,'Was das Meer hergibt','Im Strandgut steckt Schiffseisen, vom Salz gehärtet. Fünf Ladungen.'],
+  ['a','k','pirat',12,'Unter schwarzer Flagge','Die Piraten nehmen sich, was die Krabben übrig lassen. Zwölf weniger, und Sonnenkai atmet auf.'],
+  ['l','k','harpyie',10,'Federn im Sturm','Sturmharpyien nisten in den Klippen. Erlege zehn, ihre Federn brauche ich für ein Gegengift.'],
+  ['d','o',[2],0,'Das Piratennest','Irgendwo an der Küste haben die Piraten ihr Nest. Finde es.'],
+  ['a','e',0,0,'Kapitän Schwarzflut','Die Piraten haben einen Kapitän: Schwarzflut. Er sitzt in ihrem Nest und zählt unsere Schiffe. Hol ihn dir.']]},
+ {w:5,z:2,el:['naga','Sszarith die Tempelhüterin',3.6],it:[['kraut','Fieberwurz','#7ad84a'],['tafel','Tempelrelief','#a8a070']],pl:[['ruine','Überwucherter Tempel','#6a7a52'],['statue','Schlangenstandbild','#5a8a6a'],['altar','Altar der Sieben Zacken','#5a6a4a']],q:[
+  ['a','k','echse',10,'Klingen im Farn','Klingenechsen jagen im Rudel. Erlege zehn, bevor sie die nächste Karawane finden.'],
+  ['l','s',0,6,'Fieberwurz','Im Dschungel wächst Fieberwurz. Bitter wie Galle, aber sie senkt jedes Fieber. Sechs Wurzeln.'],
+  ['d','o',[0,1],0,'Älter als Eldoria','Im Dschungel stehen ein Tempel und ein Schlangenstandbild, beide älter als alles, was Menschen gebaut haben. Sieh sie dir an.'],
+  ['t','s',1,5,'Reliefs der Naga','Auf den Tempelreliefs ist ein Stern mit sieben Zacken eingeschlagen. Bring mir fünf Bruchstücke, ich will sehen, womit sie gemeißelt wurden.'],
+  ['a','k','naga',12,'Zischen im Unterholz','Die Naga dulden niemanden in ihrem Wald. Erlege zwölf.'],
+  ['l','k','ranke',10,'Würgende Blüten','Würgeranken holen sich alles, was stehen bleibt. Zehn weniger, und ich habe Blüten für ein Jahr.'],
+  ['d','o',[2],0,'Der Altar','Tief im Dschungel liegt ein Altar mit demselben Zeichen wie auf Morgathuls Krone. Finde ihn.'],
+  ['a','e',0,0,'Die Tempelhüterin','Am Altar wacht Sszarith. Sie hat schon zwei Suchtrupps verschlungen. Beende das.']]},
+ {w:5,z:3,el:['kaefer','Chitinox der Hornträger',2.6],it:[['pilz','Leuchtkappe','#ff8ae0'],['erz','Dunkeleisensplitter','#5a5a7a']],pl:[['pilzbaum','Der Urpilz','#d05a9a'],['kreis','Sporenring','#6a4a7a'],['lager','Dorf der Pilzlinge']],q:[
+  ['a','k','kaefer',10,'Gepanzerte Plage','Panzerkäfer fressen sich durch alles. Erlege zehn.'],
+  ['l','s',0,6,'Leuchtkappen','Die Leuchtkappen im Pilzgrund glühen von innen. Ich will wissen, warum. Bring mir sechs.'],
+  ['d','o',[0,1],0,'Was unter dem Wald wächst','Such den Urpilz und den Sporenring. Der Wald wächst, weil etwas unter ihm wächst, und dort spürt man es.'],
+  ['t','s',1,5,'Eisen im Pilz','Unter den Pilzen liegen Splitter aus dunklem Eisen, wie es sie nur in der Eisenmark gibt. Fünf Stück will ich sehen.'],
+  ['a','k','pilzling',12,'Das Volk der Hüte','Die Pilzlinge wehren sich mit Sporen, die unsere Leute krank machen. Dränge zwölf zurück.'],
+  ['l','k','motte',10,'Staub im Licht','Sporenmotten tragen den Staub bis nach Sonnenkai. Erlege zehn.'],
+  ['d','o',[2],0,'Das Dorf der Hüte','Die Pilzlinge haben ein Dorf. Geh hin und sieh nach, wovor sie sich fürchten.'],
+  ['a','e',0,0,'Der Hornträger','Am Dorf der Pilzlinge wütet Chitinox, ein Käfer so groß wie ein Fuhrwerk. Selbst die Pilzlinge fliehen vor ihm. Erlege ihn.']]},
+ {w:6,z:1,el:['treant','Altvater Borke',2.5],it:[['kraut','Glutahornblatt','#ff8a3a'],['fass','Harzfass','#a86a2a']],pl:[['lager','Holzfällerlager'],['baum','Der Schlafende Riese','#d8641f'],['stein','Fuchsschrein','#c8a070']],q:[
+  ['a','k','baer',10,'Der Grimm des Waldes','Grimmbären haben das Holzfällerlager verwüstet. Erlege zehn.'],
+  ['l','s',0,6,'Rotes Laub','Die Blätter des Glutahorns halten Wärme wie Kohle. Sammle sechs.'],
+  ['d','o',[0,1],0,'Ein Wald, der erwacht','Sieh nach dem Holzfällerlager und dem Schlafenden Riesen, dem ältesten Baum des Hains. Wenn er sich rührt, will ich es wissen.'],
+  ['t','s',1,5,'Harz für die Esse','Die Holzfäller haben Harzfässer zurückgelassen. Mit dem Harz härte ich Stahl. Fünf Fässer.'],
+  ['a','k','treant',10,'Wandelnde Wälder','Die Borkenhüter lassen niemanden mehr durch. Fälle zehn.'],
+  ['l','k','fuchs',10,'Fuchsfeuer','Fuchsgeister legen Feuer, das nicht wärmt. Erlege zehn, ich brauche ihre Flammen.'],
+  ['d','o',[2],0,'Der Fuchsschrein','Im Hain steht ein Schrein der Fuchsgeister. Sie hüten ihn seit hundert Jahren. Sieh nach, wovor.'],
+  ['a','e',0,0,'Altvater Borke','Am Fuchsschrein ist der älteste Borkenhüter erwacht: Altvater Borke. Er ruft die anderen. Bring ihn zum Schweigen.']]},
+ {w:6,z:2,el:['zentaur','Khan Sturmhuf',3],it:[['knochen','Donnerhornschädel','#d8d0c0'],['ei','Greifenei','#e8dcc0']],pl:[['kreis','Steinkreis der Khane','#8a8468'],['stein','Blitzfelsen','#7a7a82'],['lager','Zeltlager der Zentauren']],q:[
+  ['a','k','zentaur',10,'Reiter der Steppe','Zentauren sperren die Handelswege. Erlege zehn.'],
+  ['l','s',1,6,'Eier vom Felsen','Greifeneier sind so selten wie kostbar. Sammle sechs, bevor die Geier sie holen.'],
+  ['d','o',[0,1],0,'Steine der Khane','Die Zentauren versammeln sich am Steinkreis der Khane, und am Blitzfelsen schlägt jede Nacht der Donner ein. Sieh dir beides an.'],
+  ['t','s',0,5,'Horn und Knochen','Donnerhornschädel sind hart wie Eisen. Fünf Stück, und ich mache daraus Griffe, die nie brechen.'],
+  ['a','k','donnerhorn',12,'Donner über dem Gras','Donnerhörner trampeln jede Karawane nieder. Erlege zwölf.'],
+  ['l','k','greif',10,'Schatten am Himmel','Greife reißen das Vieh der Siedler. Zehn weniger.'],
+  ['d','o',[2],0,'Das Zeltlager','Die Zentauren fliehen vor etwas im Nordosten und haben ihr Lager hierher verlegt. Finde es.'],
+  ['a','e',0,0,'Khan Sturmhuf','Im Zeltlager führt Khan Sturmhuf. Er verhandelt nicht. Dann eben anders.']]},
+ {w:6,z:3,el:['uhrwerk','Oberwächter Ferrox',2.2],it:[['schrott','Zahnradbündel','#b08a4a'],['erz','Sternenerz','#7ac8ff']],pl:[['turm','Förderturm','#5a5a62'],['ruine','Eingestürzter Stollen','#4a4a52'],['altar','Schlackegrube','#4a3a34']],q:[
+  ['a','k','uhrwerk',10,'Zahnräder im Fels','Uhrwerkwächter marschieren Tag und Nacht. Bring zehn zum Stehen.'],
+  ['l','s',1,6,'Erz, das leuchtet','In der Klamm liegt himmelblaues Erz, das im Dunkeln leuchtet. Bring mir sechs Brocken. Fass es nicht mit bloßen Händen an.'],
+  ['d','o',[0,1],0,'Wofür sie graben','Such den Förderturm und den eingestürzten Stollen. Ich will wissen, wie tief sie schon sind.'],
+  ['t','s',0,5,'Fremdes Handwerk','Diese Zahnräder hat kein Mensch gegossen. Fünf Bündel auf meinen Amboss, und ich sage dir, wer.'],
+  ['a','k','bohrwurm',12,'Was im Berg bohrt','Bohrwürmer fressen sich durch die Klamm. Erlege zwölf.'],
+  ['l','k','gremlin',10,'Kurze Lunten','Bombengremlins sprengen, was die Würmer stehen lassen. Zehn weniger, bevor die Klamm einstürzt.'],
+  ['d','o',[2],0,'Die Schlackegrube','Alles, was Thalvaroks Schmiede ausspuckt, landet in der Schlackegrube. Sieh nach, was er wegwirft.'],
+  ['a','e',0,0,'Der Oberwächter','An der Schlackegrube steht Oberwächter Ferrox und zählt jeden Brocken Erz. Schalte ihn ab.']]},
+ {w:7,z:1,el:['vampir','Graf Morvain',2.8],it:[['kraut','Wolfswurz','#8a6ad0'],['fass','Weihwasserfass','#9ad0ff']],pl:[['ruine','Verlassene Kapelle','#4a4a5a'],['kreis','Hexenkreis','#3a3a4a'],['turm','Gruft der Morvains','#3a3640']],q:[
+  ['a','k','werwolf',10,'Heulen in der Dämmerung','Die Werwölfe waren einmal die Wache von Rabenhorst. Erlöse zehn.'],
+  ['l','s',0,6,'Wolfswurz','Wolfswurz hält den Fluch auf, wenn man sie früh genug gibt. Sammle sechs.'],
+  ['d','o',[0,1],0,'Wo kein Licht hinfällt','In der Rabenmark stehen eine verlassene Kapelle und ein Hexenkreis. Ich will wissen, was dort noch angebetet wird.'],
+  ['t','s',1,5,'Geweihtes Wasser','In den Kellern der Höfe stehen noch Fässer mit Weihwasser. Damit härte ich Klingen gegen die Bleichen. Fünf Fässer.'],
+  ['a','k','vampir',12,'Die bleichen Herren','Vampire halten die Dörfer wie Vieh. Erlege zwölf.'],
+  ['l','k','hexe',10,'Hexenkraut','Die Hexen wissen mehr über den Fluch als ich. Reden wollen sie nicht. Erlege zehn und bring mir, was sie bei sich tragen.'],
+  ['d','o',[2],0,'Die Gruft','Die Bleichen haben einen Herrn, und der hat eine Gruft. Finde sie.'],
+  ['a','e',0,0,'Graf Morvain','In seiner Gruft sitzt Graf Morvain, der erste der Bleichen. Öffne den Sarg und mach ein Ende.']]},
+ {w:7,z:2,el:['mantikor','Skarn der Menschenfresser',2.6],it:[['kristall','Salzrose','#ffd0d8'],['knochen','Walknochen','#e8e0d0']],pl:[['wrack','Schiff auf dem Trockenen'],['obelisk','Pegelstein','#d8c8c0'],['lager','Lager der Salzsieder']],q:[
+  ['a','k','geier',10,'Kreise am Himmel','Aasgeier folgen jeder Karawane. Erlege zehn, bevor sie es gewohnt sind, dass etwas liegen bleibt.'],
+  ['l','s',0,6,'Salzrosen','In der Öde wachsen Salzrosen, Kristalle wie Blüten. Sechs davon, unzerbrochen.'],
+  ['d','o',[0,1],0,'Ein Meer, das fehlt','Mitten in der Öde liegt ein Schiff auf dem Trockenen, und ein Pegelstein zeigt, wie hoch das Wasser stand. Sieh es dir an.'],
+  ['t','s',1,5,'Knochen der Riesen','Walknochen aus dem toten Meer sind leicht und zäh. Fünf Stück für Bögen und Griffe.'],
+  ['a','k','mantikor',12,'Stachel und Schwinge','Mantikore jagen alles, was sich bewegt. Erlege zwölf.'],
+  ['l','k','sandwurm',8,'Unter dem Salz','Sandwürmer verschlingen ganze Wagen. Acht weniger, und ich weiß, was sie im Bauch tragen.'],
+  ['d','o',[2],0,'Die Salzsieder','Am Rand der Öde hatten die Salzsieder ihr Lager. Seit Wochen kommt von dort kein Salz mehr. Sieh nach.'],
+  ['a','e',0,0,'Der Menschenfresser','Am Lager der Salzsieder haust Skarn. Er hat Geschmack an Menschen gefunden. Erlege ihn.']]},
+ {w:8,z:1,el:['waechter','Seraphon der Torwächter',2.2],it:[['kristall','Wolkenglas','#c0f0ff'],['ei','Rochenei','#d8ecff']],pl:[['turm','Lotsenturm','#d8e4f0'],['ruine','Zerbrochene Himmelsbrücke','#c8d8e8'],['statue','Tor der Wächter','#e0e8f4']],q:[
+  ['a','k','rochen',10,'Schatten über den Wolken','Wolkenrochen reißen die Lotsen von den Klippen. Erlege zehn.'],
+  ['l','s',0,6,'Wolkenglas','Wo der Blitz in die Wolken schlägt, bleibt Wolkenglas zurück. Sammle sechs Stücke.'],
+  ['d','o',[0,1],0,'Wo der Stern herabstieg','Die Lotsen sahen den Stern vom Lotsenturm aus kommen. Und er kam über die Himmelsbrücke. Sieh dir beides an.'],
+  ['t','s',1,5,'Leichter als Luft','Die Schalen der Rocheneier wiegen nichts und halten alles. Fünf Stück, und ich baue dir eine Rüstung, die du nicht spürst.'],
+  ['a','k','sturm',12,'Zorn der Wolken','Sturmelementare lassen kein Schiff anlegen. Zerschlage zwölf.'],
+  ['l','k','waechter',8,'Die stummen Wächter','Himmelswächter sind aus dem Erz der Eisenklamm. Acht Proben, und ich weiß, ob sie leben.'],
+  ['d','o',[2],0,'Das Tor','Der Weg zum Sternenthron führt durch das Tor der Wächter. Finde es.'],
+  ['a','e',0,0,'Der Torwächter','Am Tor steht Seraphon. Er hat seit Jahren niemanden durchgelassen. Du gehst trotzdem durch.']]},
+ {w:8,z:2,el:['titan','Atlion der Himmelsträger',2.4],it:[['kristall','Sternsplitter','#ffe9a0'],['tafel','Sternkarte','#8a9aff']],pl:[['kreis','Sternwarte der Seher','#3a4a8a'],['obelisk','Gefallener Stern','#ffe9a0'],['altar','Letzte Treppe','#2a3a7a']],q:[
+  ['a','k','sternbestie',10,'Gefallene Sterne','Bestien aus Licht fallen vom Himmel. Erlege zehn.'],
+  ['l','s',0,6,'Splitter des Sterns','Aeonar verteilt sich in Splittern. Bring mir sechs, ich will wissen, ob man ihn daraus wieder zusammensetzen kann.'],
+  ['d','o',[0,1],0,'Was die Seher sehen','Such die Sternwarte der Seher und den gefallenen Stern. Ich will wissen, wohin sie blicken.'],
+  ['t','s',1,5,'Karten des Himmels','Die Seher ritzen Sternkarten in ein Metall, das kälter ist als Eis. Fünf Karten für meinen Amboss.'],
+  ['a','k','seher',12,'Augen des Throns','Die Astralseher melden Aeonar jeden unserer Schritte. Blende zwölf.'],
+  ['l','k','titan',8,'Die den Himmel tragen','Titanen tragen den Thron auf ihren Schultern. Acht müssen fallen.'],
+  ['d','o',[2],0,'Die letzte Treppe','Vor dem Thron liegt eine Treppe. Wer sie hinaufgeht, kommt nicht zurück, sagen die Lotsen. Geh hin und sieh sie dir an.'],
+  ['a','e',0,0,'Der Himmelsträger','An der letzten Treppe steht Atlion. Er trug den Himmel, bevor Aeonar ihn nahm. Erlöse ihn.']]}];
+const LMH={muehle:7.4,stein:5.8,lager:3.6,turm:7.2,baum:10.2,obelisk:8.4,ruine:5.8,wrack:5.4,wagen:3.6,kreis:4.4,altar:4,statue:6.6,pilzbaum:7.2};
+const CGIV={a:'hauptmann',l:'alchemist',d:'teleport',t:'schmied'},CGN={a:'Andrew',l:'Lilou',d:'DarkPrevaitor',t:'Teemla'},CSTG=[0,0,0,1,1,1,2,2],CQW=[1,1,1,1.2,1.2,1.2,1,2.2];
+const CAMPK={};for(const c of CAMP){c.k=c.w+':'+c.z;c.home=WORLDS[c.w].camp?0:c.w;c.zo=WORLDS[c.w].zones[c.z];c.q=c.q.map(a=>({g:a[0],t:a[1],v:a[2],n:a[3],ti:a[4],x:a[5]}));c.ks=c.q.map((q,j)=>c.k+':'+j);CAMPK[c.k]=c;}
+// Fortschritt je Gebiet in P.cq[Schlüssel]: a = angenommen, d = abgegeben (Bitmasken über die acht Quests), n = Zähler je Quest (bei Orten: Bitmaske der entdeckten)
+let CQG={},CQH=[],CQL=[],CQO=new Map(),CQV=[],CQIC={},ELT={},ELM={},CQN=0,CQLV=0,CQT='',CQTD=true;
+const cqBits=v=>{let n=0;while(v){n+=v&1;v>>=1;}return n;};
+const cqS=k=>P.cq[k]||(P.cq[k]={a:0,d:0,n:[0,0,0,0,0,0,0,0]});
+const cqStage=s=>(s.d&7)!==7?0:(s.d&56)!==56?1:(s.d&192)!==192?2:3;
+const cqNeed=q=>q.t==='k'||q.t==='s'?q.n:q.t==='o'?q.v.length:1;
+const cqHave=(q,s,j)=>q.t==='o'?cqBits(s.n[j]):Math.min(s.n[j],cqNeed(q));
+const cqDone=(c,s,j)=>cqHave(c.q[j],s,j)>=cqNeed(c.q[j]);
+const campOn=()=>!!P&&!!P.cq&&P.q0>=QUESTS0.length;
+const campRel=c=>!INDG&&campOn()&&c.home===WORLD&&P.lvl>=c.zo.lv[0]-2;
+// Belohnung: Die acht Quests eines Gebiets teilen sich einen festen Anteil der Erfahrung, die seine Stufen kosten (18 % bis Stufe 20, danach 10 % –
+// dort decken Andrews und Lilous Quests die Stufen schon allein), und so viel Geld wie ein Auftrag von Andrew im selben Gebiet.
+function cqRew(c,j){
+ if(!c.R){let nd=0;for(let l=c.zo.lv[0];l<=c.zo.lv[1];l++)nd+=need(l);const sh=c.zo.lv[0]<=16?.18:.1,ws=CQW.reduce((a,b)=>a+b,0);let g=0,ng=0;for(const q of QUESTS)if(!MOBS[q.mob].boss&&c.zo.mobs.includes(q.mob)){g+=q.gold;ng++;}g=ng?g/ng:c.zo.lv[0]*30;
+  c.R=CQW.map(w=>({xp:Math.max(10,Math.round(nd*sh*w/ws/10)*10),gold:Math.max(5,Math.round(g*w/ws))}));}
+ const r=Object.assign({},c.R[j]),q=c.q[j],L=c.zo.lv[0];
+ if(j===7)r.item=L>=11?3:2;else if(q.g==='t')r.stones=L<30?2:L<60?3:4;else if(q.g==='l')r.pots=1;else if(q.g==='d')r.scrolls=2;
+ return r;}
+const cqRewTxt=r=>`${r.xp.toLocaleString('de-DE')} EP · ${mny(r.gold)}${r.stones?` · ${r.stones} 💎`:''}${r.pots?' · 2 Heiltränke, 1 Manatrank':''}${r.scrolls?` · ${r.scrolls} 📜`:''}${r.item!=null?' · Ausrüstung':''}`;
+function cqGoal(c,j,s){const q=c.q[j],h=s?cqHave(q,s,j):0;
+ if(q.t==='k')return`${h} / ${q.n} ${MOBS[q.v].n}`;if(q.t==='s')return`${h} / ${q.n} ${c.it[q.v][1]}`;
+ if(q.t==='o')return q.v.map((pi,bi)=>`${s&&(s.n[j]>>bi&1)?'✔':'○'} ${c.pl[pi][1]}`).join(' · ');
+ return`${s&&s.n[j]?'✔ ':''}${c.el[1]}`;}
+// Quests eines Questgebers, die gerade etwas zu tun geben: [Gebiet, Nummer, 0 = neu · 1 = läuft · 2 = fertig zum Abgeben]
+function campList(g){const out=[];if(!campOn())return out;
+ for(const c of CAMP){const s=P.cq[c.k],rel=campRel(c);if(!rel&&!(s&&(s.a&~s.d)))continue;const st=s?cqStage(s):0;if(st>2)continue;
+  for(let j=0;j<8;j++){const q=c.q[j];if(q.g!==g)continue;const acc=s&&(s.a>>j&1),dn=s&&(s.d>>j&1);if(dn)continue;if(acc)out.push([c,j,cqDone(c,s,j)?2:1]);else if(rel&&CSTG[j]===st)out.push([c,j,0]);}}
+ return out;}
+function campAccept(k,j){const c=CAMPK[k];if(!c||!campRel(c))return;const s=cqS(k);if((s.a>>j&1)||CSTG[j]!==cqStage(s))return;
+ s.a|=1<<j;s.n[j]=0;snd('quest');CQTD=true;log(`🗺️ Angenommen: „${esc(c.q[j].ti)}“ · ${c.zo.name}${c.w!==WORLD?' ('+WORLDS[c.w].name+' · ⛵ per Schiff)':''}.`,'#9fd8ff');CQN=0;campTick();renderNpc();save();}
+function campTurnIn(k,j){const c=CAMPK[k],s=P.cq&&P.cq[k];if(!c||!s||!(s.a>>j&1)||(s.d>>j&1)||!cqDone(c,s,j))return;
+ const r=cqRew(c,j),st0=cqStage(s),got=[],give=it=>{if(!addItem(it))LOOT.push({x:P.x+10,y:P.y+10,it,t:120});};
+ s.d|=1<<j;P.gold+=r.gold;snd('quest');CQTD=true;
+ if(r.stones){give({type:'stone',count:r.stones});got.push(r.stones+' 💎 Aufwertungssteine');}
+ if(r.pots){give({type:'potion',kind:'hp',count:2});give({type:'potion',kind:'mp',count:1});got.push('2 Heiltränke, 1 Manatrank');}
+ if(r.scrolls){give({type:'scroll',count:r.scrolls});got.push(r.scrolls+' 📜 Schriftrollen der Erkenntnis');}
+ if(r.item!=null){const it=genItem(c.zo.lv[1],null,r.item);give(it);got.push(`<span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span>`);}
+ log(`🗺️ „${esc(c.q[j].ti)}“ abgegeben: ${mny(r.gold)}${got.length?' · '+got.join(' · '):''}.`,'#ffd34d');gainXp(r.xp,true);
+ const st=cqStage(s);
+ if(st>st0){if(st>2){toast(`🏆 Kampagne <b>${c.zo.name}</b> abgeschlossen!`,'#f0d28a');log(`🏆 Du hast alle acht Quests der Kampagne <b>${c.zo.name}</b> erfüllt.`,'#ffd34d');}
+  else{const gs=[...new Set(c.q.filter((q,i)=>CSTG[i]===st).map(q=>CGN[q.g]))];log(`🗺️ ${c.zo.name}: Etappe ${st+1} von 3 ist offen – sprich mit ${gs.join(', ').replace(/, ([^,]*)$/,' und $1')} in ${WORLDS[c.home].zones[0].name}.`,'#9fd8ff');}}
+ CQN=0;campTick();renderNpc();refreshInv();refreshStory();save();}
+function campNpcHtml(id){const g=Object.keys(CGIV).find(x=>CGIV[x]===id);if(!g||!campOn())return'';let h='';
+ for(const[c,j,st]of campList(g)){const q=c.q[j],s=P.cq[c.k],r=cqRew(c,j);
+  h+=`<div class="cq"><div class="qt">🗺️ ${esc(q.ti)}</div><div class="muted" style="font-size:11px">Gebiets-Kampagne · ${c.zo.name} (Stufe ${c.zo.lv[0]}–${c.zo.lv[1]}) · Etappe ${CSTG[j]+1} von 3</div><p>„${esc(q.x)}“</p><div class="row"><span>Ziel</span><b style="color:${st===2?'#7fe07f':'#fff'};text-align:right">${cqGoal(c,j,st?s:null)}</b></div><div class="row"><span>Belohnung</span><span style="text-align:right">${cqRewTxt(r)}</span></div>`+
+   (st===0?`<button class="btn glow" style="margin-top:8px" onclick="campAccept('${c.k}',${j})">Annehmen</button>`:st===2?`<button class="btn glow" style="margin-top:8px" onclick="campTurnIn('${c.k}',${j})">Abgeben</button>`:`<p class="muted" style="margin-top:6px">Noch nicht erledigt – die Ziele stehen auf der Minikarte und der Karte.</p>`)+`</div>`;}
+ const el=[];for(const c of CAMP){if(!campRel(c))continue;const s=P.cq[c.k],st=s?cqStage(s):0;if(st>2)continue;const gs=[];for(let i=0;i<8;i++)if(CSTG[i]===st&&c.q[i].g!==g&&!(s&&(s.d>>i&1))&&!gs.includes(CGN[c.q[i].g]))gs.push(CGN[c.q[i].g]);if(gs.length)el.push(`${c.zo.name}: ${gs.join(', ')}`);}
+ if(el.length)h+=`<p class="muted" style="margin-top:8px">🗺️ Weitere Quests der Kampagne – ${el.join(' · ')}</p>`;
+ return h;}
+function campTrack(){if(INDG||!campOn())return'';if(!CQTD)return CQT;CQTD=false;let h='',n=0;
+ for(const c of CAMP){const s=P.cq[c.k];if(!s)continue;const open=s.a&~s.d;if(!open||(c.w!==WORLD&&c.home!==WORLD)||n>=6)continue;
+  h+=`<div class="qt" style="margin-top:8px">🗺️ ${c.zo.name}</div>`;
+  for(let j=0;j<8&&n<6;j++)if(open>>j&1){h+=(cqDone(c,s,j)?`<span style="color:#7fe07f">✔ ${esc(c.q[j].ti)} – zu ${CGN[c.q[j].g]}</span>`:cqGoal(c,j,s))+'<br>';n++;}}
+ return CQT=h;}
+function campChron(){if(!campOn())return'';let all=0,act=false,l='';
+ for(const c of CAMP){const s=P.cq[c.k],dn=s?cqBits(s.d):0,city=WORLDS[c.home].zones[0].name,lv=c.zo.lv;all+=dn;
+  if(dn>=8){l+=`<div class="ste"><b>✔ ${c.zo.name}</b> <span class="muted">· 8/8</span></div>`;continue;}
+  if(P.lvl<lv[0]-2&&!(s&&s.a)){l+=`<div class="stc lock">🔒 ${c.zo.name} · ab Stufe ${Math.max(1,lv[0]-2)} · ${city}</div>`;continue;}
+  let q2='';const st=s?cqStage(s):0;for(let j=0;j<8;j++){if(CSTG[j]!==st||(s&&(s.d>>j&1)))continue;const q=c.q[j],acc=s&&(s.a>>j&1);if(acc)act=true;q2+=`<br><span class="muted">${acc?(cqDone(c,s,j)?'✅':'➤'):'❗'} ${esc(q.ti)} – ${CGN[q.g]}${acc?' · '+cqGoal(c,j,s):''}</span>`;}
+  l+=`<div class="ste"><b>▶ ${c.zo.name}</b> <span class="muted">· Stufe ${lv[0]}–${lv[1]} · ${dn}/8 · ${city}</span>${q2}</div>`;}
+ return`<details ${act?'open':''} style="margin-top:12px"><summary class="stc">🗺️ Gebiets-Kampagnen · ${all}/${CAMP.length*8}</summary><p class="muted" style="font-style:italic">Acht Quests je Gebiet in drei Etappen – bei Andrew, Lilou, DarkPrevaitor und Teemla in der Stadt des Landes. ❗ neu · ➤ läuft · ✅ abgeben.</p>${l}</details>`;}
+// ---------- Lage der Orte, Fundstücke und des Elite-Monsters: fest je Gebiet (gleicher Zufall bei jedem Laden und für alle Spieler) ----------
+function campGen(){CQG={};CQH=[];ELT={};ELM={};CQN=0;CQTD=true;if(INDG)return;
+ for(const c of CAMP){if(c.w!==WORLD)continue;const pts=ZPTS[c.z];if(!pts||pts.length<60)continue;
+  let sd=9173+c.w*131+c.z*977;const rn=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+  const far=set=>{let b=null,bd=-1;for(let i=0;i<pts.length;i++){const q=pts[i];let d=1e9;for(const s of set){const e=hyp(q[0]-s[0],q[1]-s[1]);if(e<d)d=e;}if(d>bd){bd=d;b=q;}}return b;};
+  // Orte: das Gebiet in drei Teile zerlegen (k-means, Start: möglichst weit auseinander) und je Teil den Punkt in der Mitte nehmen – so liegen die
+  // Orte über das ganze Gebiet verteilt statt an seinen Rändern. Nach Abstand zur Stadt geordnet: der letzte liegt am tiefsten im Gebiet.
+  const en=c.zo.entry||pts[0],cen=[];{const set=[[en[0],en[1]]];for(let i=0;i<c.pl.length;i++){const q=far(set);cen.push([q[0],q[1]]);set.push(q);}}
+  for(let n=0;n<8;n++){const sm=cen.map(()=>[0,0,0]);for(const q of pts){let b=0,bd=1e18;for(let i=0;i<cen.length;i++){const dx=q[0]-cen[i][0],dy=q[1]-cen[i][1],d=dx*dx+dy*dy;if(d<bd){bd=d;b=i;}}sm[b][0]+=q[0];sm[b][1]+=q[1];sm[b][2]++;}
+   for(let i=0;i<cen.length;i++)if(sm[i][2])cen[i]=[sm[i][0]/sm[i][2],sm[i][1]/sm[i][2]];}
+  const pl=cen.map(cc=>{let b=pts[0],bd=1e18;for(const q of pts){const dx=q[0]-cc[0],dy=q[1]-cc[1],d=dx*dx+dy*dy;if(d<bd&&roadDist(q[0],q[1])>110){bd=d;b=q;}}return[b[0],b[1],b[2]];});
+  pl.sort((a,b)=>a[2]-b[2]);
+  // Elite: 260–480 Schritte neben dem letzten Ort
+  const L=pl[pl.length-1];let el=null,bd=1e9;for(const q of pts){const d=hyp(q[0]-L[0],q[1]-L[1]);if(d>260&&d<480){const e=Math.abs(d-360)+rn()*40;if(e<bd){bd=e;el=q;}}}if(!el)el=far([L]);
+  // Fundstücke: je Sorte drei Gruppen zu fünf
+  const it=c.it.map(()=>{const cs=[];for(let g=0;g<3;g++){let q=pts[0];for(let t=0;t<60;t++){q=pts[Math.floor(rn()*pts.length)];if(cs.every(s=>hyp(q[0]-s[0],q[1]-s[1])>700)&&pl.every(s=>hyp(q[0]-s[0],q[1]-s[1])>200))break;}cs.push(q);}
+   const sp=[];for(const cc of cs){const nr=pts.filter(q=>hyp(q[0]-cc[0],q[1]-cc[1])<430);for(let n=0,t=0;n<5&&t<300;t++){const q=nr[Math.floor(rn()*nr.length)];if(sp.every(s=>hyp(q[0]-s[0],q[1]-s[1])>120)){let x=q[0]+Math.round(rn()*30-15),y=q[1]+Math.round(rn()*30-15);if(landAt(x,y)<.03||lakeAt(x,y,40)||zoneAt(x,y)!==c.z){x=q[0];y=q[1];}sp.push([x,y]);n++;}}}
+   return sp;});
+  CQG[c.k]={pl,el:[el[0],el[1]],it};CQH.push(c);}
+ // rund um die Landmarken wachsen keine Bäume und liegen keine Felsen
+ const L=[];for(const k in CQG)for(const q of CQG[k].pl)L.push(q);if(L.length)DECO=DECO.filter(d=>{for(const q of L)if(Math.abs(d.x-q[0])<150&&Math.abs(d.y-q[1])<150)return false;return true;});}
+// ---------- Landmarken (stehen immer) und Fundstücke (nur solange die Quest läuft) ----------
+const _cm={},cM=(c,o)=>{const k=c+(o?JSON.stringify(o):'');return _cm[k]||(_cm[k]=M(c,o));};
+function landmark(kind,col){const g=new THREE.Group(),st=cM(col||'#8a8478',{roughness:1}),dk=cM('#4a4640',{roughness:1}),wd=cM('#6a4a2a'),fl=basic('#ff9a3a');
+ const box=(k,x,y,z)=>geo('lm'+k,()=>new THREE.BoxGeometry(x,y,z)),cyl=(k,a,b,h,n)=>geo('lm'+k,()=>new THREE.CylinderGeometry(a,b,h,n||8)),cone=(k,r,h,n)=>geo('lm'+k,()=>new THREE.ConeGeometry(r,h,n||8)),rock=()=>geo('lmRk',()=>new THREE.DodecahedronGeometry(1,0));
+ const fire=(x,z)=>{for(let i=0;i<3;i++)mesh(cyl('Lg',.09,.09,.9,5),wd,x,.1,z,g).rotation.set(Math.PI/2,0,i*1.05);const f=mesh(cone('Fl',.28,.8,6),fl,x,.5,z,g);f.castShadow=false;};
+ switch(kind){
+  case 'obelisk':mesh(box('obB',1.9,.5,1.9),dk,0,.25,0,g);mesh(cyl('obS',.42,.74,6,4),st,0,3.5,0,g).rotation.y=Math.PI/4;mesh(cone('obT',.6,1,4),st,0,7,0,g).rotation.y=Math.PI/4;mesh(box('obR',.14,2.4,.06),basic('#ffe9a0'),0,3.3,.44,g).castShadow=false;break;
+  case 'stein':{const s=mesh(rock(),st,0,2.3,0,g);s.scale.set(1.1,2.9,.8);s.rotation.set(.08,.4,.1);for(const[x,z,r]of[[1.6,.5,.5],[-1.3,1.1,.4],[.4,-1.6,.45]])mesh(rock(),dk,x,r*.5,z,g).scale.setScalar(r);break;}
+  case 'ruine':{for(const[x,z,h]of[[-1.6,0,4.2],[1.6,0,4.2],[-1.6,2.6,2.2],[1.6,2.6,1.1]]){const c=mesh(cyl('ruC',.42,.46,1,8),st,x,h/2,z,g);c.scale.y=h;mesh(box('ruF',1.1,.3,1.1),dk,x,.15,z,g);}mesh(box('ruL',4.4,.5,.9),st,0,4.45,0,g);for(const[x,z,r]of[[.4,1.4,.5],[-.6,3.3,.4],[2.3,1.6,.35]])mesh(rock(),dk,x,r*.4,z,g).scale.set(r*1.3,r*.7,r);break;}
+  case 'turm':{mesh(cyl('tuB',1.7,1.95,5.2,9),st,0,2.6,0,g);for(let i=0;i<5;i++){const a=i/9*TAU;mesh(box('tuZ',.6,.8,.5),st,Math.cos(a)*1.55,5.6,Math.sin(a)*1.55,g).rotation.y=-a;}mesh(box('tuD',.9,1.6,.3),basic('#14100c'),0,.8,1.85,g).castShadow=false;for(const[x,z,r]of[[2.3,-.8,.6],[-2.2,-1.4,.45],[2.6,.9,.35]])mesh(rock(),dk,x,r*.4,z,g).scale.set(r*1.3,r*.7,r);break;}
+  case 'muehle':{mesh(cyl('muB',1.15,1.7,5,8),st,0,2.5,0,g);mesh(cone('muR',1.5,1.6,8),cM('#7a3a2a'),0,5.8,0,g);const h=new THREE.Group();h.position.set(0,4.4,1.45);g.add(h);mesh(cyl('muH',.18,.18,.5,6),wd,0,0,0,h).rotation.x=Math.PI/2;for(let i=0;i<4;i++){mesh(geo('lmmuW',()=>{const q=new THREE.BoxGeometry(.42,3.1,.06);q.translate(0,1.7,0);return q;}),cM('#c8b890'),0,0,.2,h).rotation.z=i*Math.PI/2+.5;}g.userData.spin=h;break;}
+  case 'lager':{for(const[x,z,a]of[[-1.6,-.6,.4],[1.5,-1.2,-.5]]){const t=mesh(cone('laT',1.5,2.2,4),cM('#b8a880'),x,1.1,z,g);t.rotation.y=a;mesh(box('laD',.6,1.1,.1),basic('#14100c'),x+Math.sin(a)*1.07,.55,z+Math.cos(a)*1.07,g).rotation.y=a;}fire(.2,1.2);mesh(box('laK',.7,.6,.6),wd,2.2,.3,.9,g).rotation.y=.4;mesh(box('laK',.7,.6,.6),wd,-2.3,.3,1.5,g).rotation.y=-.3;break;}
+  case 'baum':{mesh(cyl('baT',.7,1.05,5,8),cM('#4a3220'),0,2.5,0,g);const ic=geo('lmbaC',()=>new THREE.IcosahedronGeometry(1,0)),lf=cM(col||'#2f6a34');for(const[x,y,z,r]of[[0,6.6,0,2.9],[1.9,5.4,.8,1.9],[-1.7,5.6,-1,2.0],[.3,5.2,-2,1.7]])mesh(ic,lf,x,y,z,g).scale.setScalar(r);for(let i=0;i<4;i++){const a=i*1.57+.4;mesh(cyl('baR',.16,.3,1.6,5),cM('#4a3220'),Math.cos(a)*1.2,.3,Math.sin(a)*1.2,g).rotation.set(Math.sin(a)*1.1,0,-Math.cos(a)*1.1);}break;}
+  case 'pilzbaum':{mesh(cyl('pbS',.55,.85,4.6,8),cM('#e6dcc8'),0,2.3,0,g);const cap=mesh(geo('lmpbC',()=>{const q=new THREE.SphereGeometry(3.1,14,7,0,TAU,0,Math.PI*.5);q.scale(1,.55,1);return q;}),cM(col||'#d05a9a',{emissive:col||'#d05a9a',emissiveIntensity:.35,flatShading:false}),0,4.5,0,g);for(const[x,z,s]of[[2.4,1,.35],[-2,1.8,.28],[1.2,-2.4,.3]]){mesh(cyl('pbS'),cM('#e6dcc8'),x,2.3*s,z,g).scale.setScalar(s);mesh(cap.geometry,cap.material,x,4.5*s,z,g).scale.setScalar(s);}break;}
+  case 'wrack':{const hull=mesh(geo('lmwrH',()=>{const q=new THREE.SphereGeometry(1,12,6,0,TAU,Math.PI/2,Math.PI/2);q.scale(3.7,1.5,1.35);return q;}),cM('#5a4028',{side:THREE.DoubleSide}),0,1.15,0,g);hull.rotation.set(.5,0,.07);
+    const dk2=mesh(geo('lmwrD',()=>new THREE.BoxGeometry(2.4,.1,2.1)),wd,-1.9,.95,.25,g);dk2.rotation.set(.5,0,.07);
+    for(const x of[-1.4,0,1.4])mesh(box('wrR',.13,.13,2.5),dk,x,1.05,.25,g).rotation.set(.5,0,.07);
+    const m=mesh(cyl('wrM',.13,.17,4.4,6),wd,.5,2.6,-.5,g);m.rotation.set(.5,0,-.35);mesh(box('wrY',.1,.1,2.2),wd,1.15,4.0,-1.25,g).rotation.set(.5,.2,-.35);
+    mesh(box('wrP',1.8,.1,.4),wd,-2.6,.06,2.3,g).rotation.y=.6;mesh(box('wrP',1.8,.1,.4),wd,2.9,.06,2.0,g).rotation.y=-.4;mesh(box('laK',.7,.6,.6),wd,3.3,.3,-1.6,g).rotation.y=.5;break;}
+  case 'wagen':{const bd=new THREE.Group();bd.position.set(0,.95,0);bd.rotation.z=-.16;g.add(bd);mesh(box('waB',3.4,.2,1.7),wd,0,0,0,bd);for(const z of[-.85,.85])mesh(box('waS',3.4,.6,.1),wd,0,.38,z,bd);mesh(box('waE',.1,.6,1.7),wd,-1.7,.38,0,bd);
+    for(const x of[-.9,0,.9])mesh(geo('lmwaH',()=>{const q=new THREE.TorusGeometry(.95,.05,5,10,Math.PI);return q;}),dk,x,.6,0,bd).rotation.y=Math.PI/2;
+    mesh(geo('lmwaC',()=>{const q=new THREE.CylinderGeometry(.97,.97,1.9,10,1,true,0,Math.PI);q.rotateZ(Math.PI/2);q.rotateX(-Math.PI/2);return q;}),cM('#c8b890',{side:THREE.DoubleSide}),-.35,.62,0,bd);
+    const wh=geo('lmwaW',()=>{const q=new THREE.TorusGeometry(.62,.1,6,12);return q;});mesh(wh,dk,-1.1,.62,.98,g);mesh(wh,dk,-1.1,.62,-.98,g);mesh(wh,dk,1.3,.5,.98,g).rotation.z=.3;const w4=mesh(wh,dk,2.6,.1,-1.7,g);w4.rotation.x=Math.PI/2;
+    mesh(box('waD',2.6,.1,.12),wd,2.9,.35,.2,g).rotation.set(0,.25,-.2);mesh(box('laK',.7,.6,.6),wd,-2.6,.3,1.4,g).rotation.y=.4;mesh(box('laK',.7,.6,.6),wd,-3.0,.3,.5,g).rotation.y=-.2;mesh(cyl('waF',.34,.34,.8,10),wd,1.4,.34,2.0,g).rotation.z=Math.PI/2;break;}
+  case 'kreis':{for(let i=0;i<7;i++){const a=i/7*TAU,h=1.5+((i*5)%3)*.5,s=mesh(rock(),st,Math.cos(a)*3.1,h*.8,Math.sin(a)*3.1,g);s.scale.set(.55,h,.45);s.rotation.y=-a+(i%2)*.3;}mesh(cyl('krM',1.1,1.2,.3,8),dk,0,.15,0,g);const o=mesh(geo('lmkrO',()=>new THREE.OctahedronGeometry(.3,0)),basic(col||'#bfe8ff'),0,1.2,0,g);o.castShadow=false;g.userData.orb=o;break;}
+  case 'altar':{mesh(box('alA',4.6,.4,4.6),dk,0,.2,0,g);mesh(box('alB',3.2,.4,3.2),st,0,.6,0,g);mesh(box('alC',1.7,.9,.9),st,0,1.25,0,g);for(const x of[-1.25,1.25]){mesh(cyl('alS',.12,.2,1.3,6),dk,x,1.45,1.1,g);mesh(cyl('alP',.3,.16,.22,7),dk,x,2.2,1.1,g);const f=mesh(cone('Fl',.28,.8,6),fl,x,2.7,1.1,g);f.castShadow=false;}break;}
+  case 'statue':{mesh(box('stP',2.2,1.4,2.2),dk,0,.7,0,g);mesh(box('stQ',1.8,.25,1.8),st,0,1.52,0,g);mesh(cyl('stB',.5,.78,2.9,8),st,0,3.1,0,g);mesh(box('stA',2.0,.36,.5),st,0,4.2,0,g);for(const x of[-.86,.86])mesh(cyl('stR',.17,.15,1.5,6),st,x*.86,3.55,.42,g).rotation.set(-.55,0,x*.5);
+    mesh(geo('lmstH',()=>new THREE.SphereGeometry(.42,10,8)),st,0,4.95,0,g);mesh(cyl('stK',.4,.34,.26,8),st,0,5.38,0,g);for(let i=0;i<5;i++){const a=i/5*TAU;mesh(cone('stZ',.09,.26,4),st,Math.cos(a)*.34,5.62,Math.sin(a)*.34,g);}
+    mesh(box('stS',.16,2.9,.07),st,0,2.85,.82,g);mesh(box('stG',.7,.11,.14),st,0,3.75,.82,g);break;}
+ }
+ return g;}
+function campItem(kind,col){const g=new THREE.Group(),b=new THREE.Group();g.add(b);g.userData.b=b;const cm=cM(col),gl=basic(col),dk=cM('#3a3028'),gr=cM('#3f8a3a');
+ switch(kind){
+  case 'kraut':mesh(geo('ciSt',()=>new THREE.CylinderGeometry(.03,.04,.7,5)),gr,0,.35,0,b);for(let i=0;i<4;i++)mesh(geo('ciLf',()=>{const q=new THREE.ConeGeometry(.16,.8,4);q.translate(0,.4,0);return q;}),gr,0,.02,0,b).rotation.set(.7,i*1.57,0);mesh(geo('ciFl',()=>new THREE.SphereGeometry(.2,8,6)),gl,0,.78,0,b);break;
+  case 'kiste':mesh(geo('ciBx',()=>new THREE.BoxGeometry(.9,.65,.65)),cm,0,.33,0,b);mesh(geo('ciBd',()=>new THREE.BoxGeometry(.94,.1,.69)),dk,0,.5,0,b);mesh(geo('ciBd2',()=>new THREE.BoxGeometry(.12,.69,.69)),dk,0,.33,0,b);break;
+  case 'erz':mesh(geo('ciRk',()=>new THREE.DodecahedronGeometry(.5,0)),cM('#4a4640'),0,.3,0,b).scale.set(1.2,.7,1);for(let i=0;i<3;i++){const c=mesh(geo('ciCr',()=>new THREE.OctahedronGeometry(.16,0)),gl,-.25+i*.25,.62+(i%2)*.1,(i-1)*.15,b);c.scale.set(1,1.8,1);c.rotation.z=(i-1)*.4;}break;
+  case 'pilz':for(const[x,z,s]of[[0,0,1],[.35,.1,.7],[-.25,.25,.55]]){mesh(geo('ciPs',()=>new THREE.CylinderGeometry(.07,.1,.5,6)),cM('#efe6d2'),x,.25*s,z,b).scale.setScalar(s);mesh(geo('ciPc',()=>new THREE.SphereGeometry(.3,8,5,0,TAU,0,Math.PI*.5)),gl,x,.5*s,z,b).scale.setScalar(s);}break;
+  case 'ei':mesh(geo('ciNe',()=>{const q=new THREE.TorusGeometry(.42,.14,5,10);q.rotateX(Math.PI/2);return q;}),cM('#6a4a2a'),0,.12,0,b);for(const x of[-.15,.18])mesh(geo('ciEg',()=>new THREE.SphereGeometry(.2,8,6)),cm,x,.34,x*.3,b).scale.set(1,1.3,1);break;
+  case 'tafel':{const t=new THREE.Group();t.rotation.x=-.3;b.add(t);mesh(geo('ciTa',()=>new THREE.BoxGeometry(.8,1.0,.14)),cm,0,.5,0,t);for(const y of[.72,.52,.32])mesh(geo('ciTr',()=>new THREE.BoxGeometry(.5,.07,.02)),basic('#fff2c0'),0,y,.08,t);break;}
+  case 'fass':mesh(geo('ciFa',()=>new THREE.CylinderGeometry(.34,.34,.8,10)),cM('#7a5232'),0,.4,0,b);for(const y of[.18,.62])mesh(geo('ciFb',()=>new THREE.CylinderGeometry(.36,.36,.07,10)),cm,0,y,0,b);break;
+  case 'knochen':mesh(geo('ciSk',()=>new THREE.SphereGeometry(.26,8,6)),cm,0,.3,0,b);for(const z of[-1,1])mesh(geo('ciEy',()=>new THREE.SphereGeometry(.06,6,5)),basic('#101010'),.21,.34,z*.1,b);for(let i=0;i<2;i++)mesh(geo('ciBo',()=>new THREE.CylinderGeometry(.05,.05,.9,5)),cm,-.15,.06,0,b).rotation.set(Math.PI/2,0,i?.8:-.8);break;
+  case 'kristall':for(let i=0;i<3;i++){const c=mesh(geo('ciKr',()=>new THREE.OctahedronGeometry(.22,0)),basic(col,{transparent:true,opacity:.88}),(i-1)*.25,.5+(i===1?.2:0),(i%2)*.15,b);c.scale.set(1,i===1?2.3:1.6,1);c.rotation.z=(i-1)*.35;}break;
+  case 'schrott':for(let i=0;i<3;i++){const c=mesh(geo('ciGe',()=>new THREE.CylinderGeometry(.32,.32,.09,10)),cM(col,{metalness:.7,roughness:.4}),(i-1)*.22,.12+i*.15,(i%2)*.2,b);c.rotation.set(i*.5,0,i*.4);c.scale.setScalar(1-i*.2);}break;
+ }
+ mesh(geo('ciBeam',()=>{const q=new THREE.CylinderGeometry(.08,.2,5,6,1,true);q.translate(0,2.5,0);return q;}),basic(col,{transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}),0,0,0,g);
+ g.traverse(o=>{if(o.isMesh)o.castShadow=false;});g.scale.setScalar(1.3);return g;}
+function campBuild3D(){CQL=[];CQO=new Map();CQV=[];if(INDG)return;
+ for(const c of CAMP){const G=CQG[c.k];if(!G)continue;G.pl.forEach((p,i)=>{const g=landmark(c.pl[i][0],c.pl[i][2]);g.position.set(TX(p[0]),0,TZ(p[1]));g.rotation.y=(p[0]*.37+p[1]*.11)%TAU;scene.add(g);CQL.push({x:p[0],y:p[1],n:c.pl[i][1],t:'📍 '+c.pl[i][1],g,h:LMH[c.pl[i][0]]||6});
+   batchStatic([g],new Set([g.userData.spin,g.userData.orb].filter(Boolean)));});}}
+// je Bild: Fundstücke ein- und ausblenden, drehen; Mühlenflügel und Leuchtsteine der Landmarken
+function campFrame(){
+ for(let i=0;i<CQV.length;i++){const A=CQV[i];for(let n=0;n<A.length;n++){const o=A[n],v=!o.got&&inVB(o.x,o.y,60);if(v!==o.o.visible)o.o.visible=v;if(v){const b=o.o.userData.b;b.rotation.y=time*1.4+o.x;b.position.y=.12+Math.sin(time*2.2+o.x)*.08;}}}
+ for(let i=0;i<CQL.length;i++){const l=CQL[i],u=l.g.userData;if(!l.g.visible)continue;if(u.spin)u.spin.rotation.z=time*.6;if(u.orb){u.orb.rotation.y=time*1.5;u.orb.position.y=1.2+Math.sin(time*2)*.15;}}}
+function campElite(c){const G=CQG[c.k],m=newMon(c.el[0],c.zo.lv[1]-1,G.el[0],G.el[1]);m.elite=c.k;m.n=c.el[1];m.zone=c.z;m.size=Math.round(m.size*1.4);m.maxHp=m.hp=Math.round(m.maxHp*c.el[2]);m.atk=Math.round(m.atk*1.15);m.xp=Math.round(m.xp*5);m.born=time;MONS.push(m);ELM[c.k]=m;return m;}
+function campEliteCredit(k){const c=CAMPK[k],s=c&&P.cq&&P.cq[k];if(s&&(s.a>>7&1)&&!(s.d>>7&1)&&!s.n[7]){s.n[7]=1;campProg(c,7);}}
+// ein Gruppenmitglied hat das Elite-Monster besiegt: zählt auch für mich, mein eigenes fällt mit
+function campEliteParty(k){if(!campOn()||!CAMPK[k]||CAMPK[k].w!==WORLD)return;campEliteCredit(k);const m=ELM[k];if(m&&m.alive){m.tagged=false;killMonster(m);}}
+function campProg(c,j,what){const q=c.q[j],s=P.cq[c.k],fin=cqDone(c,s,j);
+ floatText(P.x,P.y,what?`📍 ${what}`:q.t==='e'?`★ ${c.el[1]} besiegt`:`${q.t==='s'?c.it[q.v][1]:MOBS[q.v].n} ${cqHave(q,s,j)}/${cqNeed(q)}`,'#9fd8ff',14,3.5);
+ if(what)log(`📍 Entdeckt: <b>${what}</b> (${c.zo.name}).`,'#9fd8ff');
+ if(fin){snd('quest');log(`🗺️ „${esc(q.ti)}“ erledigt – zurück zu ${CGN[q.g]}.`,'#7fe07f');save();}else if(q.t!=='k')snd('catch');
+ CQN=0;CQTD=true;}
+function campKill(type){if(!campOn())return;
+ for(const c of CAMP){const s=P.cq[c.k];if(!s||!(s.a&~s.d)||!c.zo.mobs.includes(type))continue;for(let j=0;j<8;j++){const q=c.q[j];if(q.t==='k'&&q.v===type&&(s.a>>j&1)&&!(s.d>>j&1)&&s.n[j]<q.n){s.n[j]++;campProg(c,j);}}}}
+// läuft in jedem Bild: Fundstücke aufheben, Orte entdecken, Elite bereitstellen; ab und zu die Zeichen über den Questgebern und Hinweise auf neue Kampagnen
+function campTick(){if(!campOn())return;
+ for(let ci=0;ci<CQH.length;ci++){const c=CQH[ci],s=P.cq[c.k];if(!s)continue;const open=s.a&~s.d;if(!open)continue;const G=CQG[c.k];
+  for(let j=0;j<8;j++){if(!(open>>j&1))continue;const q=c.q[j];
+   if(q.t==='s'){const key=c.ks[j];let A=CQO.get(key);if(s.n[j]>=q.n){if(A){for(const o of A)scene.remove(o.o);CQO.delete(key);CQV=[...CQO.values()];}continue;}
+    if(!A){if(!scene)continue;A=G.it[q.v].map(p=>{const o=campItem(c.it[q.v][0],c.it[q.v][2]);o.position.set(TX(p[0]),0,TZ(p[1]));o.visible=false;scene.add(o);return{o,x:p[0],y:p[1],got:false};});A.c=c;A.j=j;CQO.set(key,A);CQV=[...CQO.values()];}
+    if(P.alive)for(let n=0;n<A.length;n++){const o=A[n];if(o.got)continue;const dx=o.x-P.x,dy=o.y-P.y;if(dx*dx+dy*dy<2300){o.got=true;o.o.visible=false;s.n[j]++;burst(o.x,o.y,c.it[q.v][2],14,.6);campProg(c,j);if(s.n[j]>=q.n)break;}}}
+   else if(q.t==='o'){for(let bi=0;bi<q.v.length;bi++){if(s.n[j]>>bi&1)continue;const p=G.pl[q.v[bi]],dx=p[0]-P.x,dy=p[1]-P.y;if(dx*dx+dy*dy<24000){s.n[j]|=1<<bi;campProg(c,j,c.pl[q.v[bi]][1]);}}}
+   else if(q.t==='e'&&!s.n[j]){const m=ELM[c.k];if(m){if(!m.alive){ELM[c.k]=null;ELT[c.k]=time+25;}}else if(time>=(ELT[c.k]||0))campElite(c);}}}
+ if(--CQN>0)return;CQN=30;
+ for(const g in CGIV){let ic=0;for(const e of campList(g)){if(e[2]===2){ic=2;break;}if(e[2]===0)ic=1;}CQIC[CGIV[g]]=ic;}
+ if(!P.cqi){P.cqi=1;log('🗺️ <b>Neu: Gebiets-Kampagnen.</b> Zu jedem Gebiet gibt es acht Quests bei Andrew, Lilou, DarkPrevaitor und Teemla: Monster besiegen, Dinge sammeln, Orte entdecken und zum Schluss ein Elite-Monster. Ein ❗ über ihren Köpfen zeigt, wer eine Quest für dich hat. Den Überblick findest du in der Chronik.','#9fd8ff');}
+ if(CQLV&&P.lvl>CQLV)for(const c of CAMP){const a=c.zo.lv[0]-2;if(a>CQLV&&a<=P.lvl)log(`🗺️ Neue Gebiets-Kampagne: <b>${c.zo.name}</b> (Stufe ${c.zo.lv[0]}–${c.zo.lv[1]}) – Quests bei Andrew, Lilou, DarkPrevaitor und Teemla in ${WORLDS[c.home].zones[0].name}.`,'#9fd8ff');}
+ CQLV=P.lvl;}
+// Zeichen auf Minikarte (big = falsch: was außerhalb liegt, klebt am Rand und zeigt die Richtung) und Karte (big = wahr, mit Namen)
+function campMini(m,X,Y,big,SZ){if(INDG||!campOn())return;
+ const mk=(x,y,col,kind,nm)=>{let px=X(x),py=Y(y),r=big?7:4.5;if(!big){const a=5,b=SZ-5;if(px<a||px>b||py<a||py>b){px=clamp(px,a,b);py=clamp(py,a,b);r*=.75;}}
+  m.fillStyle=col;m.strokeStyle='#000';m.lineWidth=1;m.beginPath();if(kind===0){m.moveTo(px,py-r);m.lineTo(px+r,py);m.lineTo(px,py+r);m.lineTo(px-r,py);m.closePath();}else if(kind===1)m.arc(px,py,r*.55,0,TAU);else{for(let i=0;i<10;i++){const a=i/10*TAU-Math.PI/2,q=i%2?r*.5:r*1.15;i?m.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q):m.moveTo(px+Math.cos(a)*q,py+Math.sin(a)*q);}m.closePath();}m.fill();m.stroke();
+  if(big&&nm){m.font='bold 12px system-ui,sans-serif';m.textAlign='center';m.textBaseline='middle';m.lineWidth=3;m.strokeStyle='rgba(20,14,6,.9)';m.strokeText(nm,px,py-14);m.fillStyle='#fff';m.fillText(nm,px,py-14);}};
+ for(let ci=0;ci<CQH.length;ci++){const c=CQH[ci],s=P.cq[c.k],G=CQG[c.k];if(!s)continue;
+  for(let j=0;j<8;j++){if(!(s.a>>j&1)||(s.d>>j&1))continue;const q=c.q[j];
+   if(q.t==='s'){if(s.n[j]>=q.n)continue;const A=CQO.get(c.ks[j]);if(!A)continue;let nb=null,nd=1e18,any=false;for(let n=0;n<A.length;n++){const o=A[n];if(o.got)continue;const d=(o.x-P.x)*(o.x-P.x)+(o.y-P.y)*(o.y-P.y);if(d<nd){nd=d;nb=o;}if(big||(Math.abs(o.x-P.x)<3020&&Math.abs(o.y-P.y)<3020)){any=true;mk(o.x,o.y,'#ffe14a',1);}}if(!any&&nb)mk(nb.x,nb.y,'#ffe14a',1);}
+   else if(q.t==='o'){for(let bi=0;bi<q.v.length;bi++){if(s.n[j]>>bi&1)continue;const p=G.pl[q.v[bi]];mk(p[0],p[1],'#ffffff',0,c.pl[q.v[bi]][1]);}}
+   else if(q.t==='e'&&!s.n[j])mk(G.el[0],G.el[1],'#ff9a3a',2,c.el[1]);}
+  if(big)for(let j=0;j<8;j++){const q=c.q[j];if(q.t!=='o')continue;for(let bi=0;bi<q.v.length;bi++)if(s.n[j]>>bi&1){const p=G.pl[q.v[bi]];m.font='11px system-ui,sans-serif';m.textAlign='center';m.textBaseline='middle';m.lineWidth=3;m.strokeStyle='rgba(235,215,170,.85)';m.strokeText('◆ '+c.pl[q.v[bi]][1],X(p[0]),Y(p[1]));m.fillStyle='#3a2a14';m.fillText('◆ '+c.pl[q.v[bi]][1],X(p[0]),Y(p[1]));}}}}
+// Namen über den Landmarken (immer) und über nahen Fundstücken
+function campLabels(){if(INDG)return;
+ for(let i=0;i<CQL.length;i++){const l=CQL[i];if(Math.abs(l.x-P.x)>900||Math.abs(l.y-P.y)>900)continue;const p=projS(l.x,l.y,l.h);if(p&&p.d<60)label(p.x,p.y,l.t,'#f0e2b8','bold 12px system-ui,sans-serif');}
+ for(let i=0;i<CQV.length;i++){const A=CQV[i],nm=A.c.it[A.c.q[A.j].v][1];for(let n=0;n<A.length;n++){const o=A[n];if(o.got||Math.abs(o.x-P.x)>320||Math.abs(o.y-P.y)>320)continue;const p=projS(o.x,o.y,1.9);if(p)label(p.x,p.y,nm,'#ffe14a','bold 11px system-ui,sans-serif');}}}
+// Prüfhilfe: alle laufenden Kampagnen-Quests als erfüllt markieren
+function devCamp(){if(!campOn())return;let n=0;for(const c of CAMP){const s=P.cq[c.k];if(!s)continue;for(let j=0;j<8;j++)if((s.a>>j&1)&&!(s.d>>j&1)){const q=c.q[j];s.n[j]=q.t==='o'?(1<<q.v.length)-1:cqNeed(q);n++;}}CQN=0;CQTD=true;log(`🛠 ${n} Kampagnen-Quests als erfüllt markiert.`,'#9fd');}
+// Spielstand laden: Fortschritt der Kampagnen prüfen und Merker zurücksetzen
+function campLoad(){if(!P.cq||typeof P.cq!=='object'||Array.isArray(P.cq))P.cq={};
+ for(const k in P.cq){const s=P.cq[k];if(!CAMPK[k]||!s||typeof s!=='object'){delete P.cq[k];continue;}s.a=s.a&255;s.d=s.d&s.a;if(!Array.isArray(s.n))s.n=[];for(let i=0;i<8;i++)s.n[i]=Math.max(0,s.n[i]|0);s.n.length=8;}
+ CQLV=0;ELT={};ELM={};CQN=0;CQTD=true;CQIC={};}
 
 // ================= Talente =================
 const TLBL={atk:'% Angriff',def:'% Verteidigung',hp:'% Lebenspunkte',mp:'% Mana',crit:'% kritische Trefferchance',critDmg:'% kritischer Schaden',aspd:'% Angriffstempo',spd:'% Lauftempo',ls:'% Lebensraub',cdr:'% kürzere Abklingzeiten',skill:'% Fertigkeitsschaden',regen:'% LP-Regeneration pro Sekunde',mpreg:'% Manaregeneration',red:'% weniger erlittener Schaden',aoe:'% größerer Flächenradius',dot:'% Giftschaden',heal:'% stärkere Heilung',dodge:'% Ausweichchance'};
@@ -2279,7 +2655,7 @@ function q0Arrow(){const t=q0Target();if(!t||!P.alive)return;const d=dist(t,P);i
  octx.save();octx.translate(x,y);octx.rotate(a);octx.beginPath();octx.moveTo(17,0);octx.lineTo(-9,-11);octx.lineTo(-3,0);octx.lineTo(-9,11);octx.closePath();
  octx.fillStyle='#ffd34d';octx.strokeStyle='rgba(0,0,0,.85)';octx.lineWidth=2.5;octx.shadowColor='#ffd34d';octx.shadowBlur=10;octx.stroke();octx.fill();octx.restore();
  label(x,y+26,`🧭 ${t.kind==='npc'?npcN(t):t.n}`,'#ffe7a8','bold 11px system-ui,sans-serif');}
-function questKill(type){q0Ev('kill',type);const q=QUESTS[P.q];
+function questKill(type){q0Ev('kill',type);campKill(type);const q=QUESTS[P.q];
  if(q&&!P.qDone&&q.mob===type){P.qk++;if(P.qk>=q.k){P.qDone=true;log(countMat(q.mob)>=q.m?`📜 Auftrag „${q.n}“ erfüllt! Kehre zu Hauptmann Andrew zurück.`:`📜 Genug ${MOBS[q.mob].n} besiegt – sammle noch ${MATS[q.mob].n} (${countMat(q.mob)}/${q.m}).`,'#ffd34d');}}}
 function killMonster(m){
  m.alive=false;m.hp=0;m.resp=m.b.dg?1e9:m.b.boss?120:rnd(RESPT[0],RESPT[1]);m.foe=null;m.dot=null;m.cast=null;m.pend=null;m.wv=null;m.air=null;m.hold=0;m.jz=0;m.chain=0;
@@ -2290,7 +2666,7 @@ function killMonster(m){
   let xp=Math.max(1,Math.round(m.xp*.4));const diff=P.lvl-m.lv;
   if(diff>4)xp=Math.max(1,Math.round(xp*.25));else if(diff<-2)xp=Math.round(xp*1.2);
   gainXp(xp);
-  questKill(m.type);if(!m.summon){NET.kseq++;NET.ks.push([NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
+  questKill(m.type);if(m.elite)campEliteCredit(m.elite);if(!m.summon){NET.kseq++;NET.ks.push(m.elite?[NET.kseq,m.type,m.lv,m.elite]:[NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
   dropLoot(m);
   if(m.b.boss){log(`${m.b.dg?'☠':m.b.ic||'🐉'} ${m.n} wurde besiegt!`,'#ff8a3d');for(const o of MONS)if(o.summon&&o.alive){o.alive=false;o.resp=0;}
    if(m.type==='boss3'&&!P.w4){P.w4=true;toast('⛵ Die Schiffe in die <b>Dämmerlande</b> und zum <b>Himmelsriff</b> legen ab!','#6fb8e8');log('⛵ Der Erzfürst ist gefallen. Von Kupferfurt und Sonnenkai fahren jetzt Schiffe nach Rabenhorst in den Dämmerlanden (Stufe 81–90), von Kupferfurt auch nach Sternwacht am Himmelsriff (Stufe 91–99).','#9fd8ff');}if(m.type==='boss4'&&!P.w5){P.w5=true;toast('🌟 <b>Aeonar</b> ist gefallen – der Erste Stern ist erloschen!','#ffe9a0');log('🌟 Der Erste Stern ist erloschen. Über den Dämmerlanden geht die Sonne auf.','#ffe9a0');}
@@ -2302,7 +2678,8 @@ function killMonster(m){
 function dropLoot(m){
  const at=it=>LOOT.push({x:m.x+rnd(-24,24),y:m.y+rnd(-24,24),it,t:90});
  if(m.summon){at({type:'gold',amt:Math.max(1,Math.round(m.lv*rnd(1,3)*COINK))});return;}
- at({type:'gold',amt:Math.max(1,Math.round(m.lv*rnd(2,5)*(m.b.dg?12:m.b.boss?30:1)*COINK))});
+ at({type:'gold',amt:Math.max(1,Math.round(m.lv*rnd(2,5)*(m.b.dg?12:m.b.boss?30:m.elite?8:1)*COINK))});
+ if(m.elite){at(genItem(m.lv,null,Math.random()<.35?3:2));at({type:'stone',count:2});}
  if(m.b.dg){const r=Math.random();at(genItem(Math.max(m.lv,P.lvl),null,r<.55?1:r<.88?2:3));}
  if(Math.random()<.13)at({type:'potion',kind:'hp',count:1});
  if(Math.random()<.09)at({type:'potion',kind:'mp',count:1});
@@ -2546,7 +2923,7 @@ function updatePlayer(dt){
  const z=zoneAt(p.x,p.y);if(z!==curZone){curZone=z;showZone(z);}
 }
 function updateMon(m,dt){
- if(!m.alive){m.resp-=dt;if(m.resp<=0){if(m.b.boss)Object.assign(m,{alive:true,hp:m.maxHp,x:m.sx,y:m.sy,state:'idle',foe:null,stun:0,slow:0,dot:null,cast:null,spT:5,ph:0,enr:false,spd:m.b.spd,pend:null,sk:0});else if(m.summon)m.gone=true;else{const n=respawnMon(m);if(n)MONS[MONS.indexOf(m)]=n;else m.resp=.8;}}return;}
+ if(!m.alive){m.resp-=dt;if(m.resp<=0){if(m.b.boss)Object.assign(m,{alive:true,hp:m.maxHp,x:m.sx,y:m.sy,state:'idle',foe:null,stun:0,slow:0,dot:null,cast:null,spT:5,ph:0,enr:false,spd:m.b.spd,pend:null,sk:0});else if(m.summon||m.elite)m.gone=true;else{const n=respawnMon(m);if(n)MONS[MONS.indexOf(m)]=n;else m.resp=.8;}}return;}
  if(m.pend&&m.pend.length)for(let i=m.pend.length-1;i>=0;i--){const q=m.pend[i];q.t-=dt;if(q.t<=0){m.pend.splice(i,1);if(q.jump){m.x=q.x;m.y=q.y;m.air=null;m.jz=0;}impactFx(q.st||m.b.pfx,q.x,q.y,q.r,q.col||m.b.fx,q.jump);burst(q.x,q.y,q.col||m.b.fx,q.jump?50:22,.5);for(const u of UNITS)if(u.alive&&hyp(u.x-q.x,u.y-q.y)<q.r)monsterHit(m,u,q.mult,q.mult*dgPct(m));}}
  if(m.wv){const w=m.wv;w.t+=dt;const Rw=16+(w.r-16)*eOut(Math.min(1,w.t/w.dur));for(const u of UNITS)if(u.alive&&!w.hit.has(u)&&hyp(u.x-w.x,u.y-w.y)<Rw){w.hit.add(u);monsterHit(m,u,w.mult,w.mult*dgPct(m));}if(w.t>=w.dur)m.wv=null;}
  if(m.b.boss&&m.stun>0)m.stun=Math.min(m.stun,.4);
@@ -2675,7 +3052,7 @@ function update(dt){
  MTICK=(MTICK+1)&7;const mv=CINE||P;
  const gone=monsTick(dt,mv);
  if(gone)MONS=MONS.filter(m=>!m.gone);
- checkPortals();netTick(dt);
+ checkPortals();netTick(dt);campTick();
  for(const b of BOTS)updateBot(b,dt);
  for(let i=PROJ.length-1;i>=0;i--){
   const pr=PROJ[i],t=pr.tgt;if(!t.alive){PROJ.splice(i,1);continue;}
@@ -2767,7 +3144,7 @@ function loadWorld(){
  WORLD=P.world||0;const W=WORLDS[WORLD];INDG=!!W.dungeon;NOTOWN=INDG||!!W.camp;ZONES=W.zones;SITES=W.sites;ROADS=W.roads;TR=NOTOWN&&!INDG?ZONES[0].r1:TOWN_R;hover=null;clickMark=null;
  if(INDG){WORLD_R=6000;WCX=WCY=C;}else{const b=worldBox(W);WORLD_R=b.R;WCX=b.cx;WCY=b.cy;ZSEAI=ZONES.length-1;ZFARI=ZONES.length-2;if(!W.camp){if(!P.seen)P.seen={};P.seen[WORLD]=1;}}
  NPCS=INDG?[]:(W.camp?CAMPNPC:NPCS_ALL).concat(W.npcs||[]);
- genWorld();if(!INDG&&landAt(P.x,P.y)<COAST){P.x=C;P.y=C+60;}spawnAll();spawnBots();newScene();build3DWorld();regStatics();RSA.t0=performance.now();
+ genWorld();campGen();if(!INDG&&landAt(P.x,P.y)<COAST){P.x=C;P.y=C+60;}spawnAll();spawnBots();newScene();build3DWorld();regStatics();RSA.t0=performance.now();
  LOOT=[];PROJ=[];FX=[];TXT=[];PART=[];GZ=[];curZone=-1;camS.cx=TX(P.x);camS.cz=TZ(P.y);lastQuestHtml='';applyQual();prewarm();   // erst die Qualität (Schatten, Lichter), dann vorwärmen – sonst werden die Shader doppelt übersetzt
 }
 function groundAt(sx,sy){if(!camera3)return null;_ndc.set(sx/W*2-1,-(sy/H)*2+1);ray.setFromCamera(_ndc,camera3);if(!ray.ray.intersectPlane(gPlane,_hit))return null;return{x:_hit.x*S+C,y:_hit.z*S+C};}
@@ -3615,9 +3992,9 @@ function animHero(h,u,moving,anim,lunge,face){
 function makeMonModel(m){const o=makeMonModel0(m);trimShadows(o.g);return o;}
 // Monsterfiguren werden wiederverwendet statt jedes Mal neu gebaut: verlässt ein Monster die Umgebung (oder stirbt und kehrt als neues zurück),
 // wandert seine Figur in den Vorrat seiner Art und dient dem nächsten Monster derselben Art. Bosse sind Einzelstücke und bleiben draußen.
-function takeMonModel(m){const a=m.b.boss?null:MPOOL.get(m.type);if(a&&a.length){const o=a.pop();o.g.scale.setScalar(1);return o;}return makeMonModel(m);}
+function takeMonModel(m){const a=m.b.boss||m.elite?null:MPOOL.get(m.type);if(a&&a.length){const o=a.pop();o.g.scale.setScalar(1);return o;}return makeMonModel(m);}
 function freeMonModel(m){const o=m.m3;m.m3=null;scene.remove(o.g);
- if(!m.b.boss){if(o.flash){o.flash=false;o.mats.forEach(q=>q.emissive&&q.emissive.setHex(q.userData.e));}let a=MPOOL.get(m.type);if(!a)MPOOL.set(m.type,a=[]);if(a.length<MPMAX){a.push(o);return;}}
+ if(!m.b.boss&&!m.elite){if(o.flash){o.flash=false;o.mats.forEach(q=>q.emissive&&q.emissive.setHex(q.userData.e));}let a=MPOOL.get(m.type);if(!a)MPOOL.set(m.type,a=[]);if(a.length<MPMAX){a.push(o);return;}}
  o.mats.forEach(q=>q.dispose());}
 // three.js löscht ein Shader-Programm, sobald kein Material es mehr benutzt – etwa wenn ein Hieb-Effekt endet oder das letzte Monster einer Art aus dem Bild läuft –
 // und übersetzt es beim nächsten Mal neu. Das kostet jedes Mal einen kleinen Ruckler, im Kampf also ständig. Darum bleibt jedes Programm für die Sitzung erhalten.
@@ -4450,6 +4827,7 @@ function render3D(dt){
   if(o.tele){o.tele.visible=!!m.cast;if(m.cast){const p=1-m.cast.t/m.cast.max,r=m.cast.r/S;o.tele.userData.disc.scale.set(r,1,r);o.tele.userData.disc.material.opacity=.15+p*.3;const rr=Math.max(.01,r*p);o.tele.userData.rg.scale.set(rr,1,rr);}}
  }
  for(const m of R_MON)if(m._f!==frame){freeMonModel(m);R_MON.delete(m);}
+ campFrame();
  for(const q of PORTALS){q.o.userData.disc.material.opacity=.4+Math.sin(time*3)*.15;q.o.userData.disc.rotation.z=time*.8;q.o.userData.ring.rotation.z=-time*.5;}
  for(const l of LOOT){if(!l.o){l.o=makeLoot(l.it);scene.add(l.o);R_LOOT.add(l);}l._f=frame;l.o.position.set(TX(l.x),.28+Math.sin(time*3+l.x)*.08,TZ(l.y));l.o.rotation.y=time*2;}
  for(const l of R_LOOT)if(l._f!==frame){scene.remove(l.o);R_LOOT.delete(l);}
@@ -4558,6 +4936,7 @@ function build3DWorld(){
  if(INDG){const back=P.dgFrom||0;makePortal(C-110,C+60,back,'Zurück nach '+WORLDS[back].zones[0].name,0x4ad0ff);return;}
  const g=WORLDS[WORLD].gate;if(g)makePortal(C+g[0],C+g[1],1,'Portal in die Schattenlande',0x9a4aff);
  if(!NOTOWN)makePortal(C-277,C+267,2,'Verlies der Vier',0xff4a2a,'⚔️');
+ campBuild3D();
 }
 // ---------- Verlies: Boden, Mauern, Tore, Deko ----------
 function buildDungeon(){
@@ -4609,13 +4988,13 @@ function drawOverlay(){
  octx.globalAlpha=1;octx.textBaseline='alphabetic';
  if(CINE)return;
  for(let i=0;i<NEARM.length;i++){const m=NEARM[i];if(!m.alive||Math.abs(m.x-P.x)>1100||Math.abs(m.y-P.y)>1100)continue;const p=projS(m.x,m.y,topH(m));if(!p||p.d>70)continue;
-  if(m.b.boss)label(p.x,p.y-16,`☠ ${m.n} [${m.lv}]${m.enr?' 💢':''}`,'#ff8a3d','bold 14px system-ui,sans-serif');else label(p.x,p.y-12,`${m.n} [${m.lv}]`,lvlColor(m.lv));
-  if(m.hp<m.maxHp||m===P.target)hpbarNum(p.x,p.y-6,m.b.boss?180:62,m.hp,m.maxHp);
+  if(m.b.boss)label(p.x,p.y-16,`☠ ${m.n} [${m.lv}]${m.enr?' 💢':''}`,'#ff8a3d','bold 14px system-ui,sans-serif');else if(m.elite)label(p.x,p.y-14,`★ ${m.n} [${m.lv}]`,'#ffd34d','bold 13px system-ui,sans-serif');else label(p.x,p.y-12,`${m.n} [${m.lv}]`,lvlColor(m.lv));
+  if(m.hp<m.maxHp||m===P.target)hpbarNum(p.x,p.y-6,m.b.boss?180:m.elite?110:62,m.hp,m.maxHp);
   if(m.stun>0)label(p.x,p.y-30,'💫','#fff','15px system-ui');}
  for(const r of friendsHere())if(r.al){const p=proj(r.x,r.y,2.5+(r.jz||0));if(!p||p.d>80)continue;label(p.x,p.y-8,`${inParty(r)?'🤝 ':isFriend(r.name)?'⭐ ':''}${r.name} [${r.lv}]`,inParty(r)?'#8fd8ff':isFriend(r.name)?'#7dffb0':'#e8e8e8','bold 12px system-ui,sans-serif');hpbar(p.x,p.y-3,36,r.hpP,'#4c4');}
  for(const b of BOTS)if(b.alive){const p=proj(b.x,b.y,2.4+(b.jz||0));if(!p||p.d>60)continue;label(p.x,p.y-8,`${b.name} [${b.lv}]`,'#8fd8ff');if(b.hp<b.maxHp)hpbar(p.x,p.y-3,32,b.hp/b.maxHp,'#4c4');}
- for(const n of NPCS){const p=proj(n.x,n.y,n.id==='schmied'?2.7:2.35);if(!p||p.d>70)continue;if(n.title){label(p.x,p.y-12,npcN(n),n.tcol||'#d6a8ff','bold 12px system-ui,sans-serif');label(p.x,p.y,`<${n.title}>`,n.tcol||'#a98bc9','10px system-ui,sans-serif');p.y-=12;}else label(p.x,p.y,n.name,'#ffe08a');let ic=n.icon;if(n.id==='hauptmann')ic=canTurnIn()?'❓':QUESTS[P.q]?'❗':'';if(n.id==='alchemist')ic=canTurnIn2()?'❓':QUESTS2[P.q2||0]?'⚗️':'';{const q0=QUESTS0[P.q0];if(q0&&q0.t==='talk'&&q0.npc===n.id)ic='🧭';}if(ic)label(p.x,p.y-18+Math.sin(time*3)*3,ic,'#fff','20px system-ui,sans-serif');}
- q0Arrow();
+ for(const n of NPCS){const p=proj(n.x,n.y,n.id==='schmied'?2.7:2.35);if(!p||p.d>70)continue;if(n.title){label(p.x,p.y-12,npcN(n),n.tcol||'#d6a8ff','bold 12px system-ui,sans-serif');label(p.x,p.y,`<${n.title}>`,n.tcol||'#a98bc9','10px system-ui,sans-serif');p.y-=12;}else label(p.x,p.y,n.name,'#ffe08a');let ic=n.icon;if(n.id==='hauptmann')ic=canTurnIn()?'❓':QUESTS[P.q]?'❗':'';if(n.id==='alchemist')ic=canTurnIn2()?'❓':QUESTS2[P.q2||0]?'⚗️':'';{const cq=CQIC[n.id];if(cq===2)ic='❓';else if(cq===1&&ic!=='❓')ic='❗';}{const q0=QUESTS0[P.q0];if(q0&&q0.t==='talk'&&q0.npc===n.id)ic='🧭';}if(ic)label(p.x,p.y-18+Math.sin(time*3)*3,ic,'#fff','20px system-ui,sans-serif');}
+ q0Arrow();campLabels();
  for(const q of PORTALS){const p=proj(q.x,q.y,6);if(p&&p.d<90){label(p.x,p.y,(q.ic||'🌀')+' '+q.label,q.to===2?'#ff9b6b':'#d6a8ff','bold 13px system-ui,sans-serif');if(q.to===1&&!P.w2)label(p.x,p.y+15,'🔒 versiegelt','#aaa','11px system-ui,sans-serif');if(q.to===2)label(p.x,p.y+15,P.lvl<5?'🔒 ab Stufe 5':'Dungeon · 4 Bosse','#aaa','11px system-ui,sans-serif');}}
  if(P.alive){const p=proj(P.x,P.y,2.45+(P.jz||0));if(p)label(p.x,p.y,P.name,'#ffe7a8','bold 12px system-ui,sans-serif');}
  for(const q of TXT){const p=projS(q.x,q.y,q.h);if(!p)continue;octx.globalAlpha=clamp(q.t*1.6,0,1);label(p.x,p.y,q.s,q.col,`bold ${q.sz}px system-ui,sans-serif`);}
@@ -4635,6 +5014,7 @@ function drawMinimap(){
  for(const q of PORTALS){m.fillStyle='#c070ff';m.strokeStyle='#fff';m.lineWidth=1;m.beginPath();m.arc(X(q.x),Y(q.y),3.5,0,TAU);m.fill();m.stroke();}
  for(const r of friendsHere()){m.fillStyle=inParty(r)?'#5ac8ff':'#7dffb0';m.strokeStyle='#063';m.lineWidth=1;m.beginPath();m.arc(X(r.x),Y(r.y),3.2,0,TAU);m.fill();m.stroke();}
  m.fillStyle='#8fd8ff';for(const b of BOTS)if(b.alive){m.beginPath();m.arc(X(b.x),Y(b.y),2,0,TAU);m.fill();}
+ campMini(m,X,Y,false,SZ);
  const fx=-Math.sin(camS.yaw),fz=-Math.cos(camS.yaw),px=X(P.x),py=Y(P.y);
  m.fillStyle='rgba(255,255,255,.22)';m.beginPath();m.moveTo(px,py);const a=Math.atan2(fz,fx);m.arc(px,py,26,a-.5,a+.5);m.closePath();m.fill();
  m.fillStyle='#fff';m.strokeStyle='#000';m.lineWidth=1;m.beginPath();m.arc(px,py,3.5,0,TAU);m.fill();m.stroke();
@@ -4803,6 +5183,7 @@ function updateHud(){
  if(q0){}
  else if(!q2)h+='Alle Sammelaufträge erfüllt!';
  else{const c=countMat(q2.mat);h+=`<b>${q2.n}</b><br>${MATS[q2.mat].ic} ${MATS[q2.mat].n}: <span style="color:${c>=q2.k?'#7fe07f':'#fff'}">${Math.min(c,q2.k)} / ${q2.k}</span><br>`+(c>=q2.k?'<span style="color:#7fe07f">Bring es zu Waldläuferin Lilou.</span>':`<span class="muted">Drop von: ${q2.mat==='boss'?MOBS.boss.n:MOBS[q2.mat].n} (${MAT_PCT(q2.mat)}%)</span>`);}
+ if(!q0)h+=campTrack();
  if(INDG)h=dgTrack();
  if(h!==lastQuestHtml){$('quest').innerHTML=h;lastQuestHtml=h;}
  {const tf=P.lvl>=TAL_LV?talFree():0,ns=P.lvl>=SPEC_LV&&P.spec==null;$('talBtn').classList.toggle('glow',tf>0||ns);$('talBtn').textContent='🌟 Talente'+(tf>0?' +'+tf:'')+(ns?' ⚜️':'');}
@@ -4940,7 +5321,7 @@ function renderNpc(){
   h+=`<div class="row" style="border:0"><span><b style="color:#8ff0e0">✨ Alle fünf Segen</b><br><span class="muted">zum Preis von vier</span></span><button class="btn glow" style="white-space:nowrap;flex:none" onclick="buyBuff(-1)" ${P.gold<pr*4?'disabled':''}>${mny(pr*4)}</button></div>`;
  }else if(n.id==='schmied'){
   const stones=P.inv.reduce((a,x)=>a+(x&&x.type==='stone'?x.count:0),0);
-  h+=`<p class="muted">„Die Glut schläft nie. Bring mir Aufwertungssteine, und ich schmiede ihre Kraft in deine Ausrüstung. Jede Stufe gibt +12% auf die Werte. Aber Vorsicht: Ab +5 kann ein Fehlschlag die Stufe senken!“</p><div class="row"><span>💎 Aufwertungssteine</span><b>${stones}</b></div>`;
+  h+=`<p class="muted">„Die Glut schläft nie. Bring mir Aufwertungssteine, und ich schmiede ihre Kraft in deine Ausrüstung. Jede Stufe gibt +12% auf die Werte. Aber Vorsicht: Ab +5 kann ein Fehlschlag die Stufe senken!“</p>`+campNpcHtml('schmied')+`<div class="row"><span>💎 Aufwertungssteine</span><b>${stones}</b></div>`;
   for(const sl of SLOTS){const it=P.equip[sl];if(!it){h+=`<div class="row"><span class="muted">${SLOTN[sl]}: nichts ausgerüstet</span></div>`;continue;}
    const max=it.upg>=15,ch=max?0:Math.round(UPCH[it.upg]*100),cost=(it.upg+1)*40;
    h+=`<div class="row"><span><span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span><br><span class="muted">${max?'Maximal aufgewertet':`+${it.upg} → +${it.upg+1} · Chance ${ch}% · ${mny(cost)}`}</span></span><button class="btn" onclick="upgrade('${sl}')" ${max||!stones||P.gold<cost?'disabled':''}>🔨 Aufwerten</button></div>`;}
@@ -4951,13 +5332,15 @@ function renderNpc(){
   if(!q)h+=`<p>„Du hast jeden Auftrag erfüllt, ${esc(P.name)}. Vom Brunnen von Eldoria bis zum Sternenthron gibt es niemanden mehr, vor dem wir uns fürchten müssten. Die Welt gehört dir – geh und sieh sie dir an.“</p>`;
   else{h+=`<div class="muted">Kapitel ${chOf(P.q)+1} · ${STORY.ch[chOf(P.q)].t}</div><div class="qt">📜 ${q.n}</div><p>„${q.txt}“</p><div class="row"><span>Fortschritt</span><b style="color:${P.qk>=q.k?'#7fe07f':'#fff'}">${Math.min(P.qk,q.k)} / ${q.k} ${MOBS[q.mob].n}</b></div><div class="row"><span>${MATS[q.mob].ic} ${MATS[q.mob].n} <span class="muted">(${MAT_PCT(q.mob)}% Drop)</span></span><b style="color:${countMat(q.mob)>=q.m?'#7fe07f':'#fff'}">${Math.min(countMat(q.mob),q.m)} / ${q.m}</b></div><div class="row"><span>Belohnung</span><span>${q.xp.toLocaleString('de-DE')} EP · ${mny(q.gold)}${q.item?' · Ausrüstung':''}</span></div>`;
    h+=canTurnIn()?`<button class="btn glow" style="margin-top:10px" onclick="turnIn()">Belohnung abholen</button>`:`<p class="muted" style="margin-top:8px">Komm zurück, wenn der Auftrag erledigt ist.</p>`;}
+  h+=campNpcHtml('hauptmann');
  }else if(n.id==='alchemist'){
   const q=QUESTS2[P.q2||0];
   if(!q)h+=`<p>„Mein Labor ist voll mit den besten Zutaten Eldorias – dank dir, ${esc(P.name)}! Mehr kann ich mir nicht wünschen.“</p>`;
   else{const c=countMat(q.mat);h+=`<div class="qt">⚗️ ${q.n}</div><p>„${q.txt}“</p><div class="row"><span>${MATS[q.mat].ic} ${MATS[q.mat].n}</span><b style="color:${c>=q.k?'#7fe07f':'#fff'}">${Math.min(c,q.k)} / ${q.k}</b></div><div class="row"><span>Fundort</span><span>${q.mat==='boss'?MOBS.boss.n:MOBS[q.mat].n} · ${zoneLabel(q.mat)}</span></div><div class="row"><span>Belohnung</span><span>${q.xp.toLocaleString('de-DE')} EP · ${mny(q.gold)}${q.stones?` · ${q.stones} 💎`:''}${q.item?' · Ausrüstung':''}</span></div>`;
    h+=c>=q.k?`<button class="btn glow" style="margin-top:10px" onclick="turnIn2()">Materialien abgeben</button>`:`<p class="muted" style="margin-top:8px">Dropchance: ${MAT_PCT(q.mat)}% pro Monster – etwa jedes ${MOBS[q.mat].boss?'Mal':Math.round(1/MAT_CHANCE)+'. Monster'}.</p>`;}
+  h+=campNpcHtml('alchemist');
  }else if(n.id==='teleport'){
-  h+=`<p class="muted">„Die Schatten tragen dich, wohin du willst … für einen kleinen Obolus. Fürchte dich nicht vor der Dunkelheit, Sterblicher.“</p>`;
+  h+=`<p class="muted">„Die Schatten tragen dich, wohin du willst … für einen kleinen Obolus. Fürchte dich nicht vor der Dunkelheit, Sterblicher.“</p>`+campNpcHtml('teleport');
   for(const r of CPORT){const o=r[0]===WORLD?r[1]:r[1]===WORLD?r[0]:null;if(o==null)continue;const Wo=WORLDS[o],lv=worldLv(Wo),seen=P.seen&&P.seen[o],lock=wLock(o);
    h+=`<div class="row"><span><b style="color:#c99bff">🌀 ${Wo.zones[0].name}</b><br><span class="muted">Stadtportal · ${Wo.name} · Stufe ${lv[0]}–${lv[1]}${lock?' · 🔒 '+lock:seen?'':' · 🔒 reise zuerst einmal mit dem Schiff hin'}</span></span><button class="btn${seen&&!lock?' glow':''}" style="white-space:nowrap;flex:none" onclick="cityPort(${o})" ${!seen||lock||P.gold<r[2]?'disabled':''}>${mny(r[2])}</button></div>`;}
   h+=`<div class="row"><span><b style="color:#ff9b6b">⚔️ Verlies der Vier</b><br><span class="muted">Dungeon · 4 Bosse nacheinander · ab Stufe 5${P.lvl>=5?` · Bosse Stufe ${dgTier()}`:''}</span></span><button class="btn glow" style="white-space:nowrap;flex:none" onclick="enterDg()" ${P.lvl<5?'disabled':''}>${P.lvl<5?'🔒 Stufe 5':'Betreten'}</button></div>`;
@@ -5015,7 +5398,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}}
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);}
@@ -5080,7 +5463,7 @@ function devTry(pw){if(devOk())return true;const w=DEVKEY.wait();if(w){devMsg(`Z
  devMsg('Falsches Passwort.');return false;}
 function devLock(){DEVKEY.lock();for(const k of['god','infMp','noCd','fast','oneHit','fps'])DEV[k]=false;DEV.speed=1;$('winDev').classList.add('hidden');devSync();log('🔒 Dev-Modus auf diesem Gerät gesperrt.','#9ab');}
 function devAuto(){if(!devOk()){let pw=null;try{pw=localStorage.getItem('eldoria_dev');}catch(e){}if(pw&&!DEVKEY.try(pw,true))try{localStorage.removeItem('eldoria_dev');}catch(e){}}devSync();}
-for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devSpeed','devDelete']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
+for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devSpeed','devDelete']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
 function renderDev(){
  const w=$('winDev');if(w.classList.contains('hidden'))return;
  if(!devOk()){w.innerHTML=`<h3>🛠 Gamedev-Menü<span class="x" onclick="toggleWin('winDev')">✕</span></h3><p class="muted" style="margin-top:0">🔒 Dieses Menü ist gesperrt. Gib das Dev-Passwort ein:</p><div style="display:flex;gap:6px"><input id="dvPw" type="password" autocomplete="off" placeholder="Passwort" style="flex:1;min-width:0;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:13px;font-family:inherit"><button class="btn glow" onclick="devTry($('dvPw').value)">Freischalten</button></div><p id="dvMsg" style="color:#ffb08a;font-size:12.5px;min-height:16px;margin:6px 0 0"></p>`;
@@ -5100,7 +5483,7 @@ function renderDev(){
   <div class="muted" style="font-size:11px;margin-bottom:6px">Angehakte Werte sind sicher auf dem Teil (höchstens 10). Ist die Anzahl größer, kommen zufällige dazu. Nichts angehakt und „gewürfelt“ = wie echte Beute.</div>
   <div class="dvg"><button class="btn" onclick="devGive('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="devIdAll()">❓ Alles aufdecken</button><button class="btn" onclick="devRollTest()">🎲 100.000 Würfe</button><button class="btn" onclick="devGive('stone')">💎 10 Steine</button><button class="btn" onclick="devGive('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="devGive('mp')">🔷 20 Manatränke</button><button class="btn" onclick="devUpgradeAll()">🔨 Ausrüstung +5</button><button class="btn" onclick="devMats()">🍖 Je 5 Materialien</button></div>`;
  h+=sec('Welt')+`<div class="dvg">${ZONES.map((z,i)=>i>lastZ(ZONES)?'':`<button class="btn" onclick="devTeleZone(${i})">🌀 ${z.name}</button>`).join('')}<button class="btn" onclick="devTeleZone(99)">🐉 Zum Boss</button>${WORLDS.map((W,i)=>W.dungeon||i===WORLD?'':`<button class="btn" onclick="P.w2=P.w3=P.w4=true;travel(${i});renderDev()">⛵ ${W.name}</button>`).join('')}</div>
-  <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button></div>`;
+  <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button><button class="btn" onclick="devCamp()">🗺️ Kampagnen-Quests erfüllen</button></div>`;
  h+=sec('Spielstand')+`<div class="dvg"><button class="btn" onclick="manualSave()">💾 Jetzt speichern</button><button class="btn" onclick="devLock()">🔒 Dev-Modus sperren</button><button class="btn" style="${DEV.delArm?'background:#8a2a1a':''}" onclick="devDelete()">🗑 ${DEV.delArm?'Wirklich löschen? Nochmal klicken':'Spielstand löschen (Platz '+(CUR_SLOT+1)+')'}</button></div>`;
  w.innerHTML=h;updateDevInfo();
 }
@@ -5113,7 +5496,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-01 18:37';
+const BUILD='2026-12-01 21:45';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -5175,7 +5558,7 @@ resize();
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape'){$('chatIn').value='';sendChat();}});$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 function toCharSelect(){save();try{location.reload();}catch(e){log('Bitte lade die Seite neu, um zur Heldenauswahl zu gelangen.','#ffb08a');}}
 function startGame(p,fresh){
- P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
+ P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
  // Spielstand aus der alten Welt (ein Stück Land um die Stadt): die Gebiete liegen jetzt auf Ländern im Meer – der Held startet in seiner Stadt.
  {const old=(P.wver|0)<WVER&&!fresh;if(old){P.world=P.world===1?1:0;P.x=C;P.y=C+60;P.seen={0:1};if(P.w2||P.world===1)P.seen[1]=1;if(P.lvl>=21)P.seen[3]=1;}P.wver=WVER;
   if(old)setTimeout(()=>log('🗺️ <b>Die Welt ist neu:</b> Eldoria liegt jetzt in den Herzlanden, rundherum ist Meer. Drachenhort, Frostgipfel und Schattenmoor erreichst du mit dem <b>Schiff</b> – der Hafen liegt vor dem Osttor. Für mehr Gold bringt dich DarkPrevaitor per <b>Stadtportal</b> in Städte, die du schon kennst. Karte (M) → „Seekarte“ zeigt die ganze Welt. Du startest in der Stadt.','#8fd8ff'),1600);}
