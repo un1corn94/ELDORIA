@@ -176,7 +176,7 @@ body.mob .gp{display:block;position:absolute;top:5px;left:0;right:0;text-align:c
 .tal.on{border-color:#a8873e;box-shadow:inset 0 0 10px rgba(240,200,110,.12)}.tal.lock{opacity:.5}
 .tal .tic{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;background:radial-gradient(#2a1d14,#0b0806);border:1px solid #000;box-shadow:0 0 0 1px #6b5230}
 .tal .tinf{flex:1;min-width:0}.tal .trk{color:#f0d28a;font-size:12px}.tal .tbt{flex:none;white-space:nowrap}
-#winNpc{left:50%;top:50%;transform:translate(-50%,-50%);width:400px}
+#winNpc{left:50%;top:50%;transform:translate(-50%,-50%);width:400px}#winDg{left:50%;top:50%;transform:translate(-50%,-50%);width:430px}
 .dvh{font-family:Cinzel,serif;color:#f0d28a;margin:12px 0 6px;font-size:14px;border-bottom:1px solid #6b5530;padding-bottom:3px}
 .dvg{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.dvg .btn{font-size:12px;padding:5px 8px}
 .dvinfo{font-size:11.5px;color:#bcd;background:#0d1418;border:1px solid #2a3a44;border-radius:4px;padding:6px 8px;line-height:1.5;font-family:ui-monospace,Consolas,monospace}
@@ -337,6 +337,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
 <div id="winMap" class="win panel hidden"></div>
 <div id="storyBox" class="panel hidden"></div>
 <div id="winNpc" class="win panel hidden"></div>
+<div id="winDg" class="win panel hidden"></div>
 <div id="winHelp" class="win panel hidden">
   <h3>Steuerung &amp; Tipps<span class="x" onclick="toggleWin('winHelp')">✕</span></h3>
   <div><b>Bewegen:</b> Linksklick auf den Boden (gedrückt halten zum Laufen) oder <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Pfeiltasten</div>
@@ -356,6 +357,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div style="margin-top:8px"><b>Eldoria (Stadt):</b> Hier regenerierst du schnell. NPCs ansprechen durch Anklicken:</div>
   <div>👤 <b>Charakter (C)</b>: zeigt deinen Helden und alles, was er trägt. Jedes Teil sieht anders aus – Form und Farbe stehen im Hinweis des Gegenstands. Neu sind Schulterstücke und Umhänge. Bei Garrick und Kira wählst du Form und Farbe selbst.</div><div style="margin-top:8px">❗ <b>Hauptmann Andrew</b> – Aufträge &amp; Belohnungen<br>⚗️ <b>Lilou</b> – Sammelaufträge: bringt ihr Monster-Materialien (ca. 12% Drop)<br>💰 <b>Händlerin Mira</b> – Tränke, Steine &amp; Truhen<br>🛡️ <b>Rüstmeister Garrick</b> – Rüstung, Helm, Schulterstücke, Umhänge, Handschuhe, Stiefel<br>⚔️ <b>Klingenhändlerin Kira</b> – Waffen<br>💍 <b>Juwelier Oswin</b> – Ringe &amp; Amulette<br>✨ <b>Seherin Yara</b> – Segen, die dich 15 Minuten stärker machen<br>🔨 <b>Glutschmied Teemla</b> – Ausrüstung bis +15 aufwerten (ab +5 riskant!)<br>🌀 <b>DarkPrevaitor</b> – teleportiert dich in die Gebiete und per Stadtportal in andere Städte<br>Bei allen Händlern kannst du Beute verkaufen (im Inventar anklicken); gerade Gekauftes wird beim Anklicken angelegt.<br>💰 Bezahlt wird in Silber und Gold: 100 Silber sind 1 Gold.</div>
   <div style="margin-top:8px">Die Welt besteht aus Ländern im Meer. Du beginnst in Eldoria in den Herzlanden: von den Stadttoren führen Wege in die Gebiete – rund um die Stadt ist es harmlos, je weiter weg, desto gefährlicher. Zwischen den Gebieten liegt Grenzland ohne Monster – und kein Monster verlässt sein Gebiet. Besiegte Monster kehren nach wenigen Sekunden an ihrer Stelle zurück, sobald du ein paar Schritte weitergegangen bist – dein Jagdplatz läuft also nicht leer. Die Minikarte zeigt deine Umgebung, die Karte (M) dein Land und – mit dem Knopf „Seekarte“ – die ganze Welt.</div>
+  <div style="margin-top:8px">🏆 <b>Verlies-Stufen:</b> Auf Stufe 99 kannst du am Eingang zum Verlies der Vier eine Stufe wählen. Jede Stufe macht die Bosse härter, höhere bringen Zusatzregeln mit. Die Beute hat eine höhere Gegenstandsstufe als alles andere (bis 120). Schaffst du alle vier Bosse in 12 Minuten, öffnet sich die nächste Stufe.</div>
   <div style="margin-top:8px">🗺️ <b>Gebiets-Kampagnen:</b> Zu jedem Gebiet gibt es acht Quests in drei Etappen – bei Andrew, Lilou, DarkPrevaitor und Teemla in der Stadt des Landes (für die Dracheninsel in Eldoria). Über ihren Köpfen heißt ❗ neue Quest und ❓ abgeben. Besiege Monster, sammle leuchtende Fundstücke ein (einfach hinlaufen), entdecke Orte und stelle zum Schluss ein Elite-Monster (★). Die Ziele stehen auf Minikarte und Karte, den Überblick zeigt die Chronik (<kbd>J</kbd>).</div>
   <div style="margin-top:8px">⛵ <b>Schiffe</b> bringen dich günstig von Hafen zu Hafen: sprich den Fährmann am Steg an (Hafen von Eldoria vor dem Osttor, Dünenhafen im Südosten der Aschewüste). So erreichst du die Dracheninsel (Stufe 16–20) und Graufjord in der Reifmark (Stufe 21–30). 🌀 <b>Stadtportale</b> bei DarkPrevaitor kosten mehr Gold, bringen dich aber sofort in jede Stadt, die du schon einmal betreten hast. Am Nordostkap der Reifmark wartet der Aschenfürst – hinter ihm liegt das Portal in die Schattenlande (Stufe 31–50). Nach dem Sieg über den Leerenkönig fahren Schiffe von Zuflucht und vom Dünenhafen nach Sonnenkai in den Sonnenlanden (Stufe 51–65) und von dort nach Kupferfurt in der Eisenmark (Stufe 66–80). Am Nordostkap der Eisenmark schmiedet der Erzfürst Thalvarok – nach seinem Fall fahren Schiffe von Kupferfurt und Sonnenkai nach Rabenhorst in den Dämmerlanden (Stufe 81–90) und von Kupferfurt nach Sternwacht am Himmelsriff (Stufe 91–99), wo Aeonar wartet. Die höchste Stufe ist 99.</div>
   <div style="margin-top:8px">⚔️ <b>Verlies der Vier</b> (ab Stufe 5): rotes Portal im Südwesten der Stadt, oder über DarkPrevaitor. Vier Bosse warten nacheinander – das Arschgeweih, Meerjungfrau Nerida, der Fuß und Brocken der Riese. Ihre Stufe passt sich alle 5 Stufen an dich an (5, 10, 15 …), ihr Leben an deine Stufe, Klasse und Spezialisierung. Rote, grüne und orange Kreise am Boden zeigen, wo gleich etwas einschlägt – <b>weich aus</b>: ein Treffer kostet rund die halbe Lebensleiste, egal wie gut deine Rüstung ist. Ein Kampf dauert etwa 1–2 Minuten, der gegen Brocken 2–3. Jeder Boss lässt Ausrüstung fallen, am Ende gibt es eine Extra-Belohnung; du kannst das Verlies beliebig oft wiederholen.</div>
@@ -659,7 +661,7 @@ const bossPos=()=>{const b=WORLDS[WORLD].bossAt;return b?{x:C+b[0],y:C+b[1]}:{x:
 const DGR=[[0,0,200],[0,-580,260],[0,-1220,260],[0,-1860,260],[0,-2540,300]],DGW=56;
 let INDG=false,DGT=5,DGK=[],DGG=[],ROCKS=[];
 const dgOpen=j=>j<2||!!DGK[j-1];
-const dgTier=()=>clamp(Math.floor(P.lvl/5)*5,5,50);
+const dgTier=()=>clamp(Math.floor(P.lvl/5)*5,5,95);
 function dgZone(x,y){const dx=x-C,dy=y-C;for(let j=0;j<DGR.length;j++){const c=DGR[j];if((dx-c[0])*(dx-c[0])+(dy-c[1])*(dy-c[1])<c[2]*c[2])return j;}
  if(Math.abs(dx)<DGW)for(let j=1;j<DGR.length;j++)if(dy<DGR[j-1][1]-DGR[j-1][2]+5&&dy>DGR[j][1]+DGR[j][2]-5)return j;
  return 5;}
@@ -686,12 +688,23 @@ const DGM=[[8,1.3,.07],[9.5,1.4,.08],[11,1.5,.10],[14,1.65,.15]];
 //         (Stärke 1,6) kostet gut die Hälfte – egal wie gut die Rüstung ist. Normale Schläge richten sich weiter nach Angriff und Rüstung.
 //         Weil die normalen Schläge in hohen Rängen härter treffen, sinkt der Anteil von Rang 10 bis Rang 30 von 0,33 auf 0,25 (Welle 40 %).
 //  DGS    Sekunden bis zur ersten Fähigkeit.
-const DGDPS=[[5,110],[7,160],[9,240],[10,370],[12,500],[14,610],[15,580],[17,690],[19,800],[20,880],[22,990],[25,1150],[27,1280],[30,1340],[35,1540],[40,1600],[45,1770],[50,1900]],
+const DGDPS=[[5,110],[7,160],[9,240],[10,370],[12,500],[14,610],[15,580],[17,690],[19,800],[20,880],[22,990],[25,1150],[27,1280],[30,1340],[35,1540],[40,1600],[45,1770],[50,1900],[60,2200],[70,2300],[80,2360],[90,2690],[99,2860]],
  DGCLS={krieger:[.70,.50],ritter:[.72,.45],priesterin:[1.2,.66],assassine:[1.25,.9],magier:[1.5,1.2]},DGTIME=[75,67,72,113],DGP=.33,DGS=2.5;
 const dgCls=()=>{const c=P&&DGCLS[P.ck];if(!c)return 1;return P.lvl<SPEC_LV?1+(c[0]-1)*.6:c[P.spec===1?1:0];};   // unter Stufe 10 liegen die Klassen näher beieinander
 function dgDps(L){const a=DGDPS;if(L<=a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(L<=a[i][0]){const p=a[i-1],q=a[i];return p[1]+(q[1]-p[1])*(L-p[0])/(q[0]-p[0]);}return a[a.length-1][1];}
-const dgPct=m=>m.b.dg?DGP-.08*clamp((m.lv-10)/20,0,1):m.b.pct||0;   // Thalvarok und Aeonar: angekündigte Angriffe kosten mindestens Stärke × pct des Lebens (10 % bzw. 12 %)
+const dgPct=m=>m.b.dg?(DGP-.08*clamp((m.lv-10)/20,0,1))*dgPctK(DGLV):m.b.pct||0;   // Thalvarok und Aeonar: angekündigte Angriffe kosten mindestens Stärke × pct des Lebens (10 % bzw. 12 %)
 function dgBase(L){for(const w of WORLDS)for(const z of w.zones)if(z.lv&&z.mobs&&L>=z.lv[0]&&L<=z.lv[1]){let hp=0,atk=0,def=0;for(const k of z.mobs){hp+=MOBS[k].hp;atk+=MOBS[k].atk;def+=MOBS[k].def;}const n=z.mobs.length,d=L-z.lv[0];return{hp:hp/n*(1+d*.22),atk:atk/n*(1+d*.18),def:def/n+d};}return{hp:110,atk:15,def:6};}
+// ---------- Verlies-Stufen (ab der Höchststufe) ----------
+// Stufe n: Bosse auf Stufe 99, je Stufe Leben ×1,08 und Angriff ×1,06; angekündigte Fähigkeiten kosten je Stufe 5 % mehr vom eigenen Leben (höchstens das Doppelte).
+// Zusatzregeln kommen ab Stufe 2, 5, 9, 13 und 17 dazu – welche, steht je Stufe fest (DGAFO reihum). Wer alle vier Bosse innerhalb von DGLIM Sekunden
+// besiegt (die Uhr startet beim ersten Boss), schaltet die nächste Stufe frei. Die Beute hat Gegenstandsstufe 100 + n, gedeckelt bei ILVMAX.
+const DGLIM=720,ILVMAX=120,DGAFO=['ras','beb','hast','blut','gef'],
+ DGAFX={ras:['💢','Raserei','Bosse rasen schon ab der Hälfte ihres Lebens'],beb:['🌋','Beben','Alle paar Sekunden bricht unter dir der Boden auf'],hast:['⏩','Hast','Bosse setzen ihre Fähigkeiten ein Viertel schneller ein'],
+  blut:['🩸','Blutdurst','Trifft dich eine angekündigte Fähigkeit, heilt sich der Boss um 4 %'],gef:['💀','Gefolge','Bosse rufen immer wieder zwei Verlieswächter']};
+let DGLV=0,DGRUN=null,DGAF={},DGPICK=1,DGPIN=false;
+const dgAfx=n=>{const k=n>=17?5:n>=13?4:n>=9?3:n>=5?2:n>=2?1:0,a=[];for(let i=0;i<k;i++)a.push(DGAFO[(n+i)%5]);return a;};
+const dgIlv=n=>Math.min(ILVMAX,100+n),dgHpK=n=>Math.pow(1.08,Math.max(0,n-1)),dgAtkK=n=>Math.pow(1.06,Math.max(0,n-1)),dgPctK=n=>n?Math.min(2,1+.05*(n-1)):1;
+const dgTime=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 function dgStat(dg,L){const b=dgBase(L),m=DGM[dg-1];return{hp:Math.round(dgDps(P?Math.max(L,P.lvl):L)*dgCls()*DGTIME[dg-1]/10)*10,atk:Math.round(b.atk*m[1]),def:Math.round(b.def*1.2),xp:Math.round(need(L)*m[2]/.4)};}
 let ZSEAI=0,ZFARI=0;
 function zoneAt(x,y){if(INDG)return dgZone(x,y);if(landAt(x,y)<=0)return fieldAt(FA,x,y)>0?ZFARI:ZSEAI;const dx=x-C,dy=y-C;if(dx*dx+dy*dy<TR*TR)return 0;
@@ -1107,7 +1120,8 @@ function makeMonster(zi){
 }
 function spawnAll(){
  MONS=[];DGK=[];ROCKS=[];
- if(INDG){DGT=dgTier();for(let i=1;i<=4;i++){const st=dgStat(i,DGT),m=newMon('dg'+i,DGT,C+DGR[i][0],C+DGR[i][1]);Object.assign(m,{maxHp:st.hp,hp:st.hp,atk:st.atk,def:st.def,xp:st.xp,zone:i,face:Math.PI/2});m.spT=DGS;MONS.push(m);}return;}
+ if(INDG){DGLV=P.lvl>=MAXLV?clamp(P.dgSel|0,0,(P.dgBest|0)+1):0;DGT=DGLV?MAXLV:dgTier();DGAF={};for(const k of dgAfx(DGLV))DGAF[k]=1;DGRUN=DGLV?{t:0,on:false,done:false,late:false}:null;
+  for(let i=1;i<=4;i++){const st=dgStat(i,DGT),hp=Math.round(st.hp*dgHpK(DGLV)/10)*10,m=newMon('dg'+i,DGT,C+DGR[i][0],C+DGR[i][1]);Object.assign(m,{maxHp:hp,hp,atk:Math.round(st.atk*dgAtkK(DGLV)),def:st.def,xp:st.xp,zone:i,face:Math.PI/2});m.spT=DGS;MONS.push(m);}return;}
  for(let zi=1;zi<=lastZ(ZONES);zi++)for(let i=0;i<ZONES[zi].n;i++)MONS.push(makeMonster(zi));
  const bk=WORLDS[WORLD].boss;if(bk){const bp=bossPos(),b=newMon(bk,MOBS[bk].lv,bp.x,bp.y);b.zone=lastZ(ZONES);MONS.push(b);}
 }
@@ -1159,7 +1173,7 @@ function genItem0(lvl,slot,rar,ck,wing,lk,pal){
  slot=slot||pick(['waffe','waffe','ruestung','helm','ring','handschuhe','stiefel','amulett','schultern','umhang']);
  if(rar==null){const r=Math.random();rar=r<.58?0:r<.85?1:r<.97?2:3;}
  const mult=[1,1.25,1.55,2,2.6][rar];
- const it={type:'equip',id:UID++,slot,rar,lvl,req:Math.max(1,lvl-2),upg:0,atk:0,def:0,hp:0,crit:0,ck};
+ const it={type:'equip',id:UID++,slot,rar,lvl,req:Math.min(MAXLV,Math.max(1,lvl-2)),upg:0,atk:0,def:0,hp:0,crit:0,ck};
  let base;
  if(slot==='waffe'){it.atk=Math.round((6+lvl*3.2)*mult);base=c.weapon;}
  else if(slot==='ruestung'){it.def=Math.round((3+lvl*1.6)*mult);if(rar>0)it.hp=Math.round(lvl*5*mult);base={heavy:'Plattenpanzer',cloth:'Robe',leather:'Lederwams'}[c.armor];}
@@ -1204,7 +1218,7 @@ NET.apply=peers=>{
     r.pt=typeof d.pt==='string'?d.pt.slice(0,40):'';r.zn=nNum(d.zi,0,9,0)|0;r.sp=(d.sp===0||d.sp===1)&&r.lv>=SPEC_LV?d.sp:-1;
     if(Array.isArray(d.gs)){let mx=r.gseq==null?-1:r.gseq;const first=r.gseq==null;for(const e of d.gs.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.gseq)partyFx(r,e);}r.gseq=Math.max(mx,0);}else if(r.gseq==null)r.gseq=0;
     if(Array.isArray(d.iv)&&d.iv[0]===NET.me&&NET.me){const t=nNum(d.iv[1],0,9e15,0);if(t&&t!==r.ivT){r.ivT=t;if(Date.now()-t<60000&&!(NET.pt&&NET.pt===r.pt))askInvite(r);}}
-    if(Array.isArray(d.ks)){let mx=r.kseq==null?-1:r.kseq;const first=r.kseq==null;for(const e of d.ks.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.kseq&&MOBS[e[1]])partyKill(r,e[1],nNum(e[2],1,MAXLV,1)|0,typeof e[3]==='string'?e[3]:null);}r.kseq=Math.max(mx,0);}else if(r.kseq==null)r.kseq=0;
+    if(Array.isArray(d.ks)){let mx=r.kseq==null?-1:r.kseq;const first=r.kseq==null;for(const e of d.ks.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.kseq&&MOBS[e[1]])partyKill(r,e[1],nNum(e[2],1,MAXLV,1)|0,typeof e[3]==='string'?e[3]:null,e[4]|0);}r.kseq=Math.max(mx,0);}else if(r.kseq==null)r.kseq=0;
     const mt=nNum(d.mt,0,9e15,0);if(mt&&mt!==r.mt){const first=r.mt==null;r.mt=mt;if(!first&&typeof d.m==='string'&&d.m)log(`<span style="color:#7dffb0">[${isFriend(r.name)?'Freund':'Spieler'}] ${esc(r.name)}:</span> ${esc(d.m.slice(0,140))}`);}else if(r.mt==null)r.mt=mt;}
    for(const[k,r]of NET.rem)if(!here.has(k)){if(r.h3&&scene)scene.remove(r.h3.g);NET.rem.delete(k);if(started&&NET.on)log(`⚪ ${esc(r.name)} hat das Spiel verlassen.`,'#9ab');}
    NET.ok=true;{const sig=[...NET.rem.values()].map(r=>r.peer+r.name+r.lv+r.pt+r.w+r.zn).join('|');if(sig!==NET.sig){NET.sig=sig;refreshGrp();}}
@@ -1301,10 +1315,10 @@ const friendsHere=()=>[...NET.rem.values()].filter(r=>r.w===WORLD);
 const inParty=r=>!!NET.pt&&r.pt===NET.pt;
 const partyList=()=>[...NET.rem.values()].filter(inParty);
 const friendsNear=()=>partyList().filter(r=>r.w===WORLD&&r.al&&hyp(r.x-P.x,r.y-P.y)<900).length;
-function partyKill(r,type,lv,el){
+function partyKill(r,type,lv,el,dl){
  if(!inParty(r)||r.w!==WORLD||!P||!P.alive||hyp(r.tx-P.x,r.ty-P.y)>900)return;
  const b=MOBS[type],z0=b.boss?lv:mobInfo(type).z.lv[0];let xp=Math.max(1,Math.round((b.dg?dgStat(b.dg,lv).xp:b.xp*(1+(lv-z0)*.2))*.4*.5));if(P.lvl-lv>4)xp=Math.max(1,Math.round(xp*.25));
- gainXp(xp,true);questKill(type);if(el)campEliteParty(el);if(b.dg&&INDG){const m=MONS.find(q=>q.type===type&&q.alive);if(m){m.tagged=false;killMonster(m);}}
+ gainXp(xp,true);questKill(type);if(el)campEliteParty(el);if(b.dg&&INDG&&(dl|0)>=DGLV){const m=MONS.find(q=>q.type===type&&q.alive);if(m){m.tagged=false;killMonster(m);}}
  if(Math.random()<(b.boss?1:MAT_CHANCE)){const it={type:'mat',kind:type,count:1};if(addItem(it)){floatText(P.x,P.y,`${MATS[type].ic} ${MATS[type].n}!`,'#ffb35c',16,3.3);log(`🤝 Gruppenbeute von ${esc(r.name)}: <span style="color:#ffb35c">${MATS[type].n}</span>`);refreshInv();}}
  if(type==='boss3'&&!P.w4){P.w4=true;toast('⛵ Die Schiffe in die <b>Dämmerlande</b> und zum <b>Himmelsriff</b> legen ab!','#6fb8e8');save();}if(type==='boss4'&&!P.w5){P.w5=true;toast('🌟 <b>Aeonar</b> ist gefallen – der Erste Stern ist erloschen!','#ffe9a0');save();}if(type==='boss2'&&!P.w3){P.w3=true;toast('⛵ Die Schiffe in die <b>Sonnenlande</b> legen ab!','#6fb8e8');save();}if(type==='boss'&&!P.w2){P.w2=true;toast('🌀 Das Portal zur <b>Schattenwelt</b> ist offen!','#b070ff');save();}
 }
@@ -1996,6 +2010,7 @@ function campLabels(){if(INDG)return;
  for(let i=0;i<CQL.length;i++){const l=CQL[i];if(Math.abs(l.x-P.x)>900||Math.abs(l.y-P.y)>900)continue;const p=projS(l.x,l.y,l.h);if(p&&p.d<60)label(p.x,p.y,l.t,'#f0e2b8','bold 12px system-ui,sans-serif');}
  for(let i=0;i<CQV.length;i++){const A=CQV[i],nm=A.c.it[A.c.q[A.j].v][1];for(let n=0;n<A.length;n++){const o=A[n];if(o.got||Math.abs(o.x-P.x)>320||Math.abs(o.y-P.y)>320)continue;const p=projS(o.x,o.y,1.9);if(p)label(p.x,p.y,nm,'#ffe14a','bold 11px system-ui,sans-serif');}}}
 // Prüfhilfe: alle laufenden Kampagnen-Quests als erfüllt markieren
+function devDg(){P.dgBest=Math.max(P.dgBest|0,19);log('🛠 Verlies-Stufen bis 20 freigeschaltet (gilt auf Stufe '+MAXLV+').','#9fd');if(openNpcId)renderNpc();}
 function devCamp(){if(!campOn())return;let n=0;for(const c of CAMP){const s=P.cq[c.k];if(!s)continue;for(let j=0;j<8;j++)if((s.a>>j&1)&&!(s.d>>j&1)){const q=c.q[j];s.n[j]=q.t==='o'?(1<<q.v.length)-1:cqNeed(q);n++;}}CQN=0;CQTD=true;log(`🛠 ${n} Kampagnen-Quests als erfüllt markiert.`,'#9fd');}
 // Spielstand laden: Fortschritt der Kampagnen prüfen und Merker zurücksetzen
 function campLoad(){if(!P.cq||typeof P.cq!=='object'||Array.isArray(P.cq))P.cq={};
@@ -2666,7 +2681,7 @@ function killMonster(m){
   let xp=Math.max(1,Math.round(m.xp*.4));const diff=P.lvl-m.lv;
   if(diff>4)xp=Math.max(1,Math.round(xp*.25));else if(diff<-2)xp=Math.round(xp*1.2);
   gainXp(xp);
-  questKill(m.type);if(m.elite)campEliteCredit(m.elite);if(!m.summon){NET.kseq++;NET.ks.push(m.elite?[NET.kseq,m.type,m.lv,m.elite]:[NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
+  questKill(m.type);if(m.elite)campEliteCredit(m.elite);if(!m.summon){NET.kseq++;NET.ks.push(m.elite?[NET.kseq,m.type,m.lv,m.elite]:m.b.dg&&DGLV?[NET.kseq,m.type,m.lv,0,DGLV]:[NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
   dropLoot(m);
   if(m.b.boss){log(`${m.b.dg?'☠':m.b.ic||'🐉'} ${m.n} wurde besiegt!`,'#ff8a3d');for(const o of MONS)if(o.summon&&o.alive){o.alive=false;o.resp=0;}
    if(m.type==='boss3'&&!P.w4){P.w4=true;toast('⛵ Die Schiffe in die <b>Dämmerlande</b> und zum <b>Himmelsriff</b> legen ab!','#6fb8e8');log('⛵ Der Erzfürst ist gefallen. Von Kupferfurt und Sonnenkai fahren jetzt Schiffe nach Rabenhorst in den Dämmerlanden (Stufe 81–90), von Kupferfurt auch nach Sternwacht am Himmelsriff (Stufe 91–99).','#9fd8ff');}if(m.type==='boss4'&&!P.w5){P.w5=true;toast('🌟 <b>Aeonar</b> ist gefallen – der Erste Stern ist erloschen!','#ffe9a0');log('🌟 Der Erste Stern ist erloschen. Über den Dämmerlanden geht die Sonne auf.','#ffe9a0');}
@@ -2680,7 +2695,7 @@ function dropLoot(m){
  if(m.summon){at({type:'gold',amt:Math.max(1,Math.round(m.lv*rnd(1,3)*COINK))});return;}
  at({type:'gold',amt:Math.max(1,Math.round(m.lv*rnd(2,5)*(m.b.dg?12:m.b.boss?30:m.elite?8:1)*COINK))});
  if(m.elite){at(genItem(m.lv,null,Math.random()<.35?3:2));at({type:'stone',count:2});}
- if(m.b.dg){const r=Math.random();at(genItem(Math.max(m.lv,P.lvl),null,r<.55?1:r<.88?2:3));}
+ if(m.b.dg){const r=Math.random();at(DGLV?genItem(dgIlv(DGLV),null,r<.55?2:3):genItem(Math.max(m.lv,P.lvl),null,r<.55?1:r<.88?2:3));}
  if(Math.random()<.13)at({type:'potion',kind:'hp',count:1});
  if(Math.random()<.09)at({type:'potion',kind:'mp',count:1});
  if(Math.random()<.14)at(genItem(m.lv));
@@ -2689,7 +2704,7 @@ function dropLoot(m){
  if(Math.random()<(m.b.boss?1:MAT_CHANCE))at({type:'mat',kind:m.type,count:1});
  // Legendäres: nur Bosse, selten, zufälliger Platz. Verlies 1,5 % je Boss (Brocken 4 %), Ignaroth 8 %, Morgathul und Thalvarok 12 %, Aeonar 15 %.
  const BL={boss:[.08,6],boss2:[.12,12],boss3:[.12,15],boss4:[.15,20]}[m.type]||[.08,6];   // [Chance auf Legendäres, Aufwertungssteine]
- if(m.b.dg){if(Math.random()<(m.b.dg===4?.04:.015))at(genItem(Math.max(m.lv,P.lvl),null,4));return;}
+ if(m.b.dg){const hi=DGLV&&!(DGRUN&&DGRUN.t>DGLIM),ch=m.b.dg===4?(hi?Math.min(.15,.04+.01*DGLV):.04):(hi?Math.min(.05,.015+.002*DGLV):.015);if(Math.random()<ch)at(genItem(DGLV?dgIlv(DGLV):Math.max(m.lv,P.lvl),null,4));return;}
  if(m.b.boss&&Math.random()<BL[0])at(genItem(m.lv,null,4));
  if(m.b.boss){at(genItem(m.lv,'waffe',3));at(genItem(m.lv,null,3));at(genItem(m.lv,null,3));at({type:'stone',count:BL[1]});}
 }
@@ -2924,8 +2939,8 @@ function updatePlayer(dt){
 }
 function updateMon(m,dt){
  if(!m.alive){m.resp-=dt;if(m.resp<=0){if(m.b.boss)Object.assign(m,{alive:true,hp:m.maxHp,x:m.sx,y:m.sy,state:'idle',foe:null,stun:0,slow:0,dot:null,cast:null,spT:5,ph:0,enr:false,spd:m.b.spd,pend:null,sk:0});else if(m.summon||m.elite)m.gone=true;else{const n=respawnMon(m);if(n)MONS[MONS.indexOf(m)]=n;else m.resp=.8;}}return;}
- if(m.pend&&m.pend.length)for(let i=m.pend.length-1;i>=0;i--){const q=m.pend[i];q.t-=dt;if(q.t<=0){m.pend.splice(i,1);if(q.jump){m.x=q.x;m.y=q.y;m.air=null;m.jz=0;}impactFx(q.st||m.b.pfx,q.x,q.y,q.r,q.col||m.b.fx,q.jump);burst(q.x,q.y,q.col||m.b.fx,q.jump?50:22,.5);for(const u of UNITS)if(u.alive&&hyp(u.x-q.x,u.y-q.y)<q.r)monsterHit(m,u,q.mult,q.mult*dgPct(m));}}
- if(m.wv){const w=m.wv;w.t+=dt;const Rw=16+(w.r-16)*eOut(Math.min(1,w.t/w.dur));for(const u of UNITS)if(u.alive&&!w.hit.has(u)&&hyp(u.x-w.x,u.y-w.y)<Rw){w.hit.add(u);monsterHit(m,u,w.mult,w.mult*dgPct(m));}if(w.t>=w.dur)m.wv=null;}
+ if(m.pend&&m.pend.length)for(let i=m.pend.length-1;i>=0;i--){const q=m.pend[i];q.t-=dt;if(q.t<=0){m.pend.splice(i,1);if(q.jump){m.x=q.x;m.y=q.y;m.air=null;m.jz=0;}impactFx(q.st||m.b.pfx,q.x,q.y,q.r,q.col||m.b.fx,q.jump);burst(q.x,q.y,q.col||m.b.fx,q.jump?50:22,.5);for(const u of UNITS)if(u.alive&&hyp(u.x-q.x,u.y-q.y)<q.r){const h0=u.hp;monsterHit(m,u,q.mult,q.mult*dgPct(m));if(u===P&&u.hp<h0)dgLeech(m);}}}
+ if(m.wv){const w=m.wv;w.t+=dt;const Rw=16+(w.r-16)*eOut(Math.min(1,w.t/w.dur));for(const u of UNITS)if(u.alive&&!w.hit.has(u)&&hyp(u.x-w.x,u.y-w.y)<Rw){w.hit.add(u);const h0=u.hp;monsterHit(m,u,w.mult,w.mult*dgPct(m));if(u===P&&u.hp<h0)dgLeech(m);}if(w.t>=w.dur)m.wv=null;}
  if(m.b.boss&&m.stun>0)m.stun=Math.min(m.stun,.4);
  m.anim+=dt;m.moving=false;if(m.hitFlash>0)m.hitFlash-=dt;if(m.lunge>0)m.lunge-=dt;m.atkT-=dt;
  if(m.dot){m.dot.t-=dt;m.dot.acc+=dt;if(m.dot.acc>=1){m.dot.acc-=1;const d=Math.max(1,Math.round(m.dot.dps*60/(60+m.def)));m.hp-=d;m.tagged=true;dmgText(m.x,m.y,d,m.dot.c||'#8f8',12,topH(m));for(let i=0;i<3;i++)PART.push({x:m.x+rnd(-m.size,m.size)*.6,y:m.y+rnd(-m.size,m.size)*.6,h:rnd(.3,topH(m)*.7),vx:rnd(-6,6),vy:rnd(-6,6),vh:rnd(.6,1.4),g:0,life:.8,max:.8,col:m.dot.c||'#7fe07f',sz:rnd(2.5,4.5)});if(m.hp<=0){killMonster(m);return;}}if(m.dot&&m.dot.t<=0)m.dot=null;}
@@ -2977,14 +2992,17 @@ function dgSpread(m,foe,n,r0,r1){const a=[];for(let i=0;i<n;i++){const an=rnd(0,
 function dgAI(m,dt,foe){
  const k=m.b.dg,fx=m.b.fx,T=m.b.txt,say=(i,ic)=>log(`${ic} ${m.n} ${T[i]}`,'#ff8a3d');
  m.pend=m.pend||[];
- if(!m.enr&&m.hp/m.maxHp<.3){m.enr=true;m.spd=m.b.spd*1.25;log(`💢 ${m.n} gerät in Raserei!`,'#ff5a3a');burst(m.x,m.y,fx,90,2);FX.push({x:m.x,y:m.y,r0:20,r1:240,t:0,dur:.8,col:fx});}
+ if(DGRUN&&!DGRUN.on){DGRUN.on=true;log(`⏱️ Die Uhr läuft: ${dgTime(DGLIM)} Minuten für alle vier Bosse.`,'#ffd34d');}
+ if(DGAF.beb){m.afB=(m.afB==null?5:m.afB)-dt;if(m.afB<=0){m.afB=8;const[x,y]=dgIn(m,foe.x,foe.y,10);dgWarn(m,x,y,82,1.25,1.2,{col:'#c56bff'});}}
+ if(DGAF.gef){m.afG=(m.afG==null?14:m.afG)-dt;if(m.afG<=0){m.afG=26;dgAdds(m,foe);}}
+ if(!m.enr&&m.hp/m.maxHp<(DGAF.ras?.5:.3)){m.enr=true;m.spd=m.b.spd*1.25;log(`💢 ${m.n} gerät in Raserei!`,'#ff5a3a');burst(m.x,m.y,fx,90,2);FX.push({x:m.x,y:m.y,r0:20,r1:240,t:0,dur:.8,col:fx});}
  if(m.air){const a=m.air;a.t+=dt;const p=Math.min(1,a.t/a.max),q=clamp((p-a.w)/(1-a.w),0,1);m.x=a.x0+(a.x1-a.x0)*q;m.y=a.y0+(a.y1-a.y0)*q;m.jz=a.h*Math.sin(Math.PI*q);
   if(hyp(a.x1-a.x0,a.y1-a.y0)>4)m.face=Math.atan2(a.y1-a.y0,a.x1-a.x0);m.moving=q>0&&q<1;
   if(p>=1){m.air=null;m.jz=0;if(m.chain>0){m.chain--;dgLeap(m,foe.x,foe.y,1.1,112,1.5,k===3?4.5:.6,k===3?.3:.5);}}return true;}
  if(m.chain>0){m.chain--;dgLeap(m,foe.x,foe.y,1.1,112,1.5,k===3?4.5:.6,k===3?.3:.5);return true;}
  if(m.cast){m.cast.t-=dt;if(m.cast.t<=0){m.wv={x:m.x,y:m.y,r:m.cast.r,t:0,dur:castFx(m.b.cfx,m.x,m.y,m.cast.r,fx),mult:m.cast.mult,hit:new Set()};burst(m.x,m.y,fx,60,.5);m.cast=null;m.spT=rnd(3,4.2);}return true;}
  if(m.hold>0){m.hold-=dt;m.face=Math.atan2(foe.y-m.y,foe.x-m.x);return true;}
- m.spT-=dt*(m.enr?1.4:1);
+ m.spT-=dt*(m.enr?1.4:1)*(DGAF.hast?1.25:1);
  const d=dist(foe,m),reach=m.size+(foe.size||14)+6;
  if(m.spT<=0){m.sk=(m.sk||0)+1;const s=m.sk%3;m.spT=rnd(4,5.2);
   if(k===1){
@@ -3008,16 +3026,42 @@ function dgAI(m,dt,foe){
  if(k===2&&d>reach+10&&d<460&&m.atkT<=0){m.atkT=m.b.acd*(m.enr?.7:1);m.lunge=.2;PROJ.push({x:m.x,y:m.y,tgt:foe,spd:330,col:'#4ac8ff',col2:'#e8f8ff',sz:8,trail:true,kind:'water',hit:()=>{sfx({k:'geyser',st:'water',x:foe.x,y:foe.y,r:30,dur:.5,hh:2.2});if(m.alive&&foe.alive)monsterHit(m,foe,.85);}});}
  if(k===4&&d>reach+60&&m.atkT<=0){m.atkT=m.b.acd*(m.enr?1.1:1.5);dgRock(m,foe.x,foe.y,.8,.75,95,dgPct(m)?1.1:1.6);return true;}
  return false;}
+function dgLeech(m){if(!DGAF.blut||!m.b.dg||!m.alive)return;const h=Math.round(m.maxHp*.04);m.hp=Math.min(m.maxHp,m.hp+h);floatText(m.x,m.y,'+'+h.toLocaleString('de-DE'),'#ff5a7a',15,topH(m));}
+function dgAdds(m,foe){let n=0;for(const o of MONS)if(o.summon&&o.alive)n++;if(n>=4)return;log(`💀 ${m.n} ruft Verlieswächter!`,'#ff8a3d');
+ for(let i=0;i<2;i++){const a=rnd(0,TAU),[x,y]=dgIn(m,m.x+Math.cos(a)*120,m.y+Math.sin(a)*120,30),o=newMon('skelett',m.lv,x,y);
+  Object.assign(o,{n:'Verlieswächter',zone:m.zone,summon:true,state:'chase',foe,tagged:true,maxHp:Math.round(m.maxHp*.03),atk:Math.round(m.atk*.2),def:Math.round(m.def*.6),xp:1});o.hp=o.maxHp;MONS.push(o);burst(x,y,m.b.fx,24,1);}}
+function dgTick(dt){if(P.lvl>=MAXLV&&!P.dgi&&!INDG){P.dgi=1;log('🏆 <b>Neu: Verlies-Stufen.</b> Auf der Höchststufe wählst du am Eingang zum Verlies der Vier (rotes Portal im Südwesten der Stadt oder bei DarkPrevaitor) eine Stufe: härtere Bosse, Zusatzregeln, 12 Minuten Zeit – und Beute mit höherer Gegenstandsstufe als überall sonst.','#ffd34d');}
+ const R=DGRUN;if(!R||!R.on||R.done)return;R.t+=dt;if(!R.late&&R.t>DGLIM){R.late=true;toast('⌛ Die Zeit ist um – die nächste Stufe bleibt zu.','#ff9b6b');log('⌛ Die Zeit ist abgelaufen. Du kannst das Verlies trotzdem beenden: Es gibt weniger Beute, und die nächste Stufe bleibt verschlossen.','#ff9b6b');}}
 function dgBossDown(m){const k=m.b.dg;if(DGK[k])return;DGK[k]=true;lastQuestHtml='';
  if(k<4){toast(`⚔️ <b>${m.n}</b> ist besiegt – das Tor zur nächsten Kammer öffnet sich!`,'#ff9b6b');log(`🚪 Das Tor nach Norden öffnet sich: ${ZONES[k+1].name}.`,'#ffd34d');return;}
  P.dgN=(P.dgN||0)+1;const at=it=>LOOT.push({x:m.x+rnd(-50,50),y:m.y+rnd(-50,50),it,t:180}),L=Math.max(m.lv,P.lvl);
+ const back=P.dgFrom||0;makePortal(C,C+DGR[4][1]-215,back,'Zurück nach '+WORLDS[back].zones[0].name,0x4ad0ff);portalT=6;snd('lvl');
+ if(DGLV&&DGRUN){const R=DGRUN,ok=R.t<=DGLIM,iv=dgIlv(DGLV),n=DGLV;R.done=true;
+  at({type:'gold',amt:Math.round(L*60*QGOLDK*(1+.15*n))});at(genItem(iv,null,3));if(ok)at(genItem(iv,null,3));at({type:'stone',count:ok?1+Math.floor(n/4):1});at({type:'potion',kind:'hp',count:2});
+  if(ok){if(!P.dgRec)P.dgRec={};const old=P.dgRec[n],rec=!old||R.t<old;if(rec)P.dgRec[n]=Math.round(R.t*10)/10;const first=n>(P.dgBest|0);if(first)P.dgBest=n;
+   toast(`🏆 <b>Verlies-Stufe ${n}</b> in ${dgTime(R.t)} bezwungen!${first?` Stufe ${n+1} ist frei.`:''}`,'#ffd34d');
+   log(`🏆 Verlies-Stufe ${n} bezwungen in ${dgTime(R.t)} von ${dgTime(DGLIM)}${rec&&old?` – neue Bestzeit (vorher ${dgTime(old)})`:''}.${first?` <b>Stufe ${n+1}</b> ist jetzt freigeschaltet.`:''} Sammle die Beute ein – im Norden der Kammer steht ein Portal zurück.`,'#ffd34d');}
+  else{toast(`⌛ <b>Verlies-Stufe ${n}</b> bezwungen – aber nicht in der Zeit.`,'#ff9b6b');log(`⌛ Verlies-Stufe ${n} bezwungen in ${dgTime(R.t)} – ${dgTime(R.t-DGLIM)} über der Zeit. Es gibt weniger Beute; für die nächste Stufe musst du unter ${dgTime(DGLIM)} bleiben.`,'#ff9b6b');}
+  save();return;}
  at({type:'gold',amt:Math.round(L*60*QGOLDK)});at(genItem(L,null,Math.random()<.3?3:2));at({type:'stone',count:1});at({type:'potion',kind:'hp',count:2});
- const back=P.dgFrom||0;makePortal(C,C+DGR[4][1]-215,back,'Zurück nach '+WORLDS[back].zones[0].name,0x4ad0ff);portalT=6;
- snd('lvl');toast('🏆 <b>Verlies der Vier</b> bezwungen!','#ffd34d');log(`🏆 Alle vier Bosse sind besiegt (Abschluss Nr. ${P.dgN}). Sammle die Beute ein – im Norden der Kammer steht ein Portal zurück.`,'#ffd34d');save();}
-function dgTrack(){let h=`<div class="qt">⚔️ Verlies der Vier</div><div class="muted" style="font-size:11px">Bosse: Stufe ${DGT}</div>`;
+ toast('🏆 <b>Verlies der Vier</b> bezwungen!','#ffd34d');log(`🏆 Alle vier Bosse sind besiegt (Abschluss Nr. ${P.dgN}). Sammle die Beute ein – im Norden der Kammer steht ein Portal zurück.${P.lvl>=MAXLV?' Auf der Höchststufe warten die <b>Verlies-Stufen</b> mit besserer Beute.':''}`,'#ffd34d');save();}
+function dgTrack(){const R=DGRUN;let h=`<div class="qt">⚔️ Verlies der Vier${DGLV?' · Stufe '+DGLV:''}</div>`+(DGLV&&R?`<div style="color:${R.t>DGLIM?'#ff6b5b':'#ffd34d'}">⏱️ ${dgTime(R.t)} / ${dgTime(DGLIM)}${R.on?'':' <span class="muted">· startet beim ersten Boss</span>'}</div><div class="muted" style="font-size:11px">${dgAfx(DGLV).map(k=>DGAFX[k][0]+' '+DGAFX[k][1]).join(' · ')||'ohne Zusatzregeln'}</div>`:`<div class="muted" style="font-size:11px">Bosse: Stufe ${DGT}</div>`);
  for(let i=1;i<=4;i++){const m=MONS.find(q=>q.type==='dg'+i),dead=!!DGK[i],op=dgOpen(i);h+=`<div style="color:${dead?'#7fe07f':op?'#fff':'#888'}">${dead?'✔':op?'☠':'🔒'} ${MOBS['dg'+i].n}${!dead&&m&&m.hp<m.maxHp?` <span class="muted">${Math.ceil(m.hp/m.maxHp*100)}%</span>`:''}</div>`;}
  return h+(DGK[4]?'<span style="color:#7fe07f">Bezwungen! Im Norden steht ein Portal zurück.</span>':'<span class="muted">Besiege alle vier der Reihe nach.</span>');}
-function enterDg(){if(INDG)return;if(P.lvl<5){log('🔒 Das Verlies der Vier öffnet sich erst ab Stufe 5.','#ff9b6b');return;}P.dgFrom=WORLD;travel(2);}
+// Auswahl am Eingang (nur auf der Höchststufe): normales Verlies oder eine Verlies-Stufe bis eine über der höchsten, die in der Zeit geschafft wurde
+function dgAsk(){const w=$('winDg'),top=(P.dgBest|0)+1;DGPICK=clamp(DGPICK|0||(P.dgSel|0)||top,1,top);const n=DGPICK,af=dgAfx(n),rec=P.dgRec&&P.dgRec[n];
+ let h=`<h3>⚔️ Verlies der Vier<span class="x" onclick="$('winDg').classList.add('hidden')">✕</span></h3><div class="row"><span><b>Normal</b><br><span class="muted">Bosse Stufe ${dgTier()} · Beute wie bisher · ohne Uhr</span></span><button class="btn" style="flex:none" onclick="dgGo(0)">Betreten</button></div>`;
+ h+=`<div class="cq"><div class="qt" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>🏆 Verlies-Stufe</span><span style="white-space:nowrap"><button class="btn" style="padding:2px 12px" onclick="dgPick(-1)" ${n<=1?'disabled':''}>−</button> <b style="font-size:20px;color:#ffd34d;display:inline-block;min-width:34px;text-align:center">${n}</b> <button class="btn" style="padding:2px 12px" onclick="dgPick(1)" ${n>=top?'disabled':''}>+</button></span></div>`+
+  `<div class="muted" style="font-size:11px">Höchste freie Stufe: ${top}${rec?` · deine Bestzeit auf Stufe ${n}: ${dgTime(rec)}`:''}</div><button class="btn glow" style="margin:8px 0 4px" onclick="dgGo(${n})">Stufe ${n} betreten</button>`+
+  `<div class="row"><span>Bosse</span><span style="text-align:right">Stufe ${MAXLV} · Leben ×${dgHpK(n).toFixed(2).replace('.',',')} · Angriff ×${dgAtkK(n).toFixed(2).replace('.',',')}</span></div>`+
+  `<div class="row"><span>Zeit</span><span style="text-align:right">${dgTime(DGLIM)} Minuten ab dem ersten Boss</span></div>`+
+  `<div class="row"><span>Beute</span><span style="text-align:right">Gegenstandsstufe <b style="color:#c77dff">${dgIlv(n)}</b>${dgIlv(n)>=ILVMAX?' (Höchstwert)':''}<br><span class="muted">in der Zeit: 2 epische Teile, ${1+Math.floor(n/4)} 💎 · Legendär-Chance ${Math.round(Math.min(.15,.04+.01*n)*100)} %</span></span></div>`+
+  (af.length?af.map(k=>`<div class="row"><span style="white-space:nowrap">${DGAFX[k][0]} <b>${DGAFX[k][1]}</b></span><span class="muted" style="text-align:right">${DGAFX[k][2]}</span></div>`).join(''):`<div class="row"><span class="muted">Noch ohne Zusatzregeln – die erste kommt auf Stufe 2.</span></div>`)+`</div>`+
+  `<p class="muted" style="margin-top:8px">Schaffst du alle vier Bosse in der Zeit, öffnet sich die nächste Stufe. Stirbst du, läuft die Uhr weiter.</p>`;
+ w.innerHTML=h;w.classList.remove('hidden');}
+function dgPick(d){DGPICK=(DGPICK|0)+d;dgAsk();}
+function dgGo(n){$('winDg').classList.add('hidden');if(INDG||P.lvl<5||!P.alive)return;P.dgSel=P.lvl>=MAXLV?clamp(n|0,0,(P.dgBest|0)+1):0;P.dgFrom=WORLD;closeAll();travel(2);}
+function enterDg(){if(INDG)return;if(P.lvl<5){log('🔒 Das Verlies der Vier öffnet sich erst ab Stufe 5.','#ff9b6b');return;}if(P.lvl>=MAXLV){closeAll();dgAsk();return;}P.dgSel=0;P.dgFrom=WORLD;travel(2);}
 function updateBot(b,dt){
  b.moving=false;
  if(!b.alive){b.resp-=dt;if(b.resp<=0){b.alive=true;b.hp=b.maxHp;b.x=C+rnd(-80,80);b.y=C+rnd(-80,80);b.target=null;b.wp=null;collide(b);}return;}
@@ -3052,7 +3096,7 @@ function update(dt){
  MTICK=(MTICK+1)&7;const mv=CINE||P;
  const gone=monsTick(dt,mv);
  if(gone)MONS=MONS.filter(m=>!m.gone);
- checkPortals();netTick(dt);campTick();
+ checkPortals();netTick(dt);campTick();dgTick(dt);
  for(const b of BOTS)updateBot(b,dt);
  for(let i=PROJ.length-1;i>=0;i--){
   const pr=PROJ[i],t=pr.tgt;if(!t.alive){PROJ.splice(i,1);continue;}
@@ -3129,10 +3173,13 @@ function makePortal(x,y,to,label,col,ic){
 }
 function checkPortals(){
  if(!P.alive)return;portalT-=1/60;
- for(const q of PORTALS){const d=hyp(P.x-q.x,P.y-q.y);if(d<42&&portalT<=0){
+ let nearDg=false;
+ for(const q of PORTALS){const d=hyp(P.x-q.x,P.y-q.y);if(d<42&&q.to===2&&!INDG)nearDg=true;if(d<42&&portalT<=0){
   if(q.to===1&&!P.w2){if(time-portalMsgT>4){portalMsgT=time;log(`🔒 Das Portal ist versiegelt. Besiege zuerst ${MOBS.boss.n}!`,'#c99bff');}}
   else if(q.to===2&&P.lvl<5){if(time-portalMsgT>4){portalMsgT=time;log('🔒 Das Verlies der Vier öffnet sich erst ab Stufe 5.','#ff9b6b');}}
-  else{if(q.to===2&&!INDG)P.dgFrom=WORLD;travel(q.to);return;}}}
+  else if(q.to===2&&!INDG&&P.lvl>=MAXLV){if(!DGPIN){DGPIN=true;closeAll();dgAsk();}}
+  else{if(q.to===2&&!INDG){P.dgFrom=WORLD;P.dgSel=0;}travel(q.to);return;}}}
+ if(!nearDg)DGPIN=false;
 }
 function travel(w,at,how){
  const ship=how==='ship';if(!ship)snd('portal');P.chan=null;P.spinA=0;burst(P.x,P.y,ship?'#9fd8ff':'#b070ff',40);P.world=w;P.x=at?at[0]:C;P.y=at?at[1]:C+60;P.wside=null;P.target=null;P.chase=false;P.moveTo=null;P.pending=null;P.npc=null;P.buffs=P.buffs.filter(b=>b.shop);
@@ -4009,6 +4056,7 @@ function prewarm(){
   const seen=new Set(),one=m=>{if(seen.has(m.type))return;seen.add(m.type);try{const o=makeMonModel(m);tmp.add(o.g);made.push([m,o]);}catch(e){}};
   for(const m of MONS)one(m);
   for(const m of MONS)if(m.b.boss&&m.b.adds&&!seen.has(m.b.adds))one(newMon(m.b.adds,m.b.addLv,m.x,m.y));
+  if(INDG&&DGAF.gef)one(newMon('skelett',DGT,P.x,P.y));
   const f0={x:P.x,y:P.y,x2:P.x+60,y2:P.y+60,r:60,r0:10,r1:60,col:'#ffffff',col2:'#ffffff',glow:'#ff7a20',dur:1,t:0,h:1,h1:1,h2:1,hh:6,n:4,face:0,tilt:0,dir:1,sz:1,fall:.75,op:.8,rot:1,hm:1,sw:1};
   for(const k in FXK){try{tmp.add(FXK[k].make(Object.assign({k},f0)));}catch(e){}}
   for(const o of[{type:'bolt'},{warn:true},{}]){try{tmp.add(makeFX(Object.assign({},f0,o)));}catch(e){}}
@@ -5195,7 +5243,7 @@ function updateHud(){
 let zoneTO=null;
 function showZone(z){const b=$('zoneBanner');b.querySelector('.z1').textContent=ZONES[z].name;b.querySelector('.z2').textContent=ZONES[z].sub;b.style.opacity=1;clearTimeout(zoneTO);zoneTO=setTimeout(()=>b.style.opacity=0,2600);}
 function toggleWin(id){const w=$(id);if(id==='winInv')IDM=false;w.classList.toggle('hidden');tip.classList.add('hidden');if(!w.classList.contains('hidden')){if(id==='winInv')refreshInv();if(id==='winChar')refreshChar();if(id==='winTal')refreshTal();if(id==='winSkill')refreshSkill();if(id==='winGrp')refreshGrp();if(id==='winStory')refreshStory();if(id==='winMap')refreshMap();if(id==='winDev')renderDev();if(id==='winSet')renderSet();}if(id==='winSkill'){if(w.classList.contains('hidden'))SKSEL=null;skState();}}
-function closeAll(){TRY=null;SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=false;for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winHelp','winDev','winSet'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
+function closeAll(){TRY=null;SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=false;for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winDg','winHelp','winDev','winSet'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
 function closeNpc(){TRY=null;document.body.classList.remove('shopOpen');$('winNpc').classList.add('hidden');openNpcId=null;tip.classList.add('hidden');if(P)for(const it of P.inv)if(it&&it.nb)delete it.nb;refreshInv();}
 function cellHtml(it,cls){
  const bg=it.type==='potion'?(it.kind==='hp'?'background:#3a1515;':'background:#15203a;'):'';
@@ -5343,7 +5391,7 @@ function renderNpc(){
   h+=`<p class="muted">„Die Schatten tragen dich, wohin du willst … für einen kleinen Obolus. Fürchte dich nicht vor der Dunkelheit, Sterblicher.“</p>`+campNpcHtml('teleport');
   for(const r of CPORT){const o=r[0]===WORLD?r[1]:r[1]===WORLD?r[0]:null;if(o==null)continue;const Wo=WORLDS[o],lv=worldLv(Wo),seen=P.seen&&P.seen[o],lock=wLock(o);
    h+=`<div class="row"><span><b style="color:#c99bff">🌀 ${Wo.zones[0].name}</b><br><span class="muted">Stadtportal · ${Wo.name} · Stufe ${lv[0]}–${lv[1]}${lock?' · 🔒 '+lock:seen?'':' · 🔒 reise zuerst einmal mit dem Schiff hin'}</span></span><button class="btn${seen&&!lock?' glow':''}" style="white-space:nowrap;flex:none" onclick="cityPort(${o})" ${!seen||lock||P.gold<r[2]?'disabled':''}>${mny(r[2])}</button></div>`;}
-  h+=`<div class="row"><span><b style="color:#ff9b6b">⚔️ Verlies der Vier</b><br><span class="muted">Dungeon · 4 Bosse nacheinander · ab Stufe 5${P.lvl>=5?` · Bosse Stufe ${dgTier()}`:''}</span></span><button class="btn glow" style="white-space:nowrap;flex:none" onclick="enterDg()" ${P.lvl<5?'disabled':''}>${P.lvl<5?'🔒 Stufe 5':'Betreten'}</button></div>`;
+  h+=`<div class="row"><span><b style="color:#ff9b6b">⚔️ Verlies der Vier</b><br><span class="muted">Dungeon · 4 Bosse nacheinander · ab Stufe 5${P.lvl>=MAXLV?` · Verlies-Stufen bis ${(P.dgBest|0)+1}`:P.lvl>=5?` · Bosse Stufe ${dgTier()} · ab Stufe ${MAXLV}: Verlies-Stufen`:''}</span></span><button class="btn glow" style="white-space:nowrap;flex:none" onclick="enterDg()" ${P.lvl<5?'disabled':''}>${P.lvl<5?'🔒 Stufe 5':'Betreten'}</button></div>`;
   for(let zi=1;zi<=lastZ(ZONES);zi++){const z=ZONES[zi],c=teleCost(zi);h+=`<div class="row"><span>${z.name}<br><span class="muted">${z.sub}</span></span><button class="btn" onclick="tele(${zi})" ${P.gold<c?'disabled':''}>${mny(c)}</button></div>`;}
  }
  if(n.harbor)h+=`<p class="muted">„Leinen los! Mit dem Schiff reist du günstig von Hafen zu Hafen. Die goldenen Ringe auf der Karte sind meine Ziele.“</p><canvas id="seaC" width="660" height="${chartXf(660).H}" style="width:100%;border-radius:6px;margin:2px 0 8px;display:block"></canvas>`+harborRows(n.harbor);
@@ -5398,7 +5446,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}}
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);}
@@ -5419,7 +5467,7 @@ function devXp(n){gainXp(n);renderDev();}
 function devStats(){P.free+=10;refreshChar();log('🛠 +10 Statuspunkte','#9fd');}
 function devHeal(){P.hp=P.maxHp;P.mp=P.maxMp;P.cd.fill(0);burst(P.x,P.y,'#7fe07f',20,1.2);}
 function devItem(){
- const rar=+$('dvRar').value,slot=$('dvSlot').value||null,lv=clamp(+$('dvLv').value||P.lvl,1,MAXLV);
+ const rar=+$('dvRar').value,slot=$('dvSlot').value||null,lv=clamp(+$('dvLv').value||P.lvl,1,ILVMAX);
  const it=genItem(lv,slot,rar,null,$('dvWing').value);it.req=1;
  {const xn=$('dvXn').value,ks=[...document.querySelectorAll('.dvXk:checked')].map(e=>e.value);if(xn!==''||ks.length)rollExtras(it,xn===''?null:+xn,ks);if($('dvXid').checked||!it.ex.length)delete it.un;}if(!addItem(it)){log('Inventar voll!','#ff7b6b');return;}
  log(`🛠 Erzeugt: <span style="color:${RAR[rar].c}">${esc(itemName(it))}</span> · ${it.ex.length} Zusatzwert${it.ex.length===1?'':'e'}${it.un?' (verborgen ❓)':it.ex.length?': '+it.ex.map(q=>xfmt(q[0],q[1])).join(' · '):''}`);refreshInv();
@@ -5463,7 +5511,7 @@ function devTry(pw){if(devOk())return true;const w=DEVKEY.wait();if(w){devMsg(`Z
  devMsg('Falsches Passwort.');return false;}
 function devLock(){DEVKEY.lock();for(const k of['god','infMp','noCd','fast','oneHit','fps'])DEV[k]=false;DEV.speed=1;$('winDev').classList.add('hidden');devSync();log('🔒 Dev-Modus auf diesem Gerät gesperrt.','#9ab');}
 function devAuto(){if(!devOk()){let pw=null;try{pw=localStorage.getItem('eldoria_dev');}catch(e){}if(pw&&!DEVKEY.try(pw,true))try{localStorage.removeItem('eldoria_dev');}catch(e){}}devSync();}
-for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devSpeed','devDelete']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
+for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devSpeed','devDelete']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
 function renderDev(){
  const w=$('winDev');if(w.classList.contains('hidden'))return;
  if(!devOk()){w.innerHTML=`<h3>🛠 Gamedev-Menü<span class="x" onclick="toggleWin('winDev')">✕</span></h3><p class="muted" style="margin-top:0">🔒 Dieses Menü ist gesperrt. Gib das Dev-Passwort ein:</p><div style="display:flex;gap:6px"><input id="dvPw" type="password" autocomplete="off" placeholder="Passwort" style="flex:1;min-width:0;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:13px;font-family:inherit"><button class="btn glow" onclick="devTry($('dvPw').value)">Freischalten</button></div><p id="dvMsg" style="color:#ffb08a;font-size:12.5px;min-height:16px;margin:6px 0 0"></p>`;
@@ -5476,14 +5524,14 @@ function renderDev(){
  h+=`<div class="row"><span>Spielgeschwindigkeit</span><span><input type="range" min="0.25" max="3" step="0.25" value="${DEV.speed}" oninput="devSpeed(this.value)"> <b id="dvSpdV">${DEV.speed.toFixed(2)}×</b></span></div>`;
  h+=sec('Spieler')+`<div class="dvg"><button class="btn" onclick="devLevel(P.lvl+1)">Stufe +1</button><button class="btn" onclick="devLevel(P.lvl+5)">Stufe +5</button><button class="btn" onclick="devLevel(MAXLV)">Max. Stufe</button><button class="btn" onclick="devLevel(1)">Stufe 1</button>
   <button class="btn" onclick="devXp(1000)">+1.000 EP</button><button class="btn" onclick="devGold(10000)">+100 Gold</button><button class="btn" onclick="devGold(1000000)">+10.000 Gold</button><button class="btn" onclick="devStats()">+10 Statuspunkte</button><button class="btn" onclick="devHeal()">Voll heilen</button></div>`;
- h+=sec('Gegenstände')+`<div class="row"><select id="dvRar">${RAR.map((r,i)=>`<option value="${i}" ${i===3?'selected':''}>${r.n}</option>`).join('')}</select><select id="dvSlot"><option value="">Zufälliger Platz</option>${Object.entries(SLOTN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="dvLv" type="number" min="1" max="${MAXLV}" value="${P.lvl}" title="Gegenstandsstufe"><button class="btn" onclick="devItem()">Erzeugen</button></div>
+ h+=sec('Gegenstände')+`<div class="row"><select id="dvRar">${RAR.map((r,i)=>`<option value="${i}" ${i===3?'selected':''}>${r.n}</option>`).join('')}</select><select id="dvSlot"><option value="">Zufälliger Platz</option>${Object.entries(SLOTN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="dvLv" type="number" min="1" max="${ILVMAX}" value="${P.lvl}" title="Gegenstandsstufe"><button class="btn" onclick="devItem()">Erzeugen</button></div>
   <div class="row"><span>🪽 Flügelfarbe (für Legendär)</span><span><select id="dvWing">${Object.entries(WINGS).map(([k,w])=>`<option value="${k}">${w.lbl}</option>`).join('')}</select> <button class="btn" onclick="$('dvRar').value=4;$('dvSlot').value='ruestung';devItem()">🪽 Flügelrüstung</button></span></div>
   <div class="row"><span>✦ Zusatzwerte</span><span><select id="dvXn"><option value="">Anzahl gewürfelt</option>${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}</option>`).join('')}</select> <label style="font-size:12px;white-space:nowrap"><input type="checkbox" id="dvXid"> gleich aufgedeckt</label></span></div>
   <div class="dvx">${XKEYS.map(k=>`<label><input type="checkbox" class="dvXk" value="${k}"> ${XST[k][0]}</label>`).join('')}</div>
   <div class="muted" style="font-size:11px;margin-bottom:6px">Angehakte Werte sind sicher auf dem Teil (höchstens 10). Ist die Anzahl größer, kommen zufällige dazu. Nichts angehakt und „gewürfelt“ = wie echte Beute.</div>
   <div class="dvg"><button class="btn" onclick="devGive('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="devIdAll()">❓ Alles aufdecken</button><button class="btn" onclick="devRollTest()">🎲 100.000 Würfe</button><button class="btn" onclick="devGive('stone')">💎 10 Steine</button><button class="btn" onclick="devGive('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="devGive('mp')">🔷 20 Manatränke</button><button class="btn" onclick="devUpgradeAll()">🔨 Ausrüstung +5</button><button class="btn" onclick="devMats()">🍖 Je 5 Materialien</button></div>`;
  h+=sec('Welt')+`<div class="dvg">${ZONES.map((z,i)=>i>lastZ(ZONES)?'':`<button class="btn" onclick="devTeleZone(${i})">🌀 ${z.name}</button>`).join('')}<button class="btn" onclick="devTeleZone(99)">🐉 Zum Boss</button>${WORLDS.map((W,i)=>W.dungeon||i===WORLD?'':`<button class="btn" onclick="P.w2=P.w3=P.w4=true;travel(${i});renderDev()">⛵ ${W.name}</button>`).join('')}</div>
-  <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button><button class="btn" onclick="devCamp()">🗺️ Kampagnen-Quests erfüllen</button></div>`;
+  <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button><button class="btn" onclick="devCamp()">🗺️ Kampagnen-Quests erfüllen</button><button class="btn" onclick="devDg()">🏆 Verlies-Stufen bis 20 freischalten</button></div>`;
  h+=sec('Spielstand')+`<div class="dvg"><button class="btn" onclick="manualSave()">💾 Jetzt speichern</button><button class="btn" onclick="devLock()">🔒 Dev-Modus sperren</button><button class="btn" style="${DEV.delArm?'background:#8a2a1a':''}" onclick="devDelete()">🗑 ${DEV.delArm?'Wirklich löschen? Nochmal klicken':'Spielstand löschen (Platz '+(CUR_SLOT+1)+')'}</button></div>`;
  w.innerHTML=h;updateDevInfo();
 }
@@ -5496,7 +5544,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-01 21:45';
+const BUILD='2026-12-02 21:57';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -5558,7 +5606,7 @@ resize();
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape'){$('chatIn').value='';sendChat();}});$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 function toCharSelect(){save();try{location.reload();}catch(e){log('Bitte lade die Seite neu, um zur Heldenauswahl zu gelangen.','#ffb08a');}}
 function startGame(p,fresh){
- P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
+ P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();P.dgBest=clamp(P.dgBest|0,0,999);if(!P.dgRec||typeof P.dgRec!=='object')P.dgRec={};P.dgSel=0;DGPICK=0;for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
  // Spielstand aus der alten Welt (ein Stück Land um die Stadt): die Gebiete liegen jetzt auf Ländern im Meer – der Held startet in seiner Stadt.
  {const old=(P.wver|0)<WVER&&!fresh;if(old){P.world=P.world===1?1:0;P.x=C;P.y=C+60;P.seen={0:1};if(P.w2||P.world===1)P.seen[1]=1;if(P.lvl>=21)P.seen[3]=1;}P.wver=WVER;
   if(old)setTimeout(()=>log('🗺️ <b>Die Welt ist neu:</b> Eldoria liegt jetzt in den Herzlanden, rundherum ist Meer. Drachenhort, Frostgipfel und Schattenmoor erreichst du mit dem <b>Schiff</b> – der Hafen liegt vor dem Osttor. Für mehr Gold bringt dich DarkPrevaitor per <b>Stadtportal</b> in Städte, die du schon kennst. Karte (M) → „Seekarte“ zeigt die ganze Welt. Du startest in der Stadt.','#8fd8ff'),1600);}
