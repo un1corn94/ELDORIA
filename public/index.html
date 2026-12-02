@@ -358,6 +358,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div>👤 <b>Charakter (C)</b>: zeigt deinen Helden und alles, was er trägt. Jedes Teil sieht anders aus – Form und Farbe stehen im Hinweis des Gegenstands. Neu sind Schulterstücke und Umhänge. Bei Garrick und Kira wählst du Form und Farbe selbst.</div><div style="margin-top:8px">❗ <b>Hauptmann Andrew</b> – Aufträge &amp; Belohnungen<br>⚗️ <b>Lilou</b> – Sammelaufträge: bringt ihr Monster-Materialien (ca. 12% Drop)<br>💰 <b>Händlerin Mira</b> – Tränke, Steine &amp; Truhen<br>🛡️ <b>Rüstmeister Garrick</b> – Rüstung, Helm, Schulterstücke, Umhänge, Handschuhe, Stiefel<br>⚔️ <b>Klingenhändlerin Kira</b> – Waffen<br>💍 <b>Juwelier Oswin</b> – Ringe &amp; Amulette<br>✨ <b>Seherin Yara</b> – Segen, die dich 15 Minuten stärker machen<br>🔨 <b>Glutschmied Teemla</b> – Ausrüstung bis +15 aufwerten (ab +5 riskant!)<br>🌀 <b>DarkPrevaitor</b> – teleportiert dich in die Gebiete und per Stadtportal in andere Städte<br>Bei allen Händlern kannst du Beute verkaufen (im Inventar anklicken); gerade Gekauftes wird beim Anklicken angelegt.<br>💰 Bezahlt wird in Silber und Gold: 100 Silber sind 1 Gold.</div>
   <div style="margin-top:8px">Die Welt besteht aus Ländern im Meer. Du beginnst in Eldoria in den Herzlanden: von den Stadttoren führen Wege in die Gebiete – rund um die Stadt ist es harmlos, je weiter weg, desto gefährlicher. Zwischen den Gebieten liegt Grenzland ohne Monster – und kein Monster verlässt sein Gebiet. Besiegte Monster kehren nach wenigen Sekunden an ihrer Stelle zurück, sobald du ein paar Schritte weitergegangen bist – dein Jagdplatz läuft also nicht leer. Die Minikarte zeigt deine Umgebung, die Karte (M) dein Land und – mit dem Knopf „Seekarte“ – die ganze Welt.</div>
   <div style="margin-top:8px">🏆 <b>Verlies-Stufen:</b> Auf Stufe 99 kannst du am Eingang zum Verlies der Vier eine Stufe wählen. Jede Stufe macht die Bosse härter, höhere bringen Zusatzregeln mit. Die Beute hat eine höhere Gegenstandsstufe als alles andere (bis 120). Schaffst du alle vier Bosse in 12 Minuten, öffnet sich die nächste Stufe.</div>
+  <div style="margin-top:8px">📅 <b>Tagesaufträge und Ehrenmarken:</b> Ab Stufe 10 gibt es jeden Tag drei Aufträge, die von selbst laufen (Stand bei Hauptmann Andrew und rechts in der Anzeige). Jeder bringt Ehrenmarken 🎖️. Händlerin Mira tauscht sie gegen Steine, Schriftrollen, eine Truhe mit Chance auf Legendäres, Titel, einen Lichtschein und Umhangfarben.</div>
   <div style="margin-top:8px">☠ <b>Heroische Weltbosse und Sets:</b> Auf Stufe 99 bringt dich DarkPrevaitor zu den vier Weltbossen in heroischer Form. Jeder gibt einmal pro Woche ein Set-Teil deiner Klasse. Trägst du 2, 4 oder 6 Teile eines Sets (grüner Name, ◈), bekommst du zusätzliche Boni. Set-Teile liegen auch in der Truhe am Ende einer Verlies-Stufe.</div>
   <div style="margin-top:8px">🗺️ <b>Gebiets-Kampagnen:</b> Zu jedem Gebiet gibt es acht Quests in drei Etappen – bei Andrew, Lilou, DarkPrevaitor und Teemla in der Stadt des Landes (für die Dracheninsel in Eldoria). Über ihren Köpfen heißt ❗ neue Quest und ❓ abgeben. Besiege Monster, sammle leuchtende Fundstücke ein (einfach hinlaufen), entdecke Orte und stelle zum Schluss ein Elite-Monster (★). Die Ziele stehen auf Minikarte und Karte, den Überblick zeigt die Chronik (<kbd>J</kbd>).</div>
   <div style="margin-top:8px">⛵ <b>Schiffe</b> bringen dich günstig von Hafen zu Hafen: sprich den Fährmann am Steg an (Hafen von Eldoria vor dem Osttor, Dünenhafen im Südosten der Aschewüste). So erreichst du die Dracheninsel (Stufe 16–20) und Graufjord in der Reifmark (Stufe 21–30). 🌀 <b>Stadtportale</b> bei DarkPrevaitor kosten mehr Gold, bringen dich aber sofort in jede Stadt, die du schon einmal betreten hast. Am Nordostkap der Reifmark wartet der Aschenfürst – hinter ihm liegt das Portal in die Schattenlande (Stufe 31–50). Nach dem Sieg über den Leerenkönig fahren Schiffe von Zuflucht und vom Dünenhafen nach Sonnenkai in den Sonnenlanden (Stufe 51–65) und von dort nach Kupferfurt in der Eisenmark (Stufe 66–80). Am Nordostkap der Eisenmark schmiedet der Erzfürst Thalvarok – nach seinem Fall fahren Schiffe von Kupferfurt und Sonnenkai nach Rabenhorst in den Dämmerlanden (Stufe 81–90) und von Kupferfurt nach Sternwacht am Himmelsriff (Stufe 91–99), wo Aeonar wartet. Die höchste Stufe ist 99.</div>
@@ -1248,7 +1249,7 @@ NET.apply=peers=>{
     here.add(pr.peer);let r=NET.rem.get(pr.peer);
     const tx=nNum(d.x,C-30000,C+30000,C),ty=nNum(d.y,C-30000,C+30000,C);
     if(!r){r={kind:'friend',peer:pr.peer,x:tx,y:ty,jz:0,lunge:0,a:nNum(d.a,0,1e9,0),h3:null,size:13,alive:true};NET.rem.set(pr.peer,r);r.name=String(d.n).slice(0,16);if(started)log(`${isFriend(r.name)?'⭐ Dein Freund ':'🟢 '}${esc(r.name)} ist jetzt online.`,'#7dffb0');}
-    r.name=String(d.n).slice(0,16)||'Held';r.lo=typeof d.lo==='string'?d.lo.slice(0,90):'';if(r.ck&&r.ck!==d.ck&&r.h3){scene.remove(r.h3.g);r.h3=null;}r.ck=d.ck;r.lv=nNum(d.lv,1,MAXLV,1)|0;r.w=nNum(d.w,0,WORLDS.length-1,0)|0;r.tx=tx;r.ty=ty;r.tf=nNum(d.f,-10,10,0);r.hpP=nNum(d.hp,0,1,1);r.al=d.al!==0;r.tj=nNum(d.j,0,6,0);r.wg=WINGS[d.wg]?d.wg:null;
+    r.name=String(d.n).slice(0,16)||'Held';r.lo=typeof d.lo==='string'?d.lo.slice(0,90):'';if(r.ck&&r.ck!==d.ck&&r.h3){scene.remove(r.h3.g);r.h3=null;}r.ck=d.ck;r.lv=nNum(d.lv,1,MAXLV,1)|0;r.w=nNum(d.w,0,WORLDS.length-1,0)|0;r.tx=tx;r.ty=ty;r.tf=nNum(d.f,-10,10,0);r.hpP=nNum(d.hp,0,1,1);r.al=d.al!==0;r.tj=nNum(d.j,0,6,0);r.wg=WINGS[d.wg]?d.wg:null;r.ti=typeof d.ti==='string'&&TITLES[d.ti]?d.ti:null;r.au=typeof d.au==='string'&&AURAS[d.au]?d.au:null;
     const a=nNum(d.a,0,1e9,0);if(a!==r.a){r.a=a;r.lunge=.18;}
     r.pt=typeof d.pt==='string'?d.pt.slice(0,40):'';r.zn=nNum(d.zi,0,9,0)|0;r.sp=(d.sp===0||d.sp===1)&&r.lv>=SPEC_LV?d.sp:-1;
     if(Array.isArray(d.gs)){let mx=r.gseq==null?-1:r.gseq;const first=r.gseq==null;for(const e of d.gs.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.gseq)partyFx(r,e);}r.gseq=Math.max(mx,0);}else if(r.gseq==null)r.gseq=0;
@@ -1343,7 +1344,7 @@ function netTick(dt){
  if(!NET.room||NET.dead||!NET.on)return;
  if(P.lunge>NET.ll+.05)NET.a++;NET.ll=P.lunge;
  NET.t-=dt;if(NET.t>0)return;NET.t=.1;
- const d={n:P.name.slice(0,16),ck:P.ck,lv:P.lvl,w:WORLD,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(P.hp/P.maxHp*100)/100,al:P.alive?1:0,j:Math.round((P.jz||0)*10)/10,a:NET.a,wg:(P.equip.ruestung&&P.equip.ruestung.wing)||'',m:NET.msg,mt:NET.mt,pt:NET.pt,iv:NET.iv,ks:NET.ks,zi:zoneAt(P.x,P.y),lo:P.lookS||'',sp:P.sp?P.spec:-1,gs:NET.gs||[]};
+ const d={n:P.name.slice(0,16),ck:P.ck,lv:P.lvl,w:WORLD,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(P.hp/P.maxHp*100)/100,al:P.alive?1:0,j:Math.round((P.jz||0)*10)/10,a:NET.a,wg:(P.equip.ruestung&&P.equip.ruestung.wing)||'',m:NET.msg,mt:NET.mt,pt:NET.pt,iv:NET.iv,ks:NET.ks,zi:zoneAt(P.x,P.y),lo:P.lookS||'',ti:P.title||'',au:P.aura||'',sp:P.sp?P.spec:-1,gs:NET.gs||[]};
  const k=JSON.stringify(d);if(k===NET.last)return;NET.last=k;NET.room.presence(d).catch(er=>{NET.why='P:'+String(er&&er.code||'?').slice(0,24);});
 }
 const friendsHere=()=>[...NET.rem.values()].filter(r=>r.w===WORLD);
@@ -2009,7 +2010,7 @@ function campFrame(){
 function campElite(c){const G=CQG[c.k],m=newMon(c.el[0],c.zo.lv[1]-1,G.el[0],G.el[1]);m.elite=c.k;m.n=c.el[1];m.zone=c.z;m.size=Math.round(m.size*1.4);m.maxHp=m.hp=Math.round(m.maxHp*c.el[2]);m.atk=Math.round(m.atk*1.15);m.xp=Math.round(m.xp*5);m.born=time;MONS.push(m);ELM[c.k]=m;return m;}
 function campEliteCredit(k){const c=CAMPK[k],s=c&&P.cq&&P.cq[k];if(s&&(s.a>>7&1)&&!(s.d>>7&1)&&!s.n[7]){s.n[7]=1;campProg(c,7);}}
 // ein Gruppenmitglied hat das Elite-Monster besiegt: zählt auch für mich, mein eigenes fällt mit
-function campEliteParty(k){if(!campOn()||!CAMPK[k]||CAMPK[k].w!==WORLD)return;campEliteCredit(k);const m=ELM[k];if(m&&m.alive){m.tagged=false;killMonster(m);}}
+function campEliteParty(k){if(!campOn()||!CAMPK[k]||CAMPK[k].w!==WORLD)return;campEliteCredit(k);dqEv('elite',k);const m=ELM[k];if(m&&m.alive){m.tagged=false;killMonster(m);}}
 function campProg(c,j,what){const q=c.q[j],s=P.cq[c.k],fin=cqDone(c,s,j);
  floatText(P.x,P.y,what?`📍 ${what}`:q.t==='e'?`★ ${c.el[1]} besiegt`:`${q.t==='s'?c.it[q.v][1]:MOBS[q.v].n} ${cqHave(q,s,j)}/${cqNeed(q)}`,'#9fd8ff',14,3.5);
  if(what)log(`📍 Entdeckt: <b>${what}</b> (${c.zo.name}).`,'#9fd8ff');
@@ -2036,6 +2037,7 @@ function campMini(m,X,Y,big,SZ){if(INDG||!campOn())return;
  const mk=(x,y,col,kind,nm)=>{let px=X(x),py=Y(y),r=big?7:4.5;if(!big){const a=5,b=SZ-5;if(px<a||px>b||py<a||py>b){px=clamp(px,a,b);py=clamp(py,a,b);r*=.75;}}
   m.fillStyle=col;m.strokeStyle='#000';m.lineWidth=1;m.beginPath();if(kind===0){m.moveTo(px,py-r);m.lineTo(px+r,py);m.lineTo(px,py+r);m.lineTo(px-r,py);m.closePath();}else if(kind===1)m.arc(px,py,r*.55,0,TAU);else{for(let i=0;i<10;i++){const a=i/10*TAU-Math.PI/2,q=i%2?r*.5:r*1.15;i?m.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q):m.moveTo(px+Math.cos(a)*q,py+Math.sin(a)*q);}m.closePath();}m.fill();m.stroke();
   if(big&&nm){m.font='bold 12px system-ui,sans-serif';m.textAlign='center';m.textBaseline='middle';m.lineWidth=3;m.strokeStyle='rgba(20,14,6,.9)';m.strokeText(nm,px,py-14);m.fillStyle='#fff';m.fillText(nm,px,py-14);}};
+ {const t=dqOn()&&P.dq&&P.dq.t[1];if(t&&!t.d&&CQG[t.z]&&CAMPK[t.z].w===WORLD){const G=CQG[t.z];mk(G.el[0],G.el[1],'#ff9a3a',2,CAMPK[t.z].el[1]);}}
  for(let ci=0;ci<CQH.length;ci++){const c=CQH[ci],s=P.cq[c.k],G=CQG[c.k];if(!s)continue;
   for(let j=0;j<8;j++){if(!(s.a>>j&1)||(s.d>>j&1))continue;const q=c.q[j];
    if(q.t==='s'){if(s.n[j]>=q.n)continue;const A=CQO.get(c.ks[j]);if(!A)continue;let nb=null,nd=1e18,any=false;for(let n=0;n<A.length;n++){const o=A[n];if(o.got)continue;const d=(o.x-P.x)*(o.x-P.x)+(o.y-P.y)*(o.y-P.y);if(d<nd){nd=d;nb=o;}if(big||(Math.abs(o.x-P.x)<3020&&Math.abs(o.y-P.y)<3020)){any=true;mk(o.x,o.y,'#ffe14a',1);}}if(!any&&nb)mk(nb.x,nb.y,'#ffe14a',1);}
@@ -2047,6 +2049,8 @@ function campLabels(){if(INDG)return;
  for(let i=0;i<CQL.length;i++){const l=CQL[i];if(Math.abs(l.x-P.x)>900||Math.abs(l.y-P.y)>900)continue;const p=projS(l.x,l.y,l.h);if(p&&p.d<60)label(p.x,p.y,l.t,'#f0e2b8','bold 12px system-ui,sans-serif');}
  for(let i=0;i<CQV.length;i++){const A=CQV[i],nm=A.c.it[A.c.q[A.j].v][1];for(let n=0;n<A.length;n++){const o=A[n];if(o.got||Math.abs(o.x-P.x)>320||Math.abs(o.y-P.y)>320)continue;const p=projS(o.x,o.y,1.9);if(p)label(p.x,p.y,nm,'#ffe14a','bold 11px system-ui,sans-serif');}}}
 // Prüfhilfe: alle laufenden Kampagnen-Quests als erfüllt markieren
+function devMarks(){P.marks=(P.marks|0)+50;log('🛠 +50 Ehrenmarken.','#9fd');if(openNpcId)renderNpc();}
+function devDaily(){if(!dqOn()){log('🛠 Tagesaufträge gibt es ab Stufe '+DQLV+' und nach den Ersten Schritten.','#9fd');return;}dqRoll();if(openNpcId)renderNpc();}
 function devHero(){P.hk={};P.w5=true;log('🛠 Wochenbeute der heroischen Weltbosse zurückgesetzt.','#9fd');if(openNpcId)renderNpc();}
 function devDg(){P.dgBest=Math.max(P.dgBest|0,19);log('🛠 Verlies-Stufen bis 20 freigeschaltet (gilt auf Stufe '+MAXLV+').','#9fd');if(openNpcId)renderNpc();}
 function devCamp(){if(!campOn())return;let n=0;for(const c of CAMP){const s=P.cq[c.k];if(!s)continue;for(let j=0;j<8;j++)if((s.a>>j&1)&&!(s.d>>j&1)){const q=c.q[j];s.n[j]=q.t==='o'?(1<<q.v.length)-1:cqNeed(q);n++;}}CQN=0;CQTD=true;log(`🛠 ${n} Kampagnen-Quests als erfüllt markiert.`,'#9fd');}
@@ -2054,6 +2058,71 @@ function devCamp(){if(!campOn())return;let n=0;for(const c of CAMP){const s=P.cq
 function campLoad(){if(!P.cq||typeof P.cq!=='object'||Array.isArray(P.cq))P.cq={};
  for(const k in P.cq){const s=P.cq[k];if(!CAMPK[k]||!s||typeof s!=='object'){delete P.cq[k];continue;}s.a=s.a&255;s.d=s.d&s.a;if(!Array.isArray(s.n))s.n=[];for(let i=0;i<8;i++)s.n[i]=Math.max(0,s.n[i]|0);s.n.length=8;}
  CQLV=0;ELT={};ELM={};CQN=0;CQTD=true;CQIC={};}
+
+// ================= Tagesaufträge und Ehrenmarken =================
+// Ab Stufe DQLV gibt es jeden Tag (Wechsel um 5 Uhr, Uhr des Geräts) drei Aufträge, die von selbst laufen: Gegner in einem Gebiet jagen, ein Elite-Monster
+// stellen, dazu ein großer Auftrag (Verlies der Vier – auf der Höchststufe eine Verlies-Stufe oder ein heroischer Weltboss). Die Aufträge hängen nur vom
+// Tag und von der Stufe ab, Spieler ähnlicher Stufe haben also dieselben. Belohnung: Ehrenmarken (P.marks), sofort beim Erfüllen. Eintauschen bei Mira.
+const DQLV=10,DQM={jagd:3,elite:4,gross:5},DQBON=3,
+ TITLES={stolz:'Stolz von Eldoria',tiefe:'Schrecken der Tiefe',elite:'Fluch der Elite',stern:'Sternenkind',glueck:'Glückskind',stahl:'Herz aus Stahl'},TITLEP=25,
+ AURAS={gold:['Goldener Schein','#ffd34d'],frost:['Frosthauch','#8fd8ff'],glut:['Glutfunken','#ff7a2a'],schatten:['Schattenschleier','#a070ff'],smaragd:['Smaragdlicht','#3ddc84']},AURAP=30,DYEP=5;
+let DQT='',DQTD=true,DQN=0;
+const dqDay=()=>{const d=new Date(Date.now()-5*36e5);return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);};
+const dqOn=()=>campOn()&&P.lvl>=DQLV;
+function dqZones(){if(P.lvl>=MAXLV)return CAMP.slice(-4);const a=CAMP.filter(c=>P.lvl>=c.zo.lv[0]-1&&P.lvl<=c.zo.lv[1]+2);if(a.length)return a;let b=CAMP[0];for(const c of CAMP)if(c.zo.lv[0]<=P.lvl)b=c;return[b];}
+function dqRoll(){const day=dqDay();let sd=(day*7919+13)%2147483647;const rn=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646;};
+ const zs=dqZones(),a=zs[Math.floor(rn()*zs.length)],b=zs[Math.floor(rn()*zs.length)];let g={k:'dg'};
+ if(P.lvl>=MAXLV){const hb=HEROL[(day>>1)%HEROL.length][0];g=day%2&&!(hb==='boss4'&&!P.w5)?{k:'hero',b:hb}:{k:'dgs'};}
+ P.dq={d:day,t:[{k:'jagd',z:a.k,n:30,c:0,d:0},{k:'elite',z:b.k,n:1,c:0,d:0},Object.assign(g,{n:1,c:0,d:0})],bon:0};DQTD=true;CQTD=true;lastQuestHtml='';
+ log('📅 <b>Neue Tagesaufträge</b> – sie laufen von selbst, für jeden gibt es Ehrenmarken 🎖️: '+P.dq.t.map(dqTxt).join(' · ')+'.','#9fd8ff');}
+function dqTxt(t){if(t.k==='jagd'){const c=CAMPK[t.z];return`Besiege ${t.n} Gegner: ${c.zo.name}`;}if(t.k==='elite'){const c=CAMPK[t.z];return`Stelle ${c.el[1]} (${c.zo.name})`;}
+ return t.k==='dg'?'Bezwinge das Verlies der Vier':t.k==='dgs'?'Bezwinge eine Verlies-Stufe':`Besiege ${MOBS[t.b].n} in heroischer Form`;}
+const dqMarks=t=>DQM[t.k]||DQM.gross;
+function dqWin(t){t.d=1;const mk=dqMarks(t);P.marks=(P.marks|0)+mk;const g=Math.round(P.lvl*20*QGOLDK);P.gold+=g;snd('quest');
+ toast(`📅 Tagesauftrag erfüllt: +${mk} 🎖️`,'#9fd8ff');log(`📅 Tagesauftrag erfüllt – ${dqTxt(t)}: <b>+${mk} 🎖️ Ehrenmarken</b> · ${mny(g)}.`,'#ffd34d');if(P.lvl<MAXLV)gainXp(Math.round(need(P.lvl)*.04),true);
+ if(!P.dq.bon&&P.dq.t.every(x=>x.d)){P.dq.bon=1;P.marks+=DQBON;log(`📅 Alle drei Tagesaufträge geschafft: <b>+${DQBON} 🎖️</b> obendrauf. Morgen ab 5 Uhr gibt es neue. Eintauschen kannst du die Marken bei Händlerin Mira.`,'#ffd34d');}
+ DQTD=true;lastQuestHtml='';if(openNpcId)renderNpc();save();}
+// Ereignisse aus dem Spiel: 'kill' (Monsterart), 'elite' (Gebiet), 'dg' / 'dgs' (Verlies abgeschlossen), 'hero' (Boss)
+function dqEv(ev,v){const q=P.dq;if(!q||!dqOn()||q.d!==dqDay())return;
+ for(const t of q.t){if(t.d)continue;let ok=false;
+  if(ev==='kill')ok=t.k==='jagd'&&CAMPK[t.z].zo.mobs.includes(v);else if(ev==='elite')ok=t.k==='elite'&&t.z===v;else if(ev==='dg'||ev==='dgs')ok=t.k==='dgs'?ev==='dgs':t.k==='dg';else if(ev==='hero')ok=t.k==='hero'&&t.b===v;
+  if(!ok)continue;t.c++;DQTD=true;if(t.c>=t.n)dqWin(t);else if(t.k==='jagd'&&t.c%10===0)floatText(P.x,P.y,`📅 ${t.c}/${t.n}`,'#9fd8ff',13,3.6);}}
+// läuft in jedem Bild: Tageswechsel prüfen (selten), Elite des Tages bereitstellen, Lichtschein
+function dqTick(){if((frame&3)===0){if(P.aura&&AURAS[P.aura]&&P.alive)auraPart(P,AURAS[P.aura][1]);if(NET.rem.size)for(const r of NET.rem.values())if(r.au&&r.al&&r.w===WORLD)auraPart(r,AURAS[r.au][1]);}
+ if(--DQN>0)return;DQN=45;if(!dqOn())return;if(!P.dq||P.dq.d!==dqDay())dqRoll();
+ const t=P.dq.t[1],k=t&&!t.d?t.z:null;if(k&&!INDG&&CQG[k]&&CAMPK[k].w===WORLD){const m=ELM[k];if(m){if(!m.alive){ELM[k]=null;ELT[k]=time+25;}}else if(time>=(ELT[k]||0))campElite(CAMPK[k]);}}
+function auraPart(u,col){PART.push({x:u.x+rnd(-15,15),y:u.y+rnd(-15,15),h:rnd(.1,.5)+(u.jz||0),vx:rnd(-3,3),vy:rnd(-3,3),vh:rnd(.9,1.7),g:0,life:.9,max:.9,col,sz:rnd(2.5,4.2)});}
+const dqLine=t=>t.k==='jagd'?`${t.c} / ${t.n} Gegner · ${CAMPK[t.z].zo.name}`:t.k==='elite'?`★ ${CAMPK[t.z].el[1]} · ${CAMPK[t.z].zo.name}`:dqTxt(t);
+function dqTrack(){if(INDG||!dqOn()||!P.dq)return'';if(!DQTD)return DQT;DQTD=false;const op=P.dq.t.filter(t=>!t.d);
+ return DQT=op.length?'<div class="qt" style="margin-top:8px">📅 Tagesaufträge</div>'+op.map(t=>dqLine(t)+'<br>').join(''):'';}
+function dqNpcHtml(){if(!dqOn()||!P.dq)return'';
+ return`<div class="cq"><div class="qt" style="display:flex;justify-content:space-between"><span>📅 Tagesaufträge</span><span>🎖️ ${P.marks|0}</span></div><div class="muted" style="font-size:11px">Laufen von selbst · neue um 5 Uhr · Ehrenmarken tauscht Händlerin Mira</div>`+
+  P.dq.t.map(t=>`<div class="row"><span style="color:${t.d?'#7fe07f':'#fff'}">${t.d?'✔':'○'} ${esc(dqTxt(t))}${!t.d&&t.n>1?` <span class="muted">${t.c}/${t.n}</span>`:''}</span><span style="white-space:nowrap">${dqMarks(t)} 🎖️</span></div>`).join('')+
+  `<div class="row"><span class="muted">${P.dq.bon?'✔':'○'} Alle drei an einem Tag</span><span style="white-space:nowrap">+${DQBON} 🎖️</span></div></div>`;}
+// ---------- Tausch bei Mira ----------
+const mGive=it=>{if(!addItem(it))LOOT.push({x:P.x+10,y:P.y+10,it,t:180});else markBought(it);};
+const mPay=p=>{if((P.marks|0)<p){log('Nicht genug Ehrenmarken.','#ff7b6b');return false;}P.marks-=p;snd('coin');return true;};
+const mChest=()=>P.lvl>=MAXLV?[110,.15]:[P.lvl,.1];
+const MSHOP=[{ic:'💎',n:'3 Aufwertungssteine',d:'für Glutschmied Teemla',p:6,f:()=>mGive({type:'stone',count:3})},
+ {ic:'📜',n:'10 Schriftrollen der Erkenntnis',d:'decken Zusatzwerte auf',p:4,f:()=>mGive({type:'scroll',count:10})},
+ {ic:'🎁',n:'Truhe des Hauptmanns',d:()=>`ein episches Teil (Gegenstandsstufe ${mChest()[0]}), ${Math.round(mChest()[1]*100)} % Chance auf ein legendäres`,p:40,f:()=>{const c=mChest(),it=genItem(c[0],null,Math.random()<c[1]?4:3);mGive(it);log(`🎁 Aus der Truhe: <span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span>`,'#ffd34d');if(it.rar===4){toast('🎁 Ein <b>legendäres</b> Teil!','#ff8c1a');burst(P.x,P.y,'#ff8c1a',70,1.5);}}}];
+function mAfter(){DQTD=true;refreshInv();if(openNpcId)renderNpc();save();}
+function mBuy(i){const s=MSHOP[i];if(!s||!mPay(s.p))return;s.f();log(`🎖️ Eingetauscht: ${s.n} für ${s.p} Ehrenmarken.`,'#f0d28a');mAfter();}
+function mTitle(id){if(!TITLES[id])return;if(!P.titles.includes(id)){if(!TITLEB.includes(id)||!mPay(TITLEP))return;P.titles.push(id);P.title=id;log(`🏷️ Neuer Titel: <b>${TITLES[id]}</b> – er steht jetzt unter deinem Namen.`,'#ffd34d');}else P.title=P.title===id?'':id;mAfter();}
+function mAura(id){if(!AURAS[id])return;if(!P.auras.includes(id)){if(!mPay(AURAP))return;P.auras.push(id);P.aura=id;log(`✨ Neuer Lichtschein: <b>${AURAS[id][0]}</b>.`,'#ffd34d');}else P.aura=P.aura===id?'':id;mAfter();}
+function mDye(i){const it=P.equip.umhang;if(!it||!PALS[i]||it.pal===i||!mPay(DYEP))return;it.pal=i;recalc();log(`🎨 Dein Umhang ist jetzt ${i?PALS[i].n:'in Klassenfarbe'}.`,'#f0d28a');refreshChar();mAfter();}
+const TITLEB=Object.keys(TITLES);
+function markShopHtml(){if(!campOn()||(P.lvl<DQLV&&!(P.marks|0)))return'';const M=P.marks|0;
+ let h=`<div class="cq"><div class="qt" style="display:flex;justify-content:space-between"><span>🎖️ Ehrenmarken eintauschen</span><span>🎖️ ${M}</span></div><div class="muted" style="font-size:11px">Ehrenmarken gibt es für Tagesaufträge (siehe Hauptmann Andrew).</div>`;
+ MSHOP.forEach((s,i)=>h+=`<div class="row"><span>${s.ic} ${s.n}<br><span class="muted">${typeof s.d==='function'?s.d():s.d}</span></span><button class="btn" style="white-space:nowrap;flex:none" onclick="mBuy(${i})" ${M<s.p?'disabled':''}>${s.p} 🎖️</button></div>`);
+ h+=`<div class="qt" style="margin-top:8px">🏷️ Titel <span class="muted" style="font-family:system-ui;font-size:11px">· stehen unter deinem Namen, je ${TITLEP} 🎖️</span></div>`;
+ for(const id of TITLEB){const own=P.titles.includes(id);h+=`<div class="row"><span>${own&&P.title===id?'<b style="color:#e8c878">':'<span>'}&lt;${TITLES[id]}&gt;${own&&P.title===id?'</b>':'</span>'}</span><button class="btn" style="white-space:nowrap;flex:none" onclick="mTitle('${id}')" ${!own&&M<TITLEP?'disabled':''}>${own?(P.title===id?'Ablegen':'Tragen'):TITLEP+' 🎖️'}</button></div>`;}
+ h+=`<div class="qt" style="margin-top:8px">✨ Lichtschein <span class="muted" style="font-family:system-ui;font-size:11px">· Funken um deinen Helden, je ${AURAP} 🎖️</span></div>`;
+ for(const id in AURAS){const own=P.auras.includes(id);h+=`<div class="row"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${AURAS[id][1]};box-shadow:0 0 6px ${AURAS[id][1]};margin-right:6px"></span>${AURAS[id][0]}</span><button class="btn" style="white-space:nowrap;flex:none" onclick="mAura('${id}')" ${!own&&M<AURAP?'disabled':''}>${own?(P.aura===id?'Ablegen':'Tragen'):AURAP+' 🎖️'}</button></div>`;}
+ const cp=P.equip.umhang;h+=`<div class="qt" style="margin-top:8px">🎨 Umhang färben <span class="muted" style="font-family:system-ui;font-size:11px">· ${DYEP} 🎖️ je Farbe</span></div>`+(cp?`<div class="lks">${PALS.map((c,i)=>`<span class="sw${cp.pal===i?' on':''}" style="background:${i?c.sw:CLS.col};${M<DYEP&&cp.pal!==i?'opacity:.4':''}" title="${i?c.n:'Klassenfarbe'}" onclick="mDye(${i})"></span>`).join('')}</div>`:`<p class="muted">Dafür musst du einen Umhang tragen.</p>`);
+ return h+`</div>`;}
+function dqLoad(){P.marks=clamp(P.marks|0,0,99999);P.titles=Array.isArray(P.titles)?P.titles.filter(t=>TITLES[t]):[];P.auras=Array.isArray(P.auras)?P.auras.filter(a=>AURAS[a]):[];if(!P.titles.includes(P.title))P.title='';if(!P.auras.includes(P.aura))P.aura='';
+ const q=P.dq;if(!q||typeof q!=='object'||!Array.isArray(q.t)||q.t.length!==3||q.t.some(t=>!t||(t.z&&!CAMPK[t.z])||(t.b&&!MOBS[t.b])||!['jagd','elite','dg','dgs','hero'].includes(t.k)))P.dq=null;DQTD=true;DQN=0;}
 
 // ================= Talente =================
 const TLBL={atk:'% Angriff',def:'% Verteidigung',hp:'% Lebenspunkte',mp:'% Mana',crit:'% kritische Trefferchance',critDmg:'% kritischer Schaden',aspd:'% Angriffstempo',spd:'% Lauftempo',ls:'% Lebensraub',cdr:'% kürzere Abklingzeiten',skill:'% Fertigkeitsschaden',regen:'% LP-Regeneration pro Sekunde',mpreg:'% Manaregeneration',red:'% weniger erlittener Schaden',aoe:'% größerer Flächenradius',dot:'% Giftschaden',heal:'% stärkere Heilung',dodge:'% Ausweichchance'};
@@ -2708,7 +2777,7 @@ function q0Arrow(){const t=q0Target();if(!t||!P.alive)return;const d=dist(t,P);i
  octx.save();octx.translate(x,y);octx.rotate(a);octx.beginPath();octx.moveTo(17,0);octx.lineTo(-9,-11);octx.lineTo(-3,0);octx.lineTo(-9,11);octx.closePath();
  octx.fillStyle='#ffd34d';octx.strokeStyle='rgba(0,0,0,.85)';octx.lineWidth=2.5;octx.shadowColor='#ffd34d';octx.shadowBlur=10;octx.stroke();octx.fill();octx.restore();
  label(x,y+26,`🧭 ${t.kind==='npc'?npcN(t):t.n}`,'#ffe7a8','bold 11px system-ui,sans-serif');}
-function questKill(type){q0Ev('kill',type);campKill(type);const q=QUESTS[P.q];
+function questKill(type){q0Ev('kill',type);campKill(type);dqEv('kill',type);const q=QUESTS[P.q];
  if(q&&!P.qDone&&q.mob===type){P.qk++;if(P.qk>=q.k){P.qDone=true;log(countMat(q.mob)>=q.m?`📜 Auftrag „${q.n}“ erfüllt! Kehre zu Hauptmann Andrew zurück.`:`📜 Genug ${MOBS[q.mob].n} besiegt – sammle noch ${MATS[q.mob].n} (${countMat(q.mob)}/${q.m}).`,'#ffd34d');}}}
 function killMonster(m){
  m.alive=false;m.hp=0;m.resp=m.b.dg?1e9:m.b.boss?120:rnd(RESPT[0],RESPT[1]);m.foe=null;m.dot=null;m.cast=null;m.pend=null;m.wv=null;m.air=null;m.hold=0;m.jz=0;m.chain=0;
@@ -2719,7 +2788,7 @@ function killMonster(m){
   let xp=Math.max(1,Math.round(m.xp*.4));const diff=P.lvl-m.lv;
   if(diff>4)xp=Math.max(1,Math.round(xp*.25));else if(diff<-2)xp=Math.round(xp*1.2);
   gainXp(xp);
-  questKill(m.type);if(m.elite)campEliteCredit(m.elite);if(!m.summon){NET.kseq++;NET.ks.push(m.elite?[NET.kseq,m.type,m.lv,m.elite]:m.b.dg&&DGLV?[NET.kseq,m.type,m.lv,0,DGLV]:[NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
+  questKill(m.type);if(m.elite){campEliteCredit(m.elite);dqEv('elite',m.elite);}if(!m.summon){NET.kseq++;NET.ks.push(m.elite?[NET.kseq,m.type,m.lv,m.elite]:m.b.dg&&DGLV?[NET.kseq,m.type,m.lv,0,DGLV]:[NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
   dropLoot(m);
   if(m.b.boss){log(`${m.b.dg?'☠':m.b.ic||'🐉'} ${m.n} wurde besiegt!`,'#ff8a3d');for(const o of MONS)if(o.summon&&o.alive){o.alive=false;o.resp=0;}
    if(m.type==='boss3'&&!P.w4){P.w4=true;toast('⛵ Die Schiffe in die <b>Dämmerlande</b> und zum <b>Himmelsriff</b> legen ab!','#6fb8e8');log('⛵ Der Erzfürst ist gefallen. Von Kupferfurt und Sonnenkai fahren jetzt Schiffe nach Rabenhorst in den Dämmerlanden (Stufe 81–90), von Kupferfurt auch nach Sternwacht am Himmelsriff (Stufe 91–99).','#9fd8ff');}if(m.type==='boss4'&&!P.w5){P.w5=true;toast('🌟 <b>Aeonar</b> ist gefallen – der Erste Stern ist erloschen!','#ffe9a0');log('🌟 Der Erste Stern ist erloschen. Über den Dämmerlanden geht die Sonne auf.','#ffe9a0');}
@@ -2743,7 +2812,7 @@ function dropLoot(m){
  // Legendäres: nur Bosse, selten, zufälliger Platz. Verlies 1,5 % je Boss (Brocken 4 %), Ignaroth 8 %, Morgathul und Thalvarok 12 %, Aeonar 15 %.
  const BL={boss:[.08,6],boss2:[.12,12],boss3:[.12,15],boss4:[.15,20]}[m.type]||[.08,6];   // [Chance auf Legendäres, Aufwertungssteine]
  if(m.b.dg){const hi=DGLV&&!(DGRUN&&DGRUN.t>DGLIM),ch=m.b.dg===4?(hi?Math.min(.15,.04+.01*DGLV):.04):(hi?Math.min(.05,.015+.002*DGLV):.015);if(Math.random()<ch)at(genItem(DGLV?dgIlv(DGLV):Math.max(m.lv,P.lvl),null,4));return;}
- if(m.hero){if(heroDone(m.type)){at(genItem(105,null,2));log('☠ Die volle Beute dieses Bosses hast du diese Woche schon geholt – ab Montag gibt es sie wieder.','#bbb');return;}
+ if(m.hero){dqEv('hero',m.type);if(heroDone(m.type)){at(genItem(105,null,2));log('☠ Die volle Beute dieses Bosses hast du diese Woche schon geholt – ab Montag gibt es sie wieder.','#bbb');return;}
   if(!P.hk)P.hk={};P.hk[m.type]=heroWeek();at(genSet(HILV));at(genItem(HILV,'waffe',3));at(genItem(HILV,null,3));at({type:'stone',count:4});if(Math.random()<HEROD[m.type][2])at(genItem(HILV,null,4));
   toast(`🏆 <b>${m.b.n}</b> heroisch bezwungen!`,'#ffd34d');log(`🏆 ${m.b.n} ist in heroischer Form gefallen. Die Wochenbeute liegt bereit: ein Set-Teil und epische Ausrüstung mit Gegenstandsstufe ${HILV}.`,'#ffd34d');save();return;}
  if(m.b.boss&&Math.random()<BL[0])at(genItem(m.lv,null,4));
@@ -3077,7 +3146,7 @@ function dgTick(dt){if(P.lvl>=MAXLV&&!P.dgi&&!INDG){P.dgi=1;log('🏆 <b>Neu: Ve
  const R=DGRUN;if(!R||!R.on||R.done)return;R.t+=dt;if(!R.late&&R.t>DGLIM){R.late=true;toast('⌛ Die Zeit ist um – die nächste Stufe bleibt zu.','#ff9b6b');log('⌛ Die Zeit ist abgelaufen. Du kannst das Verlies trotzdem beenden: Es gibt weniger Beute, und die nächste Stufe bleibt verschlossen.','#ff9b6b');}}
 function dgBossDown(m){const k=m.b.dg;if(DGK[k])return;DGK[k]=true;lastQuestHtml='';
  if(k<4){toast(`⚔️ <b>${m.n}</b> ist besiegt – das Tor zur nächsten Kammer öffnet sich!`,'#ff9b6b');log(`🚪 Das Tor nach Norden öffnet sich: ${ZONES[k+1].name}.`,'#ffd34d');return;}
- P.dgN=(P.dgN||0)+1;const at=it=>LOOT.push({x:m.x+rnd(-50,50),y:m.y+rnd(-50,50),it,t:180}),L=Math.max(m.lv,P.lvl);
+ P.dgN=(P.dgN||0)+1;dqEv(DGLV?'dgs':'dg');const at=it=>LOOT.push({x:m.x+rnd(-50,50),y:m.y+rnd(-50,50),it,t:180}),L=Math.max(m.lv,P.lvl);
  const back=P.dgFrom||0;makePortal(C,C+DGR[4][1]-215,back,'Zurück nach '+WORLDS[back].zones[0].name,0x4ad0ff);portalT=6;snd('lvl');
  if(DGLV&&DGRUN){const R=DGRUN,ok=R.t<=DGLIM,iv=dgIlv(DGLV),n=DGLV;R.done=true;
   at({type:'gold',amt:Math.round(L*60*QGOLDK*(1+.15*n))});at(genItem(iv,null,3));if(ok)at(Math.random()<Math.min(.5,.1+.02*n)?genSet(iv):genItem(iv,null,3));at({type:'stone',count:ok?1+Math.floor(n/4):1});at({type:'potion',kind:'hp',count:2});
@@ -3139,7 +3208,7 @@ function update(dt){
  MTICK=(MTICK+1)&7;const mv=CINE||P;
  const gone=monsTick(dt,mv);
  if(gone)MONS=MONS.filter(m=>!m.gone);
- checkPortals();netTick(dt);campTick();dgTick(dt);
+ checkPortals();netTick(dt);campTick();dgTick(dt);dqTick();
  for(const b of BOTS)updateBot(b,dt);
  for(let i=PROJ.length-1;i>=0;i--){
   const pr=PROJ[i],t=pr.tgt;if(!t.alive){PROJ.splice(i,1);continue;}
@@ -5082,12 +5151,12 @@ function drawOverlay(){
   if(m.b.boss)label(p.x,p.y-16,`☠ ${m.n} [${m.lv}]${m.enr?' 💢':''}`,'#ff8a3d','bold 14px system-ui,sans-serif');else if(m.elite)label(p.x,p.y-14,`★ ${m.n} [${m.lv}]`,'#ffd34d','bold 13px system-ui,sans-serif');else label(p.x,p.y-12,`${m.n} [${m.lv}]`,lvlColor(m.lv));
   if(m.hp<m.maxHp||m===P.target)hpbarNum(p.x,p.y-6,m.b.boss?180:m.elite?110:62,m.hp,m.maxHp);
   if(m.stun>0)label(p.x,p.y-30,'💫','#fff','15px system-ui');}
- for(const r of friendsHere())if(r.al){const p=proj(r.x,r.y,2.5+(r.jz||0));if(!p||p.d>80)continue;label(p.x,p.y-8,`${inParty(r)?'🤝 ':isFriend(r.name)?'⭐ ':''}${r.name} [${r.lv}]`,inParty(r)?'#8fd8ff':isFriend(r.name)?'#7dffb0':'#e8e8e8','bold 12px system-ui,sans-serif');hpbar(p.x,p.y-3,36,r.hpP,'#4c4');}
+ for(const r of friendsHere())if(r.al){const p=proj(r.x,r.y,2.5+(r.jz||0));if(!p||p.d>80)continue;label(p.x,p.y-8,`${inParty(r)?'🤝 ':isFriend(r.name)?'⭐ ':''}${r.name} [${r.lv}]`,inParty(r)?'#8fd8ff':isFriend(r.name)?'#7dffb0':'#e8e8e8','bold 12px system-ui,sans-serif');if(r.ti)label(p.x,p.y-21,'<'+TITLES[r.ti]+'>','#e8c878','10px system-ui,sans-serif');hpbar(p.x,p.y-3,36,r.hpP,'#4c4');}
  for(const b of BOTS)if(b.alive){const p=proj(b.x,b.y,2.4+(b.jz||0));if(!p||p.d>60)continue;label(p.x,p.y-8,`${b.name} [${b.lv}]`,'#8fd8ff');if(b.hp<b.maxHp)hpbar(p.x,p.y-3,32,b.hp/b.maxHp,'#4c4');}
  for(const n of NPCS){const p=proj(n.x,n.y,n.id==='schmied'?2.7:2.35);if(!p||p.d>70)continue;if(n.title){label(p.x,p.y-12,npcN(n),n.tcol||'#d6a8ff','bold 12px system-ui,sans-serif');label(p.x,p.y,`<${n.title}>`,n.tcol||'#a98bc9','10px system-ui,sans-serif');p.y-=12;}else label(p.x,p.y,n.name,'#ffe08a');let ic=n.icon;if(n.id==='hauptmann')ic=canTurnIn()?'❓':QUESTS[P.q]?'❗':'';if(n.id==='alchemist')ic=canTurnIn2()?'❓':QUESTS2[P.q2||0]?'⚗️':'';{const cq=CQIC[n.id];if(cq===2)ic='❓';else if(cq===1&&ic!=='❓')ic='❗';}{const q0=QUESTS0[P.q0];if(q0&&q0.t==='talk'&&q0.npc===n.id)ic='🧭';}if(ic)label(p.x,p.y-18+Math.sin(time*3)*3,ic,'#fff','20px system-ui,sans-serif');}
  q0Arrow();campLabels();
  for(const q of PORTALS){const p=proj(q.x,q.y,6);if(p&&p.d<90){label(p.x,p.y,(q.ic||'🌀')+' '+q.label,q.to===2?'#ff9b6b':'#d6a8ff','bold 13px system-ui,sans-serif');if(q.to===1&&!P.w2)label(p.x,p.y+15,'🔒 versiegelt','#aaa','11px system-ui,sans-serif');if(q.to===2)label(p.x,p.y+15,P.lvl<5?'🔒 ab Stufe 5':'Dungeon · 4 Bosse','#aaa','11px system-ui,sans-serif');}}
- if(P.alive){const p=proj(P.x,P.y,2.45+(P.jz||0));if(p)label(p.x,p.y,P.name,'#ffe7a8','bold 12px system-ui,sans-serif');}
+ if(P.alive){const p=proj(P.x,P.y,2.45+(P.jz||0));if(p){const ti=P.title&&TITLES[P.title];label(p.x,ti?p.y-12:p.y,P.name,'#ffe7a8','bold 12px system-ui,sans-serif');if(ti)label(p.x,p.y,'<'+ti+'>','#e8c878','10px system-ui,sans-serif');}}
  for(const q of TXT){const p=projS(q.x,q.y,q.h);if(!p)continue;octx.globalAlpha=clamp(q.t*1.6,0,1);label(p.x,p.y,q.s,q.col,`bold ${q.sz}px system-ui,sans-serif`);}
  octx.globalAlpha=1;
  if(P.alive&&P.hp<P.maxHp*.25){octx.fillStyle=`rgba(180,0,0,${.12+.08*Math.sin(time*6)})`;octx.fillRect(0,0,W,H);}
@@ -5275,7 +5344,7 @@ function updateHud(){
  if(q0){}
  else if(!q2)h+='Alle Sammelaufträge erfüllt!';
  else{const c=countMat(q2.mat);h+=`<b>${q2.n}</b><br>${MATS[q2.mat].ic} ${MATS[q2.mat].n}: <span style="color:${c>=q2.k?'#7fe07f':'#fff'}">${Math.min(c,q2.k)} / ${q2.k}</span><br>`+(c>=q2.k?'<span style="color:#7fe07f">Bring es zu Waldläuferin Lilou.</span>':`<span class="muted">Drop von: ${q2.mat==='boss'?MOBS.boss.n:MOBS[q2.mat].n} (${MAT_PCT(q2.mat)}%)</span>`);}
- if(!q0)h+=campTrack();
+ if(!q0)h+=campTrack()+dqTrack();
  if(HEROB&&!INDG)h=`<div class="qt">☠ Heroisch: ${MOBS[HEROB].n}</div><div class="muted" style="font-size:11px;margin-bottom:6px">${heroDone(HEROB)?'Wochenbeute schon geholt':'Wochenbeute offen · Set-Teil und Gegenstandsstufe '+HILV}</div>`+h;
  if(INDG)h=dgTrack();
  if(h!==lastQuestHtml){$('quest').innerHTML=h;lastQuestHtml=h;}
@@ -5398,7 +5467,7 @@ function renderNpc(){
  if(n.id==='haendler'){
   h+=`<p class="muted">„Willkommen! Tränke, Steine und Truhen – die besten Preise der Stadt. Rüstungen, Waffen und Schmuck findest du bei Garrick, Kira und Oswin.“</p>`;
   SHOP.forEach((s,i)=>h+=`<div class="row"><span>${s.ic} ${s.n}<br><span class="muted">${s.d}</span></span><button class="btn" onclick="buy(${i})" ${P.gold<s.p()?'disabled':''}>${mny(s.p())}</button></div>`);
-  h+=`<p class="muted" style="margin-top:10px">Zum Verkaufen klicke im Inventar auf einen Gegenstand. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken benutzt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`;
+  h+=`<p class="muted" style="margin-top:10px">Zum Verkaufen klicke im Inventar auf einen Gegenstand. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken benutzt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`+markShopHtml();
  }else if(GEARSHOP[n.id]){
   const G=GEARSHOP[n.id];h+=`<div class="pvS"><div id="pvShop"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div><div class="pvT"><p class="muted">„${G.txt}“</p><div class="row" style="border:0;padding:0"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div><div class="muted pvH">👁 Vorschau – so sieht deine Auswahl an dir aus</div><div class="muted" style="font-size:11px;margin-top:3px">Hier gibt es Gewöhnliches und Seltenes – auch mit verborgenen ✦ Zusatzwerten (❓). Episches lassen Monster fallen, Legendäres nur Bosse.</div></div></div>`;
   for(const sl of G.slots){const cur=P.equip[sl];h+=`<div class="qt" style="margin-top:8px">${sl==='waffe'?CLS.wIc:SLOTI[sl]} ${SLOTN[sl]} <span class="muted" style="font-family:system-ui">· Stufe ${P.lvl}${cur?` · trägst: <span style="color:${RAR[cur.rar].c}">${esc(itemName(cur))}</span>`:''}</span></div>`;
@@ -5426,7 +5495,7 @@ function renderNpc(){
   if(!q)h+=`<p>„Du hast jeden Auftrag erfüllt, ${esc(P.name)}. Vom Brunnen von Eldoria bis zum Sternenthron gibt es niemanden mehr, vor dem wir uns fürchten müssten. Die Welt gehört dir – geh und sieh sie dir an.“</p>`;
   else{h+=`<div class="muted">Kapitel ${chOf(P.q)+1} · ${STORY.ch[chOf(P.q)].t}</div><div class="qt">📜 ${q.n}</div><p>„${q.txt}“</p><div class="row"><span>Fortschritt</span><b style="color:${P.qk>=q.k?'#7fe07f':'#fff'}">${Math.min(P.qk,q.k)} / ${q.k} ${MOBS[q.mob].n}</b></div><div class="row"><span>${MATS[q.mob].ic} ${MATS[q.mob].n} <span class="muted">(${MAT_PCT(q.mob)}% Drop)</span></span><b style="color:${countMat(q.mob)>=q.m?'#7fe07f':'#fff'}">${Math.min(countMat(q.mob),q.m)} / ${q.m}</b></div><div class="row"><span>Belohnung</span><span>${q.xp.toLocaleString('de-DE')} EP · ${mny(q.gold)}${q.item?' · Ausrüstung':''}</span></div>`;
    h+=canTurnIn()?`<button class="btn glow" style="margin-top:10px" onclick="turnIn()">Belohnung abholen</button>`:`<p class="muted" style="margin-top:8px">Komm zurück, wenn der Auftrag erledigt ist.</p>`;}
-  h+=campNpcHtml('hauptmann');
+  h+=dqNpcHtml()+campNpcHtml('hauptmann');
  }else if(n.id==='alchemist'){
   const q=QUESTS2[P.q2||0];
   if(!q)h+=`<p>„Mein Labor ist voll mit den besten Zutaten Eldorias – dank dir, ${esc(P.name)}! Mehr kann ich mir nicht wünschen.“</p>`;
@@ -5495,7 +5564,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}}
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);}
@@ -5560,7 +5629,7 @@ function devTry(pw){if(devOk())return true;const w=DEVKEY.wait();if(w){devMsg(`Z
  devMsg('Falsches Passwort.');return false;}
 function devLock(){DEVKEY.lock();for(const k of['god','infMp','noCd','fast','oneHit','fps'])DEV[k]=false;DEV.speed=1;$('winDev').classList.add('hidden');devSync();log('🔒 Dev-Modus auf diesem Gerät gesperrt.','#9ab');}
 function devAuto(){if(!devOk()){let pw=null;try{pw=localStorage.getItem('eldoria_dev');}catch(e){}if(pw&&!DEVKEY.try(pw,true))try{localStorage.removeItem('eldoria_dev');}catch(e){}}devSync();}
-for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devSpeed','devDelete']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
+for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','devDelete']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
 function renderDev(){
  const w=$('winDev');if(w.classList.contains('hidden'))return;
  if(!devOk()){w.innerHTML=`<h3>🛠 Gamedev-Menü<span class="x" onclick="toggleWin('winDev')">✕</span></h3><p class="muted" style="margin-top:0">🔒 Dieses Menü ist gesperrt. Gib das Dev-Passwort ein:</p><div style="display:flex;gap:6px"><input id="dvPw" type="password" autocomplete="off" placeholder="Passwort" style="flex:1;min-width:0;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:13px;font-family:inherit"><button class="btn glow" onclick="devTry($('dvPw').value)">Freischalten</button></div><p id="dvMsg" style="color:#ffb08a;font-size:12.5px;min-height:16px;margin:6px 0 0"></p>`;
@@ -5580,7 +5649,7 @@ function renderDev(){
   <div class="muted" style="font-size:11px;margin-bottom:6px">Angehakte Werte sind sicher auf dem Teil (höchstens 10). Ist die Anzahl größer, kommen zufällige dazu. Nichts angehakt und „gewürfelt“ = wie echte Beute.</div>
   <div class="dvg"><button class="btn" onclick="devGive('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="devIdAll()">❓ Alles aufdecken</button><button class="btn" onclick="devRollTest()">🎲 100.000 Würfe</button><button class="btn" onclick="devGive('stone')">💎 10 Steine</button><button class="btn" onclick="devGive('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="devGive('mp')">🔷 20 Manatränke</button><button class="btn" onclick="devUpgradeAll()">🔨 Ausrüstung +5</button><button class="btn" onclick="devMats()">🍖 Je 5 Materialien</button></div>`;
  h+=sec('Welt')+`<div class="dvg">${ZONES.map((z,i)=>i>lastZ(ZONES)?'':`<button class="btn" onclick="devTeleZone(${i})">🌀 ${z.name}</button>`).join('')}<button class="btn" onclick="devTeleZone(99)">🐉 Zum Boss</button>${WORLDS.map((W,i)=>W.dungeon||i===WORLD?'':`<button class="btn" onclick="P.w2=P.w3=P.w4=true;travel(${i});renderDev()">⛵ ${W.name}</button>`).join('')}</div>
-  <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button><button class="btn" onclick="devCamp()">🗺️ Kampagnen-Quests erfüllen</button><button class="btn" onclick="devDg()">🏆 Verlies-Stufen bis 20 freischalten</button><button class="btn" onclick="devHero()">☠ Wochenbeute zurücksetzen</button></div>`;
+  <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button><button class="btn" onclick="devCamp()">🗺️ Kampagnen-Quests erfüllen</button><button class="btn" onclick="devDg()">🏆 Verlies-Stufen bis 20 freischalten</button><button class="btn" onclick="devHero()">☠ Wochenbeute zurücksetzen</button><button class="btn" onclick="devMarks()">🎖️ +50 Ehrenmarken</button><button class="btn" onclick="devDaily()">📅 Tagesaufträge neu</button></div>`;
  h+=sec('Spielstand')+`<div class="dvg"><button class="btn" onclick="manualSave()">💾 Jetzt speichern</button><button class="btn" onclick="devLock()">🔒 Dev-Modus sperren</button><button class="btn" style="${DEV.delArm?'background:#8a2a1a':''}" onclick="devDelete()">🗑 ${DEV.delArm?'Wirklich löschen? Nochmal klicken':'Spielstand löschen (Platz '+(CUR_SLOT+1)+')'}</button></div>`;
  w.innerHTML=h;updateDevInfo();
 }
@@ -5593,7 +5662,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-02 22:30';
+const BUILD='2026-12-02 22:53';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -5655,7 +5724,7 @@ resize();
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape'){$('chatIn').value='';sendChat();}});$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 function toCharSelect(){save();try{location.reload();}catch(e){log('Bitte lade die Seite neu, um zur Heldenauswahl zu gelangen.','#ffb08a');}}
 function startGame(p,fresh){
- P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();P.dgBest=clamp(P.dgBest|0,0,999);if(!P.dgRec||typeof P.dgRec!=='object')P.dgRec={};if(!P.hk||typeof P.hk!=='object')P.hk={};P.dgSel=0;DGPICK=0;for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
+ P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();P.dgBest=clamp(P.dgBest|0,0,999);if(!P.dgRec||typeof P.dgRec!=='object')P.dgRec={};if(!P.hk||typeof P.hk!=='object')P.hk={};dqLoad();P.dgSel=0;DGPICK=0;for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
  // Spielstand aus der alten Welt (ein Stück Land um die Stadt): die Gebiete liegen jetzt auf Ländern im Meer – der Held startet in seiner Stadt.
  {const old=(P.wver|0)<WVER&&!fresh;if(old){P.world=P.world===1?1:0;P.x=C;P.y=C+60;P.seen={0:1};if(P.w2||P.world===1)P.seen[1]=1;if(P.lvl>=21)P.seen[3]=1;}P.wver=WVER;
   if(old)setTimeout(()=>log('🗺️ <b>Die Welt ist neu:</b> Eldoria liegt jetzt in den Herzlanden, rundherum ist Meer. Drachenhort, Frostgipfel und Schattenmoor erreichst du mit dem <b>Schiff</b> – der Hafen liegt vor dem Osttor. Für mehr Gold bringt dich DarkPrevaitor per <b>Stadtportal</b> in Städte, die du schon kennst. Karte (M) → „Seekarte“ zeigt die ganze Welt. Du startest in der Stadt.','#8fd8ff'),1600);}
