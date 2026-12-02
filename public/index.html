@@ -358,6 +358,8 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div>👤 <b>Charakter (C)</b>: zeigt deinen Helden und alles, was er trägt. Jedes Teil sieht anders aus – Form und Farbe stehen im Hinweis des Gegenstands. Neu sind Schulterstücke und Umhänge. Bei Garrick und Kira wählst du Form und Farbe selbst.</div><div style="margin-top:8px">❗ <b>Hauptmann Andrew</b> – Aufträge &amp; Belohnungen<br>⚗️ <b>Lilou</b> – Sammelaufträge: bringt ihr Monster-Materialien (ca. 12% Drop)<br>💰 <b>Händlerin Mira</b> – Tränke, Steine &amp; Truhen<br>🛡️ <b>Rüstmeister Garrick</b> – Rüstung, Helm, Schulterstücke, Umhänge, Handschuhe, Stiefel<br>⚔️ <b>Klingenhändlerin Kira</b> – Waffen<br>💍 <b>Juwelier Oswin</b> – Ringe &amp; Amulette<br>✨ <b>Seherin Yara</b> – Segen, die dich 15 Minuten stärker machen<br>🔨 <b>Glutschmied Teemla</b> – Ausrüstung bis +15 aufwerten (ab +5 riskant!)<br>🌀 <b>DarkPrevaitor</b> – teleportiert dich in die Gebiete und per Stadtportal in andere Städte<br>Bei allen Händlern kannst du Beute verkaufen (im Inventar anklicken); gerade Gekauftes wird beim Anklicken angelegt.<br>💰 Bezahlt wird in Silber und Gold: 100 Silber sind 1 Gold.</div>
   <div style="margin-top:8px">Die Welt besteht aus Ländern im Meer. Du beginnst in Eldoria in den Herzlanden: von den Stadttoren führen Wege in die Gebiete – rund um die Stadt ist es harmlos, je weiter weg, desto gefährlicher. Zwischen den Gebieten liegt Grenzland ohne Monster – und kein Monster verlässt sein Gebiet. Besiegte Monster kehren nach wenigen Sekunden an ihrer Stelle zurück, sobald du ein paar Schritte weitergegangen bist – dein Jagdplatz läuft also nicht leer. Die Minikarte zeigt deine Umgebung, die Karte (M) dein Land und – mit dem Knopf „Seekarte“ – die ganze Welt.</div>
   <div style="margin-top:8px">🏆 <b>Verlies-Stufen:</b> Auf Stufe 99 kannst du am Eingang zum Verlies der Vier eine Stufe wählen. Jede Stufe macht die Bosse härter, höhere bringen Zusatzregeln mit. Die Beute hat eine höhere Gegenstandsstufe als alles andere (bis 120). Schaffst du alle vier Bosse in 12 Minuten, öffnet sich die nächste Stufe.</div>
+  <div style="margin-top:8px">🗼 <b>Endlos-Turm:</b> Ab Stufe 20 bringt dich DarkPrevaitor in den Turm. In der Kammer kommen Gegner in Wellen, jede Ebene mehr und stärker. Zwischen den Wellen heilst du dich ein Stück; jede fünfte Ebene gibt Beute und Ehrenmarken. Stirbst du, beginnt der nächste Lauf bei Ebene 1 – deine Bestleistung bleibt.</div>
+  <div style="margin-top:8px">🏅 <b>Erfolge und Sammelbuch:</b> In der Chronik (<kbd>J</kbd>) findest du Erfolge, deine Titel, das Monsterbuch und das Fischbuch. Erfolge geben Ehrenmarken, manche auch einen Titel.</div>
   <div style="margin-top:8px">📅 <b>Tagesaufträge und Ehrenmarken:</b> Ab Stufe 10 gibt es jeden Tag drei Aufträge, die von selbst laufen (Stand bei Hauptmann Andrew und rechts in der Anzeige). Jeder bringt Ehrenmarken 🎖️. Händlerin Mira tauscht sie gegen Steine, Schriftrollen, eine Truhe mit Chance auf Legendäres, Titel, einen Lichtschein und Umhangfarben.</div>
   <div style="margin-top:8px">☠ <b>Heroische Weltbosse und Sets:</b> Auf Stufe 99 bringt dich DarkPrevaitor zu den vier Weltbossen in heroischer Form. Jeder gibt einmal pro Woche ein Set-Teil deiner Klasse. Trägst du 2, 4 oder 6 Teile eines Sets (grüner Name, ◈), bekommst du zusätzliche Boni. Set-Teile liegen auch in der Truhe am Ende einer Verlies-Stufe.</div>
   <div style="margin-top:8px">🗺️ <b>Gebiets-Kampagnen:</b> Zu jedem Gebiet gibt es acht Quests in drei Etappen – bei Andrew, Lilou, DarkPrevaitor und Teemla in der Stadt des Landes (für die Dracheninsel in Eldoria). Über ihren Köpfen heißt ❗ neue Quest und ❓ abgeben. Besiege Monster, sammle leuchtende Fundstücke ein (einfach hinlaufen), entdecke Orte und stelle zum Schluss ein Elite-Monster (★). Die Ziele stehen auf Minikarte und Karte, den Überblick zeigt die Chronik (<kbd>J</kbd>).</div>
@@ -1121,8 +1123,9 @@ function makeMonster(zi){
  const m=newMon(type,lv,x,y);m.zone=zi;return m;
 }
 function spawnAll(){
- MONS=[];DGK=[];ROCKS=[];
- if(INDG){DGLV=P.lvl>=MAXLV?clamp(P.dgSel|0,0,(P.dgBest|0)+1):0;DGT=DGLV?MAXLV:dgTier();DGAF={};for(const k of dgAfx(DGLV))DGAF[k]=1;DGRUN=DGLV?{t:0,on:false,done:false,late:false}:null;
+ MONS=[];DGK=[];ROCKS=[];TOWER=false;TW=null;
+ if(INDG){if(P.dgSel===-1&&P.lvl>=TWLV){TOWER=true;DGLV=0;DGT=P.lvl;DGAF={};DGRUN=null;TW={f:0,st:'idle',t:0,left:0};return;}
+  DGLV=P.lvl>=MAXLV?clamp(P.dgSel|0,0,(P.dgBest|0)+1):0;DGT=DGLV?MAXLV:dgTier();DGAF={};for(const k of dgAfx(DGLV))DGAF[k]=1;DGRUN=DGLV?{t:0,on:false,done:false,late:false}:null;
   for(let i=1;i<=4;i++){const st=dgStat(i,DGT),hp=Math.round(st.hp*dgHpK(DGLV)/10)*10,m=newMon('dg'+i,DGT,C+DGR[i][0],C+DGR[i][1]);Object.assign(m,{maxHp:hp,hp,atk:Math.round(st.atk*dgAtkK(DGLV)),def:st.def,xp:st.xp,zone:i,face:Math.PI/2});m.spT=DGS;MONS.push(m);}return;}
  for(let zi=1;zi<=lastZ(ZONES);zi++)for(let i=0;i<ZONES[zi].n;i++)MONS.push(makeMonster(zi));
  const bk=WORLDS[WORLD].boss;HEROB=null;if(bk){const hero=HERONEXT===bk&&P.lvl>=MAXLV,bp=bossPos(),b=newMon(bk,hero?MAXLV:MOBS[bk].lv,bp.x,bp.y);b.zone=lastZ(ZONES);if(hero)heroInit(b);MONS.push(b);}HERONEXT=null;
@@ -1676,7 +1679,7 @@ function refreshStory(){
  const ln=Object.keys(STORY.lil).map(Number).filter(k=>k<=(P.q2||0));
  h+=`<div class="qt" style="margin-top:12px">Nebengeschichte · Lilous Heilmittel</div>`;
  h+=ln.length?ln.map(k=>`<div class="ste"><span>„${stTxt(STORY.lil[k])}“</span></div>`).join(''):`<p class="muted">Hilf der Waldläuferin Lilou mit ihren Sammelaufträgen, um mehr zu erfahren.</p>`;
- h+=campChron();
+ h+=campChron()+achChron();
  w.innerHTML=h;
 }
 
@@ -2078,7 +2081,7 @@ function dqRoll(){const day=dqDay();let sd=(day*7919+13)%2147483647;const rn=()=
 function dqTxt(t){if(t.k==='jagd'){const c=CAMPK[t.z];return`Besiege ${t.n} Gegner: ${c.zo.name}`;}if(t.k==='elite'){const c=CAMPK[t.z];return`Stelle ${c.el[1]} (${c.zo.name})`;}
  return t.k==='dg'?'Bezwinge das Verlies der Vier':t.k==='dgs'?'Bezwinge eine Verlies-Stufe':`Besiege ${MOBS[t.b].n} in heroischer Form`;}
 const dqMarks=t=>DQM[t.k]||DQM.gross;
-function dqWin(t){t.d=1;const mk=dqMarks(t);P.marks=(P.marks|0)+mk;const g=Math.round(P.lvl*20*QGOLDK);P.gold+=g;snd('quest');
+function dqWin(t){t.d=1;P.rec.dq++;const mk=dqMarks(t);P.marks=(P.marks|0)+mk;const g=Math.round(P.lvl*20*QGOLDK);P.gold+=g;snd('quest');
  toast(`📅 Tagesauftrag erfüllt: +${mk} 🎖️`,'#9fd8ff');log(`📅 Tagesauftrag erfüllt – ${dqTxt(t)}: <b>+${mk} 🎖️ Ehrenmarken</b> · ${mny(g)}.`,'#ffd34d');if(P.lvl<MAXLV)gainXp(Math.round(need(P.lvl)*.04),true);
  if(!P.dq.bon&&P.dq.t.every(x=>x.d)){P.dq.bon=1;P.marks+=DQBON;log(`📅 Alle drei Tagesaufträge geschafft: <b>+${DQBON} 🎖️</b> obendrauf. Morgen ab 5 Uhr gibt es neue. Eintauschen kannst du die Marken bei Händlerin Mira.`,'#ffd34d');}
  DQTD=true;lastQuestHtml='';if(openNpcId)renderNpc();save();}
@@ -2123,6 +2126,72 @@ function markShopHtml(){if(!campOn()||(P.lvl<DQLV&&!(P.marks|0)))return'';const 
  return h+`</div>`;}
 function dqLoad(){P.marks=clamp(P.marks|0,0,99999);P.titles=Array.isArray(P.titles)?P.titles.filter(t=>TITLES[t]):[];P.auras=Array.isArray(P.auras)?P.auras.filter(a=>AURAS[a]):[];if(!P.titles.includes(P.title))P.title='';if(!P.auras.includes(P.aura))P.aura='';
  const q=P.dq;if(!q||typeof q!=='object'||!Array.isArray(q.t)||q.t.length!==3||q.t.some(t=>!t||(t.z&&!CAMPK[t.z])||(t.b&&!MOBS[t.b])||!['jagd','elite','dg','dgs','hero'].includes(t.k)))P.dq=null;DQTD=true;DQN=0;}
+
+// ================= Erfolge, Sammelbuch und Endlos-Turm =================
+// P.rec zählt mit: k Gegner besiegt, e Elite-Monster, dq Tagesaufträge, tw beste Ebene im Turm, mon/hero je Art. Die Fische stehen in P.fishDex.
+// Ein Erfolg gilt, sobald sein Wert das Ziel erreicht; geprüft wird alle paar Sekunden. Belohnung: Ehrenmarken, manche geben einen Titel.
+Object.assign(TITLES,{gipfel:'Am Gipfel der Welt',stern1:'Bezwinger des Ersten Sterns',lande:'Kenner aller Lande',verlies:'Herz der Tiefe',vier:'Legende der Vier',held:'Mut der Helden',jagd:'Schatten der Jagd',klingen:'Zehntausend Klingen',buch:'Hüter des Monsterbuchs',angel:'Meisterhand der Angel',pflicht:'Rechte Hand des Hauptmanns',turm:'Über den Wolken',ende:'Ohne Ende'});
+const MONALL=[],FISHALL=[];
+for(const w of WORLDS){for(const z of w.zones)if(z.mobs)for(const k of z.mobs)if(!MONALL.includes(k))MONALL.push(k);if(w.boss&&!MONALL.includes(w.boss))MONALL.push(w.boss);}
+for(let i=1;i<=4;i++)MONALL.push('dg'+i);
+for(const b in FISHB){for(let r=0;r<5;r++)FISHALL.push(b+r);FISHALL.push('gold_'+b);}
+const campDoneN=()=>{let n=0;for(const c of CAMP)if(P.cq[c.k]&&P.cq[c.k].d===255)n++;return n;},monSeenN=()=>{let n=0;for(const k of MONALL)if(P.rec.mon[k])n++;return n;},fishSeenN=()=>{let n=0;for(const k of FISHALL)if(P.fishDex[k])n++;return n;};
+// [Kennung, Zeichen, Name, Beschreibung, Ziel, Wert, Ehrenmarken, Titel]
+const ACH=[['l25','⭐','Auf dem Weg','Erreiche Stufe 25',25,()=>P.lvl,2],['l50','⭐','Halbzeit','Erreiche Stufe 50',50,()=>P.lvl,4],['l99','🌟','Am Gipfel','Erreiche Stufe 99',99,()=>P.lvl,10,'gipfel'],
+ ['b1','🐉','Aschenfürst gefällt','Besiege Ignaroth',1,()=>P.w2?1:0,2],['b2','👑','Leerenkönig gestürzt','Besiege Morgathul',1,()=>P.w3?1:0,3],['b3','⚒️','Erzfürst zerbrochen','Besiege Thalvarok',1,()=>P.w4?1:0,4],['b4','🌟','Der Erste Stern erlischt','Besiege Aeonar',1,()=>P.w5?1:0,6,'stern1'],
+ ['c1','🗺️','Ortskundig','Schließe eine Gebiets-Kampagne ab',1,campDoneN,2],['c10','🗺️','Weit gereist','Schließe 10 Gebiets-Kampagnen ab',10,campDoneN,5],['c20','🗺️','Kenner aller Lande','Schließe alle 20 Gebiets-Kampagnen ab',20,campDoneN,10,'lande'],
+ ['d1','🏆','In die Tiefe','Bezwinge Verlies-Stufe 1 in der Zeit',1,()=>P.dgBest|0,2],['d5','🏆','Tiefer','Bezwinge Verlies-Stufe 5 in der Zeit',5,()=>P.dgBest|0,4],['d10','🏆','Herz der Tiefe','Bezwinge Verlies-Stufe 10 in der Zeit',10,()=>P.dgBest|0,8,'verlies'],
+ ['d15','🏆','Unaufhaltsam','Bezwinge Verlies-Stufe 15 in der Zeit',15,()=>P.dgBest|0,10],['d20','🏆','Legende der Vier','Bezwinge Verlies-Stufe 20 in der Zeit',20,()=>P.dgBest|0,15,'vier'],
+ ['h4','☠','Mut der Helden','Besiege alle vier Weltbosse in heroischer Form',4,()=>HEROL.filter(h=>P.rec.hero[h[0]]).length,10,'held'],['e25','★','Elitejagd','Besiege 25 Elite-Monster',25,()=>P.rec.e,5,'jagd'],
+ ['k1','⚔️','Tausend Klingen','Besiege 1.000 Gegner',1000,()=>P.rec.k,3],['k10','⚔️','Zehntausend Klingen','Besiege 10.000 Gegner',10000,()=>P.rec.k,10,'klingen'],
+ ['m30','📖','Naturkunde','Besiege 30 verschiedene Monsterarten',30,monSeenN,3],['mAll','📖','Das große Monsterbuch','Besiege jede Monsterart',MONALL.length,monSeenN,10,'buch'],
+ ['f10','🐟','Petri Heil','Fange 10 verschiedene Fische',10,fishSeenN,3],['fAll','🐟','Meisterhand der Angel','Fange jeden Fisch',FISHALL.length,fishSeenN,10,'angel'],
+ ['s6','◈','Vollständig','Trage alle sechs Teile eines Sets',6,()=>P.setN|0,6],['leg','🟠','Legendär','Besitze ein legendäres Ausrüstungsteil',1,()=>P.inv.some(i=>i&&i.type==='equip'&&i.rar===4)||Object.values(P.equip).some(i=>i&&i.rar===4)?1:0,4],
+ ['q10','📅','Pflichtbewusst','Erfülle 10 Tagesaufträge',10,()=>P.rec.dq,3],['q50','📅','Rechte Hand des Hauptmanns','Erfülle 50 Tagesaufträge',50,()=>P.rec.dq,10,'pflicht'],
+ ['t10','🗼','Turmsteiger','Schaffe 10 Ebenen im Endlos-Turm',10,()=>P.rec.tw,3],['t20','🗼','Über den Wolken','Schaffe 20 Ebenen im Endlos-Turm',20,()=>P.rec.tw,8,'turm'],['t30','🗼','Ohne Ende','Schaffe 30 Ebenen im Endlos-Turm',30,()=>P.rec.tw,15,'ende']];
+let ACHN=0,ACHO={};
+function achLoad(){const s=P.rec&&typeof P.rec==='object'?P.rec:{};P.rec={k:s.k|0,e:s.e|0,dq:s.dq|0,tw:s.tw|0,mon:s.mon&&typeof s.mon==='object'?s.mon:{},hero:s.hero&&typeof s.hero==='object'?s.hero:{}};if(!P.ach||typeof P.ach!=='object')P.ach={};if(!P.fishDex||typeof P.fishDex!=='object')P.fishDex={};ACHN=0;}
+function stKill(m){const s=P.rec;s.k++;s.mon[m.type]=(s.mon[m.type]|0)+1;if(m.elite&&m.elite!=='tw')s.e++;if(m.hero)s.hero[m.type]=(s.hero[m.type]|0)+1;}
+// alle paar Sekunden: neue Erfolge vergeben. Beim allerersten Mal (alte Spielstände) still, mit einer Sammelmeldung.
+function achTick(){if(--ACHN>0)return;ACHN=120;if(!campOn())return;const first=!P.achi;let n=0,mk=0;
+ for(const a of ACH){if(P.ach[a[0]]||a[5]()<a[4])continue;P.ach[a[0]]=1;n++;mk+=a[6];P.marks=(P.marks|0)+a[6];if(a[7]&&!P.titles.includes(a[7]))P.titles.push(a[7]);
+  if(!first){snd('lvl');toast(`🏅 Erfolg: <b>${a[2]}</b>`,'#ffd34d');log(`🏅 Erfolg <b>${a[2]}</b> – ${a[3]}: +${a[6]} 🎖️${a[7]?` · neuer Titel &lt;${TITLES[a[7]]}&gt; (Chronik)`:''}.`,'#ffd34d');}}
+ if(first){P.achi=1;log(`🏅 <b>Neu: Erfolge und Sammelbuch</b> in der Chronik${n?` – ${n} Erfolge hast du schon, dafür gibt es ${mk} 🎖️ Ehrenmarken`:''}. Dort wählst du auch deinen Titel.`,'#ffd34d');}
+ if(n){DQTD=true;save();if(!$('winStory').classList.contains('hidden'))refreshStory();}}
+function achTog(k,o){ACHO[k]=o?1:0;}
+function achTitle(id){if(!P.titles.includes(id))return;P.title=P.title===id?'':id;refreshStory();save();}
+function achChron(){if(!campOn())return'';const dn=ACH.filter(a=>P.ach[a[0]]).length,D=k=>`${ACHO[k]?'open':''} ontoggle="achTog('${k}',this.open)" style="margin-top:12px"`;
+ let h=`<details ${D('a')}><summary class="stc">🏅 Erfolge · ${dn}/${ACH.length}</summary>`;
+ for(const a of ACH){const ok=P.ach[a[0]],v=Math.min(a[4],a[5]());h+=`<div class="ste" style="${ok?'':'opacity:.75'}"><b style="color:${ok?'#7fe07f':'#fff'}">${ok?'✔':a[1]} ${a[2]}</b> <span class="muted">· ${a[3]}${ok||a[4]<=1?'':` · ${v.toLocaleString('de-DE')}/${a[4].toLocaleString('de-DE')}`} · ${a[6]} 🎖️${a[7]?` · Titel &lt;${TITLES[a[7]]}&gt;`:''}</span></div>`;}
+ h+=`</details><details ${D('t')}><summary class="stc">🏷️ Titel · ${P.titles.length}</summary>`+(P.titles.length?P.titles.map(id=>`<div class="row"><span style="color:${P.title===id?'#e8c878':'#ddd'}">&lt;${TITLES[id]}&gt;</span><button class="btn" style="flex:none" onclick="achTitle('${id}')">${P.title===id?'Ablegen':'Tragen'}</button></div>`).join(''):`<p class="muted">Noch kein Titel. Titel gibt es für manche Erfolge und bei Händlerin Mira gegen Ehrenmarken.</p>`)+`</details>`;
+ h+=`<details ${D('m')}><summary class="stc">📖 Monsterbuch · ${monSeenN()}/${MONALL.length}</summary>`;const mon=k=>{const n=P.rec.mon[k]|0;return n?`<span style="color:#ddd">${MOBS[k].n}</span> <span class="muted">×${n.toLocaleString('de-DE')}</span>`:'<span class="muted">???</span>';};
+ for(const w of WORLDS){if(w.dungeon){h+=`<div class="ste"><b>Verlies der Vier</b><br>${[1,2,3,4].map(i=>mon('dg'+i)).join(' · ')}</div>`;continue;}for(const z of w.zones)if(z.mobs)h+=`<div class="ste"><b>${z.name}</b> <span class="muted">· ${w.name}</span><br>${z.mobs.map(mon).join(' · ')}</div>`;if(w.boss)h+=`<div class="ste"><b>Weltboss</b> <span class="muted">· ${w.name}</span><br>${mon(w.boss)}</div>`;}
+ h+=`</details><details ${D('f')}><summary class="stc">🐟 Fischbuch · ${fishSeenN()}/${FISHALL.length}</summary>`;
+ for(const b in FISHB){const ks=[0,1,2,3,4].map(r=>b+r).concat('gold_'+b);h+=`<div class="ste"><span class="muted">Gewässer ab Stufe ${FISHLV[b]||1}:</span> ${ks.map(k=>{const n=P.fishDex[k]|0,f=fishInfo(k);return n?`<span style="color:${k.startsWith('gold_')?'#ffd34d':RAR[f.r].c}">${f.n}</span> <span class="muted">×${n}</span>`:'<span class="muted">???</span>';}).join(' · ')}</div>`;}
+ return h+`</details>`;}
+// ---------- Endlos-Turm ----------
+// Ab Stufe TWLV, über DarkPrevaitor: Wellen in der ersten Kammer des Verlieses, Gegner aus den Gebieten der eigenen Stufe. Je Ebene mehr Leben (×1,10) und
+// Angriff (×1,07), bis zu sieben Gegner (alle mit den Werten eines typischen Gegners der eigenen Stufe, egal welche Art); jede fünfte Ebene führt ein Turmwächter an und bringt Beute und Ehrenmarken. Wer stirbt, fängt bei Ebene 1 neu an.
+const TWLV=20;let TOWER=false,TW=null;
+function towerGo(){if(INDG||P.lvl<TWLV||!P.alive)return;P.dgSel=-1;P.dgFrom=WORLD;closeAll();travel(2);}
+function twTypes(){const a=[];for(const c of dqZones())for(const k of c.zo.mobs)if(!a.includes(k))a.push(k);return a;}
+function towerWave(){const f=TW.f+1,ty=twTypes(),n=Math.min(7,3+Math.floor((f-1)/3)),hk=.5*Math.pow(1.1,f-1),ak=.6*Math.pow(1.07,f-1),el=f%5===0,cx=C+DGR[1][0],cy=C+DGR[1][1],r=DGR[1][2]-70,B=dgBase(P.lvl);TW.st='fight';TW.left=n;
+ for(let i=0;i<n;i++){const a=i/n*TAU+f,big=el&&i===0,m=newMon(ty[(f*3+i*7)%ty.length],P.lvl,cx+Math.cos(a)*r,cy+Math.sin(a)*r);
+  Object.assign(m,{tw:1,summon:true,zone:1,state:'chase',foe:P,tagged:true});m.maxHp=m.hp=Math.round(B.hp*hk*(big?4:1));m.atk=Math.round(B.atk*ak*(big?1.2:1));m.def=Math.round(B.def);if(big){m.elite='tw';m.size=Math.round(m.size*1.4);m.n='Turmwächter '+m.n;}MONS.push(m);burst(m.x,m.y,'#c99bff',20,1);}
+ lastQuestHtml='';log(`🗼 Ebene ${f}: ${n} Gegner${el?' – ein Turmwächter führt sie an':''}.`,'#c99bff');}
+function towerClear(){const f=++TW.f,g=Math.round(P.lvl*4*QGOLDK*(1+f*.1));P.gold+=g;P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.2);P.mp=Math.min(P.maxMp,P.mp+P.maxMp*.25);snd('quest');let ex='';
+ if(P.lvl<MAXLV)gainXp(Math.round(need(P.lvl)*.01*(1+f*.05)),true);
+ if(f%5===0){const iv=P.lvl>=MAXLV?Math.min(ILVMAX,100+Math.floor(f/2)):P.lvl,it=genItem(iv,null,Math.random()<.3?3:2);LOOT.push({x:C+DGR[1][0]+rnd(-30,30),y:C+DGR[1][1]+rnd(-30,30),it,t:240});P.marks=(P.marks|0)+2;ex=' · Beute und 2 🎖️';}
+ const rec=f>(P.rec.tw|0);if(rec)P.rec.tw=f;TW.st='wait';TW.t=4;lastQuestHtml='';
+ log(`🗼 Ebene ${f} geschafft: ${mny(g)}${ex}${rec?' · <b>neue Bestleistung</b>':''}. Nächste Welle in 4 Sekunden.`,rec?'#ffd34d':'#c99bff');if(f%5===0)save();}
+function towerEnd(){for(const m of MONS)if(m.tw){m.alive=false;m.gone=true;}log(`🗼 Auf Ebene ${TW.f+1} war Schluss. Geschafft: <b>${TW.f} Ebene${TW.f===1?'':'n'}</b> · Bestleistung ${P.rec.tw|0}. Geh wieder in die Kammer, um neu zu beginnen.`,'#ffb08a');TW.st='dead';lastQuestHtml='';save();}
+function towerTick(dt){if(!TOWER||!TW)return;if(!P.alive){if(TW.st!=='dead'&&TW.st!=='idle')towerEnd();return;}const inCh=dgZone(P.x,P.y)===1;
+ if(TW.st==='dead'){if(!inCh)TW.st='idle';return;}
+ if(TW.st==='idle'){if(inCh){TW.f=0;TW.st='wait';TW.t=3;lastQuestHtml='';log('🗼 Der Turm erwacht – die erste Welle kommt in 3 Sekunden.','#c99bff');}return;}
+ if(TW.st==='wait'){if(inCh){TW.t-=dt;if(TW.t<=0)towerWave();}return;}
+ if(TW.left<=0){towerClear();return;}
+ let al=0;for(let i=0;i<MONS.length;i++)if(MONS[i].tw&&MONS[i].alive)al++;if(!al){TW.st='wait';TW.t=3;log('↩️ Die Welle zieht sich zurück und beginnt neu. Bleib in der Kammer.','#bbb');}}
+function towerTrack(){const s=TW.st;return`<div class="qt">🗼 Endlos-Turm</div><div style="color:#ffd34d">Ebene ${TW.f+(s==='dead'?0:1)}${s==='fight'?` · noch ${Math.max(0,TW.left)} Gegner`:''}</div><div class="muted" style="font-size:11px">Bestleistung: ${P.rec.tw|0} Ebene${(P.rec.tw|0)===1?'':'n'}</div><span class="muted">${s==='idle'?'Geh in die Kammer im Norden, um zu beginnen.':s==='wait'?'Die nächste Welle kommt gleich …':s==='dead'?'Geh wieder in die Kammer für einen neuen Lauf.':'Jede 5. Ebene: Turmwächter, Beute und Ehrenmarken.'}</span>`;}
 
 // ================= Talente =================
 const TLBL={atk:'% Angriff',def:'% Verteidigung',hp:'% Lebenspunkte',mp:'% Mana',crit:'% kritische Trefferchance',critDmg:'% kritischer Schaden',aspd:'% Angriffstempo',spd:'% Lauftempo',ls:'% Lebensraub',cdr:'% kürzere Abklingzeiten',skill:'% Fertigkeitsschaden',regen:'% LP-Regeneration pro Sekunde',mpreg:'% Manaregeneration',red:'% weniger erlittener Schaden',aoe:'% größerer Flächenradius',dot:'% Giftschaden',heal:'% stärkere Heilung',dodge:'% Ausweichchance'};
@@ -2780,7 +2849,7 @@ function q0Arrow(){const t=q0Target();if(!t||!P.alive)return;const d=dist(t,P);i
 function questKill(type){q0Ev('kill',type);campKill(type);dqEv('kill',type);const q=QUESTS[P.q];
  if(q&&!P.qDone&&q.mob===type){P.qk++;if(P.qk>=q.k){P.qDone=true;log(countMat(q.mob)>=q.m?`📜 Auftrag „${q.n}“ erfüllt! Kehre zu Hauptmann Andrew zurück.`:`📜 Genug ${MOBS[q.mob].n} besiegt – sammle noch ${MATS[q.mob].n} (${countMat(q.mob)}/${q.m}).`,'#ffd34d');}}}
 function killMonster(m){
- m.alive=false;m.hp=0;m.resp=m.b.dg?1e9:m.b.boss?120:rnd(RESPT[0],RESPT[1]);m.foe=null;m.dot=null;m.cast=null;m.pend=null;m.wv=null;m.air=null;m.hold=0;m.jz=0;m.chain=0;
+ m.alive=false;m.hp=0;if(m.tw&&TW&&TW.st==='fight')TW.left--;m.resp=m.b.dg?1e9:m.b.boss?120:rnd(RESPT[0],RESPT[1]);m.foe=null;m.dot=null;m.cast=null;m.pend=null;m.wv=null;m.air=null;m.hold=0;m.jz=0;m.chain=0;
  burst(m.x,m.y,m.b.col,m.b.boss?70:16,topH(m)*.5);snd(m.b.boss?'bossDie':'die',m.x,m.y);
  if(P.target===m){P.target=null;P.chase=false;P.pending=null;}
  for(const b of BOTS)if(b.target===m)b.target=null;
@@ -2788,7 +2857,7 @@ function killMonster(m){
   let xp=Math.max(1,Math.round(m.xp*.4));const diff=P.lvl-m.lv;
   if(diff>4)xp=Math.max(1,Math.round(xp*.25));else if(diff<-2)xp=Math.round(xp*1.2);
   gainXp(xp);
-  questKill(m.type);if(m.elite){campEliteCredit(m.elite);dqEv('elite',m.elite);}if(!m.summon){NET.kseq++;NET.ks.push(m.elite?[NET.kseq,m.type,m.lv,m.elite]:m.b.dg&&DGLV?[NET.kseq,m.type,m.lv,0,DGLV]:[NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
+  if(!m.tw)questKill(m.type);stKill(m);if(m.elite){campEliteCredit(m.elite);dqEv('elite',m.elite);}if(!m.summon){NET.kseq++;NET.ks.push(m.elite?[NET.kseq,m.type,m.lv,m.elite]:m.b.dg&&DGLV?[NET.kseq,m.type,m.lv,0,DGLV]:[NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
   dropLoot(m);
   if(m.b.boss){log(`${m.b.dg?'☠':m.b.ic||'🐉'} ${m.n} wurde besiegt!`,'#ff8a3d');for(const o of MONS)if(o.summon&&o.alive){o.alive=false;o.resp=0;}
    if(m.type==='boss3'&&!P.w4){P.w4=true;toast('⛵ Die Schiffe in die <b>Dämmerlande</b> und zum <b>Himmelsriff</b> legen ab!','#6fb8e8');log('⛵ Der Erzfürst ist gefallen. Von Kupferfurt und Sonnenkai fahren jetzt Schiffe nach Rabenhorst in den Dämmerlanden (Stufe 81–90), von Kupferfurt auch nach Sternwacht am Himmelsriff (Stufe 91–99).','#9fd8ff');}if(m.type==='boss4'&&!P.w5){P.w5=true;toast('🌟 <b>Aeonar</b> ist gefallen – der Erste Stern ist erloschen!','#ffe9a0');log('🌟 Der Erste Stern ist erloschen. Über den Dämmerlanden geht die Sonne auf.','#ffe9a0');}
@@ -3157,12 +3226,12 @@ function dgBossDown(m){const k=m.b.dg;if(DGK[k])return;DGK[k]=true;lastQuestHtml
   save();return;}
  at({type:'gold',amt:Math.round(L*60*QGOLDK)});at(genItem(L,null,Math.random()<.3?3:2));at({type:'stone',count:1});at({type:'potion',kind:'hp',count:2});
  toast('🏆 <b>Verlies der Vier</b> bezwungen!','#ffd34d');log(`🏆 Alle vier Bosse sind besiegt (Abschluss Nr. ${P.dgN}). Sammle die Beute ein – im Norden der Kammer steht ein Portal zurück.${P.lvl>=MAXLV?' Auf der Höchststufe warten die <b>Verlies-Stufen</b> mit besserer Beute.':''}`,'#ffd34d');save();}
-function dgTrack(){const R=DGRUN;let h=`<div class="qt">⚔️ Verlies der Vier${DGLV?' · Stufe '+DGLV:''}</div>`+(DGLV&&R?`<div style="color:${R.t>DGLIM?'#ff6b5b':'#ffd34d'}">⏱️ ${dgTime(R.t)} / ${dgTime(DGLIM)}${R.on?'':' <span class="muted">· startet beim ersten Boss</span>'}</div><div class="muted" style="font-size:11px">${dgAfx(DGLV).map(k=>DGAFX[k][0]+' '+DGAFX[k][1]).join(' · ')||'ohne Zusatzregeln'}</div>`:`<div class="muted" style="font-size:11px">Bosse: Stufe ${DGT}</div>`);
+function dgTrack(){if(TOWER&&TW)return towerTrack();const R=DGRUN;let h=`<div class="qt">⚔️ Verlies der Vier${DGLV?' · Stufe '+DGLV:''}</div>`+(DGLV&&R?`<div style="color:${R.t>DGLIM?'#ff6b5b':'#ffd34d'}">⏱️ ${dgTime(R.t)} / ${dgTime(DGLIM)}${R.on?'':' <span class="muted">· startet beim ersten Boss</span>'}</div><div class="muted" style="font-size:11px">${dgAfx(DGLV).map(k=>DGAFX[k][0]+' '+DGAFX[k][1]).join(' · ')||'ohne Zusatzregeln'}</div>`:`<div class="muted" style="font-size:11px">Bosse: Stufe ${DGT}</div>`);
  for(let i=1;i<=4;i++){const m=MONS.find(q=>q.type==='dg'+i),dead=!!DGK[i],op=dgOpen(i);h+=`<div style="color:${dead?'#7fe07f':op?'#fff':'#888'}">${dead?'✔':op?'☠':'🔒'} ${MOBS['dg'+i].n}${!dead&&m&&m.hp<m.maxHp?` <span class="muted">${Math.ceil(m.hp/m.maxHp*100)}%</span>`:''}</div>`;}
  return h+(DGK[4]?'<span style="color:#7fe07f">Bezwungen! Im Norden steht ein Portal zurück.</span>':'<span class="muted">Besiege alle vier der Reihe nach.</span>');}
 // Auswahl am Eingang (nur auf der Höchststufe): normales Verlies oder eine Verlies-Stufe bis eine über der höchsten, die in der Zeit geschafft wurde
 function dgAsk(){const w=$('winDg'),top=(P.dgBest|0)+1;DGPICK=clamp(DGPICK|0||(P.dgSel|0)||top,1,top);const n=DGPICK,af=dgAfx(n),rec=P.dgRec&&P.dgRec[n];
- let h=`<h3>⚔️ Verlies der Vier<span class="x" onclick="$('winDg').classList.add('hidden')">✕</span></h3><div class="row"><span><b>Normal</b><br><span class="muted">Bosse Stufe ${dgTier()} · Beute wie bisher · ohne Uhr</span></span><button class="btn" style="flex:none" onclick="dgGo(0)">Betreten</button></div>`;
+ let h=`<h3>⚔️ Verlies der Vier<span class="x" onclick="$('winDg').classList.add('hidden')">✕</span></h3><div class="row"><span><b>Normal</b><br><span class="muted">Bosse Stufe ${dgTier()} · Beute wie bisher · ohne Uhr</span></span><button class="btn" style="flex:none" onclick="dgGo(0)">Betreten</button></div><div class="row"><span><b>🗼 Endlos-Turm</b><br><span class="muted">Welle um Welle · Bestleistung: ${P.rec.tw|0} Ebene${(P.rec.tw|0)===1?'':'n'}</span></span><button class="btn" style="flex:none" onclick="$('winDg').classList.add('hidden');towerGo()">Betreten</button></div>`;
  h+=`<div class="cq"><div class="qt" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>🏆 Verlies-Stufe</span><span style="white-space:nowrap"><button class="btn" style="padding:2px 12px" onclick="dgPick(-1)" ${n<=1?'disabled':''}>−</button> <b style="font-size:20px;color:#ffd34d;display:inline-block;min-width:34px;text-align:center">${n}</b> <button class="btn" style="padding:2px 12px" onclick="dgPick(1)" ${n>=top?'disabled':''}>+</button></span></div>`+
   `<div class="muted" style="font-size:11px">Höchste freie Stufe: ${top}${rec?` · deine Bestzeit auf Stufe ${n}: ${dgTime(rec)}`:''}</div><button class="btn glow" style="margin:8px 0 4px" onclick="dgGo(${n})">Stufe ${n} betreten</button>`+
   `<div class="row"><span>Bosse</span><span style="text-align:right">Stufe ${MAXLV} · Leben ×${dgHpK(n).toFixed(2).replace('.',',')} · Angriff ×${dgAtkK(n).toFixed(2).replace('.',',')}</span></div>`+
@@ -3208,7 +3277,7 @@ function update(dt){
  MTICK=(MTICK+1)&7;const mv=CINE||P;
  const gone=monsTick(dt,mv);
  if(gone)MONS=MONS.filter(m=>!m.gone);
- checkPortals();netTick(dt);campTick();dgTick(dt);dqTick();
+ checkPortals();netTick(dt);campTick();dgTick(dt);dqTick();achTick();towerTick(dt);
  for(const b of BOTS)updateBot(b,dt);
  for(let i=PROJ.length-1;i>=0;i--){
   const pr=PROJ[i],t=pr.tgt;if(!t.alive){PROJ.splice(i,1);continue;}
@@ -3297,7 +3366,7 @@ function travel(w,at,how){
  const ship=how==='ship';if(!ship)snd('portal');P.chan=null;P.spinA=0;burst(P.x,P.y,ship?'#9fd8ff':'#b070ff',40);P.world=w;P.x=at?at[0]:C;P.y=at?at[1]:C+60;P.wside=null;P.target=null;P.chase=false;P.moveTo=null;P.pending=null;P.npc=null;P.buffs=P.buffs.filter(b=>b.shop);
  if(openNpcId)closeNpc();loadWorld();portalT=3;
  const W=WORLDS[w],lv=W.dungeon?null:worldLv(W);toast(`${ship?'⛵':'🌀'} ${W.name}`,ship?'#6fb8e8':'#b070ff');
- log(w===2?`⚔️ Du betrittst das Verlies der Vier. Vier Bosse warten der Reihe nach im Norden – sie sind Stufe ${DGT}. Die Vorhalle ist sicher. <b>Weich den Kreisen am Boden aus</b> – ein Treffer kostet rund die halbe Lebensleiste.`:ship?`⛵ Du gehst an Land: ${W.name} (Stufe ${lv[0]}–${lv[1]}).`:w===1?'🌀 Du betrittst die Schattenlande. Die Zuflucht ist sicher – draußen warten Gegner ab Stufe 31.':`🌀 Du erreichst ${W.zones[0].name} (${W.name}).`,ship?'#9fd8ff':'#c99bff');save();
+ log(w===2&&TOWER?'🗼 Du betrittst den Endlos-Turm. In der Kammer im Norden kommen die Gegner in Wellen – jede Ebene mehr und stärker. Die Vorhalle ist sicher.':w===2?`⚔️ Du betrittst das Verlies der Vier. Vier Bosse warten der Reihe nach im Norden – sie sind Stufe ${DGT}. Die Vorhalle ist sicher. <b>Weich den Kreisen am Boden aus</b> – ein Treffer kostet rund die halbe Lebensleiste.`:ship?`⛵ Du gehst an Land: ${W.name} (Stufe ${lv[0]}–${lv[1]}).`:w===1?'🌀 Du betrittst die Schattenlande. Die Zuflucht ist sicher – draußen warten Gegner ab Stufe 31.':`🌀 Du erreichst ${W.zones[0].name} (${W.name}).`,ship?'#9fd8ff':'#c99bff');save();
 }
 function loadWorld(){
  WORLD=P.world||0;const W=WORLDS[WORLD];INDG=!!W.dungeon;NOTOWN=INDG||!!W.camp;ZONES=W.zones;SITES=W.sites;ROADS=W.roads;TR=NOTOWN&&!INDG?ZONES[0].r1:TOWN_R;hover=null;clickMark=null;
@@ -4169,6 +4238,7 @@ function prewarm(){
   for(const m of MONS)one(m);
   for(const m of MONS)if(m.b.boss&&m.b.adds&&!seen.has(m.b.adds))one(newMon(m.b.adds,m.b.addLv,m.x,m.y));
   if(INDG&&DGAF.gef)one(newMon('skelett',DGT,P.x,P.y));
+  if(INDG&&TOWER)for(const t of twTypes())one(newMon(t,P.lvl,P.x,P.y));
   const f0={x:P.x,y:P.y,x2:P.x+60,y2:P.y+60,r:60,r0:10,r1:60,col:'#ffffff',col2:'#ffffff',glow:'#ff7a20',dur:1,t:0,h:1,h1:1,h2:1,hh:6,n:4,face:0,tilt:0,dir:1,sz:1,fall:.75,op:.8,rot:1,hm:1,sw:1};
   for(const k in FXK){try{tmp.add(FXK[k].make(Object.assign({k},f0)));}catch(e){}}
   for(const o of[{type:'bolt'},{warn:true},{}]){try{tmp.add(makeFX(Object.assign({},f0,o)));}catch(e){}}
@@ -5507,6 +5577,7 @@ function renderNpc(){
   for(const r of CPORT){const o=r[0]===WORLD?r[1]:r[1]===WORLD?r[0]:null;if(o==null)continue;const Wo=WORLDS[o],lv=worldLv(Wo),seen=P.seen&&P.seen[o],lock=wLock(o);
    h+=`<div class="row"><span><b style="color:#c99bff">🌀 ${Wo.zones[0].name}</b><br><span class="muted">Stadtportal · ${Wo.name} · Stufe ${lv[0]}–${lv[1]}${lock?' · 🔒 '+lock:seen?'':' · 🔒 reise zuerst einmal mit dem Schiff hin'}</span></span><button class="btn${seen&&!lock?' glow':''}" style="white-space:nowrap;flex:none" onclick="cityPort(${o})" ${!seen||lock||P.gold<r[2]?'disabled':''}>${mny(r[2])}</button></div>`;}
   h+=`<div class="row"><span><b style="color:#ff9b6b">⚔️ Verlies der Vier</b><br><span class="muted">Dungeon · 4 Bosse nacheinander · ab Stufe 5${P.lvl>=MAXLV?` · Verlies-Stufen bis ${(P.dgBest|0)+1}`:P.lvl>=5?` · Bosse Stufe ${dgTier()} · ab Stufe ${MAXLV}: Verlies-Stufen`:''}</span></span><button class="btn glow" style="white-space:nowrap;flex:none" onclick="enterDg()" ${P.lvl<5?'disabled':''}>${P.lvl<5?'🔒 Stufe 5':'Betreten'}</button></div>`;
+  h+=`<div class="row"><span><b style="color:#c99bff">🗼 Endlos-Turm</b><br><span class="muted">Welle um Welle, so weit du kommst · ab Stufe ${TWLV}${P.lvl>=TWLV?` · Bestleistung: ${P.rec.tw|0} Ebene${(P.rec.tw|0)===1?'':'n'}`:''}</span></span><button class="btn glow" style="white-space:nowrap;flex:none" onclick="towerGo()" ${P.lvl<TWLV?'disabled':''}>${P.lvl<TWLV?'🔒 Stufe '+TWLV:'Betreten'}</button></div>`;
   if(P.lvl>=MAXLV){h+=`<div class="cq"><div class="qt">☠ Heroische Weltbosse</div><div class="muted" style="font-size:11px">Stufe ${MAXLV} · neue Fähigkeiten · einmal pro Woche je Boss: Set-Teil und epische Ausrüstung (Gegenstandsstufe ${HILV})</div>`;
    for(const[t,w]of HEROL){const lock=t==='boss4'&&!P.w5,dn=heroDone(t);h+=`<div class="row"><span><b style="color:#ff8a3d">${MOBS[t].n}</b><br><span class="muted">${WORLDS[w].name} · ${lock?'🔒 erst in gewöhnlicher Form besiegen':dn?'<span style="color:#7fe07f">✔ Wochenbeute geholt</span>':'Wochenbeute offen'}</span></span><button class="btn${dn||lock?'':' glow'}" style="white-space:nowrap;flex:none" onclick="heroGo('${t}')" ${lock||P.gold<HFEE?'disabled':''}>${mny(HFEE)}</button></div>`;}
    h+=`</div>`;}
@@ -5564,7 +5635,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}}
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);}
@@ -5662,7 +5733,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-02 22:53';
+const BUILD='2026-12-02 23:17';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -5724,7 +5795,7 @@ resize();
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape'){$('chatIn').value='';sendChat();}});$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 function toCharSelect(){save();try{location.reload();}catch(e){log('Bitte lade die Seite neu, um zur Heldenauswahl zu gelangen.','#ffb08a');}}
 function startGame(p,fresh){
- P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();P.dgBest=clamp(P.dgBest|0,0,999);if(!P.dgRec||typeof P.dgRec!=='object')P.dgRec={};if(!P.hk||typeof P.hk!=='object')P.hk={};dqLoad();P.dgSel=0;DGPICK=0;for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
+ P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();P.dgBest=clamp(P.dgBest|0,0,999);if(!P.dgRec||typeof P.dgRec!=='object')P.dgRec={};if(!P.hk||typeof P.hk!=='object')P.hk={};dqLoad();achLoad();P.dgSel=0;DGPICK=0;for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
  // Spielstand aus der alten Welt (ein Stück Land um die Stadt): die Gebiete liegen jetzt auf Ländern im Meer – der Held startet in seiner Stadt.
  {const old=(P.wver|0)<WVER&&!fresh;if(old){P.world=P.world===1?1:0;P.x=C;P.y=C+60;P.seen={0:1};if(P.w2||P.world===1)P.seen[1]=1;if(P.lvl>=21)P.seen[3]=1;}P.wver=WVER;
   if(old)setTimeout(()=>log('🗺️ <b>Die Welt ist neu:</b> Eldoria liegt jetzt in den Herzlanden, rundherum ist Meer. Drachenhort, Frostgipfel und Schattenmoor erreichst du mit dem <b>Schiff</b> – der Hafen liegt vor dem Osttor. Für mehr Gold bringt dich DarkPrevaitor per <b>Stadtportal</b> in Städte, die du schon kennst. Karte (M) → „Seekarte“ zeigt die ganze Welt. Du startest in der Stadt.','#8fd8ff'),1600);}
