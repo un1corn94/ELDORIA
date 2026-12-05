@@ -1,3 +1,7 @@
-# Netlify: die Seite liegt fertig im Ordner "public" (kein Build noetig)
+# Netlify: die Seite liegt fertig im Ordner "public" (kein Build noetig).
+# Der Server der gemeinsamen Welt liegt in netlify/server/ und wird von Netlify selbst gebaut.
 [build]
   publish = "public"
+
+[build.environment]
+  NODE_VERSION = "24"

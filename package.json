@@ -1,0 +1,9 @@
+{
+  "name": "eldoria",
+  "private": true,
+  "description": "Chroniken von Eldoria – Spielseite (public/) und Server der gemeinsamen Welt (netlify/server/)",
+  "engines": { "node": ">=24" },
+  "dependencies": {
+    "@netlify/server": "^0.1.6"
+  }
+}

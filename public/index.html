@@ -1251,15 +1251,15 @@ NET.apply=peers=>{
    for(const pr of (NET.on?peers:peers.filter(q=>q.isMe))){if(pr.isMe){if(pr.sameTab)NET.me=pr.peer;continue;}if(pr.kind!=='viewer')continue;const d=pr.presence||{};if(typeof d.n!=='string'||!CLASSES[d.ck])continue;
     here.add(pr.peer);let r=NET.rem.get(pr.peer);
     const tx=nNum(d.x,C-30000,C+30000,C),ty=nNum(d.y,C-30000,C+30000,C);
-    if(!r){r={kind:'friend',peer:pr.peer,x:tx,y:ty,jz:0,lunge:0,a:nNum(d.a,0,1e9,0),h3:null,size:13,alive:true};NET.rem.set(pr.peer,r);r.name=String(d.n).slice(0,16);if(started)log(`${isFriend(r.name)?'⭐ Dein Freund ':'🟢 '}${esc(r.name)} ist jetzt online.`,'#7dffb0');}
+    if(!r){r={kind:'friend',peer:pr.peer,x:tx,y:ty,jz:0,lunge:0,a:nNum(d.a,0,1e9,0),h3:null,size:13,alive:true};NET.rem.set(pr.peer,r);r.name=String(d.n).slice(0,16);if(started&&!NET.quiet&&(!weltOn()||NET.rem.size<=12||isFriend(r.name)))log(`${isFriend(r.name)?'⭐ Dein Freund ':'🟢 '}${esc(r.name)} ist jetzt online.`,'#7dffb0');}
     r.name=String(d.n).slice(0,16)||'Held';r.lo=typeof d.lo==='string'?d.lo.slice(0,90):'';if(r.ck&&r.ck!==d.ck&&r.h3){scene.remove(r.h3.g);r.h3=null;}r.ck=d.ck;r.lv=nNum(d.lv,1,MAXLV,1)|0;r.w=nNum(d.w,0,WORLDS.length-1,0)|0;r.tx=tx;r.ty=ty;r.tf=nNum(d.f,-10,10,0);r.hpP=nNum(d.hp,0,1,1);r.al=d.al!==0;r.tj=nNum(d.j,0,6,0);r.wg=WINGS[d.wg]?d.wg:null;r.ti=typeof d.ti==='string'&&TITLES[d.ti]?d.ti:null;r.au=typeof d.au==='string'&&AURAS[d.au]?d.au:null;
     const a=nNum(d.a,0,1e9,0);if(a!==r.a){r.a=a;r.lunge=.18;}
-    r.pt=typeof d.pt==='string'?d.pt.slice(0,40):'';r.zn=nNum(d.zi,0,9,0)|0;r.sp=(d.sp===0||d.sp===1)&&r.lv>=SPEC_LV?d.sp:-1;
+    r.pt=typeof d.pt==='string'?d.pt.slice(0,40):'';{const ip=!!NET.pt&&r.pt===NET.pt;if(ip&&!r.inP){r.kseq=null;r.gseq=null;}r.inP=ip;}r.zn=nNum(d.zi,0,9,0)|0;r.sp=(d.sp===0||d.sp===1)&&r.lv>=SPEC_LV?d.sp:-1;
     if(Array.isArray(d.gs)){let mx=r.gseq==null?-1:r.gseq;const first=r.gseq==null;for(const e of d.gs.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.gseq)partyFx(r,e);}r.gseq=Math.max(mx,0);}else if(r.gseq==null)r.gseq=0;
     if(Array.isArray(d.iv)&&d.iv[0]===NET.me&&NET.me){const t=nNum(d.iv[1],0,9e15,0);if(t&&t!==r.ivT){r.ivT=t;if(Date.now()-t<60000&&!(NET.pt&&NET.pt===r.pt))askInvite(r);}}
     if(Array.isArray(d.ks)){let mx=r.kseq==null?-1:r.kseq;const first=r.kseq==null;for(const e of d.ks.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.kseq&&MOBS[e[1]])partyKill(r,e[1],nNum(e[2],1,MAXLV,1)|0,typeof e[3]==='string'?e[3]:null,e[4]|0);}r.kseq=Math.max(mx,0);}else if(r.kseq==null)r.kseq=0;
     const mt=nNum(d.mt,0,9e15,0);if(mt&&mt!==r.mt){const first=r.mt==null;r.mt=mt;if(!first&&typeof d.m==='string'&&d.m)log(`<span style="color:#7dffb0">[${isFriend(r.name)?'Freund':'Spieler'}] ${esc(r.name)}:</span> ${esc(d.m.slice(0,140))}`);}else if(r.mt==null)r.mt=mt;}
-   for(const[k,r]of NET.rem)if(!here.has(k)){if(r.h3&&scene)scene.remove(r.h3.g);NET.rem.delete(k);if(started&&NET.on)log(`⚪ ${esc(r.name)} hat das Spiel verlassen.`,'#9ab');}
+   for(const[k,r]of NET.rem)if(!here.has(k)){if(r.h3&&scene)scene.remove(r.h3.g);NET.rem.delete(k);if(started&&NET.on&&!NET.quiet&&(!weltOn()||NET.rem.size<=12||isFriend(r.name)||inParty(r)))log(`⚪ ${esc(r.name)} hat das Spiel verlassen.`,'#9ab');}
    NET.ok=true;{const sig=[...NET.rem.values()].map(r=>r.peer+r.name+r.lv+r.pt+r.w+r.zn).join('|');if(sig!==NET.sig){NET.sig=sig;refreshGrp();}}
   };
 async function initNet(){
@@ -1291,7 +1291,7 @@ function p2pUp(){P2P.tries=0;P2P.keep=true;P2P.err='';NET.room=p2pRoom();NET.dea
  try{localStorage.setItem('eldoria_room',JSON.stringify({c:P2P.code,h:P2P.host,t:Date.now()}));}catch(e){}
  if(!P2P.iv)P2P.iv=setInterval(p2pTick,100);
  if(started)log(P2P.host?`🟢 Raum <b>${esc(P2P.code)}</b> ist offen. Gib den Code deinen Freunden (Gruppenfenster, Taste G).`:`🟢 Du bist im Raum <b>${esc(P2P.code)}</b>.`,'#7dffb0');refreshGrp();}
-function p2pEnd(msg,dl){p2pKill(dl);p2pNetOff();P2P.state='';P2P.keep=false;P2P.tries=0;P2P.err=msg||'';try{localStorage.removeItem('eldoria_room');}catch(e){}if(msg&&started)log('⚠️ '+esc(msg),'#ffb08a');refreshGrp();}
+function p2pEnd(msg,dl){p2pKill(dl);p2pNetOff();P2P.state='';P2P.keep=false;P2P.tries=0;P2P.err=msg||'';try{localStorage.removeItem('eldoria_room');}catch(e){}if(msg&&started)log('⚠️ '+esc(msg),'#ffb08a');weltAuto();refreshGrp();}
 function p2pLeave(){const was=P2P.state==='ok';let dl=0;if(was&&P2P.host)for(const c of P2P.conns.values())if(c.open)try{c.send({t:'bye'});dl=400;}catch(e){}p2pEnd('',dl);if(was&&started)log('⚪ Du hast den Raum verlassen.','#9ab');}
 function p2pLost(msg){const code=P2P.code,host=P2P.host;
  if(!P2P.keep||P2P.tries>=15){p2pEnd(P2P.keep?(host?'Der Raum konnte nicht wieder geöffnet werden.':'Der Raum ist nicht mehr erreichbar – der Ersteller hat das Spiel wohl verlassen.'):msg);return;}
@@ -1310,7 +1310,7 @@ function p2pWire(c,toHost){
  const gone=()=>{if(toHost){if(P2P.hc===c&&P2P.state)p2pLost('Die Verbindung zum Raum ist abgebrochen.');}else if(P2P.conns.get(c.peer)===c){P2P.conns.delete(c.peer);P2P.pres.delete(c.peer);P2P.dirty=true;}};
  c.on('close',gone);c.on('error',gone);}
 function p2pStart(code,host,re){code=codeFix(code);if(code.length<4){P2P.err='Ein Raum-Code hat mindestens 4 Zeichen.';refreshGrp();return;}
- if(!p2pOK())return;p2pKill();P2P.code=code;P2P.host=!!host;P2P.err='';if(!re){P2P.tries=0;P2P.keep=false;}P2P.state=re&&P2P.tries?'retry':'conn';refreshGrp();
+ if(!p2pOK())return;weltQuit();p2pKill();P2P.code=code;P2P.host=!!host;P2P.err='';if(!re){P2P.tries=0;P2P.keep=false;}P2P.state=re&&P2P.tries?'retry':'conn';refreshGrp();
  let peer;try{peer=host?new Peer(ROOM_PRE+code,p2pOpt()):new Peer(p2pOpt());}catch(e){p2pEnd('Dieser Browser unterstützt keine Direktverbindung.');return;}
  P2P.peer=peer;
  peer.on('open',id=>{if(P2P.peer!==peer)return;P2P.me=id;
@@ -1335,6 +1335,85 @@ function p2pAuto(){if(!p2pOK()||P2P.state)return;let c=null,host=false,st=null;
 function roomCopy(link){const t=link?location.href.split('#')[0]+'#raum-'+P2P.code:P2P.code,ok=()=>toast(link?'📋 Link zum Raum kopiert':'📋 Raum-Code kopiert','#7dffb0'),no=()=>toast(esc(t),'#8fd8ff');
  try{navigator.clipboard.writeText(t).then(ok,no);}catch(e){no();}}
 
+// ================= Gemeinsame Welt: ein Server für alle Spieler (nur eigenständige Seite) =================
+const WELT={ws:null,state:'',me:'',pres:new Map(),my:null,sent:null,tries:0,rt:null,to:null,gt:null,ka:null,seen:0,kt:0,n:0,why:'',off:false,gone:false,note:'',hid:0,sid:'',newSid:false};
+try{WELT.off=localStorage.getItem('eldoria_welt')==='0';}catch(e){}
+const weltOK=()=>p2pOK()&&/^https?:$/.test(location.protocol)&&typeof WebSocket==='function';
+const weltOn=()=>!!(NET.room&&NET.room.welt);
+function weltSid(){
+ if(WELT.sid&&!WELT.newSid)return WELT.sid;let s='';
+ if(!WELT.newSid)try{s=sessionStorage.getItem('eldoria_welt_sid')||'';}catch(e){}
+ if(!/^[A-Za-z0-9]{24}$/.test(s)){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',r=new Uint8Array(24);s='';try{crypto.getRandomValues(r);}catch(e){for(let i=0;i<24;i++)r[i]=Math.random()*256|0;}for(let i=0;i<24;i++)s+=a[r[i]%a.length];try{sessionStorage.setItem('eldoria_welt_sid',s);}catch(e){}}
+ WELT.newSid=false;WELT.sid=s;return s;}
+function weltPeers(){const out=[{peer:WELT.me,isMe:true,sameTab:true,kind:'viewer',presence:WELT.my||{}}];for(const[id,d]of WELT.pres)out.push({peer:id,isMe:false,kind:'viewer',presence:d});return out;}
+function weltEmit(){if(weltOn())try{NET.apply(weltPeers());}catch(e){}}
+function weltRoom(){return{welt:true,onPeers(){},onConnection(){},peers:weltPeers,presence(d){WELT.my=d;weltSend();return Promise.resolve();}};}
+function weltSend(){const ws=WELT.ws,d=WELT.my;if(!ws||ws.readyState!==1||WELT.state!=='ok'||!d)return;
+ const o=WELT.sent||(WELT.sent={}),x={};let n=0;
+ for(const k in d){const v=d[k]==null?null:d[k],s=JSON.stringify(v);if(o[k]===s)continue;o[k]=s;x[k]=v;n++;}
+ if(n)try{ws.send(JSON.stringify({t:'p',d:x}));}catch(e){}}
+function weltNetOff(){WELT.pres.clear();if(!weltOn())return;NET.room=null;NET.on=false;NET.ok=false;NET.iv=null;NET.last='';
+ for(const r of NET.rem.values())if(r.h3&&scene)scene.remove(r.h3.g);NET.rem.clear();NET.sig='';}
+function weltOpen(){
+ if(!weltOK()||WELT.off||P2P.state||WELT.ws||WELT.state==='alt'||WELT.state==='pause')return;
+ clearTimeout(WELT.rt);WELT.rt=null;if(WELT.state!=='retry')WELT.state='conn';
+ let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/welt');}catch(e){weltLost(0);return;}
+ WELT.ws=ws;WELT.why='';
+ ws.onopen=()=>{if(WELT.ws===ws)try{ws.send(JSON.stringify({t:'hi',v:1,s:weltSid()}));}catch(e){}};
+ ws.onmessage=ev=>{if(WELT.ws===ws&&typeof ev.data==='string')weltMsg(ev.data);};
+ ws.onclose=ev=>{if(WELT.ws!==ws)return;WELT.ws=null;weltLost(ev.code|0);};
+ ws.onerror=()=>{};
+ clearTimeout(WELT.to);WELT.to=setTimeout(()=>{if(WELT.ws===ws&&WELT.state!=='ok'){WELT.ws=null;try{ws.close();}catch(e){}weltLost(0);}},25000);
+ refreshGrp();}
+function weltMsg(data){let m;try{m=JSON.parse(data);}catch(e){return;}if(!m||typeof m!=='object')return;WELT.seen=Date.now();
+ if(m.t==='h'){if(typeof m.id!=='string'||!m.id)return;WELT.me=m.id.slice(0,40);WELT.n=m.n|0;weltUp();}
+ else if(m.t==='s'){if(WELT.state!=='ok')return;
+  if(m.r)WELT.pres.clear();
+  if(Array.isArray(m.g))for(const id of m.g)WELT.pres.delete(id);
+  if(Array.isArray(m.a))for(const e of m.a){if(!Array.isArray(e)||typeof e[0]!=='string'||!e[1]||typeof e[1]!=='object'||e[0]===WELT.me)continue;let o=WELT.pres.get(e[0]);if(!o){if(WELT.pres.size>=400)continue;o={};WELT.pres.set(e[0],o);}const q=e[1];for(const k in q){if(q[k]===null)delete o[k];else o[k]=q[k];}}
+  if(m.r){const nt=WELT.note;WELT.note='';NET.quiet=true;weltEmit();NET.quiet=false;
+   if(started&&nt){const n=NET.rem.size;log(nt==='wieder'?'🟢 Du bist wieder in der gemeinsamen Welt.':n?`🌍 Du bist in der <b>gemeinsamen Welt</b> – ${n} ${n>1?'andere Spieler sind':'anderer Spieler ist'} gerade online.`:'🌍 Du bist in der <b>gemeinsamen Welt</b>. Gerade ist sonst niemand online.','#7dffb0');}}
+  else weltEmit();}
+ else if(m.t==='k')WELT.n=m.n|0;
+ else if(m.t==='x')WELT.why=String(m.why||'').slice(0,12);}
+function weltUp(){clearTimeout(WELT.to);clearTimeout(WELT.gt);const quick=weltOn();
+ WELT.state='ok';WELT.tries=0;WELT.sent=null;WELT.kt=WELT.seen=Date.now();WELT.note=quick?'':WELT.gone?'wieder':'neu';WELT.gone=false;
+ if(!quick)NET.room=weltRoom();NET.dead=false;NET.ok=true;NET.on=true;NET.why='';NET.last='';NET.t=0;
+ if(!WELT.ka)WELT.ka=setInterval(weltBeat,5000);refreshGrp();}
+function weltLost(code){clearTimeout(WELT.to);const was=WELT.state==='ok';
+ if(WELT.off||P2P.state||WELT.state==='pause'){if(WELT.state!=='pause')WELT.state='';return;}
+ if(code===4002||WELT.why==='alt'){WELT.state='alt';weltNetOff();if(started)log('⚠️ Die gemeinsame Welt läuft schon mit einer neueren Fassung. Bitte lade die Seite neu.','#ffb08a');refreshGrp();return;}
+ if(code===4001)WELT.newSid=true;
+ WELT.tries++;WELT.state='retry';
+ if(was){clearTimeout(WELT.gt);WELT.gt=setTimeout(weltGone,9000);}
+ const dl=WELT.why==='voll'||WELT.why==='ip'?30000:was?(code===1012?600+Math.random()*1400:300+Math.random()*600):Math.min(60000,800*Math.pow(1.8,WELT.tries))*(.7+Math.random()*.6);
+ clearTimeout(WELT.rt);WELT.rt=setTimeout(weltOpen,dl);refreshGrp();}
+function weltGone(){if(WELT.state==='ok'||!weltOn())return;weltNetOff();WELT.gone=true;if(started)log('🔌 Verbindung zur gemeinsamen Welt verloren – neuer Versuch läuft …','#ffb08a');refreshGrp();}
+function weltQuit(){clearTimeout(WELT.rt);clearTimeout(WELT.to);clearTimeout(WELT.gt);WELT.rt=null;const ws=WELT.ws;WELT.ws=null;
+ if(ws){try{if(ws.readyState===1)ws.send(JSON.stringify({t:'bye'}));}catch(e){}try{ws.close(1000);}catch(e){}}
+ const was=weltOn();weltNetOff();if(was)NET.pt='';WELT.state='';WELT.tries=0;return was;}
+function weltAuto(){if(!weltOK()||WELT.off||P2P.state||WELT.ws||WELT.state==='ok'||WELT.state==='alt')return;WELT.tries=0;WELT.state='conn';weltOpen();}
+function weltSet(on){WELT.off=!on;try{localStorage.setItem('eldoria_welt',on?'1':'0');}catch(e){}
+ if(on){WELT.gone=false;WELT.state='';weltAuto();}
+ else{weltQuit();if(started)log('⚪ Du hast die gemeinsame Welt verlassen. Niemand sieht dich, und du siehst keine anderen Spieler.','#9ab');}
+ refreshGrp();}
+function weltBeat(){const t=Date.now();
+ if(document.hidden){if(!WELT.hid)WELT.hid=t;else if(t-WELT.hid>600000&&WELT.state==='ok'){const pt=NET.pt;weltQuit();NET.pt=pt;WELT.state='pause';WELT.gone=true;return;}}else WELT.hid=0;
+ if(WELT.state!=='ok'||!WELT.ws)return;
+ if(t-WELT.seen>100000){const ws=WELT.ws;WELT.ws=null;try{ws.close();}catch(e){}weltLost(0);return;}
+ if(t-WELT.kt>=20000){WELT.kt=t;try{WELT.ws.send(JSON.stringify({t:'k'}));}catch(e){}}}
+function weltGrp(n){if(!weltOK()||P2P.state)return'';const s=WELT.state;let a,b,btn=`<button class="btn" onclick="weltSet(false)">Offline gehen</button>`;
+ if(WELT.off){a='⚪ <b>Du spielst allein</b>';b='Niemand sieht dich, und du siehst keine anderen Spieler.';btn=`<button class="btn glow" onclick="weltSet(true)">🌍 Online gehen</button>`;}
+ else if(weltOn()){a='🟢 <b style="color:#7dffb0">Du bist in der Welt</b>';b=(n?`${n+1} Spieler online`:'Gerade ist sonst niemand online')+' · alle sehen sich, können chatten und Gruppen bilden.';}
+ else if(s==='alt'){a='⚠️ <b>Neue Fassung</b>';b='Die Welt läuft schon mit einer neueren Fassung – bitte lade die Seite neu.';btn='';}
+ else if(s==='retry'){a='🔌 <b>Keine Verbindung</b>';b=WELT.why==='voll'?'Die Welt ist gerade voll. Der nächste Versuch läuft von selbst.':WELT.why==='ip'?'Von deinem Anschluss sind schon zu viele Spieler verbunden.':WELT.tries>3?'Die Welt ist gerade nicht erreichbar – private Räume gehen trotzdem. Der nächste Versuch läuft von selbst.':'Der nächste Versuch läuft von selbst.';}
+ else{a='⏳ <b>Verbinde mit der Welt …</b>';b='Das kann beim ersten Spieler des Tages bis zu 20 Sekunden dauern.';}
+ return`<div class="qt">🌍 Gemeinsame Welt</div><div class="row" style="border:0;padding-top:0"><span>${a}<br><span class="muted">${b}</span></span>${btn}</div>`;}
+addEventListener('visibilitychange',()=>{if(document.hidden||!started)return;WELT.hid=0;
+ if(WELT.state==='pause'){WELT.state='';weltAuto();}else if(WELT.state==='retry'&&!WELT.ws){WELT.tries=Math.min(WELT.tries,1);weltOpen();}});
+addEventListener('online',()=>{if(started&&WELT.state==='retry'&&!WELT.ws)weltOpen();});
+addEventListener('pagehide',()=>{const ws=WELT.ws;if(ws&&ws.readyState===1)try{ws.send(JSON.stringify({t:'bye'}));}catch(e){}});
+
 setInterval(()=>{if(started&&!NET.room&&(NET.tries||0)<40)initNet();},6000);
 function setOnline(v){
  NET.on=!!v;try{localStorage.setItem('eldoria_online',v?'1':'0');}catch(e){}
@@ -1346,11 +1425,12 @@ function setOnline(v){
 function netTick(dt){
  if(!NET.room||NET.dead||!NET.on)return;
  if(P.lunge>NET.ll+.05)NET.a++;NET.ll=P.lunge;
- NET.t-=dt;if(NET.t>0)return;NET.t=.1;
- const d={n:P.name.slice(0,16),ck:P.ck,lv:P.lvl,w:WORLD,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(P.hp/P.maxHp*100)/100,al:P.alive?1:0,j:Math.round((P.jz||0)*10)/10,a:NET.a,wg:(P.equip.ruestung&&P.equip.ruestung.wing)||'',m:NET.msg,mt:NET.mt,pt:NET.pt,iv:NET.iv,ks:NET.ks,zi:zoneAt(P.x,P.y),lo:P.lookS||'',ti:P.title||'',au:P.aura||'',sp:P.sp?P.spec:-1,gs:NET.gs||[]};
+ NET.t-=dt;if(NET.t>0)return;NET.t=NET.room.welt?.12:.1;
+ const d={n:P.name.slice(0,16),ck:P.ck,lv:P.lvl,w:WORLD,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(P.hp/P.maxHp*100)/100,al:P.alive?1:0,j:Math.round((P.jz||0)*10)/10,a:NET.a,wg:(P.equip.ruestung&&P.equip.ruestung.wing)||'',m:NET.msg,mt:NET.mt,pt:NET.pt,iv:NET.iv,ks:NET.ks,zi:zoneAt(P.x,P.y),lo:P.lookS||'',ti:P.title||'',au:P.aura||'',sp:P.sp?P.spec:-1,gs:NET.gs||[]};if(NET.room.welt)d.in=INDG?1:0;
  const k=JSON.stringify(d);if(k===NET.last)return;NET.last=k;NET.room.presence(d).catch(er=>{NET.why='P:'+String(er&&er.code||'?').slice(0,24);});
 }
-const friendsHere=()=>[...NET.rem.values()].filter(r=>r.w===WORLD);
+const seeR=r=>r.w===WORLD&&!(INDG&&NET.room&&NET.room.welt&&!(NET.pt&&r.pt===NET.pt));
+const friendsHere=()=>[...NET.rem.values()].filter(seeR);
 const inParty=r=>!!NET.pt&&r.pt===NET.pt;
 const partyList=()=>[...NET.rem.values()].filter(inParty);
 const friendsNear=()=>partyList().filter(r=>r.w===WORLD&&r.al&&hyp(r.x-P.x,r.y-P.y)<900).length;
@@ -1380,12 +1460,12 @@ function refreshGrp(){
  const on=NET.room&&!NET.dead&&NET.ok,all=[...NET.rem.values()],pl=partyList();
  let h=`<h3>🤝 Gruppe &amp; Freunde<span class="x" onclick="toggleWin('winGrp')">✕</span></h3>`;
  const can=NET.room&&!NET.dead;
- if(p2pOK()){const st=P2P.state;h+=`<div class="qt">🌐 Online-Raum</div>`;
-  if(st==='ok')h+=`<div class="row" style="border:0;padding-top:0"><span>🟢 Raum <b class="rcode">${esc(P2P.code)}</b><br><span class="muted">${all.length+1} Spieler im Raum${P2P.host?' · bleibt offen, solange du im Spiel bist':''}</span></span><span style="white-space:nowrap"><button class="btn glow" onclick="roomCopy(0)">Code kopieren</button> <button class="btn" onclick="p2pLeave()">Verlassen</button></span></div><p class="muted" style="margin-top:0">Gib deinen Freunden den Code – oder schick ihnen gleich den <a href="#" onclick="roomCopy(1);return false" style="color:#8fd8ff">Link zum Raum</a>.</p>`;
+ h+=weltGrp(all.length);if(p2pOK()){const st=P2P.state,wk=weltOK();h+=`<div class="qt">${wk?'🔒 Privater Raum':'🌐 Online-Raum'}</div>`;
+  if(st==='ok')h+=`<div class="row" style="border:0;padding-top:0"><span>🟢 Raum <b class="rcode">${esc(P2P.code)}</b><br><span class="muted">${all.length+1} Spieler im Raum${P2P.host?' · bleibt offen, solange du im Spiel bist':''}</span></span><span style="white-space:nowrap"><button class="btn glow" onclick="roomCopy(0)">Code kopieren</button> <button class="btn" onclick="p2pLeave()">Verlassen</button></span></div><p class="muted" style="margin-top:0">Gib deinen Freunden den Code – oder schick ihnen gleich den <a href="#" onclick="roomCopy(1);return false" style="color:#8fd8ff">Link zum Raum</a>.${wk?' Solange du im Raum bist, bist du nicht in der gemeinsamen Welt.':''}</p>`;
   else if(st)h+=`<div class="row" style="border:0;padding-top:0"><span>⏳ <b>${st==='retry'?'Verbindung verloren – neuer Versuch …':'Verbinde mit Raum '+esc(P2P.code)+' …'}</b></span><button class="btn" onclick="p2pLeave()">Abbrechen</button></div>`;
-  else h+=`<p class="muted" style="margin-top:0">Erstelle einen Raum und gib den Code deinen Freunden – oder tritt mit ihrem Code bei. Alle im selben Raum sehen sich, können chatten und Gruppen bilden.</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn glow" onclick="p2pCreate()">🏠 Raum erstellen</button><input id="rcIn" maxlength="8" placeholder="Raum-Code" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:90px;text-transform:uppercase;letter-spacing:2px;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:14px;font-family:inherit"><button class="btn" onclick="p2pJoin($('rcIn').value)">Beitreten</button></div>`;
+  else h+=`<p class="muted" style="margin-top:0">${wk?'Lieber unter euch? Erstelle einen Raum und gib den Code deinen Freunden – oder tritt mit ihrem Code bei. Im Raum seht ihr nur euch; die gemeinsame Welt pausiert so lange.':'Erstelle einen Raum und gib den Code deinen Freunden – oder tritt mit ihrem Code bei. Alle im selben Raum sehen sich, können chatten und Gruppen bilden.'}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn${wk?'':' glow'}" onclick="p2pCreate()">🏠 Raum erstellen</button><input id="rcIn" maxlength="8" placeholder="Raum-Code" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:90px;text-transform:uppercase;letter-spacing:2px;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:14px;font-family:inherit"><button class="btn" onclick="p2pJoin($('rcIn').value)">Beitreten</button></div>`;
   if(P2P.err)h+=`<p style="color:#ffb08a;font-size:12.5px;margin:0 0 8px">⚠️ ${esc(P2P.err)}</p>`;}
- else h+=`<div class="row" style="border:0;padding-top:0"><span>${!can?'⚪ <b>Nicht verbunden</b>':NET.on?'🟢 <b style="color:#7dffb0">Du bist online</b>':'⚪ <b>Du bist offline</b>'}<br><span class="muted">${!can?`Mehrspieler ist hier gerade nicht verfügbar. <span style="color:#ffb08a">Grund: ${({A:'Seite ohne Mehrspieler-Zugang geladen',B:'Plattform lässt dieses Konto nicht verbinden'})[NET.why]||esc(NET.why||'Verbindung wird aufgebaut …')}</span>`:NET.on?'Andere Spieler sehen deinen Helden.':'Du spielst allein und bist unsichtbar.'}</span></span><button class="btn${can&&!NET.on?' glow':''}" ${can?'':'disabled'} onclick="setOnline(${!NET.on})">${NET.on?'Offline gehen':'🌐 Online gehen'}</button></div>`;
+ else if(!weltOK())h+=`<div class="row" style="border:0;padding-top:0"><span>${!can?'⚪ <b>Nicht verbunden</b>':NET.on?'🟢 <b style="color:#7dffb0">Du bist online</b>':'⚪ <b>Du bist offline</b>'}<br><span class="muted">${!can?`Mehrspieler ist hier gerade nicht verfügbar. <span style="color:#ffb08a">Grund: ${({A:'Seite ohne Mehrspieler-Zugang geladen',B:'Plattform lässt dieses Konto nicht verbinden'})[NET.why]||esc(NET.why||'Verbindung wird aufgebaut …')}</span>`:NET.on?'Andere Spieler sehen deinen Helden.':'Du spielst allein und bist unsichtbar.'}</span></span><button class="btn${can&&!NET.on?' glow':''}" ${can?'':'disabled'} onclick="setOnline(${!NET.on})">${NET.on?'Offline gehen':'🌐 Online gehen'}</button></div>`;
  h+=`<div class="qt">Deine Gruppe</div>`;
  if(!NET.pt||!pl.length)h+=`<p class="muted">Du bist in keiner Gruppe${NET.pt?' (Einladung läuft …)':''}.</p>`;
  else{h+=`<div class="row"><span>${CLS.icon} <b>${esc(P.name)}</b> <span class="muted">(du)</span></span><span class="muted">${P.sp?P.sp.ic+' '+P.sp.n+' · ':''}Stufe ${P.lvl}</span></div>`;for(const r of pl)h+=`<div class="row"><span>${CLASSES[r.ck].icon} <b style="color:#8fd8ff">${esc(r.name)}</b></span><span class="muted">${r.sp>=0?SPECS[r.ck][r.sp].ic+' '+SPECS[r.ck][r.sp].n+' · ':''}Stufe ${r.lv} · ${esc(WORLDS[r.w].zones[Math.min(r.zn,WORLDS[r.w].zones.length-1)].name)}</span></div>`;}
@@ -1403,7 +1483,7 @@ function refreshGrp(){
 
 function renderFriends(dt){
  for(const r of NET.rem.values()){
-  if(r.w!==WORLD){if(r.h3){scene.remove(r.h3.g);r.h3=null;}continue;}
+  if(!seeR(r)){if(r.h3){scene.remove(r.h3.g);r.h3=null;}continue;}
   if(r.h3&&r.h3.lookS!==(r.lo||'')&&r.h3.g.parent===scene){scene.remove(r.h3.g);freeHero(r.h3);r.h3=makeHero(r.ck,CLASSES[r.ck].col,undefined,false,r.lo||'');r.h3.lookS=r.lo||'';scene.add(r.h3.g);}
   if(!r.h3||r.h3.g.parent!==scene){r.h3=makeHero(r.ck,CLASSES[r.ck].col,undefined,false,r.lo||'');r.h3.lookS=r.lo||'';scene.add(r.h3.g);r.x=r.tx;r.y=r.ty;r.face=r.tf;}
   if(hyp(r.tx-r.x,r.ty-r.y)>400){r.x=r.tx;r.y=r.ty;}
@@ -1416,7 +1496,7 @@ function renderFriends(dt){
 }
 function sendChat(){const i=$('chatIn'),t=i.value.trim().slice(0,140);i.value='';i.blur();$('chatBox').classList.add('hidden');if(!t)return;
  if(/^\/dev(\s|$)/i.test(t)){const a=t.slice(4).trim();if(/^(aus|off|sperren)$/i.test(a)){if(devOk())devLock();}else if(a)devTry(a);else toggleWin('winDev');return;}
- log(`<span style="color:#ffe7a8">[Du] ${esc(P.name)}:</span> ${esc(t)}`);if(NET.room&&!NET.dead&&NET.on){NET.msg=t;NET.mt=Date.now();NET.t=0;}else log(p2pOK()?'Du bist in keinem Raum. Erstelle im Gruppenfenster (G) einen Raum oder tritt einem bei, damit andere deine Nachricht sehen.':'Du bist offline. Geh im Gruppenfenster (G) online, damit andere deine Nachricht sehen.','#9ab');}
+ log(`<span style="color:#ffe7a8">[Du] ${esc(P.name)}:</span> ${esc(t)}`);if(NET.room&&!NET.dead&&NET.on){NET.msg=t;NET.mt=Date.now();NET.t=0;}else log(weltOK()&&!P2P.state?(WELT.off?'Du spielst gerade allein. Geh im Gruppenfenster (G) online, damit andere deine Nachricht sehen.':'Gerade besteht keine Verbindung zur gemeinsamen Welt – deine Nachricht hat niemand gesehen.'):p2pOK()?'Du bist in keinem Raum. Erstelle im Gruppenfenster (G) einen Raum oder tritt einem bei, damit andere deine Nachricht sehen.':'Du bist offline. Geh im Gruppenfenster (G) online, damit andere deine Nachricht sehen.','#9ab');}
 function openChat(){const b=$('chatBox');b.classList.remove('hidden');$('chatIn').focus();}
 
 // ================= Weltkarte =================
@@ -2091,7 +2171,7 @@ function dqEv(ev,v){const q=P.dq;if(!q||!dqOn()||q.d!==dqDay())return;
   if(ev==='kill')ok=t.k==='jagd'&&CAMPK[t.z].zo.mobs.includes(v);else if(ev==='elite')ok=t.k==='elite'&&t.z===v;else if(ev==='dg'||ev==='dgs')ok=t.k==='dgs'?ev==='dgs':t.k==='dg';else if(ev==='hero')ok=t.k==='hero'&&t.b===v;
   if(!ok)continue;t.c++;DQTD=true;if(t.c>=t.n)dqWin(t);else if(t.k==='jagd'&&t.c%10===0)floatText(P.x,P.y,`📅 ${t.c}/${t.n}`,'#9fd8ff',13,3.6);}}
 // läuft in jedem Bild: Tageswechsel prüfen (selten), Elite des Tages bereitstellen, Lichtschein
-function dqTick(){if((frame&3)===0){if(P.aura&&AURAS[P.aura]&&P.alive)auraPart(P,AURAS[P.aura][1]);if(NET.rem.size)for(const r of NET.rem.values())if(r.au&&r.al&&r.w===WORLD)auraPart(r,AURAS[r.au][1]);}
+function dqTick(){if((frame&3)===0){if(P.aura&&AURAS[P.aura]&&P.alive)auraPart(P,AURAS[P.aura][1]);if(NET.rem.size)for(const r of NET.rem.values())if(r.au&&r.al&&seeR(r))auraPart(r,AURAS[r.au][1]);}
  if(--DQN>0)return;DQN=45;if(!dqOn())return;if(!P.dq||P.dq.d!==dqDay())dqRoll();
  const t=P.dq.t[1],k=t&&!t.d?t.z:null;if(k&&!INDG&&CQG[k]&&CAMPK[k].w===WORLD){const m=ELM[k];if(m){if(!m.alive){ELM[k]=null;ELT[k]=time+25;}}else if(time>=(ELT[k]||0))campElite(CAMPK[k]);}}
 function auraPart(u,col){PART.push({x:u.x+rnd(-15,15),y:u.y+rnd(-15,15),h:rnd(.1,.5)+(u.jz||0),vx:rnd(-3,3),vy:rnd(-3,3),vh:rnd(.9,1.7),g:0,life:.9,max:.9,col,sz:rnd(2.5,4.2)});}
@@ -5420,7 +5500,7 @@ function updateHud(){
  if(h!==lastQuestHtml){$('quest').innerHTML=h;lastQuestHtml=h;}
  {const tf=P.lvl>=TAL_LV?talFree():0,ns=P.lvl>=SPEC_LV&&P.spec==null;$('talBtn').classList.toggle('glow',tf>0||ns);$('talBtn').textContent='🌟 Talente'+(tf>0?' +'+tf:'')+(ns?' ⚜️':'');}
  {const pl=partyList();let ph='';for(const r of pl)ph+=`<div class="pm panel"><b>${esc(r.name)}</b> <span class="muted">${r.lv} · ${r.w===WORLD?esc(ZONES[Math.min(r.zn,ZONES.length-1)].name):esc(WORLDS[r.w].name)}</span><div class="bar hp"><div style="width:${r.al?r.hpP*100:0}%"></div></div></div>`;if(ph!==NET.ph){NET.ph=ph;$('party').innerHTML=ph;refreshGrp();}}
- {const ns=$('netStat'),on=NET.room&&!NET.dead&&NET.ok;ns.classList.toggle('hidden',!on);ns.style.color=NET.on?'#7dffb0':'#9ab';if(on&&!NET.on)ns.textContent='⚪ Offline (G zum Online gehen)';else if(on){const n=NET.rem.size,h=friendsHere().length;const f=[...NET.rem.values()].filter(r=>isFriend(r.name)).length;ns.textContent=n?`🟢 ${n} Spieler online${f?` · ⭐ ${f} Freund${f>1?'e':''}`:''}`:'🟢 Mehrspieler bereit';}}
+ {const ns=$('netStat'),on=NET.room&&!NET.dead&&NET.ok,wt=!on&&!WELT.off&&!P2P.state&&WELT.tries<4&&(WELT.state==='conn'||WELT.state==='retry');ns.classList.toggle('hidden',!on&&!wt);ns.style.color=wt?'#ffb08a':NET.on?'#7dffb0':'#9ab';if(wt)ns.textContent='⏳ Verbinde mit der Welt …';else if(on&&!NET.on)ns.textContent='⚪ Offline (G zum Online gehen)';else if(on){const n=NET.rem.size,h=friendsHere().length;const f=[...NET.rem.values()].filter(r=>isFriend(r.name)).length;ns.textContent=n?`🟢 ${n} Spieler online${f?` · ⭐ ${f} Freund${f>1?'e':''}`:''}`:NET.room.welt?'🌍 In der Welt · sonst niemand da':'🟢 Mehrspieler bereit';}}
  $('qMenu').classList.toggle('glow',P.free>0||(P.lvl>=TAL_LV&&talFree()>0));
  $('charBtn').classList.toggle('glow',P.free>0);$('charBtn').textContent=P.free>0?`👤 Charakter +${P.free}`:'👤 Charakter';
 }
@@ -5733,7 +5813,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-02 23:17';
+const BUILD='2026-12-05 22:47';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -5806,7 +5886,7 @@ function startGame(p,fresh){
    setTimeout(()=>log(`✦ <b>Neu: Zusatzwerte.</b> Ausrüstung trägt jetzt 1 bis 10 verborgene Zusatzwerte (❓) – auch deine vorhandene. Mit einer 📜 Schriftrolle der Erkenntnis deckst du sie auf: ${w+3} Stück liegen in deinem Inventar, mehr gibt es bei Händlerin Mira und als Beute.`,'#d8c8ff'),3600);}}
  P.sver=1;IDM=false;
  if((P.mver|0)<2&&!fresh)setTimeout(()=>log('💰 <b>Neu: Silber.</b> 100 Silber sind 1 Gold. Dein Vermögen und alle Preise sind umgerechnet – du kannst dir genauso viel leisten wie vorher. Monster und Aufträge bringen ab jetzt weniger Geld.','#f0d28a'),2600);P.mver=2;
- init3D();loadWorld();buildBar();devAuto();initNet();p2pAuto();applyQual();sndGame();
+ init3D();loadWorld();buildBar();devAuto();initNet();p2pAuto();weltAuto();applyQual();sndGame();
  try{[beamTex,waveTex,arcTex,streakTex,crackTex,swirlTex,runeTex,softTex].forEach(f=>f());}catch(e){}
  started=true;$('start').classList.add('hidden');$('hud').classList.remove('hidden');fitDock();
  $('nameIn').blur();
