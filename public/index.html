@@ -2433,7 +2433,7 @@ function makeChest3(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);b.r
 // ================= Händler: von einem Stapel mehrere auf einmal verkaufen =================
 const SELLQ={it:null,n:1,mx:0};
 const sellNum=v=>clamp(Math.round(+v)||1,1,SELLQ.it?SELLQ.it.count:1);
-function sellAsk(i){const it=P.inv[i];if(!it)return;SELLQ.it=it;SELLQ.n=it.count;tip.classList.add('hidden');sellBox(true);}
+function sellAsk(i){const it=P.inv[i];if(!it)return;SELLQ.it=it;SELLQ.n=1;tip.classList.add('hidden');sellBox(true);}
 function sellBox(foc){const b=$('sellBox'),it=SELLQ.it;if(!it)return;const mx=SELLQ.mx=it.count,n=SELLQ.n=sellNum(SELLQ.n),v=sellVal(it);
  b.innerHTML=`<div><b style="color:${itemColor(it)}">${esc(itemName(it))}</b> verkaufen</div><div class="muted" style="font-size:12.5px;margin-top:2px">${mx} im Stapel · ${mny(v)} je Stück</div>
   <div style="margin:10px 0 8px;display:flex;gap:6px;justify-content:center;align-items:center"><button class="btn" onclick="sellN(SELLQ.n-1)">−</button><input id="sellIn" type="number" inputmode="numeric" min="1" max="${mx}" value="${n}" style="width:84px;padding:7px 8px;text-align:center;font-size:16px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px;font-family:inherit"><button class="btn" onclick="sellN(SELLQ.n+1)">+</button></div>
@@ -6541,7 +6541,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-06 21:45';
+const BUILD='2026-12-06 21:54';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
