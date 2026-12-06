@@ -26,7 +26,7 @@ function template(a) {
   return t;
 }
 
-export function createMobs({ players, send }) {
+export function createMobs({ players, send, onKill }) {
   const S = new Map(); // Schlüssel -> Monsterliste einer Welt
   let round = 0;
 
@@ -43,6 +43,7 @@ export function createMobs({ players, send }) {
   function die(sh, m) {
     sh.evD.push([m.id, [...m.did]]);
     sh.mobs.delete(m.id);
+    if (onKill && m.t.kind !== 2) onKill(m.did); // herbeigerufene Helfer zählen nicht
     if (m.t.kind !== 2) sh.dead.set(m.id, { at: Date.now() + m.t.rs * 1000, sx: m.t.sx, sy: m.t.sy, free: m.t.kind === 1 });
   }
 

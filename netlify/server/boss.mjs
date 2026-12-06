@@ -25,7 +25,7 @@ function template(t) {
 }
 
 // players: Kennung -> Spieler (mit .d = letzter Stand, .vis, .dead); send(spieler, nachricht)
-export function createBosses({ players, send, respawn = 120 }) {
+export function createBosses({ players, send, respawn = 120, onKill }) {
   const B = new Map();
 
   // auch wer gerade kurz die Verbindung verloren hat (er bleibt einige Sekunden stehen), kämpft weiter mit
@@ -68,6 +68,7 @@ export function createBosses({ players, send, respawn = 120 }) {
 
   function die(b) {
     b.ev.push({ e: "dead", by: [...b.did] });
+    if (onKill) onKill([...b.did]);
     b.alive = 0; b.resp = Date.now() + respawn * 1000; b.hp = 0; b.state = 0; b.foe = ""; b.thr.clear(); b.cast = 0; b.vol = null; b.jump = null; b.enr = 0;
   }
 

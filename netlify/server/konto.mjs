@@ -269,7 +269,19 @@ export function createAccounts(store) {
   // Für die gemeinsame Welt: Wer ist das, und welche Heldennamen gehören ihm?
   async function auth(t) {
     const u = await who(t);
-    return u ? { key: u.key, names: Object.values(u.rec.slots || {}).map((s) => s.name), gaben: Array.isArray(u.rec.gaben) ? u.rec.gaben : [] } : null;
+    return u ? { key: u.key, names: Object.values(u.rec.slots || {}).map((s) => s.name), gaben: Array.isArray(u.rec.gaben) ? u.rec.gaben : [], shop: u.rec.shop || null } : null;
+  }
+
+  // Einen Kontosatz unter Sperre lesen, ändern und speichern (für den Shop): fn bekommt den frischen Satz
+  async function mit(key, fn) {
+    if (typeof key !== "string" || !key) return null;
+    return lock(key, async () => {
+      const rec = await store.get("k/" + key);
+      if (!rec) return null;
+      const out = fn(rec);
+      await store.setJSON("k/" + key, rec);
+      return out;
+    });
   }
 
   // Dev-Passwort prüfen (für die Dev-Werkzeuge in der Welt). Fehlversuche bremsen wie beim Zurücksetzen eines Passworts.
@@ -304,5 +316,5 @@ export function createAccounts(store) {
     return probe.v;
   }
 
-  return { handle, auth, health, stat, dev, gabe };
+  return { handle, auth, health, stat, dev, gabe, mit };
 }

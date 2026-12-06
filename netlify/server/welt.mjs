@@ -9,6 +9,7 @@ import { createBosses } from "./boss.mjs";
 import { createMobs } from "./mobs.mjs";
 import { createGroups } from "./gruppe.mjs";
 import { createTrades } from "./handel.mjs";
+import { createShop } from "./shop.mjs";
 
 export const PROTO = 2;
 
@@ -25,12 +26,12 @@ const PMAX = 5; // so viele Mitglieder hat eine Gruppe höchstens
 // [kleinster Wert, größter Wert, 1 = ganze Zahl]
 const NUM = {
   lv: [1, 99, 1], w: [0, 31, 1], x: [-1e6, 1e6, 1], y: [-1e6, 1e6, 1], f: [-10, 10, 0], hp: [0, 1, 0],
-  al: [0, 1, 1], j: [0, 6, 0], a: [0, 1e9, 1], mt: [0, 9e15, 1], zi: [0, 9, 1], sp: [-1, 1, 1], in: [0, 2, 1],
+  al: [0, 1, 1], j: [0, 6, 0], a: [0, 1e9, 1], mt: [0, 9e15, 1], zi: [0, 9, 1], sp: [-1, 1, 1], in: [0, 2, 1], bn: [0, 1, 1],
 };
 const STR = { n: 16, ck: 12, wg: 16, m: 140, pt: 40, lo: 90, ti: 16, au: 16 };
 // SLOW geht an alle, WLD an die eigene Gruppe in derselben Welt, FAST sofort an Spieler in der Nähe.
 // Weiter weg: Gruppenmitglieder bekommen FAST etwa einmal je Sekunde, Fremde nur die Position etwa alle 4 Sekunden.
-const SLOW = new Set(["n", "ck", "lv", "w", "zi", "pt", "sp", "m", "mt", "iv", "lo", "ti", "au", "wg", "al", "in"]);
+const SLOW = new Set(["n", "ck", "lv", "w", "zi", "pt", "sp", "m", "mt", "iv", "lo", "ti", "au", "wg", "al", "in", "bn"]);
 const WLD = new Set(["ks", "gs"]);
 const FASTK = ["x", "y", "f", "j", "a", "hp"];
 const FAST = new Set(FASTK);
@@ -77,7 +78,7 @@ const near = (a, b) => !(Math.abs((a.d.x || 0) - (b.d.x || 0)) > NEAR || Math.ab
 
 // auth (wahlweise): Funktion, die zu einer Anmelde-Marke das Konto liefert { key, names } oder null.
 // Ist sie gesetzt, kommt nur in die Welt, wer angemeldet ist, und nur mit einem Heldennamen seines Kontos.
-export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
+export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, shopMinute } = {}) {
   const P = new Map(); // Kennung -> Spieler
   const waiting = new Set(); // verbunden, aber noch ohne Begrüßung
   const started = Date.now();
@@ -85,7 +86,7 @@ export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
   let timer = null, round = 0;
 
   const count = () => { let n = 0; for (const c of P.values()) if (c.vis && !c.dead) n++; return n; };
-  let bosses = null, mobs = null, groups = null, trades = null, lastTick = Date.now();
+  let bosses = null, mobs = null, groups = null, trades = null, shop = null, lastTick = Date.now();
 
   function send(c, obj) {
     if (c.dead || c.closed) return;
@@ -100,7 +101,7 @@ export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
 
   function drop(c) {
     if (P.get(c.id) !== c) return;
-    bosses.leave(c); mobs.leave(c); groups.leave(c); trades.leave(c);
+    bosses.leave(c); mobs.leave(c); groups.leave(c); trades.leave(c); shop.leave(c);
     P.delete(c.id);
     for (const q of P.values()) { if (c.vis) q.gone.push(c.id); q.need.delete(c.id); q.stale.delete(c.id); }
   }
@@ -170,6 +171,7 @@ export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
     P.set(id, c);
     stat.joins++;
     send(c, c.acct ? { t: "h", id, n: count(), v: PROTO, gaben: [...c.gaben] } : { t: "h", id, n: count(), v: PROTO });
+    if (c.acct && mit) shop.enter(c, u.shop, old);
   }
 
   function presence(c, d, t) {
@@ -179,7 +181,7 @@ export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
     for (const k in d) {
       if (!SLOW.has(k) && !WLD.has(k) && !FAST.has(k)) continue;
       if (noChat && (k === "m" || k === "mt")) continue;
-      const v = clean(k, d[k]);
+      let v = clean(k, d[k]);
       if (v === undefined) continue;
       if (k === "n" && c.names && v !== null && !c.names.has(v)) {
         if (!c.warned) { c.warned = true; send(c, { t: "x", why: "name" }); }
@@ -187,6 +189,10 @@ export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
       }
       // Dev-Titel und Dev-Lichtscheine (Schlüssel mit "dv") zeigt nur, wem sie über das Dev-Werkzeug verliehen wurden
       if ((k === "ti" || k === "au") && typeof v === "string" && v.startsWith("dv") && !c.gaben.has(v)) continue;
+      // Titel, Lichtscheine und Aussehen aus dem Shop (Schlüssel mit "sh") nur, wenn das Konto sie besitzt
+      if ((k === "ti" || k === "au") && typeof v === "string" && v.startsWith("sh") && !shop.hat(c, v)) continue;
+      if (k === "lo" && typeof v === "string") v = shop.look(c, v);
+      if ((k === "x" || k === "y") && v !== c.d[k]) shop.aktiv(c); // bewegt sich: zählt als aktive Spielzeit
       if (k === "pt" && v && v !== c.d.pt) {
         // Gruppe voll: der Beitritt gilt nicht, das Spiel erfährt es und nimmt ihn zurück
         let n = 0;
@@ -230,6 +236,12 @@ export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
     if (!Array.isArray(a) || !a.length || a.length > 8 || typeof a[0] !== "string" || a[0].length > 12) return;
     for (const q of a) if (!(q === null || (typeof q === "number" && Number.isFinite(q)) || (typeof q === "string" && q.length <= 24))) return;
     const von = String(c.d.n || "").slice(0, 16);
+    // Sternsplitter geben oder nehmen und Events schalten erledigt der Server selbst
+    if (a[0] === "stern") {
+      Promise.resolve().then(() => shop.geben(z, a[1], von)).then((ok) => send(c, ok ? { t: "adm", ok: 1, to: m.to, c: a } : { t: "adm", err: "speicher" }), () => send(c, { t: "adm", err: "speicher" }));
+      return;
+    }
+    if (a[0] === "event") { send(c, shop.event(String(a[1]), !!a[2]) ? { t: "adm", ok: 1, to: m.to, c: a } : { t: "adm", err: "form" }); return; }
     const fwd = (ziel) => { send(ziel, { t: "adm", c: a, von }); send(c, { t: "adm", ok: 1, to: m.to, c: a }); };
     if (a[0] !== "gabe") { fwd(z); return; }
     const id = a[1], on = !!a[2];
@@ -256,10 +268,11 @@ export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
     if (m.t === "hi") { hello(c, m); return; }
     if (!c.ok) return;
     if (m.t === "p") { if (m.d && typeof m.d === "object" && !Array.isArray(m.d)) presence(c, m.d, t); }
-    else if (m.t === "bj" || m.t === "bd" || m.t === "bl") bosses.msg(c, m);
-    else if (m.t === "mj" || m.t === "ma") mobs.msg(c, m);
+    else if (m.t === "bj" || m.t === "bd" || m.t === "bl") { if (m.t === "bd") shop.aktiv(c); bosses.msg(c, m); }
+    else if (m.t === "mj" || m.t === "ma") { if (m.t === "ma") shop.aktiv(c); mobs.msg(c, m); }
     else if (m.t === "ij" || m.t === "ig" || m.t === "il") groups.msg(c, m);
     else if (m.t === "hd") trades.msg(c, m);
+    else if (m.t === "sh") shop.msg(c, m);
     else if (m.t === "adm") admin(c, m);
     else if (m.t === "k") send(c, { t: "k", n: count() });
     else if (m.t === "bye") kick(c, 1000, "bye");
@@ -282,7 +295,7 @@ export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
       for (const c of [...P.values()]) { if (c.dead && t - c.dead > GRACE) drop(c); c.bad = Math.max(0, c.bad - 3); }
       if (!P.size && !waiting.size) { clearInterval(timer); timer = null; return; }
     }
-    { const dt = Math.min(0.5, (t - lastTick) / 1000); lastTick = t; bosses.tick(dt); mobs.tick(dt); groups.tick(); trades.tick(); }
+    { const dt = Math.min(0.5, (t - lastTick) / 1000); lastTick = t; bosses.tick(dt); mobs.tick(dt); groups.tick(); trades.tick(); shop.tick(); }
     // 1. Was hat sich bei wem geändert?
     const changed = [];
     for (const c of P.values()) {
@@ -336,8 +349,9 @@ export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
     }
   }
 
-  bosses = createBosses({ players: P, send, respawn: bossRespawn });
-  mobs = createMobs({ players: P, send });
+  shop = createShop({ players: P, send, mit, store, minute: shopMinute || 60000 });
+  bosses = createBosses({ players: P, send, respawn: bossRespawn, onKill: (ids) => shop.boss(ids) });
+  mobs = createMobs({ players: P, send, onKill: (ids) => shop.kill(ids) });
   groups = createGroups({ players: P, send });
   trades = createTrades({ players: P, send, together });
 
@@ -359,7 +373,7 @@ export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
     for (const c of P.values()) if (c.vis && !c.dead) w[c.d.w] = (w[c.d.w] || 0) + 1;
     return {
       ok: true, welt: "eldoria", v: PROTO, spieler: count(), verbindungen: P.size + waiting.size, welten: w,
-      bosse: bosses.count(), monster: mobs.count(), verliese: groups.count(), handel: trades.done(), seit: new Date(started).toISOString(), gesendetKB: Math.round(stat.out / 1024), nachrichten: stat.msgs, beitritte: stat.joins,
+      bosse: bosses.count(), monster: mobs.count(), verliese: groups.count(), handel: trades.done(), ereignisse: shop.events(), seit: new Date(started).toISOString(), gesendetKB: Math.round(stat.out / 1024), nachrichten: stat.msgs, beitritte: stat.joins,
     };
   }
 
