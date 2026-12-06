@@ -354,7 +354,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div><b>Skillbuch:</b> <kbd>K</kbd> – zieh eine Fähigkeit aus dem Buch auf einen Platz der Leiste (am Handy: Fähigkeit antippen, dann den Platz). Bei offenem Buch kannst du auch Plätze tauschen oder eine Fähigkeit aus der Leiste herausziehen.</div>
   <div><b>Tränke:</b> <kbd>Q</kbd> Heiltrank · <kbd>E</kbd> Manatrank</div>
   <div><b>Inventar, Taschen und Lagertruhe:</b> Im Inventar (<kbd>I</kbd>) ziehst du Gegenstände mit der Maus auf einen anderen Platz (am Handy: gedrückt halten und ziehen, oder ↔ Verschieben antippen); 🧹 Aufräumen sortiert alles. Waldläuferin Lilou näht dir aus Monster-Materialien bis zu fünf Taschen – jede bringt 6 Plätze mehr. In der Stadt steht deine 📦 Lagertruhe (20 Plätze): Klick im Inventar lagert ein, Klick in der Truhe nimmt heraus. Die Bosse im Verlies der Vier lassen sehr selten einen 🗝️ Truhenschlüssel fallen – jeder öffnet ein weiteres Fach mit 5 Plätzen (bis 70).</div>
-  <div><b>Gruppen (höchstens 5):</b> In der gemeinsamen Welt kämpft eine Gruppe im Verlies der Vier und im Endlos-Turm gegen dieselben Gegner. Sie richten sich nach dem Mitglied, das zuerst drin ist, und haben zu mehreren mehr Leben; jeder bekommt seine eigene Beute.</div>
+  <div><b>Gruppen (höchstens 5):</b> In der gemeinsamen Welt kämpft eine Gruppe im Verlies der Vier und im Endlos-Turm gegen dieselben Gegner. Sie richten sich nach dem Mitglied, das zuerst drin ist, und haben zu mehreren mehr Leben; jeder bekommt seine eigene Beute. Erfahrung und Beute von Gruppen-Abschüssen gibt es nur, wenn du in der Nähe stehst – im Verlies und im Turm in derselben Kammer.</div>
   <div><b>Zusatzwerte (✦):</b> Erbeutete Ausrüstung trägt neben ihren Grundwerten 1 bis 10 verborgene Zusatzwerte (❓) – Stärke, Krit, Lebensraub und mehr. Meist sind es ein bis drei, zehn sind extrem selten. Aufdecken: im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil, oder „Alle aufdecken“. Schriftrollen verkauft Händlerin Mira, und Monster lassen sie fallen. Bis dahin zählen nur die Grundwerte. Garrick und Kira verkaufen Gewöhnliches und Seltenes, ebenfalls mit verborgenen Zusatzwerten. Episches lassen Monster fallen; Legendäres gibt es für jeden Platz, aber nur selten und nur von Bossen.</div>
   <div><b>Fenster:</b> <kbd>I</kbd> Inventar · <kbd>C</kbd> Charakter · <kbd>T</kbd> Talente · <kbd>G</kbd> Gruppe · <kbd>J</kbd> Chronik · <kbd>M</kbd> Karte · <kbd>O</kbd> Einstellungen · <kbd>R</kbd> Angeln · <kbd>Enter</kbd> Chat · <kbd>Esc</kbd> schließen</div>
   <div><b>Einstellungen:</b> <kbd>O</kbd> oder Menü → ⚙ Einstellungen – Lautstärke (gesamt, Geräusche, Musik), Vorlesestimme, Grafikqualität, Schadenszahlen und mehr</div>
@@ -1266,7 +1266,7 @@ NET.apply=peers=>{
     r.inn=nNum(d.in,0,2,0)|0;r.pt=typeof d.pt==='string'?d.pt.slice(0,40):'';{const ip=!!NET.pt&&r.pt===NET.pt;if(ip&&!r.inP){r.kseq=null;r.gseq=null;}r.inP=ip;}r.zn=nNum(d.zi,0,9,0)|0;r.sp=(d.sp===0||d.sp===1)&&r.lv>=SPEC_LV?d.sp:-1;
     if(Array.isArray(d.gs)){let mx=r.gseq==null?-1:r.gseq;const first=r.gseq==null;for(const e of d.gs.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.gseq)partyFx(r,e);}r.gseq=Math.max(mx,0);}else if(r.gseq==null)r.gseq=0;
     if(Array.isArray(d.iv)&&d.iv[0]===NET.me&&NET.me){const t=nNum(d.iv[1],0,9e15,0);if(t&&t!==r.ivT){r.ivT=t;if(Date.now()-t<60000&&!(NET.pt&&NET.pt===r.pt))askInvite(r);}}
-    if(Array.isArray(d.ks)){let mx=r.kseq==null?-1:r.kseq;const first=r.kseq==null;for(const e of d.ks.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.kseq&&MOBS[e[1]])partyKill(r,e[1],nNum(e[2],1,MAXLV,1)|0,typeof e[3]==='string'?e[3]:null,e[4]|0);}r.kseq=Math.max(mx,0);}else if(r.kseq==null)r.kseq=0;
+    if(Array.isArray(d.ks)){let mx=r.kseq==null?-1:r.kseq;const first=r.kseq==null;for(const e of d.ks.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.kseq&&MOBS[e[1]])partyKill(r,e[1],nNum(e[2],1,MAXLV,1)|0,typeof e[3]==='string'?e[3]:null,e[4]|0,e[5]);}r.kseq=Math.max(mx,0);}else if(r.kseq==null)r.kseq=0;
     const mt=nNum(d.mt,0,9e15,0);if(mt&&mt!==r.mt){const first=r.mt==null;r.mt=mt;if(!first&&typeof d.m==='string'&&d.m)log(`<span style="color:#7dffb0">[${isFriend(r.name)?'Freund':'Spieler'}] ${esc(r.name)}:</span> ${esc(d.m.slice(0,140))}`);}else if(r.mt==null)r.mt=mt;}
    for(const[k,r]of NET.rem)if(!here.has(k)){if(r.h3&&scene)scene.remove(r.h3.g);NET.rem.delete(k);if(started&&NET.on&&!NET.quiet&&(!weltOn()||NET.rem.size<=12||isFriend(r.name)||inParty(r)))log(`⚪ ${esc(r.name)} hat das Spiel verlassen.`,'#9ab');}
    NET.ok=true;{const sig=[...NET.rem.values()].map(r=>r.peer+r.name+r.lv+r.pt+r.w+r.zn).join('|');if(sig!==NET.sig){NET.sig=sig;refreshGrp();}}
@@ -1446,6 +1446,8 @@ function setOnline(v){
  try{NET.apply(NET.room.peers());}catch(e){}refreshGrp();
 }
 function netTick(dt){
+ if(NET.ks.length&&time-(NET.ks[0].t||0)>8){NET.ks=NET.ks.filter(e=>time-(e.t||0)<=8);NET.t=0;}
+ if(NET.gs&&NET.gs.length&&time-(NET.gs[0].t||0)>8){NET.gs=NET.gs.filter(e=>time-(e.t||0)<=8);NET.t=0;}
  if(!NET.room||NET.dead||!NET.on)return;
  if(P.lunge>NET.ll+.05)NET.a++;NET.ll=P.lunge;
  NET.t-=dt;if(NET.t>0)return;NET.t=NET.room.welt?.12:.1;
@@ -1457,8 +1459,11 @@ const friendsHere=()=>[...NET.rem.values()].filter(seeR);
 const inParty=r=>!!NET.pt&&r.pt===NET.pt;
 const partyList=()=>[...NET.rem.values()].filter(inParty);
 const friendsNear=()=>partyList().filter(r=>r.w===WORLD&&r.al&&hyp(r.x-P.x,r.y-P.y)<900).length;
-function partyKill(r,type,lv,el,dl){
- if(!inParty(r)||!seeR(r)||!P||!P.alive||hyp(r.tx-P.x,r.ty-P.y)>900)return;
+// Gutschrift nur, wenn ich dort stehe, wo das Monster gefallen ist (gleiche Welt, höchstens 900 entfernt) – nicht dort, wo der Mitspieler inzwischen ist.
+function partyKill(r,type,lv,el,dl,at){
+ const kp=typeof at==='string'?at.split(':').map(Number):null;
+ if(!kp||kp.length!==3||!kp.every(Number.isFinite)||kp[0]!==WORLD)return;
+ if(!inParty(r)||!seeR(r)||!P||!P.alive||hyp(kp[1]-P.x,kp[2]-P.y)>900)return;
  const b=MOBS[type],z0=b.boss?lv:mobInfo(type).z.lv[0];let xp=Math.max(1,Math.round((b.dg?dgStat(b.dg,lv).xp:b.xp*(1+(lv-z0)*.2))*.4*.5));if(P.lvl-lv>4)xp=Math.max(1,Math.round(xp*.25));
  gainXp(xp,true);questKill(type);if(el)campEliteParty(el);if(b.dg&&INDG&&(dl|0)>=DGLV){const m=MONS.find(q=>q.type===type&&q.alive);if(m){m.tagged=false;killMonster(m);}}
  if(Math.random()<(b.boss?1:MAT_CHANCE)){const it={type:'mat',kind:type,count:1};if(addItem(it)){floatText(P.x,P.y,`${MATS[type].ic} ${MATS[type].n}!`,'#ffb35c',16,3.3);log(`🤝 Gruppenbeute von ${esc(r.name)}: <span style="color:#ffb35c">${MATS[type].n}</span>`);refreshInv();}}
@@ -2283,7 +2288,7 @@ function towerWave(){const f=TW.f+1,ty=twTypes(),n=Math.min(7,3+Math.floor((f-1)
  for(let i=0;i<n;i++){const a=i/n*TAU+f,big=el&&i===0,m=newMon(ty[(f*3+i*7)%ty.length],P.lvl,cx+Math.cos(a)*r,cy+Math.sin(a)*r);
   Object.assign(m,{tw:1,summon:true,zone:1,state:'chase',foe:us[i%us.length],tagged:true});m.maxHp=m.hp=Math.round(B.hp*hk*(big?4:1)*gk);m.atk=Math.round(B.atk*ak*(big?1.2:1));m.def=Math.round(B.def);if(big){m.elite='tw';m.size=Math.round(m.size*1.4);m.n='Turmwächter '+m.n;}MONS.push(m);burst(m.x,m.y,'#c99bff',20,1);}
  lastQuestHtml='';log(`🗼 Ebene ${f}: ${n} Gegner${el?' – ein Turmwächter führt sie an':''}.`,'#c99bff');giTw('w',f,n,el?1:0,P.lvl);}
-function towerClear(){giTw('c',TW.f+1);const f=++TW.f,fe=TW.g0===false?(TW.gc=(TW.gc|0)+1):f,g=Math.round(P.lvl*4*QGOLDK*(1+f*.1));P.gold+=g;P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.2);P.mp=Math.min(P.maxMp,P.mp+P.maxMp*.25);snd('quest');let ex='';
+function towerClear(){giTw('c',TW.f+1);const f=++TW.f,fe=TW.g0===false?(TW.gc=(TW.gc|0)+1):f,g=Math.round(P.lvl*4*QGOLDK*(1+f*.1));if(GI.role==='h'&&GI.gs.size&&giRoom(P.x,P.y)!==1){TW.st='wait';TW.t=4;lastQuestHtml='';log(`🗼 Ebene ${f} geschafft – du warst nicht in der Kammer und gehst diesmal leer aus.`,'#bbb');return;}P.gold+=g;P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.2);P.mp=Math.min(P.maxMp,P.mp+P.maxMp*.25);snd('quest');let ex='';
  if(P.lvl<MAXLV)gainXp(Math.round(need(P.lvl)*.01*(1+f*.05)),true);
  if(f%5===0){const iv=P.lvl>=MAXLV?Math.min(ILVMAX,100+Math.floor(fe/2)):P.lvl,it=genItem(iv,null,Math.random()<.3?3:2);LOOT.push({x:C+DGR[1][0]+rnd(-30,30),y:C+DGR[1][1]+rnd(-30,30),it,t:240});P.marks=(P.marks|0)+2;ex=' · Beute und 2 🎖️';}
  const rec=fe>(P.rec.tw|0);if(rec)P.rec.tw=fe;TW.st='wait';TW.t=4;lastQuestHtml='';
@@ -2471,7 +2476,11 @@ function giFrom(f,d){if(!GI.gs.has(f))return;const u=GI.prox.get(f);if(u)u.tk=!!
   const dmg=Math.round(nNum(e[1],0,1e9,0));if(dmg>0){m.tagged=true;applyDamage(m,dmg,u&&u.alive?u:P,false);}}
  if(Array.isArray(d.z))for(const g of d.z.slice(0,6)){const m=MONS.find(q=>q.gid===g);if(m)dgLeech(m);}}
 // ---- folgendes Spiel ----
-function giKill(q){const hl=q.lv;
+function giRoom(x,y){for(let j=1;j<DGR.length;j++)if(hyp(x-C-DGR[j][0],y-C-DGR[j][1])<=DGR[j][2]+40)return j;return 0;}
+function giNear(m){const j=m.b.dg||giRoom(m.x,m.y);return j?giRoom(P.x,P.y)===j:hyp(P.x-m.x,P.y-m.y)<=350;}
+function giKill(q){
+ if(!giNear(q)){q.tagged=false;q.alive=false;q._hp=0;q.cast=null;q.dot=null;q.resp=q.b.dg?1e9:rnd(1,2);if(q.b.dg){DGK[q.b.dg]=true;lastQuestHtml='';log(`☠ ${q.n} wurde besiegt – du warst nicht in der Kammer und gehst leer aus.`,'#bbb');}else if(q.tw&&TW&&TW.st==='fight')TW.left--;if(P.target===q){P.target=null;P.chase=false;P.pending=null;}return;}
+ const hl=q.lv;
  if(q.b.dg){const low=hl<q.lv0;q.lv=low?hl:q.lv0;q.xp=low?dgStat(q.b.dg,hl).xp:q.xp0;q.rl=low?hl:Math.max(q.lv0,P.lvl);}else{q.lv=Math.min(hl,P.lvl);q.rl=q.lv;if(q.tw)q.xp=Math.min(q.xp,giTwXp());}
  q.tagged=true;killMonster(q);q.lv=hl;q.resp=q.b.dg?1e9:rnd(3,5);}
 function giApply(d){GI.seen=Date.now();const E=Array.isArray(d.e)?d.e.slice(0,40):[];let need=false;
@@ -2512,7 +2521,7 @@ function giTwEv(e){const k=e[1];
  else if(k==='e'){const f=nNum(e[2],0,9999,0)|0;if(TW.st!=='dead'){TW.f=f;TW.st='dead';lastQuestHtml='';log(`🗼 Auf Ebene ${f+1} war Schluss. Geschafft: <b>${f} Ebene${f===1?'':'n'}</b> · Bestleistung ${P.rec.tw|0}. Geht wieder in die Kammer, um neu zu beginnen.`,'#ffb08a');save();}}
  else if(k==='r'){TW.st='wait';TW.t=3;lastQuestHtml='';log('↩️ Die Welle zieht sich zurück und beginnt neu. Bleibt in der Kammer.','#bbb');}}
 function giTwClear(f){f=nNum(f,1,9999,1)|0;const now=Date.now();if(now-(GI.twT||0)<2500)return;GI.twT=now;TW.f=f;TW.st='wait';TW.t=4;lastQuestHtml='';
- if(dgZone(P.x,P.y)!==1){log(`🗼 Ebene ${f} geschafft – du warst nicht in der Kammer und gehst diesmal leer aus.`,'#bbb');return;}
+ if(giRoom(P.x,P.y)!==1){log(`🗼 Ebene ${f} geschafft – du warst nicht in der Kammer und gehst diesmal leer aus.`,'#bbb');return;}
  TW.gc=(TW.gc|0)+1;const tl=GI.twL||P.lvl,low=P.lvl>tl+4,fe=TW.g0?f:TW.gc,g=Math.round((low?tl:P.lvl)*4*QGOLDK*(1+f*.1));P.gold+=g;
  if(P.alive){P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.2);P.mp=Math.min(P.maxMp,P.mp+P.maxMp*.25);}snd('quest');let ex='';
  if(P.lvl<MAXLV&&!low)gainXp(Math.round(need(P.lvl)*.01*(1+f*.05)),true);
@@ -2721,7 +2730,7 @@ const skLock=q=>P.lvl<q.lv||(q.sp!=null&&P.spec!==q.sp);
 const lockMsg=q=>P.lvl<q.lv?`${q.n} wird mit Stufe ${q.lv} freigeschaltet.`:`${q.n} gehört zur Spezialisierung ${SPECS[P.ck][q.sp].ic} ${SPECS[P.ck][q.sp].n} (Talentfenster, Taste T).`;
 // --- Gruppe: Heilungen/Stärkungen eines Heilers teilen, Schutzaura eines Tanks ---
 const tankNear=()=>!!NET.pt&&partyList().some(r=>r.w===WORLD&&r.al&&r.sp>=0&&SPECS[r.ck][r.sp].tank&&hyp(r.tx-P.x,r.ty-P.y)<420);
-function gShare(kind,a){if(!NET.pt)return;NET.gseq=(NET.gseq||0)+1;(NET.gs=NET.gs||[]).push([NET.gseq,kind,a]);if(NET.gs.length>10)NET.gs.shift();NET.t=0;}
+function gShare(kind,a){if(!NET.pt)return;NET.gseq=(NET.gseq||0)+1;const ge=[NET.gseq,kind,a];ge.t=time;(NET.gs=NET.gs||[]).push(ge);if(NET.gs.length>10)NET.gs.shift();NET.t=0;}
 function spHeal(pct){healP(pct);if(P.sp&&P.sp.gheal)gShare('h',Math.round(pct*(1+P.T.heal)*1000)/10);}
 function partyFx(r,e){
  if(!inParty(r)||r.w!==WORLD||!P||!P.alive||r.sp<0||!SPECS[r.ck][r.sp].gheal||hyp(r.tx-P.x,r.ty-P.y)>450)return;
@@ -3329,6 +3338,7 @@ function questKill(type){q0Ev('kill',type);campKill(type);dqEv('kill',type);cons
  if(q&&!P.qDone&&q.mob===type){P.qk++;if(P.qk>=q.k){P.qDone=true;log(countMat(q.mob)>=q.m?`📜 Auftrag „${q.n}“ erfüllt! Kehre zu Hauptmann Andrew zurück.`:`📜 Genug ${MOBS[q.mob].n} besiegt – sammle noch ${MATS[q.mob].n} (${countMat(q.mob)}/${q.m}).`,'#ffd34d');}}}
 function killMonster(m){
  if(GI.role==='h'&&m.gid!=null&&INDG)GI.ev.unshift(['k',m.gid]);
+ if(GI.role==='h'&&INDG&&GI.gs.size&&!giNear(m)){m.tagged=false;m.far=1;}
  m.alive=false;m.hp=0;if(m.tw&&TW&&TW.st==='fight')TW.left--;m.resp=m.b.dg?1e9:m.b.boss?120:rnd(RESPT[0],RESPT[1]);m.foe=null;m.dot=null;m.cast=null;m.pend=null;m.wv=null;m.air=null;m.hold=0;m.jz=0;m.chain=0;
  burst(m.x,m.y,m.b.col,m.b.boss?70:16,topH(m)*.5);snd(m.b.boss?'bossDie':'die',m.x,m.y);
  if(P.target===m){P.target=null;P.chase=false;P.pending=null;}
@@ -3337,14 +3347,14 @@ function killMonster(m){
   let xp=Math.max(1,Math.round(m.xp*.4));const diff=P.lvl-m.lv;
   if(diff>4)xp=Math.max(1,Math.round(xp*.25));else if(diff<-2)xp=Math.round(xp*1.2);
   gainXp(xp);
-  if(!m.tw)questKill(m.type);stKill(m);if(m.elite){campEliteCredit(m.elite);dqEv('elite',m.elite);}if(!m.summon&&!m.srv&&!m.net&&!m.pup&&!(INDG&&GI.role==='h'&&GI.gs.size)){NET.kseq++;NET.ks.push(m.elite?[NET.kseq,m.type,m.lv,m.elite]:m.b.dg&&DGLV?[NET.kseq,m.type,m.lv,0,DGLV]:[NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
+  if(!m.tw)questKill(m.type);stKill(m);if(m.elite){campEliteCredit(m.elite);dqEv('elite',m.elite);}if(!m.summon&&!m.srv&&!m.net&&!m.pup&&!(INDG&&GI.role==='h'&&GI.gs.size)){NET.kseq++;const ke=[NET.kseq,m.type,m.lv,m.elite||0,m.b.dg&&DGLV?DGLV:0,WORLD+':'+Math.round(m.x)+':'+Math.round(m.y)];ke.t=time;NET.ks.push(ke);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
   dropLoot(m);
   if(m.b.boss){log(`${m.b.dg?'☠':m.b.ic||'🐉'} ${m.n} wurde besiegt!`,'#ff8a3d');for(const o of MONS)if(o.summon&&o.alive){o.alive=false;o.resp=0;}
    if(m.type==='boss3'&&!P.w4){P.w4=true;toast('⛵ Die Schiffe in die <b>Dämmerlande</b> und zum <b>Himmelsriff</b> legen ab!','#6fb8e8');log('⛵ Der Erzfürst ist gefallen. Von Kupferfurt und Sonnenkai fahren jetzt Schiffe nach Rabenhorst in den Dämmerlanden (Stufe 81–90), von Kupferfurt auch nach Sternwacht am Himmelsriff (Stufe 91–99).','#9fd8ff');}if(m.type==='boss4'&&!P.w5){P.w5=true;toast('🌟 <b>Aeonar</b> ist gefallen – der Erste Stern ist erloschen!','#ffe9a0');log('🌟 Der Erste Stern ist erloschen. Über den Dämmerlanden geht die Sonne auf.','#ffe9a0');}
    if(m.type==='boss2'&&!P.w3){P.w3=true;toast('⛵ Die Schiffe in die <b>Sonnenlande</b> legen ab!','#6fb8e8');log('⛵ Der Leerenkönig ist gefallen. Von Zuflucht und vom Dünenhafen fahren jetzt Schiffe nach Sonnenkai in den Sonnenlanden (Stufe 51–65).','#9fd8ff');}if(m.type==='boss'&&!P.w2){P.w2=true;toast('🌀 Das Portal zur <b>Schattenwelt</b> ist offen!','#b070ff');log('🌀 Hinter dem Aschenfürsten öffnet sich das Portal in die Schattenlande (Stufe 31–50). Auch die Schiffe nach Zuflucht legen jetzt ab.','#c99bff');}save();}
  }
- if(m.b.dg)dgBossDown(m);
- m.tagged=false;
+ if(m.b.dg){if(m.far){if(!DGK[m.b.dg]){DGK[m.b.dg]=true;lastQuestHtml='';log(`☠ ${m.n} wurde besiegt – du warst nicht in der Kammer und gehst leer aus.`,'#bbb');}for(const o of MONS)if(o.summon&&o.alive&&!o.tw){o.alive=false;o.resp=0;}}else dgBossDown(m);}
+ m.tagged=false;m.far=0;
 }
 function dropLoot(m){
  const at=it=>LOOT.push({x:m.x+rnd(-24,24),y:m.y+rnd(-24,24),it,t:90});
@@ -6321,7 +6331,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-06 16:57';
+const BUILD='2026-12-06 17:59';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
