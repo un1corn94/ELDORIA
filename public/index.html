@@ -1124,7 +1124,7 @@ function makeMonster(zi){
  const m=newMon(type,lv,x,y);m.zone=zi;return m;
 }
 function spawnAll(){
- MONS=[];DGK=[];ROCKS=[];TOWER=false;TW=null;NMH='';
+ MONS=[];DGK=[];ROCKS=[];TOWER=false;TW=null;NMH='';NMGEN++;
  if(INDG){if(P.dgSel===-1&&P.lvl>=TWLV){TOWER=true;DGLV=0;DGT=P.lvl;DGAF={};DGRUN=null;TW={f:0,st:'idle',t:0,left:0};return;}
   DGLV=P.lvl>=MAXLV?clamp(P.dgSel|0,0,(P.dgBest|0)+1):0;DGT=DGLV?MAXLV:dgTier();DGAF={};for(const k of dgAfx(DGLV))DGAF[k]=1;DGRUN=DGLV?{t:0,on:false,done:false,late:false}:null;
   for(let i=1;i<=4;i++){const st=dgStat(i,DGT),hp=Math.round(st.hp*dgHpK(DGLV)/10)*10,m=newMon('dg'+i,DGT,C+DGR[i][0],C+DGR[i][1]);Object.assign(m,{maxHp:hp,hp,atk:Math.round(st.atk*dgAtkK(DGLV)),def:st.def,xp:st.xp,zone:i,face:Math.PI/2});m.spT=DGS;MONS.push(m);}return;}
@@ -2291,8 +2291,8 @@ function towerTrack(){const s=TW.st;return`<div class="qt">🗼 Endlos-Turm</div
 // ================= Stufe B2: Monster der Gebiete laufen auf dem Server (nur in der gemeinsamen Welt) =================
 // Alle Spiele verteilen die Monster einer Welt nach demselben Muster – jedes hat überall dieselbe Nummer (m.id).
 // Der Server führt die Monster, die gerade jemand bekämpft; ruhende Monster wandern weiter im eigenen Spiel.
-const NM={ok:false,sub:'',ask:0,t:0,arr:null,by:new Map()};
-let NMH='';
+const NM={ok:false,sub:'',ask:0,t:0,gen:-1,by:new Map()};
+let NMH='',NMGEN=0;
 const nmCan=m=>!m.b.boss&&!m.summon&&!m.elite&&!m.tw&&m.id!=null;
 function nmTake(m){if(m.net)return;m.net=true;m.eng=false;m._hp=m.hp;m.nOut=0;m.nSent=0;m.nMine=0;m.nFoe='';m.nStun=0;m.nSlow=0;m.tx=m.x;m.ty=m.y;NM.by.set(m.id,m);
  Object.defineProperty(m,'hp',{configurable:true,enumerable:true,get(){return this._hp;},set(v){if(this.net&&this.alive&&v<this._hp){const d=this._hp-v;this.nOut+=d;this.nMine+=d;this._hp=Math.max(1,v);}else this._hp=v;}});}
@@ -2302,7 +2302,7 @@ function nmQuiet(m){m.tagged=false;m.eng=false;m.alive=false;m._hp=0;m.foe=null;
 function nmBack(id){const m=NM.by.get(id);if(!m||m.alive)return;const i=MONS.indexOf(m);if(i<0)return;const n=newMon(m.type,m.lv,m.sx,m.sy);n.zone=m.zone;n.born=time;n.id=id;MONS[i]=n;nmTake(n);
  if(onScreen(n)){FX.push({x:n.x,y:n.y,r0:4,r1:n.size*2.4,t:0,dur:.45,col:n.b.col});for(let k=0;k<7;k++)PART.push({x:n.x+rnd(-n.size,n.size)*.6,y:n.y+rnd(-n.size,n.size)*.6,h:.1,vx:rnd(-8,8),vy:rnd(-8,8),vh:rnd(1.2,2.6),g:0,life:.6,max:.6,col:n.b.col,sz:rnd(2,3.5)});}}
 function nmTick(dt){NM.t-=dt;if(NM.t>0)return;NM.t=.15;
- if(NM.arr!==MONS){NM.arr=MONS;NM.ok=false;NM.sub='';NM.by=new Map();}
+ if(NM.gen!==NMGEN){NM.gen=NMGEN;NM.ok=false;NM.sub='';NM.by=new Map();}
  const on=started&&weltOn()&&!INDG&&!!NMH;
  if(!on){if(NM.ok)nmOff();NM.sub='';return;}
  if(WELT.state!=='ok')return;
@@ -2319,8 +2319,8 @@ function nmTick(dt){NM.t-=dt;if(NM.t>0)return;NM.t=.15;
   const d=Math.round(m.nOut);a.push([m.id,d,Math.round(sl*10)/10,Math.round(st*10)/10,drop]);m.nSent+=d;m.nOut-=d;
   if(!m.eng)n.push(tpl(m));}
  if(a.length){const sp=SPECS[P.ck]&&P.spec!=null?SPECS[P.ck][P.spec]:null;svbRaw({t:'ma',k:key,a,n:n.length?n:undefined,tk:sp&&sp.tank?1:0});}}
-function nmMsg(q){if(q.k!==NM.sub||!weltOn()||NM.arr!==MONS)return;
- if(q.full){NM.ok=true;for(const m of MONS)if(nmCan(m)){if(!m.net)nmTake(m);else{m.eng=false;m.nSent=0;}}
+function nmMsg(q){if(q.k!==NM.sub||!weltOn()||NM.gen!==NMGEN)return;
+ if(q.full){NM.ok=true;for(const m of MONS)if(nmCan(m)){if(!m.net)nmTake(m);else{m.eng=false;m.nSent=0;NM.by.set(m.id,m);}}
   const dead=new Set();if(Array.isArray(q.x))for(const e of q.x)if(Array.isArray(e))dead.add(e[0]);
   for(const m of[...MONS])if(m.net){if(dead.has(m.id)){if(m.alive)nmQuiet(m);else m.resp=1e9;}else if(!m.alive)nmBack(m.id);}}
  if(!NM.ok)return;
@@ -6030,7 +6030,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-06 12:11';
+const BUILD='2026-12-06 12:25';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
