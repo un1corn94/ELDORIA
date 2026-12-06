@@ -69,6 +69,7 @@ body.mob.land.shopOpen #winNpc{left:6px!important;transform:none!important;width
 .fmRow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#cbbd9c}.fmProg{flex:1;display:flex;gap:4px}.fmProg i{flex:1;height:10px;background:#1a1410;border:1px solid #000;box-shadow:0 0 0 1px #4a3620}.fmProg i.on{background:linear-gradient(#f2d27a,#9a6f1c);box-shadow:0 0 0 1px #4a3620,0 0 8px rgba(240,190,90,.7)}
 #fmMiss{color:#ff7b6b;letter-spacing:2px;min-width:34px;text-align:right}.fmTime{height:4px;background:#1a1410;margin-top:6px}.fmTime>div{height:100%;background:#6aa8d8}
 #invBox{position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:75;padding:12px 18px;text-align:center;font-size:14px;border-color:#8fd8ff!important}
+#sellBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:76;padding:14px 18px;text-align:center;font-size:14px;min-width:250px;max-width:92vw;border-color:#f0d28a!important}#sellBox .btn{min-width:44px}
 #trdBox{position:fixed;left:50%;top:225px;transform:translateX(-50%);z-index:75;padding:12px 18px;text-align:center;font-size:14px;border-color:#7fe07f!important}
 #winTrade{right:354px;top:70px;width:400px;max-width:calc(100vw - 360px);z-index:21}.trw{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trc{min-width:0}#winTrade .tgrid{grid-template-columns:repeat(3,1fr);margin-bottom:6px}body.mob #winTrade .tgrid{grid-template-columns:repeat(6,1fr)}body.mob #winTrade .trw{grid-template-columns:1fr}body.mob #winTrade .trh{display:none}.trs{font-size:12px;min-height:16px}
 .cell.tro{border-color:#7fe07f!important;box-shadow:inset 0 0 0 2px #7fe07f}.cell.tro::after{content:'⇄';position:absolute;left:3px;top:0;font-size:11px;color:#7fe07f;text-shadow:0 0 3px #000}
@@ -343,6 +344,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
 <div id="winTrade" class="win panel hidden"></div>
 <div id="invBox" class="panel hidden"></div>
 <div id="trdBox" class="panel hidden"></div>
+<div id="sellBox" class="panel hidden"></div>
 <div id="fishBox" class="panel hidden" onclick="reel()"></div>
 <div id="winStory" class="win panel hidden"></div>
 <div id="winMap" class="win panel hidden"></div>
@@ -2427,6 +2429,26 @@ function makeChest3(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);b.r
  mesh(geo('ltLock',()=>new THREE.BoxGeometry(.32,.4,.12)),gd,0,.92,.68,b);
  mesh(geo('ltFoot',()=>new THREE.BoxGeometry(2.3,.12,1.5)),dk,0,.06,0,b);
  return{g,b,wp:new THREE.Object3D(),rig:'truhe'};}
+
+// ================= Händler: von einem Stapel mehrere auf einmal verkaufen =================
+const SELLQ={it:null,n:1,mx:0};
+const sellNum=v=>clamp(Math.round(+v)||1,1,SELLQ.it?SELLQ.it.count:1);
+function sellAsk(i){const it=P.inv[i];if(!it)return;SELLQ.it=it;SELLQ.n=it.count;tip.classList.add('hidden');sellBox(true);}
+function sellBox(foc){const b=$('sellBox'),it=SELLQ.it;if(!it)return;const mx=SELLQ.mx=it.count,n=SELLQ.n=sellNum(SELLQ.n),v=sellVal(it);
+ b.innerHTML=`<div><b style="color:${itemColor(it)}">${esc(itemName(it))}</b> verkaufen</div><div class="muted" style="font-size:12.5px;margin-top:2px">${mx} im Stapel · ${mny(v)} je Stück</div>
+  <div style="margin:10px 0 8px;display:flex;gap:6px;justify-content:center;align-items:center"><button class="btn" onclick="sellN(SELLQ.n-1)">−</button><input id="sellIn" type="number" inputmode="numeric" min="1" max="${mx}" value="${n}" style="width:84px;padding:7px 8px;text-align:center;font-size:16px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px;font-family:inherit"><button class="btn" onclick="sellN(SELLQ.n+1)">+</button></div>
+  <div style="display:flex;gap:6px;justify-content:center"><button class="btn" onclick="sellN(1)">1</button><button class="btn" onclick="sellN(${Math.ceil(mx/2)})">Hälfte</button><button class="btn" onclick="sellN(${mx})">Alle</button></div>
+  <div style="margin:10px 0 10px">Erlös: <b id="sellSum">${mny(v*n)}</b></div>
+  <div style="display:flex;gap:8px;justify-content:center"><button class="btn glow" onclick="sellGo()">Verkaufen</button><button class="btn" onclick="sellClose()">Abbrechen</button></div>`;
+ const inp=$('sellIn');inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sellGo();}else if(e.key==='Escape')sellClose();});inp.addEventListener('keyup',e=>e.stopPropagation());
+ inp.addEventListener('input',()=>{SELLQ.n=sellNum(inp.value);$('sellSum').innerHTML=mny(sellVal(it)*SELLQ.n);});inp.addEventListener('change',()=>{inp.value=SELLQ.n;});
+ b.classList.remove('hidden');if(foc&&!document.body.classList.contains('touch')){inp.focus();inp.select();}}
+function sellN(n){if(!SELLQ.it)return;SELLQ.n=n;sellBox(true);}
+function sellGo(){const it=SELLQ.it,i=it&&P?P.inv.indexOf(it):-1;if(i<0||!isShop(openNpcId)||it.nb){sellClose();return;}
+ const inp=$('sellIn'),n=sellNum(inp?inp.value:SELLQ.n),v=sellVal(it)*n,nm=esc(itemName(it));P.gold+=v;snd('coin');if(it.count>n)it.count-=n;else P.inv[i]=null;
+ log(`Verkauft: ${nm}${n>1?' ×'+n:''} für ${mny(v)}.`,'#f0d28a');sellClose();refreshInv();save();}
+function sellClose(){if(!SELLQ.it)return;SELLQ.it=null;$('sellBox').classList.add('hidden');}
+function sellSync(){const it=SELLQ.it;if(!it)return;if(!P||P.inv.indexOf(it)<0||!isShop(openNpcId)||it.nb){sellClose();return;}if(it.count!==SELLQ.mx)sellBox(false);}
 
 // ================= Dev-Titel und Dev-Lichtscheine (nur über das Dev-Werkzeug zu vergeben) =================
 // Schlüssel beginnen mit "dv": der Server zeigt sie anderen nur, wenn sie dem Konto verliehen wurden.
@@ -5983,7 +6005,7 @@ addEventListener('keydown',e=>{
  else if(k===' ')jump();
  else if(k==='f'&&P.fishing&&P.fishing.bite){fishHit();}
  else if(k==='f')quickAttack();
- else if(k==='escape'){if(!closeAll())P.target=null;}
+ else if(k==='escape'){if(SELLQ.it){sellClose();return;}if(!closeAll())P.target=null;}
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 addEventListener('blur',()=>{keys={};leftDown=false;rotDrag=null;});
@@ -6112,14 +6134,14 @@ function updateHud(){
 let zoneTO=null;
 function showZone(z){const b=$('zoneBanner');b.querySelector('.z1').textContent=ZONES[z].name;b.querySelector('.z2').textContent=ZONES[z].sub;b.style.opacity=1;clearTimeout(zoneTO);zoneTO=setTimeout(()=>b.style.opacity=0,2600);}
 function toggleWin(id){const w=$(id);if(id==='winInv')IDM=false;w.classList.toggle('hidden');tip.classList.add('hidden');if(!w.classList.contains('hidden')){if(id==='winInv')refreshInv();if(id==='winChar')refreshChar();if(id==='winTal')refreshTal();if(id==='winSkill')refreshSkill();if(id==='winGrp')refreshGrp();if(id==='winStory')refreshStory();if(id==='winMap')refreshMap();if(id==='winDev')renderDev();if(id==='winSet')renderSet();}if(id==='winSkill'){if(w.classList.contains('hidden'))SKSEL=null;skState();}}
-function closeAll(){TRY=null;SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=TRD.st==='open'&&!TRD.froz;if(any)trCancel();for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winDg','winHelp','winDev','winSet'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
+function closeAll(){TRY=null;sellClose();SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=TRD.st==='open'&&!TRD.froz;if(any)trCancel();for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winDg','winHelp','winDev','winSet'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
 function closeNpc(){TRY=null;document.body.classList.remove('shopOpen');$('winNpc').classList.add('hidden');openNpcId=null;tip.classList.add('hidden');if(P)for(const it of P.inv)if(it&&it.nb)delete it.nb;refreshInv();}
 function cellHtml(it,cls){
  const bg=it.type==='potion'?(it.kind==='hp'?'background:#3a1515;':'background:#15203a;'):'';
  const bc=it.type==='equip'?`border-color:${RAR[it.rar].c}aa;`:it.type==='stone'?'border-color:#8fd8ffaa;':it.type==='scroll'?'border-color:#c9a0ffaa;background:#1e1730;':it.type==='mat'?'border-color:#ffb35caa;background:#2a1d10;':it.type==='fish'?`border-color:${itemColor(it)}aa;background:#10202a;`:'';
  return`<div class="cell ${cls||''}${it.nb?' nb':''}${it.type==='equip'&&it.un?' unq':''}${it.type==='scroll'&&IDM?' sca':''}" style="${bg}${bc}">${itemIcon(it)}${it.upg?`<span class="u">+${it.upg}</span>`:''}${it.type==='equip'&&it.ex&&it.ex.length?(it.un?'<span class="q">?</span>':`<span class="xs" style="color:${XCOL[it.ex.length]}">✦${it.ex.length}</span>`):''}${it.nb?'<span class="nw">neu</span>':''}${it.count>1?`<span class="n">${it.count}</span>`:''}</div>`;
 }
-function refreshInv(){
+function refreshInv(){sellSync();
  updateBar();
  const w=$('winInv');if(w.classList.contains('hidden')){IVM.on=false;IVM.sel=null;return;}
  tip.classList.add('hidden');
@@ -6145,7 +6167,7 @@ function invClick(i){
  if(it.type==='scroll'){const u=unidList().length;if(!u){IDM=false;log('Gerade gibt es nichts aufzudecken. Erbeutete Ausrüstung mit ❓ trägt verborgene Zusatzwerte.','#aaa');}else{IDM=!IDM;if(IDM)log('📜 Klicke jetzt ein Teil mit ❓ an – im Inventar oder an deiner Figur. (Rolle noch einmal anklicken = abbrechen)','#d8c8ff');}refreshInv();refreshChar();return;}
  if(IDM){if(it.type==='equip'&&it.un)identify(it);else{IDM=false;refreshInv();refreshChar();}return;}
  if(it.type==='mat'&&it.kind==='truhe'){log('🗝️ Den Truhenschlüssel verkaufst du besser nicht – bei der 📦 Lagertruhe in der Stadt öffnet er ein weiteres Fach.','#ffd34d');return;}
- if(isShop(openNpcId)&&!it.nb){if(performance.now()-EQT<500)return;sell(i);return;}
+ if(isShop(openNpcId)&&!it.nb){if(performance.now()-EQT<500)return;if(it.count>1)sellAsk(i);else sell(i);return;}
  if(it.type==='fish'){eatFish(i);return;}
  if(it.type==='equip')equip(i);else if(it.type==='potion')usePotion(it.kind);else if(it.type==='mat')log('Materialien bringst du Waldläuferin Lilou in Eldoria – oder verkaufst sie bei Händlerin Mira.','#aaa');else log('Aufwertungssteine verwendest du bei Glutschmied Teemla in Eldoria.','#aaa');
 }
@@ -6219,14 +6241,14 @@ addEventListener('pointercancel',()=>{winDrag=null;},true);
 try{const d=JSON.parse(localStorage.getItem('eldoria_winpos')||'{}');for(const id in d){const w=$(id);if(w&&w.classList.contains('win')){WPOS[id]=d[id];w.style.left=clamp(d[id][0],0,Math.max(0,innerWidth-120))+'px';w.style.top=clamp(d[id][1],0,Math.max(0,innerHeight-60))+'px';w.style.right='auto';w.style.transform='none';}}}catch(e){}
 
 // ================= NPCs =================
-function openNpc(n){if(TRD.st==='open')trCancel();openNpcId=n.id;$('winNpc').classList.remove('hidden');q0Ev('talk',n.id);renderNpc();document.body.classList.toggle('shopOpen',isShop(n.id)||n.id==='lager');if(isShop(n.id)||n.id==='lager'){$('winInv').classList.remove('hidden');}refreshInv();}
+function openNpc(n){sellClose();if(TRD.st==='open')trCancel();openNpcId=n.id;$('winNpc').classList.remove('hidden');q0Ev('talk',n.id);renderNpc();document.body.classList.toggle('shopOpen',isShop(n.id)||n.id==='lager');if(isShop(n.id)||n.id==='lager'){$('winInv').classList.remove('hidden');}refreshInv();}
 function renderNpc(){
  const n=NPCS.find(x=>x.id===openNpcId);if(!n)return;
  let h=`<h3>${n.icon} ${npcN(n)}<span class="x" onclick="closeNpc()">✕</span></h3>`;
  if(n.id==='haendler'){
   h+=`<p class="muted">„Willkommen! Tränke, Steine und Truhen – die besten Preise der Stadt. Rüstungen, Waffen und Schmuck findest du bei Garrick, Kira und Oswin.“</p>`;
   SHOP.forEach((s,i)=>h+=`<div class="row"><span>${s.ic} ${s.n}<br><span class="muted">${s.d}</span></span><button class="btn" onclick="buy(${i})" ${P.gold<s.p()?'disabled':''}>${mny(s.p())}</button></div>`);
-  h+=`<p class="muted" style="margin-top:10px">Zum Verkaufen klicke im Inventar auf einen Gegenstand. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken benutzt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`+markShopHtml();
+  h+=`<p class="muted" style="margin-top:10px">Zum Verkaufen klicke im Inventar auf einen Gegenstand – bei einem Stapel wählst du, wie viele. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken benutzt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`+markShopHtml();
  }else if(GEARSHOP[n.id]){
   const G=GEARSHOP[n.id];h+=`<div class="pvS"><div id="pvShop"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div><div class="pvT"><p class="muted">„${G.txt}“</p><div class="row" style="border:0;padding:0"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div><div class="muted pvH">👁 Vorschau – so sieht deine Auswahl an dir aus</div><div class="muted" style="font-size:11px;margin-top:3px">Hier gibt es Gewöhnliches und Seltenes – auch mit verborgenen ✦ Zusatzwerten (❓). Episches lassen Monster fallen, Legendäres nur Bosse.</div></div></div>`;
   for(const sl of G.slots){const cur=P.equip[sl];h+=`<div class="qt" style="margin-top:8px">${sl==='waffe'?CLS.wIc:SLOTI[sl]} ${SLOTN[sl]} <span class="muted" style="font-family:system-ui">· Stufe ${P.lvl}${cur?` · trägst: <span style="color:${RAR[cur.rar].c}">${esc(itemName(cur))}</span>`:''}</span></div>`;
@@ -6236,7 +6258,7 @@ function renderNpc(){
    for(const r of[0,2]){const it=stockItem(sl,r),pr=gearPrice(sl,r),key=it.atk?'atk':it.def?'def':'hp',df=it[key]-(cur?iv(cur,key):0);
     h+=`<button class="btn" style="border-color:${RAR[r].c}" onclick="buyGear('${sl}',${r})" ${P.gold<pr?'disabled':''}><b style="color:${RAR[r].c}">${RAR[r].n}</b> <span style="color:${df>0?'#7fe07f':df<0?'#ff7b6b':'#aaa'}">${df>0?'▲':df<0?'▼':'='}</span><br><span class="gs">${gearStats(it)}</span><br>${mny(pr)}</button>`;}
    h+=`</div>`;}
-  h+=`<p class="muted" style="margin-top:10px">▲ = besser als das, was du trägst. Wählst du eine Form oder Farbe, zeigen die Vorschau oben und dein Held sie zur Probe – dauerhaft erst nach Kauf und Anlegen. Zum Verkaufen klicke im Inventar auf einen Gegenstand. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken angelegt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`;
+  h+=`<p class="muted" style="margin-top:10px">▲ = besser als das, was du trägst. Wählst du eine Form oder Farbe, zeigen die Vorschau oben und dein Held sie zur Probe – dauerhaft erst nach Kauf und Anlegen. Zum Verkaufen klicke im Inventar auf einen Gegenstand – bei einem Stapel wählst du, wie viele. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken angelegt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`;
  }else if(n.id==='segen'){
   const pr=buffPrice();h+=`<p class="muted">„Die Sterne meinen es gut mit dir. Für ein paar Münzen lenke ich ihre Kraft in deine Arme.“ Jeder Segen hält 15 Minuten und bleibt auch nach einem Tod erhalten.</p><div class="row" style="border:0;padding:0 0 4px"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div>`;
   BUFFS.forEach((b,i)=>{const a=P.buffs.find(x=>x.n===b[0]);h+=`<div class="row"><span>${b[1]} <b>${b[0]}</b><br><span class="muted">${b[4]}${a?` · <span style="color:#7fe07f">aktiv, noch ${fmtT(a.t)}</span>`:''}</span></span><button class="btn" style="white-space:nowrap;flex:none" onclick="buyBuff(${i})" ${P.gold<pr?'disabled':''}>${a?'Erneuern · ':''}${mny(pr)}</button></div>`;});
@@ -6519,7 +6541,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-06 19:32';
+const BUILD='2026-12-06 21:45';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
