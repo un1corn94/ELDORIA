@@ -194,6 +194,9 @@ body.mob .gp{display:block;position:absolute;top:5px;left:0;right:0;text-align:c
 @media (max-width:820px){#slots{grid-template-columns:repeat(2,160px)}}
 #winHelp{left:50%;top:50%;transform:translate(-50%,-50%);width:460px;font-size:13.5px;line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.cgrid{grid-template-columns:repeat(10,1fr)}body.mob:not(.land) .cgrid{grid-template-columns:repeat(7,1fr)}
+.cell{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cell.dover{border-color:#7fe07f;box-shadow:inset 0 0 0 2px #7fe07f}.cell.msel{border-color:#ffd34d;box-shadow:0 0 0 2px #ffd34d,0 0 10px #ffd34d}
+.mvb{display:none}body.touch .mvb{display:inline-block}
 .cell{position:relative;aspect-ratio:1;background:#15120f;border:1px solid #3a3020;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:21px;cursor:pointer}
 .cell:hover{border-color:#f0d28a}
 .cell.nb{box-shadow:inset 0 0 0 2px #7fe07f}.cell .nw{position:absolute;right:2px;top:0;font-size:9px;font-weight:800;color:#7fe07f;text-shadow:0 1px 2px #000}
@@ -350,6 +353,8 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div><b>Spezialisierung (ab Stufe 10):</b> <kbd>T</kbd> – wähle eine von zwei Rollen für deine Klasse, zum Beispiel Schaden oder Tank beim Ritter, Schaden oder Gruppenheilung bei der Priesterin, Feuer oder Frost beim Magier. Jede Rolle bringt feste Boni und eine eigene Fähigkeit. Wechseln kannst du jederzeit in der Stadt. In einer Gruppe heilt die Heilerin ihre Mitspieler mit, und ein Tank schützt alle in seiner Nähe.</div>
   <div><b>Skillbuch:</b> <kbd>K</kbd> – zieh eine Fähigkeit aus dem Buch auf einen Platz der Leiste (am Handy: Fähigkeit antippen, dann den Platz). Bei offenem Buch kannst du auch Plätze tauschen oder eine Fähigkeit aus der Leiste herausziehen.</div>
   <div><b>Tränke:</b> <kbd>Q</kbd> Heiltrank · <kbd>E</kbd> Manatrank</div>
+  <div><b>Inventar, Taschen und Lagertruhe:</b> Im Inventar (<kbd>I</kbd>) ziehst du Gegenstände mit der Maus auf einen anderen Platz (am Handy: gedrückt halten und ziehen, oder ↔ Verschieben antippen); 🧹 Aufräumen sortiert alles. Waldläuferin Lilou näht dir aus Monster-Materialien bis zu fünf Taschen – jede bringt 6 Plätze mehr. In der Stadt steht deine 📦 Lagertruhe (20 Plätze): Klick im Inventar lagert ein, Klick in der Truhe nimmt heraus. Die Bosse im Verlies der Vier lassen sehr selten einen 🗝️ Truhenschlüssel fallen – jeder öffnet ein weiteres Fach mit 5 Plätzen (bis 70).</div>
+  <div><b>Gruppen (höchstens 5):</b> In der gemeinsamen Welt kämpft eine Gruppe im Verlies der Vier und im Endlos-Turm gegen dieselben Gegner. Sie richten sich nach dem Mitglied, das zuerst drin ist, und haben zu mehreren mehr Leben; jeder bekommt seine eigene Beute.</div>
   <div><b>Zusatzwerte (✦):</b> Erbeutete Ausrüstung trägt neben ihren Grundwerten 1 bis 10 verborgene Zusatzwerte (❓) – Stärke, Krit, Lebensraub und mehr. Meist sind es ein bis drei, zehn sind extrem selten. Aufdecken: im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil, oder „Alle aufdecken“. Schriftrollen verkauft Händlerin Mira, und Monster lassen sie fallen. Bis dahin zählen nur die Grundwerte. Garrick und Kira verkaufen Gewöhnliches und Seltenes, ebenfalls mit verborgenen Zusatzwerten. Episches lassen Monster fallen; Legendäres gibt es für jeden Platz, aber nur selten und nur von Bossen.</div>
   <div><b>Fenster:</b> <kbd>I</kbd> Inventar · <kbd>C</kbd> Charakter · <kbd>T</kbd> Talente · <kbd>G</kbd> Gruppe · <kbd>J</kbd> Chronik · <kbd>M</kbd> Karte · <kbd>O</kbd> Einstellungen · <kbd>R</kbd> Angeln · <kbd>Enter</kbd> Chat · <kbd>Esc</kbd> schließen</div>
   <div><b>Einstellungen:</b> <kbd>O</kbd> oder Menü → ⚙ Einstellungen – Lautstärke (gesamt, Geräusche, Musik), Vorlesestimme, Grafikqualität, Schadenszahlen und mehr</div>
@@ -894,7 +899,7 @@ const MOBS={
   txt:['schleudert Felsbrocken nach dir – weiche den Kreisen aus!','stampft auf, die Erde bebt – raus aus dem Kreis!','lässt die Decke bröckeln – weiche den Kreisen aus!']},
 };
 const MATS={
- schleim:{n:'Grüner Schleim',ic:'🟢',v:4},wolf:{n:'Wolfsfleisch',ic:'🍖',v:6},goblin:{n:'Goblinohr',ic:'👂',v:10},spinne:{n:'Spinnenseide',ic:'🕸️',v:12},
+ truhe:{n:'Truhenschlüssel',ic:'🗝️',v:0},schleim:{n:'Grüner Schleim',ic:'🟢',v:4},wolf:{n:'Wolfsfleisch',ic:'🍖',v:6},goblin:{n:'Goblinohr',ic:'👂',v:10},spinne:{n:'Spinnenseide',ic:'🕸️',v:12},
  skelett:{n:'Uralter Knochen',ic:'🦴',v:18},golem:{n:'Golemkern',ic:'🔶',v:25},drachling:{n:'Drachenschuppe',ic:'🐲',v:40},boss:{n:'Herz des Aschenfürsten',ic:'❤️‍🔥',v:500},
  eber:{n:'Eberhauer',ic:'🦷',v:5},ork:{n:'Orkzahn',ic:'🦷',v:11},skorpion:{n:'Skorpionstachel',ic:'🦂',v:20},feuergeist:{n:'Glutessenz',ic:'🔥',v:45},
  eiswolf:{n:'Säbelzahnfell',ic:'🧊',v:60},eisgeist:{n:'Eiskristall',ic:'❄️',v:65},yeti:{n:'Yetifell',ic:'🧶',v:70},
@@ -1002,6 +1007,7 @@ const NPCS_ALL=[
  {kind:'npc',id:'waffen',name:'Klingenhändlerin Kira',title:'Waffen',tcol:'#ffb08a',rig:'waffenh',x:C+175,y:C+110,col:'#8a2a2a',icon:'⚔️'},
  {kind:'npc',id:'juwel',name:'Juwelier Oswin',title:'Ringe & Amulette',tcol:'#ffe27a',rig:'juwelier',x:C+115,y:C-170,col:'#c9a24e',icon:'💍'},
  {kind:'npc',id:'segen',name:'Seherin Yara',title:'Segen & Stärkung',tcol:'#8ff0e0',rig:'seherin',x:C-85,y:C+195,col:'#1f6a6a',icon:'✨'},
+ {kind:'npc',id:'lager',name:'Lagertruhe',title:'Dein Lager',tcol:'#e8c878',rig:'truhe',x:C,y:C+215,col:'#8a5a2a',icon:'📦'},
 ];
 let NPCS=NPCS_ALL;
 const isShop=id=>['haendler','ruest','waffen','juwel'].includes(id);
@@ -1149,7 +1155,7 @@ const setTxt=b=>Object.keys(b).map(k=>`+${String(Math.round(b[k]*1000)/10).repla
 function setApply(p,T){const S=SETS[p.ck];p.setN=S?setCount(p,p.ck):0;if(!S)return;for(let i=0;i<3;i++)if(p.setN>=(i+1)*2)for(const k in S.b[i])T[k]=(T[k]||0)+S.b[i][k];}
 // ein Set-Teil der eigenen Klasse; ohne Platz bevorzugt eines, das noch fehlt (getragen oder im Inventar)
 function genSet(lvl,slot,ck){ck=ck||P.ck;if(!SETS[ck])return genItem(lvl,slot,3,ck);
- if(!slot){const have=new Set();for(const sl of SETSL){const e=P.equip[sl];if(e&&e.set===ck)have.add(sl);}for(const q of P.inv)if(q&&q.set===ck)have.add(q.slot);const miss=SETSL.filter(x=>!have.has(x));slot=miss.length&&Math.random()<.75?pick(miss):pick(SETSL);}
+ if(!slot){const have=new Set();for(const sl of SETSL){const e=P.equip[sl];if(e&&e.set===ck)have.add(sl);}for(const q of P.inv)if(q&&q.set===ck)have.add(q.slot);for(const q of P.chest||[])if(q&&q.set===ck)have.add(q.slot);const miss=SETSL.filter(x=>!have.has(x));slot=miss.length&&Math.random()<.75?pick(miss):pick(SETSL);}
  const it=genItem(lvl,slot,3,ck),a=CLASSES[ck].armor;it.set=ck;
  it.name=({helm:{heavy:'Helm',cloth:'Kapuze',leather:'Maske'}[a],schultern:'Schultern',ruestung:{heavy:'Harnisch',cloth:'Robe',leather:'Wams'}[a],handschuhe:'Handschuhe',stiefel:'Stiefel',umhang:'Umhang'})[slot]+' '+SETS[ck].g;return it;}
 // ---------- Heroische Weltbosse (ab der Höchststufe, über DarkPrevaitor) ----------
@@ -2244,7 +2250,7 @@ const ACH=[['l25','⭐','Auf dem Weg','Erreiche Stufe 25',25,()=>P.lvl,2],['l50'
  ['k1','⚔️','Tausend Klingen','Besiege 1.000 Gegner',1000,()=>P.rec.k,3],['k10','⚔️','Zehntausend Klingen','Besiege 10.000 Gegner',10000,()=>P.rec.k,10,'klingen'],
  ['m30','📖','Naturkunde','Besiege 30 verschiedene Monsterarten',30,monSeenN,3],['mAll','📖','Das große Monsterbuch','Besiege jede Monsterart',MONALL.length,monSeenN,10,'buch'],
  ['f10','🐟','Petri Heil','Fange 10 verschiedene Fische',10,fishSeenN,3],['fAll','🐟','Meisterhand der Angel','Fange jeden Fisch',FISHALL.length,fishSeenN,10,'angel'],
- ['s6','◈','Vollständig','Trage alle sechs Teile eines Sets',6,()=>P.setN|0,6],['leg','🟠','Legendär','Besitze ein legendäres Ausrüstungsteil',1,()=>P.inv.some(i=>i&&i.type==='equip'&&i.rar===4)||Object.values(P.equip).some(i=>i&&i.rar===4)?1:0,4],
+ ['s6','◈','Vollständig','Trage alle sechs Teile eines Sets',6,()=>P.setN|0,6],['leg','🟠','Legendär','Besitze ein legendäres Ausrüstungsteil',1,()=>P.inv.some(i=>i&&i.type==='equip'&&i.rar===4)||P.chest.some(i=>i&&i.type==='equip'&&i.rar===4)||Object.values(P.equip).some(i=>i&&i.rar===4)?1:0,4],
  ['q10','📅','Pflichtbewusst','Erfülle 10 Tagesaufträge',10,()=>P.rec.dq,3],['q50','📅','Rechte Hand des Hauptmanns','Erfülle 50 Tagesaufträge',50,()=>P.rec.dq,10,'pflicht'],
  ['t10','🗼','Turmsteiger','Schaffe 10 Ebenen im Endlos-Turm',10,()=>P.rec.tw,3],['t20','🗼','Über den Wolken','Schaffe 20 Ebenen im Endlos-Turm',20,()=>P.rec.tw,8,'turm'],['t30','🗼','Ohne Ende','Schaffe 30 Ebenen im Endlos-Turm',30,()=>P.rec.tw,15,'ende']];
 let ACHN=0,ACHO={};
@@ -2294,6 +2300,116 @@ function towerTick(dt){if(!TOWER||!TW||GI.role==='g')return;const H=GI.role==='h
  if(TW.left<=0){towerClear();return;}
  let al=0;for(let i=0;i<MONS.length;i++)if(MONS[i].tw&&MONS[i].alive)al++;if(!al){TW.st='wait';TW.t=3;log('↩️ Die Welle zieht sich zurück und beginnt neu. Bleib in der Kammer.','#bbb');giTw('r');}}
 function towerTrack(){const s=TW.st;return`<div class="qt">🗼 Endlos-Turm</div><div style="color:#ffd34d">Ebene ${TW.f+(s==='dead'?0:1)}${s==='fight'?` · noch ${Math.max(0,TW.left)} Gegner`:''}</div><div class="muted" style="font-size:11px">Bestleistung: ${P.rec.tw|0} Ebene${(P.rec.tw|0)===1?'':'n'}</div><span class="muted">${s==='idle'?'Geh in die Kammer im Norden, um zu beginnen.':s==='wait'?'Die nächste Welle kommt gleich …':s==='dead'?'Geh wieder in die Kammer für einen neuen Lauf.':'Jede 5. Ebene: Turmwächter, Beute und Ehrenmarken.'}</span>`;}
+
+// ================= Inventar: Aufräumen, Verschieben, Taschen (Lilou) und Lagertruhe =================
+// Inventar: 30 Plätze + 6 je Tasche (höchstens 5 Taschen, näht Lilou aus Monster-Materialien und Geld).
+// Lagertruhe (in jeder Stadt dieselbe): 20 Plätze + 5 je geöffnetem Fach (höchstens 10 Fächer); ein Fach öffnet ein
+// Truhenschlüssel – sehr seltene Beute der vier Bosse im Verlies der Vier.
+const INV0=30,BAGN=6,BAGMAX=5,CH0=20,CHN=5,CHMAX=10;
+const BAGS=[
+ {n:'Seidenbeutel',g:500,m:[['spinne',5],['eber',5]]},
+ {n:'Felltasche',g:2500,m:[['eiswolf',5],['yeti',5]]},
+ {n:'Schwingentasche',g:8000,m:[['splitterdrache',5],['banshee',5]]},
+ {n:'Schuppentasche',g:20000,m:[['naga',5],['kaefer',5]]},
+ {n:'Rochenleder-Tasche',g:50000,m:[['werwolf',5],['rochen',5]]}];
+function invInit(p){p.bags=clamp(p.bags|0,0,BAGMAX);if(!Array.isArray(p.inv))p.inv=[];while(p.inv.length<INV0+BAGN*p.bags)p.inv.push(null);
+ p.chestUp=clamp(p.chestUp|0,0,CHMAX);if(!Array.isArray(p.chest))p.chest=[];while(p.chest.length<CH0+CHN*p.chestUp)p.chest.push(null);
+ for(let i=0;i<p.chest.length;i++){const it=p.chest[i];if(it&&(typeof it!=='object'||!it.type||(it.type==='mat'&&!MATS[it.kind])))p.chest[i]=null;}}
+// Schutz vor Verlust: Ein Spielstand ohne Truhen-Angaben stammt aus einer älteren Fassung des Spiels. Liegt der Held in einem Konto,
+// kann dort schon eine Truhe liegen. Dann gelten Truhe und Taschen als unbekannt (P.cHold), bis sie aus dem Konto geholt sind:
+// so lange speichert das Spiel sie nicht (der Server behält dann seinen Stand) und sperrt Truhe und Taschen.
+async function kontoHeal(){const i=CUR_SLOT;if(!P||!P.cHold||!started)return;if(!KONTO.t){P.cHold=false;save();return;}if(KONTO.stop||KONTO.heal)return;KONTO.heal=true;
+ try{const tk=KONTO.t,r=await kontoApi({a:'laden',t:tk},30000);
+  if(P&&P.cHold&&started&&KONTO.t===tk&&CUR_SLOT===i&&r&&r.ok){const sl=r.slots&&r.slots[i];
+   if(!sl||!(sl.rev>0))P.cHold=false;
+   else if(sl.rev===(KONTO.revs[i]|0)){let d=null;try{d=typeof sl.d==='string'?JSON.parse(sl.d):null;}catch(e){}
+    if(d&&Array.isArray(d.chest)){P.chest=d.chest;P.bags=d.bags|0;P.chestUp=d.chestUp|0;invInit(P);}P.cHold=false;}
+   if(!P.cHold){save();refreshInv();if(openNpcId)renderNpc();}}
+ }catch(e){}
+ KONTO.heal=false;if(P&&P.cHold&&started)setTimeout(kontoHeal,20000);}
+function chestBusy(){if(!P.cHold)return false;log('☁️ Einen Moment – deine Taschen und deine Lagertruhe werden noch aus dem Konto geholt.','#9fd8ff');kontoHeal();return true;}
+const HOLDTXT='<p style="color:#9fd8ff;margin:4px 0">☁️ Einen Moment – wird noch aus dem Konto geholt …</p>';
+// ---- Aufräumen ----
+const INVT={equip:0,potion:1,stone:2,scroll:3,fish:4,mat:5};
+const stackable=it=>it.type==='potion'||it.type==='stone'||it.type==='scroll'||it.type==='mat'||it.type==='fish';
+function itemOrd(a,b){const ta=INVT[a.type]==null?9:INVT[a.type],tb=INVT[b.type]==null?9:INVT[b.type];if(ta!==tb)return ta-tb;
+ if(a.type==='equip')return SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)||(b.rar|0)-(a.rar|0)||(b.lvl|0)-(a.lvl|0)||(b.upg|0)-(a.upg|0)||(a.id|0)-(b.id|0);
+ if(a.type==='mat'){const va=a.kind==='truhe'?-1:MATS[a.kind].v,vb=b.kind==='truhe'?-1:MATS[b.kind].v;return va-vb||(a.kind<b.kind?-1:a.kind>b.kind?1:0);}
+ if(a.type==='fish')return(fishInfo(b.kind).v|0)-(fishInfo(a.kind).v|0)||(a.kind<b.kind?-1:a.kind>b.kind?1:0);
+ return a.kind===b.kind?0:a.kind==='hp'?-1:b.kind==='hp'?1:a.kind<b.kind?-1:1;}
+function sortBox(A){const L=[];for(const it of A){if(!it)continue;const ex=stackable(it)?L.find(x=>x.type===it.type&&x.kind===it.kind):null;if(ex)ex.count+=it.count;else L.push(it);}
+ L.sort(itemOrd);for(let i=0;i<A.length;i++)A[i]=L[i]||null;}
+function sortInv(){if(IDM)return;IVM.sel=null;sortBox(P.inv);snd('equip');refreshInv();save();}
+function sortChest(){if(chestBusy())return;IVM.sel=null;sortBox(P.chest);snd('equip');renderNpc();save();}
+// ---- Verschieben: innerhalb des Inventars, innerhalb der Truhe und zwischen beiden ----
+const BOX={inv:()=>P.inv,chest:()=>P.chest};
+function boxMove(sb,si,tb,ti){const A=BOX[sb]&&BOX[sb](),B=BOX[tb]&&BOX[tb]();if(!A||!B||!(si>=0&&si<A.length&&ti>=0&&ti<B.length))return false;const a=A[si],b=B[ti];if(!a||(A===B&&si===ti))return false;if((sb==='chest'||tb==='chest')&&chestBusy())return false;
+ if(b&&stackable(a)&&b.type===a.type&&b.kind===a.kind){b.count+=a.count;A[si]=null;}else{A[si]=b||null;B[ti]=a;}
+ if(tb==='chest'&&a.nb)delete a.nb;snd('item');refreshInv();if(openNpcId==='lager')renderNpc();save();return true;}
+function stash(i){const it=P.inv[i];if(!it)return;let j=stackable(it)?P.chest.findIndex(x=>x&&x.type===it.type&&x.kind===it.kind):-1;if(j<0)j=P.chest.findIndex(x=>!x);
+ if(j<0){log('Die Lagertruhe ist voll.','#ff7b6b');return;}boxMove('inv',i,'chest',j);}
+function unstash(i){const it=P.chest[i];if(!it)return;let j=stackable(it)?P.inv.findIndex(x=>x&&x.type===it.type&&x.kind===it.kind):-1;if(j<0)j=P.inv.findIndex(x=>!x);
+ if(j<0){log('Inventar voll!','#ff7b6b');return;}boxMove('chest',i,'inv',j);}
+// Ziehen mit der Maus; am Handy: gedrückt halten, dann ziehen – oder der Knopf „Verschieben“ (antippen, dann Zielplatz antippen)
+let IVD=null,IVT=-1e9;const IVM={on:false,sel:null};
+function ivDown(e){if(e.button>0||IVD||DRG||IVM.on||IDM)return;const el=e.currentTarget,box=el.dataset.box,i=+el.dataset.i,A=BOX[box]&&BOX[box]();if(!A||!A[i])return;
+ IVD={box,i,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:false,g:null,ov:null,touch:e.pointerType!=='mouse',to:0};
+ if(IVD.touch)IVD.to=setTimeout(()=>{if(IVD&&!IVD.on)ivStart(IVD.x0,IVD.y0);},320);}
+function ivStart(x,y){const d=IVD,it=BOX[d.box]()[d.i];if(!it){ivEnd();return;}d.on=true;const g=document.createElement('div');g.id='dragG';g.innerHTML=itemIcon(it);document.body.appendChild(g);d.g=g;
+ document.body.classList.add('dragging');tip.classList.add('hidden');TIPEL=null;if(d.touch&&navigator.vibrate)try{navigator.vibrate(15);}catch(e){}ivAt(x,y);}
+function ivAt(x,y){const d=IVD;d.g.style.left=x+'px';d.g.style.top=y+'px';const el=document.elementFromPoint(x,y),c=el&&el.closest?el.closest('.cell[data-box]'):null;if(c!==d.ov){if(d.ov)d.ov.classList.remove('dover');d.ov=c;if(c)c.classList.add('dover');}}
+function ivEnd(){const d=IVD;if(!d)return;clearTimeout(d.to);if(d.g)d.g.remove();if(d.ov)d.ov.classList.remove('dover');document.body.classList.remove('dragging');IVD=null;}
+addEventListener('pointermove',e=>{const d=IVD;if(!d||e.pointerId!==d.pid)return;
+ if(!d.on){const m=hyp(e.clientX-d.x0,e.clientY-d.y0);if(d.touch){if(m>10)ivEnd();return;}if(m<7)return;ivStart(e.clientX,e.clientY);}
+ ivAt(e.clientX,e.clientY);});
+addEventListener('pointerup',e=>{const d=IVD;if(!d||e.pointerId!==d.pid)return;const on=d.on;ivEnd();if(!on)return;IVT=performance.now();
+ const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest?el.closest('.cell[data-box]'):null;if(c)boxMove(d.box,d.i,c.dataset.box,+c.dataset.i);});
+addEventListener('pointercancel',e=>{if(IVD&&e.pointerId===IVD.pid)ivEnd();});
+addEventListener('touchmove',e=>{if(IVD&&IVD.on&&e.cancelable)e.preventDefault();},{passive:false});
+addEventListener('contextmenu',e=>{if(IVD||(document.body.classList.contains('touch')&&e.target&&e.target.closest&&e.target.closest('.cell[data-box]')))e.preventDefault();});
+function ivMode(on){IVM.on=on==null?!IVM.on:!!on;IVM.sel=null;tip.classList.add('hidden');TIPEL=null;refreshInv();if(openNpcId==='lager')renderNpc();}
+function ivPick(box,i){const s=IVM.sel;if(!s){if(BOX[box]()[i])IVM.sel={box,i};}else if(s.box===box&&s.i===i)IVM.sel=null;else{IVM.sel=null;if(boxMove(s.box,s.i,box,i))return;}refreshInv();if(openNpcId==='lager')renderNpc();}
+function ivWire(el,box,i){el.dataset.box=box;el.dataset.i=i;el.addEventListener('pointerdown',ivDown);if(IVM.on&&IVM.sel&&IVM.sel.box===box&&IVM.sel.i===i)el.classList.add('msel');}
+function invFoot(){const used=P.inv.reduce((a,x)=>a+(x?1:0),0);
+ return`<div class="row" style="border:0;padding-top:0;margin:-8px 0 6px"><span class="muted">🎒 ${used} / ${P.inv.length} Plätze<br><span style="font-size:11px">${IVM.on?'<span style="color:#ffd34d">Gegenstand antippen, dann den Zielplatz</span>':'Ziehen = verschieben'+((P.bags|0)<BAGMAX?' · mehr Platz näht Lilou':'')}</span></span><span style="white-space:nowrap"><button class="btn mvb${IVM.on?' glow':''}" onclick="ivMode()">↔ Verschieben</button> <button class="btn" onclick="sortInv()">🧹 Aufräumen</button></span></div>`;}
+// ---- Taschen bei Lilou ----
+function bagTip(kind){const B=BAGS[P.bags|0],e=B&&B.m.find(x=>x[0]===kind);return e?`<span style="color:#7fe07f">Für Lilous ${B.n} (${Math.min(countMat(kind),e[1])}/${e[1]})</span><br>`:'';}
+function bagHtml(){if(P.cHold)return`<div class="qt" style="margin-top:12px">🎒 Taschen</div>`+HOLDTXT;const b=P.bags|0;let h=`<div class="qt" style="margin-top:12px">🎒 Taschen <span class="muted" style="font-family:system-ui;font-weight:normal;font-size:12px">· ${b} / ${BAGMAX} · Inventar: ${P.inv.length} Plätze</span></div><p class="muted" style="margin:2px 0 4px">„Zu wenig Platz? Bring mir das Richtige, und ich nähe dir eine Tasche – jede schafft sechs Plätze mehr.“</p>`;
+ BAGS.forEach((B,i)=>{const mat=B.m.map(([k,n])=>{const c=countMat(k);return`${MATS[k].ic} ${MATS[k].n} ${i===b?`<b style="color:${c>=n?'#7fe07f':'#fff'}">${Math.min(c,n)} / ${n}</b>`:'×'+n}`;}).join(' · ');
+  if(i<b)h+=`<div class="row"><span>✅ ${B.n}</span><span class="muted">+${BAGN} Plätze</span></div>`;
+  else if(i===b){const ok=P.gold>=B.g&&B.m.every(([k,n])=>countMat(k)>=n);h+=`<div class="row"><span><b style="color:#ffb35c">🎒 ${B.n}</b> <span class="muted">+${BAGN} Plätze</span><br>${mat} · ${mny(B.g)}<br><span class="muted">Fundort: ${B.m.map(([k])=>MOBS[k].n+' – '+zoneLabel(k)).join(' · ')}</span></span><button class="btn${ok?' glow':''}" style="white-space:nowrap;flex:none" onclick="sewBag()" ${ok?'':'disabled'}>Nähen</button></div>`;}
+  else h+=`<div class="row"><span class="muted">🔒 ${B.n} · ${mat} · ${mny(B.g)}</span></div>`;});
+ return h;}
+function sewBag(){if(chestBusy())return;const b=P.bags|0,B=BAGS[b];if(!B)return;if(P.gold<B.g||!B.m.every(([k,n])=>countMat(k)>=n)){log('Dafür fehlen noch Materialien oder Geld.','#ff7b6b');return;}
+ for(const[k,n]of B.m)takeMat(k,n);P.gold-=B.g;P.bags=b+1;for(let i=0;i<BAGN;i++)P.inv.push(null);snd('quest');burst(P.x,P.y,'#ffb35c',30,1.2);
+ toast(`🎒 <b>${B.n}</b> – ${BAGN} Plätze mehr im Inventar!`,'#ffb35c');log(`🎒 Lilou näht dir: <b>${B.n}</b>. Dein Inventar hat jetzt ${P.inv.length} Plätze.`,'#ffb35c');refreshInv();renderNpc();save();}
+// ---- Lagertruhe ----
+const keyN=()=>countMat('truhe')+P.chest.reduce((a,x)=>a+(x&&x.type==='mat'&&x.kind==='truhe'?x.count:0),0);
+const keyNeed=()=>CHMAX-(P.chestUp|0)-keyN();
+const keyP=()=>Math.min(.05,.02+.003*(DGLV|0));
+function keyDrop(m){if(!m.b.dg||!P.chest||keyNeed()<=0||Math.random()>=keyP())return;LOOT.push({x:m.x+rnd(-24,24),y:m.y+rnd(-24,24),it:{type:'mat',kind:'truhe',count:1},t:900});}
+function chestHtml(){if(P.cHold)return HOLDTXT;const used=P.chest.reduce((a,x)=>a+(x?1:0),0),up=P.chestUp|0,k=countMat('truhe');
+ let h=`<p class="muted" style="margin-bottom:4px">Was du hier ablegst, bleibt sicher verwahrt. In jeder Stadt kommst du an dieselbe Truhe.</p><div class="row" style="border:0;padding-top:0;margin-bottom:4px"><span class="muted">📦 ${used} / ${P.chest.length} Plätze belegt</span><button class="btn" onclick="sortChest()">🧹 Aufräumen</button></div><div class="grid cgrid">`;
+ for(const it of P.chest)h+=it?cellHtml(it,'cc'):'<div class="cell cc"></div>';
+ h+=`</div>`;
+ h+=`<div class="qt" style="margin-top:8px">🗝️ Truhe erweitern <span class="muted" style="font-family:system-ui;font-weight:normal;font-size:12px">· ${up} / ${CHMAX} Fächer geöffnet</span></div>`;
+ if(up>=CHMAX)h+=`<p class="muted">Alle Fächer sind offen – größer wird die Truhe nicht (${P.chest.length} Plätze).</p>`;
+ else h+=`<div class="row"><span>🗝️ Truhenschlüssel: <b style="color:${k?'#7fe07f':'#fff'}">${k}</b><br><span class="muted">Jeder Schlüssel öffnet ein Fach mit ${CHN} Plätzen. Die vier Bosse im Verlies der Vier lassen ihn sehr selten fallen.</span></span><button class="btn${k?' glow':''}" style="white-space:nowrap;flex:none" onclick="chestUp()" ${k?'':'disabled'}>Fach öffnen</button></div>`;
+ return h+`<p class="muted" style="margin-top:8px">Klick im Inventar = einlagern · Klick in der Truhe = herausnehmen · Ziehen = verschieben (am Handy: gedrückt halten oder „Verschieben“).</p>`;}
+function chestWire(){$('winNpc').querySelectorAll('.cc').forEach((el,i)=>{el.onclick=()=>{if(IVM.on){ivPick('chest',i);return;}if(performance.now()-IVT<400)return;unstash(i);};
+ tipOn(el,()=>P.chest[i]?itemTip(P.chest[i],false):'<span class="muted">Leerer Platz</span>',IVM.on);ivWire(el,'chest',i);});}
+function chestUp(){if(chestBusy())return;if((P.chestUp|0)>=CHMAX)return;if(countMat('truhe')<1){log('Dafür brauchst du einen 🗝️ Truhenschlüssel im Inventar.','#ff7b6b');return;}
+ takeMat('truhe',1);P.chestUp=(P.chestUp|0)+1;for(let i=0;i<CHN;i++)P.chest.push(null);snd('quest');burst(P.x,P.y,'#ffd34d',30,1.2);
+ log(`🗝️ Ein neues Fach ist offen: Deine Lagertruhe hat jetzt <b>${P.chest.length} Plätze</b>.`,'#ffd34d');refreshInv();renderNpc();save();}
+function makeChest3(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);b.rotation.y=Math.PI/2;b.scale.setScalar(1.2);const wd=M('#8a5a2a'),dk=M('#3a2a1c'),gd=M('#d9b24e',{metalness:.55,roughness:.4});
+ mesh(geo('ltBody',()=>new THREE.BoxGeometry(2.1,1.0,1.3)),wd,0,.5,0,b);
+ mesh(geo('ltLid',()=>{const q=new THREE.CylinderGeometry(.65,.65,2.1,12,1,false,0,Math.PI);q.rotateZ(Math.PI/2);q.rotateX(-Math.PI/2);return q;}),wd,0,1.0,0,b);
+ for(const x of[-.72,.72]){mesh(geo('ltBand',()=>new THREE.BoxGeometry(.16,1.04,1.36)),dk,x,.5,0,b);
+  mesh(geo('ltHoop',()=>{const q=new THREE.CylinderGeometry(.68,.68,.16,12,1,false,0,Math.PI);q.rotateZ(Math.PI/2);q.rotateX(-Math.PI/2);return q;}),dk,x,1.0,0,b);}
+ mesh(geo('ltRim',()=>new THREE.BoxGeometry(2.16,.1,1.36)),dk,0,1.0,0,b);
+ mesh(geo('ltLock',()=>new THREE.BoxGeometry(.32,.4,.12)),gd,0,.92,.68,b);
+ mesh(geo('ltFoot',()=>new THREE.BoxGeometry(2.3,.12,1.5)),dk,0,.06,0,b);
+ return{g,b,wp:new THREE.Object3D(),rig:'truhe'};}
 
 // ================= Verlies und Turm für Gruppen: ein Spiel führt die Gegner, die anderen folgen ihm =================
 // Führend ist das Spiel des ersten Gruppenmitglieds im Verlies. Es rechnet die Bosse wie im Alleinspiel,
@@ -3235,7 +3351,7 @@ function dropLoot(m){
  if(m.summon){at({type:'gold',amt:Math.max(1,Math.round(m.lv*rnd(1,3)*COINK))});return;}
  at({type:'gold',amt:Math.max(1,Math.round(m.lv*rnd(2,5)*(m.b.dg?12:m.b.boss?30:m.elite?8:1)*COINK))});
  if(m.elite){at(genItem(m.lv,null,Math.random()<.35?3:2));at({type:'stone',count:2});}
- if(m.b.dg){const r=Math.random();at(DGLV?genItem(dgIlv(DGLV),null,r<.55?2:3):genItem(m.pup?m.rl:Math.max(m.lv,P.lvl),null,r<.55?1:r<.88?2:3));}
+ if(m.b.dg){const r=Math.random();at(DGLV?genItem(dgIlv(DGLV),null,r<.55?2:3):genItem(m.pup?m.rl:Math.max(m.lv,P.lvl),null,r<.55?1:r<.88?2:3));keyDrop(m);}
  if(Math.random()<.13)at({type:'potion',kind:'hp',count:1});
  if(Math.random()<.09)at({type:'potion',kind:'mp',count:1});
  if(Math.random()<.14)at(genItem(m.lv));
@@ -3257,6 +3373,7 @@ function pickup(it){
  snd(it.type==='mat'?'mat':'item');
  if(it.type==='mat'){floatText(P.x,P.y,`${MATS[it.kind].ic} ${MATS[it.kind].n}!`,'#ffb35c',16,3.3);burst(P.x,P.y,'#ffb35c',20,1.2);}
  log(`Erhalten: <span style="color:${itemColor(it)}">${esc(itemName(it))}${it.count>1?' ×'+it.count:''}</span>${it.type==='equip'&&it.un?' <span style="color:#c9a0ff">❓</span>':''}`);
+ if(it.type==='mat'&&it.kind==='truhe'){toast('🗝️ <b>Truhenschlüssel!</b> Er öffnet ein Fach deiner Lagertruhe.','#ffd34d');log('🗝️ Ein <b>Truhenschlüssel</b>! Bei der 📦 Lagertruhe in der Stadt öffnet er ein weiteres Fach mit 5 Plätzen.','#ffd34d');}
  if(it.type==='equip'&&it.un&&!HINTUN){HINTUN=true;log('❓ = verborgene Zusatzwerte. Im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil – oder „Alle aufdecken“.','#d8c8ff');}
  refreshInv();return true;
 }
@@ -5531,7 +5648,7 @@ function harborRows(h){let s='';for(const r of ROUTES){const o=r[0]===h.id?r[1]:
 function build3DWorld(){
  if(INDG)buildDungeon();else{buildGround();buildDeco();buildLakes();if(NOTOWN)buildCamp();else buildTown();buildHarbors();}
  buildRings();
- for(const n of NPCS){const sp=n.id==='teleport',fa=n.harbor?Math.atan2(-n.harbor.dy,-n.harbor.dx):Math.atan2(C+60-n.y,C-n.x);n.h3=makeHero(n.rig,n.col);n.face=fa;n.h3.g.rotation.y=-fa;n.h3.wp.visible=sp||n.h3.rig==='hero';if(n.id==='schmied'){n.h3.g.scale.setScalar(1.14);n.fT=null;n.fS=0;}scene.add(n.h3.g);}
+ for(const n of NPCS){const sp=n.id==='teleport',fa=n.harbor?Math.atan2(-n.harbor.dy,-n.harbor.dx):Math.atan2(C+60-n.y,C-n.x);n.h3=n.rig==='truhe'?makeChest3():makeHero(n.rig,n.col);n.face=fa;n.h3.g.rotation.y=-fa;n.h3.wp.visible=sp||n.h3.rig==='hero';if(n.id==='schmied'){n.h3.g.scale.setScalar(1.14);n.fT=null;n.fS=0;}scene.add(n.h3.g);}
  for(const b of BOTS){b.h3=makeHero(b.ck,b.c.col);scene.add(b.h3.g);}
  P.lookS=lookStr(P.equip);P.h3=makeHero(P.ck,CLS.col,undefined,true,P.lookS);P.h3.lookS=P.lookS;scene.add(P.h3.g);
  if(INDG){const back=P.dgFrom||0;makePortal(C-110,C+60,back,'Zurück nach '+WORLDS[back].zones[0].name,0x4ad0ff);return;}
@@ -5594,7 +5711,7 @@ function drawOverlay(){
   if(m.stun>0)label(p.x,p.y-30,'💫','#fff','15px system-ui');}
  for(const r of friendsHere())if(r.al){const p=proj(r.x,r.y,2.5+(r.jz||0));if(!p||p.d>80)continue;label(p.x,p.y-8,`${inParty(r)?'🤝 ':isFriend(r.name)?'⭐ ':''}${r.name} [${r.lv}]`,inParty(r)?'#8fd8ff':isFriend(r.name)?'#7dffb0':'#e8e8e8','bold 12px system-ui,sans-serif');if(r.ti)label(p.x,p.y-21,'<'+TITLES[r.ti]+'>','#e8c878','10px system-ui,sans-serif');hpbar(p.x,p.y-3,36,r.hpP,'#4c4');}
  for(const b of BOTS)if(b.alive){const p=proj(b.x,b.y,2.4+(b.jz||0));if(!p||p.d>60)continue;label(p.x,p.y-8,`${b.name} [${b.lv}]`,'#8fd8ff');if(b.hp<b.maxHp)hpbar(p.x,p.y-3,32,b.hp/b.maxHp,'#4c4');}
- for(const n of NPCS){const p=proj(n.x,n.y,n.id==='schmied'?2.7:2.35);if(!p||p.d>70)continue;if(n.title){label(p.x,p.y-12,npcN(n),n.tcol||'#d6a8ff','bold 12px system-ui,sans-serif');label(p.x,p.y,`<${n.title}>`,n.tcol||'#a98bc9','10px system-ui,sans-serif');p.y-=12;}else label(p.x,p.y,n.name,'#ffe08a');let ic=n.icon;if(n.id==='hauptmann')ic=canTurnIn()?'❓':QUESTS[P.q]?'❗':'';if(n.id==='alchemist')ic=canTurnIn2()?'❓':QUESTS2[P.q2||0]?'⚗️':'';{const cq=CQIC[n.id];if(cq===2)ic='❓';else if(cq===1&&ic!=='❓')ic='❗';}{const q0=QUESTS0[P.q0];if(q0&&q0.t==='talk'&&q0.npc===n.id)ic='🧭';}if(ic)label(p.x,p.y-18+Math.sin(time*3)*3,ic,'#fff','20px system-ui,sans-serif');}
+ for(const n of NPCS){const p=proj(n.x,n.y,n.id==='schmied'?2.7:n.id==='lager'?1.95:2.35);if(!p||p.d>70)continue;if(n.title){label(p.x,p.y-12,npcN(n),n.tcol||'#d6a8ff','bold 12px system-ui,sans-serif');label(p.x,p.y,`<${n.title}>`,n.tcol||'#a98bc9','10px system-ui,sans-serif');p.y-=12;}else label(p.x,p.y,n.name,'#ffe08a');let ic=n.icon;if(n.id==='hauptmann')ic=canTurnIn()?'❓':QUESTS[P.q]?'❗':'';if(n.id==='alchemist')ic=canTurnIn2()?'❓':QUESTS2[P.q2||0]?'⚗️':'';{const cq=CQIC[n.id];if(cq===2)ic='❓';else if(cq===1&&ic!=='❓')ic='❗';}{const q0=QUESTS0[P.q0];if(q0&&q0.t==='talk'&&q0.npc===n.id)ic='🧭';}if(ic)label(p.x,p.y-18+Math.sin(time*3)*3,ic,'#fff','20px system-ui,sans-serif');}
  q0Arrow();campLabels();
  for(const q of PORTALS){const p=proj(q.x,q.y,6);if(p&&p.d<90){label(p.x,p.y,(q.ic||'🌀')+' '+q.label,q.to===2?'#ff9b6b':'#d6a8ff','bold 13px system-ui,sans-serif');if(q.to===1&&!P.w2)label(p.x,p.y+15,'🔒 versiegelt','#aaa','11px system-ui,sans-serif');if(q.to===2)label(p.x,p.y+15,P.lvl<5?'🔒 ab Stufe 5':'Dungeon · 4 Bosse','#aaa','11px system-ui,sans-serif');}}
  if(P.alive){const p=proj(P.x,P.y,2.45+(P.jz||0));if(p){const ti=P.title&&TITLES[P.title];label(p.x,ti?p.y-12:p.y,P.name,'#ffe7a8','bold 12px system-ui,sans-serif');if(ti)label(p.x,p.y,'<'+ti+'>','#e8c878','10px system-ui,sans-serif');}}
@@ -5688,7 +5805,8 @@ addEventListener('pointerdown',e=>{if(TIPEL&&!TIPEL.contains(e.target)){TIPEL=nu
 function skillTip(s){return`<b style="color:#f0d28a">${s.ic} ${s.n}</b><br>${s.d}<br><span class="muted">MP: ${s.mp} · Abklingzeit: ${s.cd} s · ab Stufe ${s.lv}</span>`;}
 function itemTip(it,equipped){
  if(it.type==='potion')return`<b>${itemName(it)}</b><br>Stellt ${it.kind==='hp'?'40% LP':'50% MP'} wieder her.<br><span class="muted">Anzahl: ${it.count} · Taste ${it.kind==='hp'?'Q':'E'}</span>`;
- if(it.type==='mat'){const q=QUESTS2[P.q2||0],need=q&&q.mat===it.kind;const src=it.kind==='boss'?MOBS.boss.n:MOBS[it.kind].n;return`<b style="color:#ffb35c">${MATS[it.kind].ic} ${MATS[it.kind].n}</b><br><span class="muted">Material · erbeutet von: ${src} (${MAT_PCT(it.kind)}% Drop)</span><br>${need?`<span style="color:#7fe07f">Gesucht von Waldläuferin Lilou (${countMat(it.kind)}/${q.k})</span><br>`:''}<span class="muted">Anzahl: ${it.count} · Verkaufswert: ${mny(MATS[it.kind].v)}</span>`;}
+ if(it.type==='mat'&&it.kind==='truhe')return`<b style="color:#ffd34d">🗝️ Truhenschlüssel</b><br>Öffnet ein weiteres Fach deiner 📦 Lagertruhe in der Stadt (+${CHN} Plätze).<br><span class="muted">Material · sehr seltene Beute der vier Bosse im Verlies der Vier · Anzahl: ${it.count}</span>`;
+ if(it.type==='mat'){const q=QUESTS2[P.q2||0],need=q&&q.mat===it.kind;const src=it.kind==='boss'?MOBS.boss.n:MOBS[it.kind].n;return`<b style="color:#ffb35c">${MATS[it.kind].ic} ${MATS[it.kind].n}</b><br><span class="muted">Material · erbeutet von: ${src} (${MAT_PCT(it.kind)}% Drop)</span><br>${need?`<span style="color:#7fe07f">Gesucht von Waldläuferin Lilou (${countMat(it.kind)}/${q.k})</span><br>`:''}${bagTip(it.kind)}<span class="muted">Anzahl: ${it.count} · Verkaufswert: ${mny(MATS[it.kind].v)}</span>`;}
  if(it.type==='fish'){const f=fishInfo(it.kind);return`<b style="color:${itemColor(it)}">${f.ic} ${f.n}</b><br><span class="muted">${it.kind==='boot'?'Plunder':RAR[f.r].n+'er Fisch'}</span><br>${f.heal?`Essen: stellt ${Math.round(f.heal*100)}% LP${f.mp?` und ${Math.round(f.mp*100)}% MP`:''} wieder her.${f.buff?`<br><span style="color:#7fe07f">+${Math.round(f.buff[0]*100)}% Angriff für ${f.buff[1]/60} Min.</span>`:''}`:'Nicht essbar.'}<br><span class="muted">Geangelt · Anzahl: ${it.count} · Verkaufswert: ${mny(f.v)}${f.heal?' · Klicken zum Essen':''}</span>`;}
  if(it.type==='stone')return`<b style="color:#8fd8ff">Aufwertungsstein</b><br>Bei Glutschmied Teemla verwenden, um Ausrüstung zu verstärken.<br><span class="muted">Anzahl: ${it.count}</span>`;
  if(it.type==='scroll')return`<b style="color:#c9a0ff">📜 Schriftrolle der Erkenntnis</b><br>Deckt die verborgenen Zusatzwerte eines Ausrüstungsteils auf (❓).<br><span class="muted">Anzahl: ${it.count} · ${IDM?'jetzt ein Teil mit ❓ anklicken':'Anklicken, dann das Teil wählen'}</span>`;
@@ -5807,26 +5925,29 @@ function cellHtml(it,cls){
 }
 function refreshInv(){
  updateBar();
- const w=$('winInv');if(w.classList.contains('hidden'))return;
+ const w=$('winInv');if(w.classList.contains('hidden')){IVM.on=false;IVM.sel=null;return;}
  tip.classList.add('hidden');
  let h=`<h3>🎒 Inventar<span class="x" onclick="toggleWin('winInv')">✕</span></h3><div class="eq">`;
  for(const sl of SLOTS){const it=P.equip[sl];h+=it?cellHtml(it,'eqc').replace('</div>',`<span class="lbl">${SLOTN[sl]}</span></div>`):`<div class="cell eqc"><span class="empty">${SLOTI[sl]}</span><span class="lbl">${SLOTN[sl]}</span></div>`;}
- h+='</div><div class="grid">';
+ h+='</div>'+invFoot()+'<div class="grid">';
  for(const it of P.inv)h+=it?cellHtml(it,'ic'):'<div class="cell ic"></div>';
- h+=`</div><div class="row" style="border:0;margin-top:6px"><span>💰 ${mny(P.gold)}</span><span class="muted">${IDM?'<span style="color:#c9a0ff">📜 Teil mit ❓ anklicken</span>':isShop(openNpcId)?'Klick = verkaufen · <span style="color:#7fe07f">neu</span> = anlegen':'Klick = ausrüsten / benutzen'}</span></div>`;
+ h+=`</div><div class="row" style="border:0;margin-top:6px"><span>💰 ${mny(P.gold)}</span><span class="muted">${IDM?'<span style="color:#c9a0ff">📜 Teil mit ❓ anklicken</span>':openNpcId==='lager'?'Klick = einlagern':isShop(openNpcId)?'Klick = verkaufen · <span style="color:#7fe07f">neu</span> = anlegen':'Klick = ausrüsten / benutzen'}</span></div>`;
  {const u=unidList().length,sc=scrollN();if(u)h+=`<div class="row" style="border:0;margin-top:2px"><span style="color:#c9a0ff">❓ ${u} Teil${u===1?'':'e'} mit verborgenen Werten · 📜 ${sc}</span>${sc?`<button class="btn" onclick="identifyAll()">📜 Alle aufdecken</button>`:'<span class="muted">Schriftrollen: Händlerin Mira, Beute</span>'}</div>`;}
  w.innerHTML=h;w.classList.toggle('idm',IDM);
  w.querySelectorAll('.eqc').forEach((el,i)=>{const sl=SLOTS[i];el.onclick=()=>eqClick(sl);tipOn(el,()=>P.equip[sl]?itemTip(P.equip[sl],true):`<span class="muted">${SLOTN[sl]}: leer</span>`);});
- w.querySelectorAll('.ic').forEach((el,i)=>{el.onclick=()=>invClick(i);tipOn(el,()=>P.inv[i]?itemTip(P.inv[i],false):'<span class="muted">Leerer Platz</span>');});
+ w.querySelectorAll('.ic').forEach((el,i)=>{el.onclick=()=>invClick(i);tipOn(el,()=>P.inv[i]?itemTip(P.inv[i],false):'<span class="muted">Leerer Platz</span>',IVM.on);ivWire(el,'inv',i);});
 }
 // Beim Händler verkauft ein Klick im Inventar. Gerade Gekauftes (nb) ist davon ausgenommen, bis das Händlerfenster zugeht –
 // sonst verkauft man es beim Anlegen sofort wieder.
 function markBought(it){const t=P.inv.includes(it)?it:P.inv.find(x=>x&&x.type===it.type&&x.kind===it.kind);if(t)t.nb=1;}
 let EQT=-1e9;   // Zeitpunkt des letzten Anlegens: kurz danach wird am Händler nichts verkauft (Schutz vor Doppelklick)
 function invClick(i){
+ if(IVM.on){ivPick('inv',i);return;}if(performance.now()-IVT<400)return;
  const it=P.inv[i];if(!it)return;
+ if(openNpcId==='lager'&&!IDM){stash(i);return;}
  if(it.type==='scroll'){const u=unidList().length;if(!u){IDM=false;log('Gerade gibt es nichts aufzudecken. Erbeutete Ausrüstung mit ❓ trägt verborgene Zusatzwerte.','#aaa');}else{IDM=!IDM;if(IDM)log('📜 Klicke jetzt ein Teil mit ❓ an – im Inventar oder an deiner Figur. (Rolle noch einmal anklicken = abbrechen)','#d8c8ff');}refreshInv();refreshChar();return;}
  if(IDM){if(it.type==='equip'&&it.un)identify(it);else{IDM=false;refreshInv();refreshChar();}return;}
+ if(it.type==='mat'&&it.kind==='truhe'){log('🗝️ Den Truhenschlüssel verkaufst du besser nicht – bei der 📦 Lagertruhe in der Stadt öffnet er ein weiteres Fach.','#ffd34d');return;}
  if(isShop(openNpcId)&&!it.nb){if(performance.now()-EQT<500)return;sell(i);return;}
  if(it.type==='fish'){eatFish(i);return;}
  if(it.type==='equip')equip(i);else if(it.type==='potion')usePotion(it.kind);else if(it.type==='mat')log('Materialien bringst du Waldläuferin Lilou in Eldoria – oder verkaufst sie bei Händlerin Mira.','#aaa');else log('Aufwertungssteine verwendest du bei Glutschmied Teemla in Eldoria.','#aaa');
@@ -5901,7 +6022,7 @@ addEventListener('pointercancel',()=>{winDrag=null;},true);
 try{const d=JSON.parse(localStorage.getItem('eldoria_winpos')||'{}');for(const id in d){const w=$(id);if(w&&w.classList.contains('win')){WPOS[id]=d[id];w.style.left=clamp(d[id][0],0,Math.max(0,innerWidth-120))+'px';w.style.top=clamp(d[id][1],0,Math.max(0,innerHeight-60))+'px';w.style.right='auto';w.style.transform='none';}}}catch(e){}
 
 // ================= NPCs =================
-function openNpc(n){openNpcId=n.id;$('winNpc').classList.remove('hidden');q0Ev('talk',n.id);renderNpc();document.body.classList.toggle('shopOpen',isShop(n.id));if(isShop(n.id)){$('winInv').classList.remove('hidden');}refreshInv();}
+function openNpc(n){openNpcId=n.id;$('winNpc').classList.remove('hidden');q0Ev('talk',n.id);renderNpc();document.body.classList.toggle('shopOpen',isShop(n.id)||n.id==='lager');if(isShop(n.id)||n.id==='lager'){$('winInv').classList.remove('hidden');}refreshInv();}
 function renderNpc(){
  const n=NPCS.find(x=>x.id===openNpcId);if(!n)return;
  let h=`<h3>${n.icon} ${npcN(n)}<span class="x" onclick="closeNpc()">✕</span></h3>`;
@@ -5942,7 +6063,9 @@ function renderNpc(){
   if(!q)h+=`<p>„Mein Labor ist voll mit den besten Zutaten Eldorias – dank dir, ${esc(P.name)}! Mehr kann ich mir nicht wünschen.“</p>`;
   else{const c=countMat(q.mat);h+=`<div class="qt">⚗️ ${q.n}</div><p>„${q.txt}“</p><div class="row"><span>${MATS[q.mat].ic} ${MATS[q.mat].n}</span><b style="color:${c>=q.k?'#7fe07f':'#fff'}">${Math.min(c,q.k)} / ${q.k}</b></div><div class="row"><span>Fundort</span><span>${q.mat==='boss'?MOBS.boss.n:MOBS[q.mat].n} · ${zoneLabel(q.mat)}</span></div><div class="row"><span>Belohnung</span><span>${q.xp.toLocaleString('de-DE')} EP · ${mny(q.gold)}${q.stones?` · ${q.stones} 💎`:''}${q.item?' · Ausrüstung':''}</span></div>`;
    h+=c>=q.k?`<button class="btn glow" style="margin-top:10px" onclick="turnIn2()">Materialien abgeben</button>`:`<p class="muted" style="margin-top:8px">Dropchance: ${MAT_PCT(q.mat)}% pro Monster – etwa jedes ${MOBS[q.mat].boss?'Mal':Math.round(1/MAT_CHANCE)+'. Monster'}.</p>`;}
-  h+=campNpcHtml('alchemist');
+  h+=bagHtml()+campNpcHtml('alchemist');
+ }else if(n.id==='lager'){
+  h+=chestHtml();
  }else if(n.id==='teleport'){
   h+=`<p class="muted">„Die Schatten tragen dich, wohin du willst … für einen kleinen Obolus. Fürchte dich nicht vor der Dunkelheit, Sterblicher.“</p>`+campNpcHtml('teleport');
   for(const r of CPORT){const o=r[0]===WORLD?r[1]:r[1]===WORLD?r[0]:null;if(o==null)continue;const Wo=WORLDS[o],lv=worldLv(Wo),seen=P.seen&&P.seen[o],lock=wLock(o);
@@ -5956,6 +6079,7 @@ function renderNpc(){
  }
  if(n.harbor)h+=`<p class="muted">„Leinen los! Mit dem Schiff reist du günstig von Hafen zu Hafen. Die goldenen Ringe auf der Karte sind meine Ziele.“</p><canvas id="seaC" width="660" height="${chartXf(660).H}" style="width:100%;border-radius:6px;margin:2px 0 8px;display:block"></canvas>`+harborRows(n.harbor);
  $('winNpc').innerHTML=h;
+ if(n.id==='lager')chestWire();
  if(n.harbor)drawChart($('seaC'),n.harbor);
 }
 function buy(i){
@@ -6098,7 +6222,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}if(KON
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){if(KONTO.t)return;try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);if(KONTO.t)kontoPush(CUR_SLOT).then(v=>{if(v)log('☁️ Im Konto gesichert.','#7fe07f');});}
@@ -6197,7 +6321,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-06 15:21';
+const BUILD='2026-12-06 16:57';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -6248,8 +6372,8 @@ function openCreate(i){
 function closeCreate(){$('createView').classList.add('hidden');$('slotView').classList.remove('hidden');newSlot=-1;buildStart();}
 function playSlot(i){
  const sv=loadSlot(i);if(!sv)return;CUR_SLOT=i;
- const p=Object.assign({kind:'player'},sv);if(!Array.isArray(p.inv))p.inv=[];while(p.inv.length<30)p.inv.push(null);
- let mx=0;for(const it of[...p.inv,...Object.values(p.equip||{})])if(it&&it.id)mx=Math.max(mx,it.id);UID=mx+1;startGame(p,false);
+ const p=Object.assign({kind:'player'},sv);if(!('chest' in sv)&&KONTO.t)p.cHold=true;invInit(p);
+ let mx=0;for(const it of[...p.inv,...p.chest,...Object.values(p.equip||{})])if(it&&it.id)mx=Math.max(mx,it.id);UID=mx+1;startGame(p,false);if(P&&P.cHold)kontoHeal();
 }
 $('goBtn').onclick=async()=>{if(newSlot<0||KONTO.wait)return;let n=$('nameIn').value.trim()||'Held';const sl=newSlot;
  if(KONTO.t){const say=t=>{$('createMsg').textContent=t;};KONTO.wait=true;say('Einen Moment …');const r=await kontoApi({a:'held',t:KONTO.t,i:sl,name:n});KONTO.wait=false;
@@ -6264,7 +6388,7 @@ resize();
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape'){$('chatIn').value='';sendChat();}});$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 function toCharSelect(){save();try{location.reload();}catch(e){log('Bitte lade die Seite neu, um zur Heldenauswahl zu gelangen.','#ffb08a');}}
 function startGame(p,fresh){
- P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();P.dgBest=clamp(P.dgBest|0,0,999);if(!P.dgRec||typeof P.dgRec!=='object')P.dgRec={};if(!P.hk||typeof P.hk!=='object')P.hk={};dqLoad();achLoad();P.dgSel=0;DGPICK=0;for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
+ invInit(p);P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();P.dgBest=clamp(P.dgBest|0,0,999);if(!P.dgRec||typeof P.dgRec!=='object')P.dgRec={};if(!P.hk||typeof P.hk!=='object')P.hk={};dqLoad();achLoad();P.dgSel=0;DGPICK=0;for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
  // Spielstand aus der alten Welt (ein Stück Land um die Stadt): die Gebiete liegen jetzt auf Ländern im Meer – der Held startet in seiner Stadt.
  {const old=(P.wver|0)<WVER&&!fresh;if(old){P.world=P.world===1?1:0;P.x=C;P.y=C+60;P.seen={0:1};if(P.w2||P.world===1)P.seen[1]=1;if(P.lvl>=21)P.seen[3]=1;}P.wver=WVER;
   if(old)setTimeout(()=>log('🗺️ <b>Die Welt ist neu:</b> Eldoria liegt jetzt in den Herzlanden, rundherum ist Meer. Drachenhort, Frostgipfel und Schattenmoor erreichst du mit dem <b>Schiff</b> – der Hafen liegt vor dem Osttor. Für mehr Gold bringt dich DarkPrevaitor per <b>Stadtportal</b> in Städte, die du schon kennst. Karte (M) → „Seekarte“ zeigt die ganze Welt. Du startest in der Stadt.','#8fd8ff'),1600);}

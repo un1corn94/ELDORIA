@@ -172,7 +172,20 @@ export function createAccounts(store) {
       if (!s) return no(404, "kein");
       if (norm(sv.name) !== s.name) return no(400, "name");
       if (b.rev !== s.rev) return no(409, "alt", { rev: s.rev });
-      await store.setText("s/" + u.key + "/" + b.i, b.d);
+      let text = b.d;
+      // Ältere Fassungen des Spiels kennen Taschen und Lagertruhe nicht und lassen sie beim Speichern weg:
+      // dann bleibt erhalten, was dazu schon im Konto liegt.
+      if (!("chest" in sv)) {
+        try {
+          const old = JSON.parse((await store.getText("s/" + u.key + "/" + b.i)) || "null");
+          if (old && typeof old === "object" && Array.isArray(old.chest)) {
+            sv.chest = old.chest; sv.bags = old.bags | 0; sv.chestUp = old.chestUp | 0;
+            const merged = JSON.stringify(sv);
+            if (merged.length <= MAXSAVE) text = merged;
+          }
+        } catch { /* nichts zu übernehmen */ }
+      }
+      await store.setText("s/" + u.key + "/" + b.i, text);
       s.rev++; s.lv = Math.min(99, Math.max(1, Math.floor(sv.lvl))); s.ck = sv.ck.slice(0, 16); s.t = Date.now();
       await store.setJSON("k/" + u.key, rec);
       stat.gespeichert++;
