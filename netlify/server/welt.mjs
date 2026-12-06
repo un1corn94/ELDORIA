@@ -5,6 +5,7 @@
 // ein Objekt mit send(text), close(code, grund) und readyState.
 
 import { createHash } from "node:crypto";
+import { createBosses } from "./boss.mjs";
 
 export const PROTO = 2;
 
@@ -71,7 +72,7 @@ const near = (a, b) => !(Math.abs((a.d.x || 0) - (b.d.x || 0)) > NEAR || Math.ab
 
 // auth (wahlweise): Funktion, die zu einer Anmelde-Marke das Konto liefert { key, names } oder null.
 // Ist sie gesetzt, kommt nur in die Welt, wer angemeldet ist, und nur mit einem Heldennamen seines Kontos.
-export function createWorld({ auth } = {}) {
+export function createWorld({ auth, bossRespawn = 120 } = {}) {
   const P = new Map(); // Kennung -> Spieler
   const waiting = new Set(); // verbunden, aber noch ohne Begrüßung
   const started = Date.now();
@@ -79,6 +80,7 @@ export function createWorld({ auth } = {}) {
   let timer = null, round = 0;
 
   const count = () => { let n = 0; for (const c of P.values()) if (c.vis && !c.dead) n++; return n; };
+  let bosses = null, lastTick = Date.now();
 
   function send(c, obj) {
     if (c.dead || c.closed) return;
@@ -93,6 +95,7 @@ export function createWorld({ auth } = {}) {
 
   function drop(c) {
     if (P.get(c.id) !== c) return;
+    bosses.leave(c);
     P.delete(c.id);
     for (const q of P.values()) { if (c.vis) q.gone.push(c.id); q.need.delete(c.id); q.stale.delete(c.id); }
   }
@@ -144,7 +147,7 @@ export function createWorld({ auth } = {}) {
     if (old && old.acct !== c.acct) { if (old.dead) drop(old); else kick(old, 4001, "ersetzt"); old = null; } // gleiche Sitzung, anderes Konto: nichts übernehmen
     if (old) {
       // dieselbe Sitzung verbindet neu: Stand übernehmen, alte Leitung schließen
-      c.d = old.d; c.vis = old.vis; c.ch = old.ch; c.chat = old.chat;
+      c.d = old.d; c.vis = old.vis; c.ch = old.ch; c.chat = old.chat; c.boss = old.boss;
       const live = !old.closed;
       old.closed = true;
       if (live) { try { old.sock.close(4001, "ersetzt"); } catch { /* schon zu */ } }
@@ -210,6 +213,7 @@ export function createWorld({ auth } = {}) {
     if (m.t === "hi") { hello(c, m); return; }
     if (!c.ok) return;
     if (m.t === "p") { if (m.d && typeof m.d === "object" && !Array.isArray(m.d)) presence(c, m.d, t); }
+    else if (m.t === "bj" || m.t === "bd" || m.t === "bl") bosses.msg(c, m);
     else if (m.t === "k") send(c, { t: "k", n: count() });
     else if (m.t === "bye") kick(c, 1000, "bye");
   }
@@ -231,6 +235,7 @@ export function createWorld({ auth } = {}) {
       for (const c of [...P.values()]) { if (c.dead && t - c.dead > GRACE) drop(c); c.bad = Math.max(0, c.bad - 3); }
       if (!P.size && !waiting.size) { clearInterval(timer); timer = null; return; }
     }
+    bosses.tick(Math.min(0.5, (t - lastTick) / 1000)); lastTick = t;
     // 1. Was hat sich bei wem geändert?
     const changed = [];
     for (const c of P.values()) {
@@ -284,13 +289,15 @@ export function createWorld({ auth } = {}) {
     }
   }
 
+  bosses = createBosses({ players: P, send, respawn: bossRespawn });
+
   function join(sock, info = {}) {
     if (waiting.size >= 300) { try { sock.close(1013, "voll"); } catch { /* schon zu */ } return { message() {}, close() {} }; }
     const now = Date.now();
     const c = {
       sock, ip: String(info.ip || ""), id: "", d: {}, vis: false, ok: false, fresh: false, closed: false, bye: false, dead: 0,
       ch: new Set(), need: new Set(), stale: new Map(), gone: [], tok: RATE * 2, tt: now, bad: 0, chat: 0, born: now,
-      acct: "", names: null, asking: false, warned: false,
+      acct: "", names: null, asking: false, warned: false, boss: "",
     };
     waiting.add(c);
     if (!timer) timer = setInterval(tick, TICK);
@@ -302,7 +309,7 @@ export function createWorld({ auth } = {}) {
     for (const c of P.values()) if (c.vis && !c.dead) w[c.d.w] = (w[c.d.w] || 0) + 1;
     return {
       ok: true, welt: "eldoria", v: PROTO, spieler: count(), verbindungen: P.size + waiting.size, welten: w,
-      seit: new Date(started).toISOString(), gesendetKB: Math.round(stat.out / 1024), nachrichten: stat.msgs, beitritte: stat.joins,
+      bosse: bosses.count(), seit: new Date(started).toISOString(), gesendetKB: Math.round(stat.out / 1024), nachrichten: stat.msgs, beitritte: stat.joins,
     };
   }
 

@@ -6,6 +6,7 @@ Ein Fantasy-Rollenspiel in 3D, das direkt im Browser läuft.
 - `netlify/server/` – der Server des Spiels (Netlify Server):
   - `index.mjs` – Anbindung an Netlify: WebSocket unter `/api/welt` (gemeinsame Welt), Konten unter `/api/konto`, Zustandsbericht bei normalem Aufruf von `/api/welt`
   - `welt.mjs` – die **gemeinsame Welt**: wer sieht wen, was wird wie oft weitergegeben. In die Welt kommt nur, wer mit einem Konto angemeldet ist, und nur mit einem Heldennamen aus diesem Konto.
+  - `boss.mjs` – die **gemeinsamen Weltbosse**: Der Server führt Leben, Ort, Ziel und Fähigkeiten jedes Weltbosses; alle Spieler in der gemeinsamen Welt sehen und bekämpfen denselben Boss.
   - `konto.mjs` – die **Konten**: Name und Passwort (gespeichert wird nur ein Prüfwert des Passworts), bis zu acht Helden je Konto, jeder Heldenname gehört genau einem Konto. Die Daten liegen in Netlify Blobs (Speicher `eldoria-konten`, Frankfurt) und bleiben bei neuen Fassungen erhalten.
 - `netlify.toml` – sagt Netlify, dass der Ordner `public` veröffentlicht wird und Node 24 benutzt werden soll
 - `package.json` – Abhängigkeiten: `@netlify/server` und `@netlify/blobs`
