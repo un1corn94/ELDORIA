@@ -1111,7 +1111,7 @@ function offZone(m){if(INDG||!m.zone||m.b.boss||m.summon)return false;const dx=m
 const RESPT=[6,10];
 function respawnMon(m){
  if(!m.rnow&&P&&P.alive&&hyp(m.sx-P.x,m.sy-P.y)<Math.max(230,(m.b.aggro||0)+90))return null;
- const n=newMon(m.type,m.lv,m.sx,m.sy);n.zone=m.zone;n.born=time;
+ const n=newMon(m.type,m.lv,m.sx,m.sy);n.zone=m.zone;n.born=time;n.id=m.id;
  if(onScreen(n)){FX.push({x:n.x,y:n.y,r0:4,r1:n.size*2.4,t:0,dur:.45,col:n.b.col});for(let i=0;i<7;i++)PART.push({x:n.x+rnd(-n.size,n.size)*.6,y:n.y+rnd(-n.size,n.size)*.6,h:.1,vx:rnd(-8,8),vy:rnd(-8,8),vh:rnd(1.2,2.6),g:0,life:.6,max:.6,col:n.b.col,sz:rnd(2,3.5)});}
  return n;
 }
@@ -1124,11 +1124,13 @@ function makeMonster(zi){
  const m=newMon(type,lv,x,y);m.zone=zi;return m;
 }
 function spawnAll(){
- MONS=[];DGK=[];ROCKS=[];TOWER=false;TW=null;
+ MONS=[];DGK=[];ROCKS=[];TOWER=false;TW=null;NMH='';
  if(INDG){if(P.dgSel===-1&&P.lvl>=TWLV){TOWER=true;DGLV=0;DGT=P.lvl;DGAF={};DGRUN=null;TW={f:0,st:'idle',t:0,left:0};return;}
   DGLV=P.lvl>=MAXLV?clamp(P.dgSel|0,0,(P.dgBest|0)+1):0;DGT=DGLV?MAXLV:dgTier();DGAF={};for(const k of dgAfx(DGLV))DGAF[k]=1;DGRUN=DGLV?{t:0,on:false,done:false,late:false}:null;
   for(let i=1;i<=4;i++){const st=dgStat(i,DGT),hp=Math.round(st.hp*dgHpK(DGLV)/10)*10,m=newMon('dg'+i,DGT,C+DGR[i][0],C+DGR[i][1]);Object.assign(m,{maxHp:hp,hp,atk:Math.round(st.atk*dgAtkK(DGLV)),def:st.def,xp:st.xp,zone:i,face:Math.PI/2});m.spT=DGS;MONS.push(m);}return;}
- for(let zi=1;zi<=lastZ(ZONES);zi++)for(let i=0;i<ZONES[zi].n;i++)MONS.push(makeMonster(zi));
+ {const R0=Math.random;let sd=((WORLD+1)*7919+WVER*104729)>>>0;Math.random=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^(sd>>>15),1|sd);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
+  try{for(let zi=1;zi<=lastZ(ZONES);zi++)for(let i=0;i<ZONES[zi].n;i++)MONS.push(makeMonster(zi));}finally{Math.random=R0;}
+  let hh=7;for(let i=0;i<MONS.length;i++){const m=MONS[i];m.id=i;m.anim=R0()*10;hh=(Math.imul(hh,31)+m.type.charCodeAt(0)*7+m.type.length*131+m.lv*13+Math.round(m.sx)*17+Math.round(m.sy)*19)|0;}NMH=(hh>>>0).toString(36)+'n'+MONS.length;}
  const bk=WORLDS[WORLD].boss;HEROB=null;if(bk){const hero=HERONEXT===bk&&P.lvl>=MAXLV,bp=bossPos(),b=newMon(bk,hero?MAXLV:MOBS[bk].lv,bp.x,bp.y);b.zone=lastZ(ZONES);if(hero)heroInit(b);MONS.push(b);}HERONEXT=null;
 }
 function spawnBots(){BOTS=[];}
@@ -1378,10 +1380,11 @@ function weltMsg(data){let m;try{m=JSON.parse(data);}catch(e){return;}if(!m||typ
    if(started&&nt){const n=NET.rem.size;log(nt==='wieder'?'🟢 Du bist wieder in der gemeinsamen Welt.':n?`🌍 Du bist in der <b>gemeinsamen Welt</b> – ${n} ${n>1?'andere Spieler sind':'anderer Spieler ist'} gerade online.`:'🌍 Du bist in der <b>gemeinsamen Welt</b>. Gerade ist sonst niemand online.','#7dffb0');}}
   else weltEmit();}
  else if(m.t==='b')svbMsg(m);
+ else if(m.t==='m')nmMsg(m);
  else if(m.t==='k')WELT.n=m.n|0;
  else if(m.t==='x'){WELT.why=String(m.why||'').slice(0,12);if(WELT.why==='name'&&started)log('⚠️ Dieser Held gehört nicht zu deinem Konto – andere Spieler sehen dich nicht. Geh zur Heldenauswahl und verschiebe ihn ins Konto.','#ffb08a');}}
 function weltUp(){clearTimeout(WELT.to);clearTimeout(WELT.gt);const quick=weltOn();
- WELT.state='ok';WELT.tries=0;WELT.sent=null;SVB.sub='';WELT.kt=WELT.seen=Date.now();WELT.note=quick?'':WELT.gone?'wieder':'neu';WELT.gone=false;
+ WELT.state='ok';WELT.tries=0;WELT.sent=null;SVB.sub='';NM.sub='';WELT.kt=WELT.seen=Date.now();WELT.note=quick?'':WELT.gone?'wieder':'neu';WELT.gone=false;
  if(!quick)NET.room=weltRoom();NET.dead=false;NET.ok=true;NET.on=true;NET.why='';NET.last='';NET.t=0;
  if(!WELT.ka)WELT.ka=setInterval(weltBeat,5000);refreshGrp();}
 function weltLost(code){clearTimeout(WELT.to);const was=WELT.state==='ok';
@@ -2285,6 +2288,60 @@ function towerTick(dt){if(!TOWER||!TW)return;if(!P.alive){if(TW.st!=='dead'&&TW.
  let al=0;for(let i=0;i<MONS.length;i++)if(MONS[i].tw&&MONS[i].alive)al++;if(!al){TW.st='wait';TW.t=3;log('↩️ Die Welle zieht sich zurück und beginnt neu. Bleib in der Kammer.','#bbb');}}
 function towerTrack(){const s=TW.st;return`<div class="qt">🗼 Endlos-Turm</div><div style="color:#ffd34d">Ebene ${TW.f+(s==='dead'?0:1)}${s==='fight'?` · noch ${Math.max(0,TW.left)} Gegner`:''}</div><div class="muted" style="font-size:11px">Bestleistung: ${P.rec.tw|0} Ebene${(P.rec.tw|0)===1?'':'n'}</div><span class="muted">${s==='idle'?'Geh in die Kammer im Norden, um zu beginnen.':s==='wait'?'Die nächste Welle kommt gleich …':s==='dead'?'Geh wieder in die Kammer für einen neuen Lauf.':'Jede 5. Ebene: Turmwächter, Beute und Ehrenmarken.'}</span>`;}
 
+// ================= Stufe B2: Monster der Gebiete laufen auf dem Server (nur in der gemeinsamen Welt) =================
+// Alle Spiele verteilen die Monster einer Welt nach demselben Muster – jedes hat überall dieselbe Nummer (m.id).
+// Der Server führt die Monster, die gerade jemand bekämpft; ruhende Monster wandern weiter im eigenen Spiel.
+const NM={ok:false,sub:'',ask:0,t:0,arr:null,by:new Map()};
+let NMH='';
+const nmCan=m=>!m.b.boss&&!m.summon&&!m.elite&&!m.tw&&m.id!=null;
+function nmTake(m){if(m.net)return;m.net=true;m.eng=false;m._hp=m.hp;m.nOut=0;m.nSent=0;m.nMine=0;m.nFoe='';m.nStun=0;m.nSlow=0;m.tx=m.x;m.ty=m.y;NM.by.set(m.id,m);
+ Object.defineProperty(m,'hp',{configurable:true,enumerable:true,get(){return this._hp;},set(v){if(this.net&&this.alive&&v<this._hp){const d=this._hp-v;this.nOut+=d;this.nMine+=d;this._hp=Math.max(1,v);}else this._hp=v;}});}
+function nmFree(m){if(!m.net)return;const h=m._hp;delete m.hp;m.net=false;m.hp=m.alive?Math.max(1,h):0;if(m.eng){m.eng=false;m.state='idle';m.foe=null;}if(!m.alive)m.resp=rnd(RESPT[0],RESPT[1]);}
+function nmOff(){for(const m of MONS)if(m.net)nmFree(m);NM.ok=false;NM.by=new Map();}
+function nmQuiet(m){m.tagged=false;m.eng=false;m.alive=false;m._hp=0;m.foe=null;m.dot=null;m.cast=null;m.resp=1e9;if(P.target===m){P.target=null;P.chase=false;P.pending=null;}for(const b of BOTS)if(b.target===m)b.target=null;}
+function nmBack(id){const m=NM.by.get(id);if(!m||m.alive)return;const i=MONS.indexOf(m);if(i<0)return;const n=newMon(m.type,m.lv,m.sx,m.sy);n.zone=m.zone;n.born=time;n.id=id;MONS[i]=n;nmTake(n);
+ if(onScreen(n)){FX.push({x:n.x,y:n.y,r0:4,r1:n.size*2.4,t:0,dur:.45,col:n.b.col});for(let k=0;k<7;k++)PART.push({x:n.x+rnd(-n.size,n.size)*.6,y:n.y+rnd(-n.size,n.size)*.6,h:.1,vx:rnd(-8,8),vy:rnd(-8,8),vh:rnd(1.2,2.6),g:0,life:.6,max:.6,col:n.b.col,sz:rnd(2,3.5)});}}
+function nmTick(dt){NM.t-=dt;if(NM.t>0)return;NM.t=.15;
+ if(NM.arr!==MONS){NM.arr=MONS;NM.ok=false;NM.sub='';NM.by=new Map();}
+ const on=started&&weltOn()&&!INDG&&!!NMH;
+ if(!on){if(NM.ok)nmOff();NM.sub='';return;}
+ if(WELT.state!=='ok')return;
+ const key=WORLD+':'+NMH,now=Date.now();
+ if(NM.sub!==key||(!NM.ok&&now-NM.ask>3000)){if(svbRaw({t:'mj',k:key})){NM.sub=key;NM.ask=now;NM.ok=false;}return;}
+ if(!NM.ok)return;
+ const a=[],n=[],town=inTown(P);
+ const tpl=m=>[m.id,m.maxHp,m.b.spd,m.size,m.b.acd,Math.round(m.sx),Math.round(m.sy),Math.round(rnd(RESPT[0],RESPT[1])*10)/10,Math.round(m.x),Math.round(m.y)];
+ for(let i=0;i<MONS.length&&a.length<50;i++){const m=MONS[i];if(!m.net)continue;
+  if(!m.alive){if(m.resp<1e8){a.push([m.id,1e9,0,0,0]);n.push(tpl(m));m.resp=1e9;}continue;}
+  const st=m.stun>m.nStun+.05?m.stun:0,sl=m.slow>m.nSlow+.05?m.slow:0;m.nStun=m.stun>0?m.stun:0;m.nSlow=m.slow>0?m.slow:0;
+  const want=!m.eng&&m.state==='chase'&&m.foe===P,drop=m.eng&&town&&m.nFoe===NET.me?1:0;
+  if(m.nOut<1&&!st&&!sl&&!want&&!drop)continue;
+  const d=Math.round(m.nOut);a.push([m.id,d,Math.round(sl*10)/10,Math.round(st*10)/10,drop]);m.nSent+=d;m.nOut-=d;
+  if(!m.eng)n.push(tpl(m));}
+ if(a.length){const sp=SPECS[P.ck]&&P.spec!=null?SPECS[P.ck][P.spec]:null;svbRaw({t:'ma',k:key,a,n:n.length?n:undefined,tk:sp&&sp.tank?1:0});}}
+function nmMsg(q){if(q.k!==NM.sub||!weltOn()||NM.arr!==MONS)return;
+ if(q.full){NM.ok=true;for(const m of MONS)if(nmCan(m)){if(!m.net)nmTake(m);else{m.eng=false;m.nSent=0;}}
+  const dead=new Set();if(Array.isArray(q.x))for(const e of q.x)if(Array.isArray(e))dead.add(e[0]);
+  for(const m of[...MONS])if(m.net){if(dead.has(m.id)){if(m.alive)nmQuiet(m);else m.resp=1e9;}else if(!m.alive)nmBack(m.id);}}
+ if(!NM.ok)return;
+ if(Array.isArray(q.d))for(const e of q.d){if(!Array.isArray(e))continue;const m=NM.by.get(e[0]);if(!m||!m.alive)continue;const by=Array.isArray(e[1])?e[1]:[];
+  let mit=by.includes(NET.me);if(!mit&&NET.pt&&dist(m,P)<900)for(const r of NET.rem.values())if(inParty(r)&&by.includes(r.peer)){mit=true;break;}
+  if(!mit&&dist(m,P)>1600){nmQuiet(m);continue;}
+  m.tagged=mit;m.eng=false;killMonster(m);m.resp=1e9;}
+ if(Array.isArray(q.r))for(const id of q.r)nmBack(id);
+ if(Array.isArray(q.i))for(const id of q.i){const m=NM.by.get(id);if(!m||!m.alive)continue;m.eng=false;m.state='idle';m.foe=null;m._hp=m.maxHp;m.nMine=0;m.nSent=0;m.nOut=0;m.tagged=false;m.wx=m.sx;m.wy=m.sy;m.wT=rnd(2,6);}
+ if(Array.isArray(q.u))for(const e of q.u){if(!Array.isArray(e))continue;const m=NM.by.get(e[0]);if(!m||!m.alive)continue;
+  if(!m.eng){m.eng=true;if(hyp(e[1]-m.x,e[2]-m.y)>260){m.x=+e[1];m.y=+e[2];}}
+  m.tx=+e[1];m.ty=+e[2];m.nFoe=String(e[4]||'');m.nSt=e[5]|0;m._hp=Math.max(1,Math.min(m.maxHp,(+e[3]||0)-Math.max(0,m.nSent+m.nOut-(e[6]>0?+e[6]:0))));
+  m.state=m.nSt===2?'return':'chase';m.foe=m.nSt===1&&m.nFoe===NET.me?P:null;}
+ if(Array.isArray(q.h))for(const e of q.h){if(!Array.isArray(e))continue;const m=NM.by.get(e[0]);if(!m||!m.alive)continue;m.lunge=.2;
+  if(e[1]===NET.me&&P.alive&&dist(P,m)<m.size+(P.size||14)+70){m.sw=-(m.sw||1);if(m.b.sh==='blob')sfx({k:'ring',x:P.x,y:P.y,r0:6,r1:36,col:m.b.col,dur:.25});else if(m.b.sh==='ghost')sfx({k:'flash',x:P.x,y:P.y,h:1.2,r:26,col:m.b.col,dur:.22});else sfx({k:'slash',x:m.x,y:m.y,face:m.face,r:m.size+30,col:'#ff5a48',tilt:rnd(-.5,.5),dir:m.sw,dur:.2,h:Math.min(1.6,topH(m)*.5),op:.8});monsterHit(m,P,1);}}}
+function nmMon(m,dt){if(m.stun>0)m.stun-=dt;if(m.slow>0)m.slow-=dt;
+ const dx=m.tx-m.x,dy=m.ty-m.y,d=hyp(dx,dy);
+ if(d>500){m.x=m.tx;m.y=m.ty;}else if(d>1.5){const k=Math.min(1,dt*7);m.x+=dx*k;m.y+=dy*k;m.moving=d>5;}
+ let f=null;if(m.nSt===1)f=m.nFoe===NET.me?P:NET.rem.get(m.nFoe)||null;
+ if(f)m.face=Math.atan2(f.y-m.y,f.x-m.x);else if(m.moving)m.face=Math.atan2(dy,dx);}
+
 // ================= Stufe B1: Weltbosse laufen auf dem Server (nur in der gemeinsamen Welt) =================
 // Der Server führt Leben, Ort, Ziel und Fähigkeiten. Dieses Spiel meldet den eigenen Schaden und
 // zeigt den Boss; wer getroffen wird, entscheidet es weiter selbst für den eigenen Helden.
@@ -2297,9 +2354,10 @@ function svbTake(m){if(m.srv)return;m.srv=true;m.sBase=m.maxHp;m._hp=m.hp;m.sOut
 function svbFree(m){if(!m.srv)return;const al=m.alive,part=m.maxHp>0?m._hp/m.maxHp:1;delete m.hp;m.srv=false;m.maxHp=m.sBase;m.hp=al?Math.max(1,Math.round(m.maxHp*Math.min(1,part))):0;
  m.state='idle';m.foe=null;m.cast=null;m.pend=null;m.vol=null;m.wv=null;m.spT=5;m.sk=0;m.ph=0;m.enr=false;m.spd=m.b.spd;m.tagged=false;if(!al)m.resp=Math.max(1,Math.min(120,m.sResp||120));}
 function svbTick(dt){SVB.t-=dt;if(SVB.t>0)return;SVB.t=.15;
- const on=started&&weltOn()&&WELT.state==='ok'&&!INDG;let m=SVB.m;
+ const on=started&&weltOn()&&!INDG;let m=SVB.m;
  if(m&&MONS.indexOf(m)<0){m=SVB.m=null;SVB.sub='';}
  if(!on){if(m&&m.srv)svbFree(m);SVB.sub='';return;}
+ if(WELT.state!=='ok')return;
  if(!m){m=SVB.m=MONS.find(q=>q.b.boss&&!q.b.dg&&!q.summon)||null;SVB.sub='';if(!m)return;}
  const key=WORLD+':'+m.type+':'+(m.hero?'h':'n'),now=Date.now();
  if(SVB.sub!==key||(!m.srv&&now-SVB.ask>3000)){if(svbRaw({t:'bj',k:key,tpl:{mx:m.srv?m.sBase:m.maxHp,spd:m.b.spd,size:m.size,acd:m.b.acd,aggro:m.b.aggro|0,sx:Math.round(m.sx),sy:Math.round(m.sy),ring:m.b.ring?1:0,hero:m.hero?1:0,lv:m.lv}})){SVB.sub=key;SVB.ask=now;}}
@@ -3001,7 +3059,7 @@ function killMonster(m){
   let xp=Math.max(1,Math.round(m.xp*.4));const diff=P.lvl-m.lv;
   if(diff>4)xp=Math.max(1,Math.round(xp*.25));else if(diff<-2)xp=Math.round(xp*1.2);
   gainXp(xp);
-  if(!m.tw)questKill(m.type);stKill(m);if(m.elite){campEliteCredit(m.elite);dqEv('elite',m.elite);}if(!m.summon&&!m.srv){NET.kseq++;NET.ks.push(m.elite?[NET.kseq,m.type,m.lv,m.elite]:m.b.dg&&DGLV?[NET.kseq,m.type,m.lv,0,DGLV]:[NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
+  if(!m.tw)questKill(m.type);stKill(m);if(m.elite){campEliteCredit(m.elite);dqEv('elite',m.elite);}if(!m.summon&&!m.srv&&!m.net){NET.kseq++;NET.ks.push(m.elite?[NET.kseq,m.type,m.lv,m.elite]:m.b.dg&&DGLV?[NET.kseq,m.type,m.lv,0,DGLV]:[NET.kseq,m.type,m.lv]);if(NET.ks.length>10)NET.ks.shift();NET.t=0;}
   dropLoot(m);
   if(m.b.boss){log(`${m.b.dg?'☠':m.b.ic||'🐉'} ${m.n} wurde besiegt!`,'#ff8a3d');for(const o of MONS)if(o.summon&&o.alive){o.alive=false;o.resp=0;}
    if(m.type==='boss3'&&!P.w4){P.w4=true;toast('⛵ Die Schiffe in die <b>Dämmerlande</b> und zum <b>Himmelsriff</b> legen ab!','#6fb8e8');log('⛵ Der Erzfürst ist gefallen. Von Kupferfurt und Sonnenkai fahren jetzt Schiffe nach Rabenhorst in den Dämmerlanden (Stufe 81–90), von Kupferfurt auch nach Sternwacht am Himmelsriff (Stufe 91–99).','#9fd8ff');}if(m.type==='boss4'&&!P.w5){P.w5=true;toast('🌟 <b>Aeonar</b> ist gefallen – der Erste Stern ist erloschen!','#ffe9a0');log('🌟 Der Erste Stern ist erloschen. Über den Dämmerlanden geht die Sonne auf.','#ffe9a0');}
@@ -3261,13 +3319,14 @@ function updatePlayer(dt){
  const z=zoneAt(p.x,p.y);if(z!==curZone){curZone=z;showZone(z);}
 }
 function updateMon(m,dt){
- if(!m.alive){if(m.srv)return;m.resp-=dt;if(m.resp<=0){if(m.b.boss)Object.assign(m,{alive:true,hp:m.maxHp,x:m.sx,y:m.sy,state:'idle',foe:null,stun:0,slow:0,dot:null,cast:null,spT:5,ph:0,enr:false,spd:m.b.spd,pend:null,sk:0});else if(m.summon||m.elite)m.gone=true;else{const n=respawnMon(m);if(n)MONS[MONS.indexOf(m)]=n;else m.resp=.8;}}return;}
+ if(!m.alive){if(m.srv||m.net)return;m.resp-=dt;if(m.resp<=0){if(m.b.boss)Object.assign(m,{alive:true,hp:m.maxHp,x:m.sx,y:m.sy,state:'idle',foe:null,stun:0,slow:0,dot:null,cast:null,spT:5,ph:0,enr:false,spd:m.b.spd,pend:null,sk:0});else if(m.summon||m.elite)m.gone=true;else{const n=respawnMon(m);if(n)MONS[MONS.indexOf(m)]=n;else m.resp=.8;}}return;}
  if(m.pend&&m.pend.length)for(let i=m.pend.length-1;i>=0;i--){const q=m.pend[i];q.t-=dt;if(q.t<=0){m.pend.splice(i,1);if(q.jump){m.x=q.x;m.y=q.y;if(m.srv){m.tx=q.x;m.ty=q.y;}m.air=null;m.jz=0;if(m.hero&&m.alive&&!m.cast&&!m.srv){m.cast={t:1.1,max:1.1,r:200};log(`🌋 ${m.n} lässt den Boden nachbeben – weg von ihm!`,'#ff8a3d');}}impactFx(q.st||m.b.pfx,q.x,q.y,q.r,q.col||m.b.fx,q.jump);burst(q.x,q.y,q.col||m.b.fx,q.jump?50:22,.5);for(const u of UNITS)if(u.alive&&hyp(u.x-q.x,u.y-q.y)<q.r){const h0=u.hp;monsterHit(m,u,q.mult,q.mult*dgPct(m));if(u===P&&u.hp<h0)dgLeech(m);}}}
  if(m.wv){const w=m.wv;w.t+=dt;const Rw=16+(w.r-16)*eOut(Math.min(1,w.t/w.dur));for(const u of UNITS)if(u.alive&&!w.hit.has(u)&&hyp(u.x-w.x,u.y-w.y)<Rw){w.hit.add(u);const h0=u.hp;monsterHit(m,u,w.mult,w.mult*dgPct(m));if(u===P&&u.hp<h0)dgLeech(m);}if(w.t>=w.dur)m.wv=null;}
  if(m.b.boss&&m.stun>0)m.stun=Math.min(m.stun,.4);
  m.anim+=dt;m.moving=false;if(m.hitFlash>0)m.hitFlash-=dt;if(m.lunge>0)m.lunge-=dt;m.atkT-=dt;
  if(m.dot){m.dot.t-=dt;m.dot.acc+=dt;if(m.dot.acc>=1){m.dot.acc-=1;const d=Math.max(1,Math.round(m.dot.dps*60/(60+m.def)));m.hp-=d;m.tagged=true;dmgText(m.x,m.y,d,m.dot.c||'#8f8',12,topH(m));for(let i=0;i<3;i++)PART.push({x:m.x+rnd(-m.size,m.size)*.6,y:m.y+rnd(-m.size,m.size)*.6,h:rnd(.3,topH(m)*.7),vx:rnd(-6,6),vy:rnd(-6,6),vh:rnd(.6,1.4),g:0,life:.8,max:.8,col:m.dot.c||'#7fe07f',sz:rnd(2.5,4.5)});if(m.hp<=0){killMonster(m);return;}}if(m.dot&&m.dot.t<=0)m.dot=null;}
  if(m.srv){svbMon(m,dt);return;}
+ if(m.eng){nmMon(m,dt);return;}
  if(m.stun>0){m.stun-=dt;return;}
  if(m.slow>0)m.slow-=dt;
  const sp=m.spd*(m.slow>0?.45:1),foe=m.foe;
@@ -3422,7 +3481,7 @@ function update(dt){
  MTICK=(MTICK+1)&7;const mv=CINE||P;
  const gone=monsTick(dt,mv);
  if(gone)MONS=MONS.filter(m=>!m.gone);
- checkPortals();netTick(dt);svbTick(dt);campTick();dgTick(dt);dqTick();achTick();towerTick(dt);
+ checkPortals();netTick(dt);svbTick(dt);nmTick(dt);campTick();dgTick(dt);dqTick();achTick();towerTick(dt);
  for(const b of BOTS)updateBot(b,dt);
  for(let i=PROJ.length-1;i>=0;i--){
   const pr=PROJ[i],t=pr.tgt;if(!t.alive){PROJ.splice(i,1);continue;}
@@ -5971,7 +6030,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-06 10:36';
+const BUILD='2026-12-06 12:11';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
