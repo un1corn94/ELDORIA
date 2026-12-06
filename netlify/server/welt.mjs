@@ -19,11 +19,12 @@ const NEAR = 2600; // bis zu diesem Abstand gibt es jede Bewegung sofort
 const TICK = 120; // Millisekunden zwischen zwei Verteilrunden
 const GRACE = 8000; // so lange bleibt ein Spieler nach Verbindungsabbruch stehen
 const HELLO = 10000; // so lange darf die Begrüßung dauern
+const PMAX = 5; // so viele Mitglieder hat eine Gruppe höchstens
 
 // [kleinster Wert, größter Wert, 1 = ganze Zahl]
 const NUM = {
   lv: [1, 99, 1], w: [0, 31, 1], x: [-1e6, 1e6, 1], y: [-1e6, 1e6, 1], f: [-10, 10, 0], hp: [0, 1, 0],
-  al: [0, 1, 1], j: [0, 6, 0], a: [0, 1e9, 1], mt: [0, 9e15, 1], zi: [0, 9, 1], sp: [-1, 1, 1], in: [0, 1, 1],
+  al: [0, 1, 1], j: [0, 6, 0], a: [0, 1e9, 1], mt: [0, 9e15, 1], zi: [0, 9, 1], sp: [-1, 1, 1], in: [0, 2, 1],
 };
 const STR = { n: 16, ck: 12, wg: 16, m: 140, pt: 40, lo: 90, ti: 16, au: 16 };
 // SLOW geht an alle, WLD an die eigene Gruppe in derselben Welt, FAST sofort an Spieler in der Nähe.
@@ -69,7 +70,8 @@ const same = (a, b) => a === b || (typeof a === "object" && typeof b === "object
 const visible = (d) => typeof d.n === "string" && d.n.length > 0 && typeof d.ck === "string" && typeof d.w === "number";
 const party = (a, b) => !!a.d.pt && a.d.pt === b.d.pt;
 // "dieselbe Welt": im Verlies und im Turm (in = 1) sieht man nur die eigene Gruppe
-const together = (a, b) => a.d.w === b.d.w && (!(a.d.in || b.d.in) || party(a, b));
+// in: 0 = draussen, 1 = Verlies, 2 = Turm. Drinnen sieht man nur die eigene Gruppe am selben Ort.
+const together = (a, b) => a.d.w === b.d.w && (!(a.d.in || b.d.in) || (party(a, b) && a.d.in === b.d.in));
 const near = (a, b) => !(Math.abs((a.d.x || 0) - (b.d.x || 0)) > NEAR || Math.abs((a.d.y || 0) - (b.d.y || 0)) > NEAR);
 
 // auth (wahlweise): Funktion, die zu einer Anmelde-Marke das Konto liefert { key, names } oder null.
@@ -180,6 +182,12 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
       if (k === "n" && c.names && v !== null && !c.names.has(v)) {
         if (!c.warned) { c.warned = true; send(c, { t: "x", why: "name" }); }
         continue;
+      }
+      if (k === "pt" && v && v !== c.d.pt) {
+        // Gruppe voll: der Beitritt gilt nicht, das Spiel erfährt es und nimmt ihn zurück
+        let n = 0;
+        for (const q of P.values()) if (q !== c && q.vis && q.d.pt === v && !(c.acct && q.acct === c.acct)) n++;
+        if (n >= PMAX) { send(c, { t: "gv", k: v }); continue; }
       }
       if (v === null) { if (k in c.d) { delete c.d[k]; c.ch.add(k); } }
       else if (!same(c.d[k], v)) { c.d[k] = v; c.ch.add(k); }

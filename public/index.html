@@ -1257,7 +1257,7 @@ NET.apply=peers=>{
     if(!r){r={kind:'friend',peer:pr.peer,x:tx,y:ty,jz:0,lunge:0,a:nNum(d.a,0,1e9,0),h3:null,size:13,alive:true};NET.rem.set(pr.peer,r);r.name=String(d.n).slice(0,16);if(started&&!NET.quiet&&(!weltOn()||NET.rem.size<=12||isFriend(r.name)))log(`${isFriend(r.name)?'⭐ Dein Freund ':'🟢 '}${esc(r.name)} ist jetzt online.`,'#7dffb0');}
     r.name=String(d.n).slice(0,16)||'Held';r.lo=typeof d.lo==='string'?d.lo.slice(0,90):'';if(r.ck&&r.ck!==d.ck&&r.h3){scene.remove(r.h3.g);r.h3=null;}r.ck=d.ck;r.lv=nNum(d.lv,1,MAXLV,1)|0;r.w=nNum(d.w,0,WORLDS.length-1,0)|0;r.tx=tx;r.ty=ty;r.tf=nNum(d.f,-10,10,0);r.hpP=nNum(d.hp,0,1,1);r.al=d.al!==0;r.tj=nNum(d.j,0,6,0);r.wg=WINGS[d.wg]?d.wg:null;r.ti=typeof d.ti==='string'&&TITLES[d.ti]?d.ti:null;r.au=typeof d.au==='string'&&AURAS[d.au]?d.au:null;
     const a=nNum(d.a,0,1e9,0);if(a!==r.a){r.a=a;r.lunge=.18;}
-    r.pt=typeof d.pt==='string'?d.pt.slice(0,40):'';{const ip=!!NET.pt&&r.pt===NET.pt;if(ip&&!r.inP){r.kseq=null;r.gseq=null;}r.inP=ip;}r.zn=nNum(d.zi,0,9,0)|0;r.sp=(d.sp===0||d.sp===1)&&r.lv>=SPEC_LV?d.sp:-1;
+    r.inn=nNum(d.in,0,2,0)|0;r.pt=typeof d.pt==='string'?d.pt.slice(0,40):'';{const ip=!!NET.pt&&r.pt===NET.pt;if(ip&&!r.inP){r.kseq=null;r.gseq=null;}r.inP=ip;}r.zn=nNum(d.zi,0,9,0)|0;r.sp=(d.sp===0||d.sp===1)&&r.lv>=SPEC_LV?d.sp:-1;
     if(Array.isArray(d.gs)){let mx=r.gseq==null?-1:r.gseq;const first=r.gseq==null;for(const e of d.gs.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.gseq)partyFx(r,e);}r.gseq=Math.max(mx,0);}else if(r.gseq==null)r.gseq=0;
     if(Array.isArray(d.iv)&&d.iv[0]===NET.me&&NET.me){const t=nNum(d.iv[1],0,9e15,0);if(t&&t!==r.ivT){r.ivT=t;if(Date.now()-t<60000&&!(NET.pt&&NET.pt===r.pt))askInvite(r);}}
     if(Array.isArray(d.ks)){let mx=r.kseq==null?-1:r.kseq;const first=r.kseq==null;for(const e of d.ks.slice(-10)){if(!Array.isArray(e))continue;const sq=nNum(e[0],0,1e9,0);if(sq>mx)mx=sq;if(!first&&sq>r.kseq&&MOBS[e[1]])partyKill(r,e[1],nNum(e[2],1,MAXLV,1)|0,typeof e[3]==='string'?e[3]:null,e[4]|0);}r.kseq=Math.max(mx,0);}else if(r.kseq==null)r.kseq=0;
@@ -1382,6 +1382,7 @@ function weltMsg(data){let m;try{m=JSON.parse(data);}catch(e){return;}if(!m||typ
  else if(m.t==='b')svbMsg(m);
  else if(m.t==='m')nmMsg(m);
  else if(m.t==='i')giMsg(m);
+ else if(m.t==='gv'){if(NET.pt&&NET.pt===m.k){NET.pt='';NET.iv=null;NET.t=0;log(`⚠️ Diese Gruppe ist schon voll (höchstens ${PMAX} Mitglieder).`,'#ff7b6b');refreshGrp();}}
  else if(m.t==='k')WELT.n=m.n|0;
  else if(m.t==='x'){WELT.why=String(m.why||'').slice(0,12);if(WELT.why==='name'&&started)log('⚠️ Dieser Held gehört nicht zu deinem Konto – andere Spieler sehen dich nicht. Geh zur Heldenauswahl und verschiebe ihn ins Konto.','#ffb08a');}}
 function weltUp(){clearTimeout(WELT.to);clearTimeout(WELT.gt);const quick=weltOn();
@@ -1442,24 +1443,25 @@ function netTick(dt){
  if(!NET.room||NET.dead||!NET.on)return;
  if(P.lunge>NET.ll+.05)NET.a++;NET.ll=P.lunge;
  NET.t-=dt;if(NET.t>0)return;NET.t=NET.room.welt?.12:.1;
- const d={n:P.name.slice(0,16),ck:P.ck,lv:P.lvl,w:WORLD,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(P.hp/P.maxHp*100)/100,al:P.alive?1:0,j:Math.round((P.jz||0)*10)/10,a:NET.a,wg:(P.equip.ruestung&&P.equip.ruestung.wing)||'',m:NET.msg,mt:NET.mt,pt:NET.pt,iv:NET.iv,ks:NET.ks,zi:zoneAt(P.x,P.y),lo:P.lookS||'',ti:P.title||'',au:P.aura||'',sp:P.sp?P.spec:-1,gs:NET.gs||[]};if(NET.room.welt)d.in=INDG?1:0;
+ const d={n:P.name.slice(0,16),ck:P.ck,lv:P.lvl,w:WORLD,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(P.hp/P.maxHp*100)/100,al:P.alive?1:0,j:Math.round((P.jz||0)*10)/10,a:NET.a,wg:(P.equip.ruestung&&P.equip.ruestung.wing)||'',m:NET.msg,mt:NET.mt,pt:NET.pt,iv:NET.iv,ks:NET.ks,zi:zoneAt(P.x,P.y),lo:P.lookS||'',ti:P.title||'',au:P.aura||'',sp:P.sp?P.spec:-1,gs:NET.gs||[]};if(NET.room.welt)d.in=INDG?(TOWER?2:1):0;
  const k=JSON.stringify(d);if(k===NET.last)return;NET.last=k;NET.room.presence(d).catch(er=>{NET.why='P:'+String(er&&er.code||'?').slice(0,24);});
 }
-const seeR=r=>r.w===WORLD&&!(INDG&&NET.room&&NET.room.welt&&!(NET.pt&&r.pt===NET.pt));
+const seeR=r=>r.w===WORLD&&!(INDG&&NET.room&&NET.room.welt&&(!(NET.pt&&r.pt===NET.pt)||(r.inn|0)!==(TOWER?2:1)));
 const friendsHere=()=>[...NET.rem.values()].filter(seeR);
 const inParty=r=>!!NET.pt&&r.pt===NET.pt;
 const partyList=()=>[...NET.rem.values()].filter(inParty);
 const friendsNear=()=>partyList().filter(r=>r.w===WORLD&&r.al&&hyp(r.x-P.x,r.y-P.y)<900).length;
 function partyKill(r,type,lv,el,dl){
- if(!inParty(r)||r.w!==WORLD||!P||!P.alive||hyp(r.tx-P.x,r.ty-P.y)>900)return;
+ if(!inParty(r)||!seeR(r)||!P||!P.alive||hyp(r.tx-P.x,r.ty-P.y)>900)return;
  const b=MOBS[type],z0=b.boss?lv:mobInfo(type).z.lv[0];let xp=Math.max(1,Math.round((b.dg?dgStat(b.dg,lv).xp:b.xp*(1+(lv-z0)*.2))*.4*.5));if(P.lvl-lv>4)xp=Math.max(1,Math.round(xp*.25));
  gainXp(xp,true);questKill(type);if(el)campEliteParty(el);if(b.dg&&INDG&&(dl|0)>=DGLV){const m=MONS.find(q=>q.type===type&&q.alive);if(m){m.tagged=false;killMonster(m);}}
  if(Math.random()<(b.boss?1:MAT_CHANCE)){const it={type:'mat',kind:type,count:1};if(addItem(it)){floatText(P.x,P.y,`${MATS[type].ic} ${MATS[type].n}!`,'#ffb35c',16,3.3);log(`🤝 Gruppenbeute von ${esc(r.name)}: <span style="color:#ffb35c">${MATS[type].n}</span>`);refreshInv();}}
  if(type==='boss3'&&!P.w4){P.w4=true;toast('⛵ Die Schiffe in die <b>Dämmerlande</b> und zum <b>Himmelsriff</b> legen ab!','#6fb8e8');save();}if(type==='boss4'&&!P.w5){P.w5=true;toast('🌟 <b>Aeonar</b> ist gefallen – der Erste Stern ist erloschen!','#ffe9a0');save();}if(type==='boss2'&&!P.w3){P.w3=true;toast('⛵ Die Schiffe in die <b>Sonnenlande</b> legen ab!','#6fb8e8');save();}if(type==='boss'&&!P.w2){P.w2=true;toast('🌀 Das Portal zur <b>Schattenwelt</b> ist offen!','#b070ff');save();}
 }
 function askInvite(r){NET.ask=r.peer;const b=$('invBox');b.innerHTML=`<div>🤝 <b></b> lädt dich in eine Gruppe ein.</div><div style="margin-top:8px;display:flex;gap:8px;justify-content:center"><button class="btn glow" onclick="answerInvite(true)">Annehmen</button><button class="btn" onclick="answerInvite(false)">Ablehnen</button></div>`;b.querySelector('b').textContent=r.name;b.classList.remove('hidden');clearTimeout(NET.askTO);NET.askTO=setTimeout(()=>answerInvite(false),30000);}
-function answerInvite(yes){$('invBox').classList.add('hidden');clearTimeout(NET.askTO);const r=NET.rem.get(NET.ask);NET.ask=null;if(!yes||!r)return;NET.pt=r.pt||('g'+r.peer);NET.iv=null;NET.t=0;log(`🤝 Du bist der Gruppe von ${esc(r.name)} beigetreten.`,'#8fd8ff');refreshGrp();}
-function invite(peer){const r=NET.rem.get(peer);if(!r||!NET.me||!NET.on)return;if(partyList().length>=4){log('Die Gruppe ist voll (max. 5).','#ff7b6b');return;}if(!NET.pt)NET.pt='g'+NET.me;NET.iv=[peer,Date.now()];NET.t=0;log(`🤝 Einladung an ${esc(r.name)} gesendet.`,'#8fd8ff');refreshGrp();}
+function answerInvite(yes){$('invBox').classList.add('hidden');clearTimeout(NET.askTO);const r=NET.rem.get(NET.ask);NET.ask=null;if(!yes||!r)return;{const tk=r.pt||('g'+r.peer);let n=0;for(const q of NET.rem.values())if(q.pt===tk)n++;if(n>=PMAX){log(`⚠️ Die Gruppe von ${esc(r.name)} ist schon voll (höchstens ${PMAX} Mitglieder).`,'#ff7b6b');return;}}NET.pt=r.pt||('g'+r.peer);NET.iv=null;NET.t=0;log(`🤝 Du bist der Gruppe von ${esc(r.name)} beigetreten.`,'#8fd8ff');refreshGrp();}
+var PMAX=5;
+function invite(peer){const r=NET.rem.get(peer);if(!r||!NET.me||!NET.on)return;if(partyList().length>=PMAX-1){log(`Die Gruppe ist voll (höchstens ${PMAX} Mitglieder).`,'#ff7b6b');return;}if(!NET.pt)NET.pt='g'+NET.me;NET.iv=[peer,Date.now()];NET.t=0;log(`🤝 Einladung an ${esc(r.name)} gesendet.`,'#8fd8ff');refreshGrp();}
 function leaveParty(){if(!NET.pt)return;NET.pt='';NET.iv=null;NET.t=0;log('Du hast die Gruppe verlassen.','#9ab');refreshGrp();}
 let FRIENDS=[];try{const f=JSON.parse(localStorage.getItem('eldoria_friends')||'[]');if(Array.isArray(f))FRIENDS=f.filter(x=>typeof x==='string').map(x=>x.slice(0,16)).slice(0,50);}catch(e){}
 const fKey=n=>String(n).trim().toLowerCase();
@@ -1482,7 +1484,7 @@ function refreshGrp(){
   else h+=`<p class="muted" style="margin-top:0">${wk?'Lieber unter euch? Erstelle einen Raum und gib den Code deinen Freunden – oder tritt mit ihrem Code bei. Im Raum seht ihr nur euch; die gemeinsame Welt pausiert so lange.':'Erstelle einen Raum und gib den Code deinen Freunden – oder tritt mit ihrem Code bei. Alle im selben Raum sehen sich, können chatten und Gruppen bilden.'}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn${wk?'':' glow'}" onclick="p2pCreate()">🏠 Raum erstellen</button><input id="rcIn" maxlength="8" placeholder="Raum-Code" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:90px;text-transform:uppercase;letter-spacing:2px;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:14px;font-family:inherit"><button class="btn" onclick="p2pJoin($('rcIn').value)">Beitreten</button></div>`;
   if(P2P.err)h+=`<p style="color:#ffb08a;font-size:12.5px;margin:0 0 8px">⚠️ ${esc(P2P.err)}</p>`;}
  else if(!weltOK())h+=`<div class="row" style="border:0;padding-top:0"><span>${!can?'⚪ <b>Nicht verbunden</b>':NET.on?'🟢 <b style="color:#7dffb0">Du bist online</b>':'⚪ <b>Du bist offline</b>'}<br><span class="muted">${!can?`Mehrspieler ist hier gerade nicht verfügbar. <span style="color:#ffb08a">Grund: ${({A:'Seite ohne Mehrspieler-Zugang geladen',B:'Plattform lässt dieses Konto nicht verbinden'})[NET.why]||esc(NET.why||'Verbindung wird aufgebaut …')}</span>`:NET.on?'Andere Spieler sehen deinen Helden.':'Du spielst allein und bist unsichtbar.'}</span></span><button class="btn${can&&!NET.on?' glow':''}" ${can?'':'disabled'} onclick="setOnline(${!NET.on})">${NET.on?'Offline gehen':'🌐 Online gehen'}</button></div>`;
- h+=`<div class="qt">Deine Gruppe</div>`;
+ h+=`<div class="qt">Deine Gruppe${NET.pt&&pl.length?` (${pl.length+1}/${PMAX})`:` <span class="muted" style="font-weight:normal">· höchstens ${PMAX} Mitglieder</span>`}</div>`;
  if(!NET.pt||!pl.length)h+=`<p class="muted">Du bist in keiner Gruppe${NET.pt?' (Einladung läuft …)':''}.</p>`;
  else{h+=`<div class="row"><span>${CLS.icon} <b>${esc(P.name)}</b> <span class="muted">(du)</span></span><span class="muted">${P.sp?P.sp.ic+' '+P.sp.n+' · ':''}Stufe ${P.lvl}</span></div>`;for(const r of pl)h+=`<div class="row"><span>${CLASSES[r.ck].icon} <b style="color:#8fd8ff">${esc(r.name)}</b></span><span class="muted">${r.sp>=0?SPECS[r.ck][r.sp].ic+' '+SPECS[r.ck][r.sp].n+' · ':''}Stufe ${r.lv} · ${esc(WORLDS[r.w].zones[Math.min(r.zn,WORLDS[r.w].zones.length-1)].name)}</span></div>`;}
  if(NET.pt)h+=`<div style="text-align:right;margin-top:6px"><button class="btn" style="font-size:12px;padding:4px 9px" onclick="leaveParty()">Gruppe verlassen</button></div>`;
@@ -2271,25 +2273,29 @@ function achChron(){if(!campOn())return'';const dn=ACH.filter(a=>P.ach[a[0]]).le
 const TWLV=20;let TOWER=false,TW=null;
 function towerGo(){if(INDG||P.lvl<TWLV||!P.alive)return;P.dgSel=-1;P.dgFrom=WORLD;closeAll();travel(2);}
 function twTypes(){const a=[];for(const c of dqZones())for(const k of c.zo.mobs)if(!a.includes(k))a.push(k);return a;}
-function towerWave(){const f=TW.f+1,ty=twTypes(),n=Math.min(7,3+Math.floor((f-1)/3)),hk=.5*Math.pow(1.1,f-1),ak=.6*Math.pow(1.07,f-1),el=f%5===0,cx=C+DGR[1][0],cy=C+DGR[1][1],r=DGR[1][2]-70,B=dgBase(P.lvl);TW.st='fight';TW.left=n;
+function towerWave(){const f=TW.f+1,ty=twTypes(),n=Math.min(7,3+Math.floor((f-1)/3)),hk=.5*Math.pow(1.1,f-1),ak=.6*Math.pow(1.07,f-1),el=f%5===0,cx=C+DGR[1][0],cy=C+DGR[1][1],r=DGR[1][2]-70,B=dgBase(P.lvl),us=GI.role==='h'?UNITS.filter(u=>u.alive&&(u===P||u.proxy)&&dgZone(u.x,u.y)===1):[],gk=GI.role==='h'?1+.7*GI.gs.size:1;if(!us.length)us.push(P);TW.st='fight';TW.left=n;TW.dth=0;
  for(let i=0;i<n;i++){const a=i/n*TAU+f,big=el&&i===0,m=newMon(ty[(f*3+i*7)%ty.length],P.lvl,cx+Math.cos(a)*r,cy+Math.sin(a)*r);
-  Object.assign(m,{tw:1,summon:true,zone:1,state:'chase',foe:P,tagged:true});m.maxHp=m.hp=Math.round(B.hp*hk*(big?4:1));m.atk=Math.round(B.atk*ak*(big?1.2:1));m.def=Math.round(B.def);if(big){m.elite='tw';m.size=Math.round(m.size*1.4);m.n='Turmwächter '+m.n;}MONS.push(m);burst(m.x,m.y,'#c99bff',20,1);}
- lastQuestHtml='';log(`🗼 Ebene ${f}: ${n} Gegner${el?' – ein Turmwächter führt sie an':''}.`,'#c99bff');}
-function towerClear(){const f=++TW.f,g=Math.round(P.lvl*4*QGOLDK*(1+f*.1));P.gold+=g;P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.2);P.mp=Math.min(P.maxMp,P.mp+P.maxMp*.25);snd('quest');let ex='';
+  Object.assign(m,{tw:1,summon:true,zone:1,state:'chase',foe:us[i%us.length],tagged:true});m.maxHp=m.hp=Math.round(B.hp*hk*(big?4:1)*gk);m.atk=Math.round(B.atk*ak*(big?1.2:1));m.def=Math.round(B.def);if(big){m.elite='tw';m.size=Math.round(m.size*1.4);m.n='Turmwächter '+m.n;}MONS.push(m);burst(m.x,m.y,'#c99bff',20,1);}
+ lastQuestHtml='';log(`🗼 Ebene ${f}: ${n} Gegner${el?' – ein Turmwächter führt sie an':''}.`,'#c99bff');giTw('w',f,n,el?1:0,P.lvl);}
+function towerClear(){giTw('c',TW.f+1);const f=++TW.f,fe=TW.g0===false?(TW.gc=(TW.gc|0)+1):f,g=Math.round(P.lvl*4*QGOLDK*(1+f*.1));P.gold+=g;P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.2);P.mp=Math.min(P.maxMp,P.mp+P.maxMp*.25);snd('quest');let ex='';
  if(P.lvl<MAXLV)gainXp(Math.round(need(P.lvl)*.01*(1+f*.05)),true);
- if(f%5===0){const iv=P.lvl>=MAXLV?Math.min(ILVMAX,100+Math.floor(f/2)):P.lvl,it=genItem(iv,null,Math.random()<.3?3:2);LOOT.push({x:C+DGR[1][0]+rnd(-30,30),y:C+DGR[1][1]+rnd(-30,30),it,t:240});P.marks=(P.marks|0)+2;ex=' · Beute und 2 🎖️';}
- const rec=f>(P.rec.tw|0);if(rec)P.rec.tw=f;TW.st='wait';TW.t=4;lastQuestHtml='';
+ if(f%5===0){const iv=P.lvl>=MAXLV?Math.min(ILVMAX,100+Math.floor(fe/2)):P.lvl,it=genItem(iv,null,Math.random()<.3?3:2);LOOT.push({x:C+DGR[1][0]+rnd(-30,30),y:C+DGR[1][1]+rnd(-30,30),it,t:240});P.marks=(P.marks|0)+2;ex=' · Beute und 2 🎖️';}
+ const rec=fe>(P.rec.tw|0);if(rec)P.rec.tw=fe;TW.st='wait';TW.t=4;lastQuestHtml='';
  log(`🗼 Ebene ${f} geschafft: ${mny(g)}${ex}${rec?' · <b>neue Bestleistung</b>':''}. Nächste Welle in 4 Sekunden.`,rec?'#ffd34d':'#c99bff');if(f%5===0)save();}
-function towerEnd(){for(const m of MONS)if(m.tw){m.alive=false;m.gone=true;}log(`🗼 Auf Ebene ${TW.f+1} war Schluss. Geschafft: <b>${TW.f} Ebene${TW.f===1?'':'n'}</b> · Bestleistung ${P.rec.tw|0}. Geh wieder in die Kammer, um neu zu beginnen.`,'#ffb08a');TW.st='dead';lastQuestHtml='';save();}
-function towerTick(dt){if(!TOWER||!TW)return;if(!P.alive){if(TW.st!=='dead'&&TW.st!=='idle')towerEnd();return;}const inCh=dgZone(P.x,P.y)===1;
+function towerEnd(){giTw('e',TW.f);for(const m of MONS)if(m.tw){m.alive=false;m.gone=true;}log(`🗼 Auf Ebene ${TW.f+1} war Schluss. Geschafft: <b>${TW.f} Ebene${TW.f===1?'':'n'}</b> · Bestleistung ${P.rec.tw|0}. Geh wieder in die Kammer, um neu zu beginnen.`,'#ffb08a');TW.st='dead';lastQuestHtml='';save();}
+function towerTick(dt){if(!TOWER||!TW||GI.role==='g')return;const H=GI.role==='h'&&GI.gs.size>0,ic=u=>u.alive&&dgZone(u.x,u.y)===1;let inCh=ic(P),any=P.alive;
+ if(TW.st==='fight'&&TW.pal&&!P.alive)TW.dth=1;TW.pal=P.alive;
+ if(H)for(const u of GI.prox.values()){if(u.alive)any=true;if(ic(u))inCh=true;if(TW.st==='fight'&&u._tal&&!u.alive)TW.dth=1;u._tal=u.alive;}
+ if(!any){if(TW.st!=='dead'&&TW.st!=='idle')towerEnd();return;}
+ if(TW.st==='fight'&&!inCh&&TW.dth){towerEnd();return;}
  if(TW.st==='dead'){if(!inCh)TW.st='idle';return;}
- if(TW.st==='idle'){if(inCh){TW.f=0;TW.st='wait';TW.t=3;lastQuestHtml='';log('🗼 Der Turm erwacht – die erste Welle kommt in 3 Sekunden.','#c99bff');}return;}
+ if(TW.st==='idle'){if(inCh){TW.f=0;TW.st='wait';TW.t=3;TW.rid=1+Math.floor(Math.random()*1e9);TW.g0=true;TW.gc=0;lastQuestHtml='';log('🗼 Der Turm erwacht – die erste Welle kommt in 3 Sekunden.','#c99bff');giTw('a',TW.rid);}return;}
  if(TW.st==='wait'){if(inCh){TW.t-=dt;if(TW.t<=0)towerWave();}return;}
  if(TW.left<=0){towerClear();return;}
- let al=0;for(let i=0;i<MONS.length;i++)if(MONS[i].tw&&MONS[i].alive)al++;if(!al){TW.st='wait';TW.t=3;log('↩️ Die Welle zieht sich zurück und beginnt neu. Bleib in der Kammer.','#bbb');}}
+ let al=0;for(let i=0;i<MONS.length;i++)if(MONS[i].tw&&MONS[i].alive)al++;if(!al){TW.st='wait';TW.t=3;log('↩️ Die Welle zieht sich zurück und beginnt neu. Bleib in der Kammer.','#bbb');giTw('r');}}
 function towerTrack(){const s=TW.st;return`<div class="qt">🗼 Endlos-Turm</div><div style="color:#ffd34d">Ebene ${TW.f+(s==='dead'?0:1)}${s==='fight'?` · noch ${Math.max(0,TW.left)} Gegner`:''}</div><div class="muted" style="font-size:11px">Bestleistung: ${P.rec.tw|0} Ebene${(P.rec.tw|0)===1?'':'n'}</div><span class="muted">${s==='idle'?'Geh in die Kammer im Norden, um zu beginnen.':s==='wait'?'Die nächste Welle kommt gleich …':s==='dead'?'Geh wieder in die Kammer für einen neuen Lauf.':'Jede 5. Ebene: Turmwächter, Beute und Ehrenmarken.'}</span>`;}
 
-// ================= Verlies für Gruppen: ein Spiel führt die Bosse, die anderen folgen ihm =================
+// ================= Verlies und Turm für Gruppen: ein Spiel führt die Gegner, die anderen folgen ihm =================
 // Führend ist das Spiel des ersten Gruppenmitglieds im Verlies. Es rechnet die Bosse wie im Alleinspiel,
 // sieht die anderen Mitglieder als mögliche Ziele und meldet Stand, Ansagen und Treffer über den Server.
 // Die anderen zeigen die Bosse nur an, melden ihren Schaden und bekommen Treffer vom führenden Spiel gemeldet.
@@ -2302,7 +2308,9 @@ const giOkU=(m,u)=>u.alive&&(u===P||!!u.proxy)&&!inTown(u)&&(m.b.dg?hyp(u.x-m.sx
 function giAlt(m){let b=null,bt=-1;for(const u of UNITS){if(u===m.foe||!giOkU(m,u))continue;const t=m.thr&&m.thr.get(u)||0;if(t>bt){bt=t;b=u;}}return b;}
 const giKeep=m=>GI.role==='h'&&INDG&&m.state==='chase'&&!!m.foe&&m.foe.alive&&m.foe!==P;
 function giThr(m,src,dmg){if(!src||!(src===P||src.proxy))return;const t=m.thr||(m.thr=new Map());t.set(src,(t.get(src)||0)+dmg*((src===P?giTank():src.tk)?3:1));}
-function giAsk(){GI.pt=NET.pt;svbRaw({t:'ij',k:NET.pt,lv:DGLV});}
+function giAsk(){GI.pt=NET.pt;svbRaw({t:'ij',k:NET.pt,lv:TOWER?0:DGLV,tw:TOWER?1:0});}
+function giTw(...a){if(GI.role==='h'&&GI.gs.size)GI.ev.push(['t',...a]);}
+function giTwXp(){if(GI.twXp==null){const ty=twTypes();GI.twXp=ty.length?newMon(ty[0],P.lvl,0,0).xp:1;}return GI.twXp;}
 function giPup(m){if(m.pup)return;m.pup=true;m._hp=m.hp;m.gOut=0;m.gLow=0;m.tx=m.x;m.ty=m.y;m.gFace=m.face;m.tj=0;m.lv0=m.lv;m.xp0=m.xp;m.mx0=m.maxHp;m.atk0=m.atk;m.def0=m.def;GI.by.set(m.gid,m);
  Object.defineProperty(m,'hp',{configurable:true,enumerable:true,get(){return this._hp;},set(v){if(this.pup&&this.alive&&v<this._hp){this.gOut+=this._hp-v;this._hp=Math.max(1,v);}else this._hp=v;}});
  m.state='idle';m.foe=null;m.cast=null;m.pend=null;m.wv=null;m.air=null;m.jz=0;m.stun=0;m.slow=0;m.thr=null;}
@@ -2311,7 +2319,7 @@ function giUnpup(m){const f=m.alive?m._hp/Math.max(1,m.maxHp):0;delete m.hp;m.pu
  m.maxHp=m.mx0;m.atk=m.atk0;m.def=m.def0;m.lv=m.lv0;m.xp=m.xp0;m.hp=m.alive?Math.max(1,Math.round(m.maxHp*f)):0;
  m.state='idle';m.foe=null;m.cast=null;m.pend=null;m.wv=null;m.air=null;m.jz=0;m.hold=0;m.chain=0;m.enr=false;m.spd=m.b.spd;m.spT=5;m.sk=0;m.afB=null;m.afG=null;m.stun=0;m.slow=0;}
 function giReset(){
- if(GI.role==='g')for(const m of MONS)if(m.pup)giUnpup(m);
+ if(GI.role==='g'){for(const m of MONS)if(m.pup)giUnpup(m);if(TOWER&&TW&&(TW.st==='fight'||TW.st==='wait')){TW.st='wait';TW.t=4;TW.left=0;lastQuestHtml='';}}
  if(GI.role==='h')for(const m of MONS){if(m.bmx!=null){const f=m.hp/Math.max(1,m.maxHp);m.maxHp=m.bmx;if(m.alive)m.hp=Math.max(1,Math.round(m.bmx*f));m.bmx=null;}m.thr=null;}
  for(const u of GI.prox.values())u.alive=false;
  GI.role='';GI.host='';GI.gs=new Set();GI.ev=[];GI.last=new Map();GI.prox=new Map();GI.by=new Map();GI.full=true;GI.lee=[];}
@@ -2326,7 +2334,7 @@ function giSend(){const S=[],now=Date.now(),n=GI.gs.size,cur=new Set();
   if(m.b.dg&&m.gSt===1&&st===2&&n)GI.ev.push(['l',`↩️ ${m.n} erholt sich vollständig. Bleibt in der Kammer, wenn ihr kämpft.`,'#bbbbbb']);
   m.gSt=st;if(!n)continue;
   const e=[m.gid,m.alive?1:0,Math.round(m.hp),m.maxHp,Math.round(m.x),Math.round(m.y),Math.round(m.face*100)/100,st,m.cast?[Math.round(m.cast.t*10)/10,m.cast.max,m.cast.r]:0,m.atk,Math.round((m.jz||0)*10)/10,m.enr?1:0,m.lv,m.def];
-  if(m.gid>=100)e.push(m.type,m.size,m.n);
+  if(m.gid>=100)e.push(m.type,m.size,m.n,(m.tw?1:0)|(m.elite==='tw'?2:0));
   const k=JSON.stringify(e);if(GI.full||GI.last.get(m.gid)!==k){GI.last.set(m.gid,k);S.push(e);}}
  for(const g of[...GI.last.keys()])if(!cur.has(g)){GI.last.delete(g);if(n)GI.ev.push(['g',g]);}
  if(!n){GI.ev.length=0;GI.full=true;return;}
@@ -2338,7 +2346,7 @@ function giSend(){const S=[],now=Date.now(),n=GI.gs.size,cur=new Set();
  const d={};let any=false;
  if(S.length){d.s=S.slice(0,30);any=true;}
  if(GI.ev.length){const ev=[];let sz=0;while(GI.ev.length&&ev.length<30){const q=JSON.stringify(GI.ev[0]).length;if(ev.length&&sz+q>3200)break;sz+=q;ev.push(GI.ev.shift());}d.e=ev;any=true;}
- if(now-GI.lt>1000){GI.lt=now;d.l=MONS.filter(m=>m.alive||m.b.dg).map(m=>m.gid).slice(0,40);d.c=DGRUN&&DGRUN.on&&!DGRUN.done?Math.round(DGRUN.t*10)/10:-1;any=true;}
+ if(now-GI.lt>1000){GI.lt=now;d.l=MONS.filter(m=>m.alive||m.b.dg).map(m=>m.gid).slice(0,40);d.c=DGRUN&&DGRUN.on&&!DGRUN.done?Math.round(DGRUN.t*10)/10:-1;if(TOWER&&TW)d.tw=[TW.f,TW.st==='fight'?1:TW.st==='wait'?2:TW.st==='dead'?3:0,Math.max(0,TW.left|0),Math.round(TW.t*10)/10,P.lvl,TW.rid|0];any=true;}
  if(any)svbRaw({t:'ig',d});
  GI.full=false;}
 function giFrom(f,d){if(!GI.gs.has(f))return;const u=GI.prox.get(f);if(u)u.tk=!!d.tk;
@@ -2348,13 +2356,13 @@ function giFrom(f,d){if(!GI.gs.has(f))return;const u=GI.prox.get(f);if(u)u.tk=!!
  if(Array.isArray(d.z))for(const g of d.z.slice(0,6)){const m=MONS.find(q=>q.gid===g);if(m)dgLeech(m);}}
 // ---- folgendes Spiel ----
 function giKill(q){const hl=q.lv;
- if(q.b.dg){const low=hl<q.lv0;q.lv=low?hl:q.lv0;q.xp=low?dgStat(q.b.dg,hl).xp:q.xp0;q.rl=low?hl:Math.max(q.lv0,P.lvl);}else{q.lv=Math.min(hl,P.lvl);q.rl=q.lv;}
+ if(q.b.dg){const low=hl<q.lv0;q.lv=low?hl:q.lv0;q.xp=low?dgStat(q.b.dg,hl).xp:q.xp0;q.rl=low?hl:Math.max(q.lv0,P.lvl);}else{q.lv=Math.min(hl,P.lvl);q.rl=q.lv;if(q.tw)q.xp=Math.min(q.xp,giTwXp());}
  q.tagged=true;killMonster(q);q.lv=hl;q.resp=q.b.dg?1e9:rnd(3,5);}
 function giApply(d){GI.seen=Date.now();const E=Array.isArray(d.e)?d.e.slice(0,40):[];let need=false;
  for(const e of E)if(Array.isArray(e)&&e[0]==='k'){const q=GI.by.get(e[1]);if(q&&q.alive)giKill(q);}
  if(Array.isArray(d.s))for(const e of d.s.slice(0,40)){if(!Array.isArray(e))continue;let m=GI.by.get(e[0]);
   if(!m){if(!(e[0]>=100)||!e[1])continue;if(typeof e[14]!=='string'||!MOBS[e[14]]||MOBS[e[14]].boss){need=true;continue;}
-   m=newMon(e[14],nNum(e[12],1,MAXLV,1)|0,+e[4]||0,+e[5]||0);m.summon=true;m.gid=e[0];m.zone=0;m.xp=1;m.size=nNum(e[15],4,200,m.size);m.n=String(e[16]||m.n).replace(/[^\p{L}\p{N} .'-]/gu,'').slice(0,30)||m.n;MONS.push(m);giPup(m);burst(m.x,m.y,'#ff8a3d',24,1);}
+   m=newMon(e[14],nNum(e[12],1,MAXLV,1)|0,+e[4]||0,+e[5]||0);m.summon=true;m.gid=e[0];m.zone=0;{const fl=e[17]|0;if(fl&1){m.tw=1;m.zone=1;}else m.xp=1;if(fl&2)m.elite='tw';}m.size=nNum(e[15],4,200,m.size);m.n=String(e[16]||m.n).replace(/[^\p{L}\p{N} .'-]/gu,'').slice(0,30)||m.n;MONS.push(m);giPup(m);burst(m.x,m.y,m.tw?'#c99bff':'#ff8a3d',m.tw?20:24,1);}
   m.maxHp=Math.max(1,nNum(e[3],1,1e12,m.maxHp));m.atk=nNum(e[9],0,1e9,m.atk);m.lv=nNum(e[12],1,MAXLV,m.lv)|0;m.def=nNum(e[13],0,1e7,m.def);
   m.tx=nNum(e[4],-1e6,1e6,m.tx);m.ty=nNum(e[5],-1e6,1e6,m.ty);m.gFace=nNum(e[6],-10,10,0);m.tj=nNum(e[10],0,30,0);m.enr=!!e[11];
   m.state=e[7]===1?'chase':e[7]===2?'return':'idle';
@@ -2373,26 +2381,46 @@ function giApply(d){GI.seen=Date.now();const E=Array.isArray(d.e)?d.e.slice(0,40
   else if(t==='r'){const a=[+e[1],+e[2],+e[3],+e[4]];if(a.every(isFinite)){const r={x0:a[0],y0:a[1],x1:a[2],y1:a[3],t:nNum(e[5],-10,10,0),dur:nNum(e[6],.05,10,.7),sz:nNum(e[8],.1,10,1.5),h0:nNum(e[9],0,50,0),_s:1};if(e[7])r.fall=1;ROCKS.push(r);}}
   else if(t==='p'){const r=e[3]===NET.me?null:NET.rem.get(e[3]),tg=e[3]===NET.me?P:r?{x:r.x,y:r.y,alive:true,size:14}:null,x=+e[1],y=+e[2];
    if(tg&&isFinite(x)&&isFinite(y))PROJ.push({x,y,tgt:tg,spd:330,col:'#4ac8ff',col2:'#e8f8ff',sz:8,trail:true,kind:'water',_s:1,hit:()=>sfx({k:'geyser',st:'water',x:tg.x,y:tg.y,r:30,dur:.5,hh:2.2})});}
+  else if(t==='t'){if(TOWER&&TW)giTwEv(e);}
   else if(t==='l'){const tx=String(e[1]||'').replace(/<[^>]*>/g,'').slice(0,240);if(tx)log(esc(tx),giCol(e[2]));}}
  if(Array.isArray(d.l)){const keep=new Set(d.l);for(const m of MONS)if(m.pup&&m.gid>=100&&m.alive&&!keep.has(m.gid)){m.alive=false;m._hp=0;m.dot=null;m.gone=true;}for(const g of d.l)if(g>=100&&!GI.by.has(g))need=true;}
+ if(Array.isArray(d.tw)&&TOWER&&TW){const a=d.tw,rid=a[5]|0,f=nNum(a[0],0,9999,0)|0,st=['idle','fight','wait','dead'][a[1]|0]||'idle',lf=nNum(a[2],0,50,0)|0;GI.twL=nNum(a[4],1,MAXLV,P.lvl)|0;
+  if(rid!==(TW.rid|0)){TW.rid=rid;TW.g0=f===0&&st!=='fight';TW.gc=0;}
+  if(f!==TW.f||st!==TW.st||lf!==TW.left)lastQuestHtml='';TW.f=f;TW.st=st;TW.left=lf;TW.t=nNum(a[3],0,60,0);}
  if(typeof d.c==='number'&&d.c>=0&&DGRUN&&!DGRUN.done){DGRUN.on=true;if(Math.abs(DGRUN.t-d.c)>2)DGRUN.t=Math.min(d.c,1e5);}
  if(need&&Date.now()-GI.rs>3000){GI.rs=Date.now();giAsk();}}
-function giMsg(q){if(!INDG||TOWER||!q||typeof q!=='object')return;
- if(q.r==='h'){if(GI.role==='g')giReset();const neu=GI.role!=='h';GI.role='h';GI.full=true;GI.lt=0;GI.gs=new Set(Array.isArray(q.g)?q.g.map(String):[]);if(neu&&(GI.gs.size||partyList().some(r=>r.w===WORLD)))log('👥 Gruppen-Verlies: Die Bosse richten sich nach dir. Wer aus deiner Gruppe dazukommt, kämpft gegen dieselben Bosse – zu mehreren haben sie mehr Leben.','#9fd8ff');}
+function giTwEv(e){const k=e[1];
+ if(k==='a'){TW.rid=e[2]|0;TW.g0=true;TW.gc=0;TW.f=0;TW.st='wait';TW.t=3;lastQuestHtml='';log('🗼 Der Turm erwacht – die erste Welle kommt in 3 Sekunden.','#c99bff');}
+ else if(k==='w'){const f=nNum(e[2],1,9999,1)|0,n=nNum(e[3],1,20,1)|0;GI.twL=nNum(e[5],1,MAXLV,P.lvl)|0;TW.f=f-1;TW.st='fight';TW.left=n;lastQuestHtml='';log(`🗼 Ebene ${f}: ${n} Gegner${e[4]?' – ein Turmwächter führt sie an':''}.`,'#c99bff');}
+ else if(k==='c')giTwClear(e[2]);
+ else if(k==='e'){const f=nNum(e[2],0,9999,0)|0;if(TW.st!=='dead'){TW.f=f;TW.st='dead';lastQuestHtml='';log(`🗼 Auf Ebene ${f+1} war Schluss. Geschafft: <b>${f} Ebene${f===1?'':'n'}</b> · Bestleistung ${P.rec.tw|0}. Geht wieder in die Kammer, um neu zu beginnen.`,'#ffb08a');save();}}
+ else if(k==='r'){TW.st='wait';TW.t=3;lastQuestHtml='';log('↩️ Die Welle zieht sich zurück und beginnt neu. Bleibt in der Kammer.','#bbb');}}
+function giTwClear(f){f=nNum(f,1,9999,1)|0;const now=Date.now();if(now-(GI.twT||0)<2500)return;GI.twT=now;TW.f=f;TW.st='wait';TW.t=4;lastQuestHtml='';
+ if(dgZone(P.x,P.y)!==1){log(`🗼 Ebene ${f} geschafft – du warst nicht in der Kammer und gehst diesmal leer aus.`,'#bbb');return;}
+ TW.gc=(TW.gc|0)+1;const tl=GI.twL||P.lvl,low=P.lvl>tl+4,fe=TW.g0?f:TW.gc,g=Math.round((low?tl:P.lvl)*4*QGOLDK*(1+f*.1));P.gold+=g;
+ if(P.alive){P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.2);P.mp=Math.min(P.maxMp,P.mp+P.maxMp*.25);}snd('quest');let ex='';
+ if(P.lvl<MAXLV&&!low)gainXp(Math.round(need(P.lvl)*.01*(1+f*.05)),true);
+ if(f%5===0&&!low){const iv=P.lvl>=MAXLV?Math.min(ILVMAX,100+Math.floor(fe/2)):P.lvl,it=genItem(iv,null,Math.random()<.3?3:2);LOOT.push({x:C+DGR[1][0]+rnd(-30,30),y:C+DGR[1][1]+rnd(-30,30),it,t:240});P.marks=(P.marks|0)+2;ex=' · Beute und 2 🎖️';}
+ const rec=!low&&fe>(P.rec.tw|0);if(rec)P.rec.tw=fe;
+ log(`🗼 Ebene ${f} geschafft: ${mny(g)}${ex}${rec?' · <b>neue Bestleistung</b>':''}${low?' · <span class="muted">der Turm liegt unter deiner Stufe: nur Gold</span>':''}. Nächste Welle in 4 Sekunden.`,rec?'#ffd34d':'#c99bff');if(f%5===0)save();}
+function giMsg(q){if(!INDG||!q||typeof q!=='object')return;
+ if(q.r==='h'){if(GI.role==='g')giReset();const neu=GI.role!=='h';GI.role='h';GI.full=true;GI.lt=0;GI.gs=new Set(Array.isArray(q.g)?q.g.map(String):[]);if(neu&&(GI.gs.size||partyList().some(r=>r.w===WORLD)))log(TOWER?'👥 Gruppen-Turm: Die Wellen richten sich nach dir. Wer aus deiner Gruppe dazukommt, kämpft gegen dieselben Gegner – zu mehreren haben sie mehr Leben.':'👥 Gruppen-Verlies: Die Bosse richten sich nach dir. Wer aus deiner Gruppe dazukommt, kämpft gegen dieselben Bosse – zu mehreren haben sie mehr Leben.','#9fd8ff');}
  else if(q.r==='g'){const lv=q.lv|0;
-  if(lv!==DGLV){svbRaw({t:'il'});
+  if(!TOWER&&lv!==DGLV){svbRaw({t:'il'});
    if(lv>0&&P.lvl<MAXLV){log(`⚠️ Deine Gruppe ist auf Verlies-Stufe ${lv} – die gibt es erst ab Stufe ${MAXLV}. Du kämpfst hier allein.`,'#ffb08a');if(GI.role)giReset();GI.ask=Date.now()+120000;return;}
    GI.force=lv;log(lv?`👥 Deine Gruppe ist auf Verlies-Stufe ${lv} – du wechselst dorthin.`:'👥 Deine Gruppe ist im gewöhnlichen Verlies – du wechselst dorthin.','#9fd8ff');travel(2);return;}
   if(GI.role==='h')giReset();const neu=GI.role!=='g';GI.role='g';GI.host=String(q.host||'');GI.seen=Date.now();
   for(const m of MONS){if(m.gid==null&&m.b.dg)m.gid=m.b.dg;if(m.b.dg)giPup(m);else if(!m.pup){m.alive=false;m.gone=true;}}
-  if(neu)log('👥 Du bist im Verlies deiner Gruppe. Ihr kämpft gegen dieselben Bosse; sie richten sich nach dem Mitglied, das zuerst hier war, und haben zu mehreren mehr Leben.','#9fd8ff');}
- else if(q.r==='s'){const was=GI.role;if(was){giReset();if(was==='g')log('⚠️ Das führende Mitglied ist nicht mehr im Verlies – einen Moment, die Gruppe findet sich neu.','#ffb08a');}GI.ask=Date.now()-2500+(was==='h'?4000:rnd(400,2200));}
- else if(q.j&&GI.role==='h'){const id=String(q.j);if(!GI.gs.has(id)){const r=NET.rem.get(id);log(`👥 ${esc(r?r.name:'Ein Mitglied')} kämpft jetzt mit – die Bosse haben mehr Leben.`,'#9fd8ff');}GI.gs.add(id);GI.full=true;GI.lt=0;}
+  if(TOWER&&TW&&neu){TW.st='idle';TW.left=0;lastQuestHtml='';}
+  if(neu)log(TOWER?'👥 Du bist im Turm deiner Gruppe. Ihr kämpft gegen dieselben Wellen; sie richten sich nach dem Mitglied, das zuerst hier war, und die Gegner haben zu mehreren mehr Leben.':'👥 Du bist im Verlies deiner Gruppe. Ihr kämpft gegen dieselben Bosse; sie richten sich nach dem Mitglied, das zuerst hier war, und haben zu mehreren mehr Leben.','#9fd8ff');}
+ else if(q.r==='v'){GI.ask=Date.now()+60000;}
+ else if(q.r==='s'){const was=GI.role;if(was){giReset();if(was==='g')log(`⚠️ Das führende Mitglied ist nicht mehr ${TOWER?'im Turm':'im Verlies'} – einen Moment, die Gruppe findet sich neu.`,'#ffb08a');}GI.ask=Date.now()-2500+(was==='h'?4000:rnd(400,2200));}
+ else if(q.j&&GI.role==='h'){const id=String(q.j);if(!GI.gs.has(id)){const r=NET.rem.get(id);log(`👥 ${esc(r?r.name:'Ein Mitglied')} kämpft jetzt mit – die ${TOWER?'Gegner':'Bosse'} haben mehr Leben.`,'#9fd8ff');}GI.gs.add(id);GI.full=true;GI.lt=0;}
  else if(q.q&&GI.role==='h'){const id=String(q.q),u=GI.prox.get(id);if(u)u.alive=false;GI.gs.delete(id);GI.prox.delete(id);}
  else if(q.d&&typeof q.d==='object'){if(GI.role==='g'&&!q.f)giApply(q.d);else if(GI.role==='h'&&q.f)giFrom(String(q.f),q.d);}}
 function giTick(dt){
- if(GI.gen!==NMGEN){GI.gen=NMGEN;const f=GI.force;if(GI.role)svbRaw({t:'il'});GI.role='';giReset();GI.force=INDG?f:null;GI.ask=0;GI.seq=100;}
- const can=started&&INDG&&!TOWER&&weltOn()&&!!NET.pt;
+ if(GI.gen!==NMGEN){GI.gen=NMGEN;const f=GI.force;if(GI.role)svbRaw({t:'il'});GI.role='';giReset();GI.force=INDG?f:null;GI.ask=Date.now()-2100;GI.seq=100;GI.twXp=null;GI.twT=0;}
+ const can=started&&INDG&&weltOn()&&!!NET.pt;
  if(!can||(GI.role&&NET.pt!==GI.pt)){if(GI.role){svbRaw({t:'il'});giReset();GI.ask=0;}if(!INDG)GI.force=null;if(!can)return;}
  if(WELT.state!=='ok')return;
  if(GI.re){GI.re=0;if(GI.role)giAsk();}
@@ -6169,7 +6197,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-06 14:22';
+const BUILD='2026-12-06 15:21';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
