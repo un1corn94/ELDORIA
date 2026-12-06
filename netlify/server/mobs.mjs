@@ -11,7 +11,8 @@ const NEAR = 2800; // bis hierher bekommt ein Spieler die Bewegungen eines Monst
 const num = (v, lo, hi, d) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 const okId = (v) => Number.isInteger(v) && v >= 0 && v < 6000;
 
-// Grundwerte eines Monsters, wie das Spiel sie mitschickt: [nr, leben, tempo, größe, schlagpause, platzX, platzY, wiederkehr, x, y]
+// Grundwerte eines Monsters, wie das Spiel sie mitschickt: [nr, leben, tempo, größe, schlagpause, platzX, platzY, wiederkehr, x, y, art]
+// art: 0 = gewöhnlich, 1 = Elite-Gegner, 2 = Helfer eines Bosses (folgt weiter, kehrt nicht heim, kommt nicht wieder)
 function template(a) {
   if (!Array.isArray(a) || !okId(a[0])) return null;
   const t = {
@@ -19,7 +20,9 @@ function template(a) {
     sx: Math.round(num(a[5], -1e6, 1e6, NaN)), sy: Math.round(num(a[6], -1e6, 1e6, NaN)), rs: num(a[7], 2, 600, 8),
   };
   if (!t.mx || !t.spd || !t.size || !t.acd || !Number.isFinite(t.sx) || !Number.isFinite(t.sy)) return null;
-  t.x = Math.round(num(a[8], t.sx - 700, t.sx + 700, t.sx)); t.y = Math.round(num(a[9], t.sy - 700, t.sy + 700, t.sy));
+  t.kind = a[10] === 1 || a[10] === 2 ? a[10] : 0;
+  const far = t.kind === 2 ? 1400 : 700;
+  t.x = Math.round(num(a[8], t.sx - far, t.sx + far, t.sx)); t.y = Math.round(num(a[9], t.sy - far, t.sy + far, t.sy));
   return t;
 }
 
@@ -28,7 +31,7 @@ export function createMobs({ players, send }) {
   let round = 0;
 
   const who = (id) => { const c = players.get(id); return c && c.vis ? c : null; };
-  const fit = (sh, m, c) => !!c && c.d.w === sh.w && !c.d.in && c.d.al !== 0 && Math.abs((c.d.x || 0) - m.t.sx) < 900 && Math.abs((c.d.y || 0) - m.t.sy) < 900;
+  const fit = (sh, m, c) => !!c && c.d.w === sh.w && !c.d.in && c.d.al !== 0 && Math.abs((c.d.x || 0) - m.t.sx) < (m.t.kind === 2 ? 1700 : 900) && Math.abs((c.d.y || 0) - m.t.sy) < (m.t.kind === 2 ? 1700 : 900);
   const view = (m, me) => [m.id, Math.round(m.x), Math.round(m.y), Math.max(0, Math.round(m.hp)), m.foe, m.state, me];
 
   function leave(c) {
@@ -40,7 +43,7 @@ export function createMobs({ players, send }) {
   function die(sh, m) {
     sh.evD.push([m.id, [...m.did]]);
     sh.mobs.delete(m.id);
-    sh.dead.set(m.id, { at: Date.now() + m.t.rs * 1000, sx: m.t.sx, sy: m.t.sy });
+    if (m.t.kind !== 2) sh.dead.set(m.id, { at: Date.now() + m.t.rs * 1000, sx: m.t.sx, sy: m.t.sy, free: m.t.kind === 1 });
   }
 
   function msg(c, q) {
@@ -99,7 +102,10 @@ export function createMobs({ players, send }) {
       m.foe = best;
     }
     const foe = who(m.foe);
-    if (!foe || Math.hypot(m.x - m.t.sx, m.y - m.t.sy) > 480) { m.state = 2; m.foe = ""; m.thr.clear(); m.did.clear(); m.stun = 0; m.slow = 0; return; }
+    if (!foe || Math.hypot(m.x - m.t.sx, m.y - m.t.sy) > (m.t.kind === 2 ? 1200 : 480)) {
+      if (m.t.kind === 2) { sh.evD.push([m.id, []]); sh.mobs.delete(m.id); return; } // ein Helfer ohne Ziel verschwindet
+      m.state = 2; m.foe = ""; m.thr.clear(); m.did.clear(); m.stun = 0; m.slow = 0; return;
+    }
     if (m.slow > 0) m.slow -= dt;
     m.atkT -= dt;
     if (m.stun > 0) { m.stun -= dt; return; }
@@ -120,7 +126,7 @@ export function createMobs({ players, send }) {
       if (round % 4 === 0) for (const [id, d] of sh.dead) {
         if (now < d.at) continue;
         let blocked = false;
-        for (const sid of sh.subs) { const c = who(sid); if (c && c.d.al !== 0 && Math.abs((c.d.x || 0) - d.sx) < 200 && Math.abs((c.d.y || 0) - d.sy) < 200) { blocked = true; break; } }
+        if (!d.free) for (const sid of sh.subs) { const c = who(sid); if (c && c.d.al !== 0 && Math.abs((c.d.x || 0) - d.sx) < 200 && Math.abs((c.d.y || 0) - d.sy) < 200) { blocked = true; break; } }
         if (blocked && now - d.at < 60000) continue;
         sh.dead.delete(id); sh.evR.push(id);
       }

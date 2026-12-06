@@ -111,7 +111,12 @@ export function createBosses({ players, send, respawn = 120 }) {
     if (!foe || Math.hypot(b.x - b.t.sx, b.y - b.t.sy) > LEASH) { reset(b); return; }
     const fx = foe.d.x, fy = foe.d.y, hpP = b.hp / b.mx;
     if (!b.enr && hpP < 0.3) { b.enr = 1; b.ev.push({ e: "enr" }); }
-    if ((b.ph < 1 && hpP < 0.7) || (b.ph < 2 && hpP < 0.4)) { b.ph++; b.ev.push({ e: "adds", ph: b.ph }); }
+    if ((b.ph < 1 && hpP < 0.7) || (b.ph < 2 && hpP < 0.4)) {
+      b.ph++;
+      const p = []; // die Plätze der Helfer legt der Server fest, damit sie bei allen am selben Ort erscheinen
+      for (let i = 0; i < 3 + b.ph; i++) { const a = rnd(0, TAU); p.push([Math.round(b.x + Math.cos(a) * 120), Math.round(b.y + Math.sin(a) * 120)]); }
+      b.ev.push({ e: "adds", ph: b.ph, p });
+    }
     if (b.jump) {
       b.jump.t -= dt;
       if (b.jump.t <= 0) {

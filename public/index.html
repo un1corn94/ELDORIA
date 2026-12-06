@@ -2105,7 +2105,7 @@ function campBuild3D(){CQL=[];CQO=new Map();CQV=[];if(INDG)return;
 function campFrame(){
  for(let i=0;i<CQV.length;i++){const A=CQV[i];for(let n=0;n<A.length;n++){const o=A[n],v=!o.got&&inVB(o.x,o.y,60);if(v!==o.o.visible)o.o.visible=v;if(v){const b=o.o.userData.b;b.rotation.y=time*1.4+o.x;b.position.y=.12+Math.sin(time*2.2+o.x)*.08;}}}
  for(let i=0;i<CQL.length;i++){const l=CQL[i],u=l.g.userData;if(!l.g.visible)continue;if(u.spin)u.spin.rotation.z=time*.6;if(u.orb){u.orb.rotation.y=time*1.5;u.orb.position.y=1.2+Math.sin(time*2)*.15;}}}
-function campElite(c){const G=CQG[c.k],m=newMon(c.el[0],c.zo.lv[1]-1,G.el[0],G.el[1]);m.elite=c.k;m.n=c.el[1];m.zone=c.z;m.size=Math.round(m.size*1.4);m.maxHp=m.hp=Math.round(m.maxHp*c.el[2]);m.atk=Math.round(m.atk*1.15);m.xp=Math.round(m.xp*5);m.born=time;MONS.push(m);ELM[c.k]=m;return m;}
+function campElite(c){const eid=5500+CAMP.indexOf(c);if(NM.ok&&NM.dead.has(eid)){ELT[c.k]=time+2;return null;}const G=CQG[c.k],m=newMon(c.el[0],c.zo.lv[1]-1,G.el[0],G.el[1]);m.elite=c.k;m.n=c.el[1];m.zone=c.z;m.size=Math.round(m.size*1.4);m.maxHp=m.hp=Math.round(m.maxHp*c.el[2]);m.atk=Math.round(m.atk*1.15);m.xp=Math.round(m.xp*5);m.born=time;if(eid>=5500){m.id=eid;if(NM.ok){const old=NM.by.get(eid);if(old&&old.alive)nmQuiet(old);nmTake(m);}}MONS.push(m);ELM[c.k]=m;return m;}
 function campEliteCredit(k){const c=CAMPK[k],s=c&&P.cq&&P.cq[k];if(s&&(s.a>>7&1)&&!(s.d>>7&1)&&!s.n[7]){s.n[7]=1;campProg(c,7);}}
 // ein Gruppenmitglied hat das Elite-Monster besiegt: zählt auch für mich, mein eigenes fällt mit
 function campEliteParty(k){if(!campOn()||!CAMPK[k]||CAMPK[k].w!==WORLD)return;campEliteCredit(k);dqEv('elite',k);const m=ELM[k];if(m&&m.alive){m.tagged=false;killMonster(m);}}
@@ -2291,18 +2291,19 @@ function towerTrack(){const s=TW.st;return`<div class="qt">🗼 Endlos-Turm</div
 // ================= Stufe B2: Monster der Gebiete laufen auf dem Server (nur in der gemeinsamen Welt) =================
 // Alle Spiele verteilen die Monster einer Welt nach demselben Muster – jedes hat überall dieselbe Nummer (m.id).
 // Der Server führt die Monster, die gerade jemand bekämpft; ruhende Monster wandern weiter im eigenen Spiel.
-const NM={ok:false,sub:'',ask:0,t:0,gen:-1,by:new Map()};
+const NM={ok:false,sub:'',ask:0,t:0,gen:-1,by:new Map(),dead:new Set()};
 let NMH='',NMGEN=0;
-const nmCan=m=>!m.b.boss&&!m.summon&&!m.elite&&!m.tw&&m.id!=null;
+const nmCan=m=>!m.b.boss&&!m.tw&&m.id!=null;
+const nmExtra=m=>m.id>=5000;   // Elite-Gegner (ab 5500) und Helfer der Bosse (ab 5000): kommen nicht von selbst wieder
 function nmTake(m){if(m.net)return;m.net=true;m.eng=false;m._hp=m.hp;m.nOut=0;m.nSent=0;m.nMine=0;m.nFoe='';m.nStun=0;m.nSlow=0;m.tx=m.x;m.ty=m.y;NM.by.set(m.id,m);
  Object.defineProperty(m,'hp',{configurable:true,enumerable:true,get(){return this._hp;},set(v){if(this.net&&this.alive&&v<this._hp){const d=this._hp-v;this.nOut+=d;this.nMine+=d;this._hp=Math.max(1,v);}else this._hp=v;}});}
 function nmFree(m){if(!m.net)return;const h=m._hp;delete m.hp;m.net=false;m.hp=m.alive?Math.max(1,h):0;if(m.eng){m.eng=false;m.state='idle';m.foe=null;}if(!m.alive)m.resp=rnd(RESPT[0],RESPT[1]);}
-function nmOff(){for(const m of MONS)if(m.net)nmFree(m);NM.ok=false;NM.by=new Map();}
-function nmQuiet(m){m.tagged=false;m.eng=false;m.alive=false;m._hp=0;m.foe=null;m.dot=null;m.cast=null;m.resp=1e9;if(P.target===m){P.target=null;P.chase=false;P.pending=null;}for(const b of BOTS)if(b.target===m)b.target=null;}
-function nmBack(id){const m=NM.by.get(id);if(!m||m.alive)return;const i=MONS.indexOf(m);if(i<0)return;const n=newMon(m.type,m.lv,m.sx,m.sy);n.zone=m.zone;n.born=time;n.id=id;MONS[i]=n;nmTake(n);
+function nmOff(){for(const m of MONS)if(m.net)nmFree(m);NM.ok=false;NM.by=new Map();NM.dead=new Set();}
+function nmQuiet(m){m.tagged=false;m.eng=false;m.alive=false;m._hp=0;m.foe=null;m.dot=null;m.cast=null;m.resp=1e9;if(nmExtra(m)){m.gone=true;NM.by.delete(m.id);}if(P.target===m){P.target=null;P.chase=false;P.pending=null;}for(const b of BOTS)if(b.target===m)b.target=null;}
+function nmBack(id){NM.dead.delete(id);if(id>=5000)return;const m=NM.by.get(id);if(!m||m.alive)return;const i=MONS.indexOf(m);if(i<0)return;const n=newMon(m.type,m.lv,m.sx,m.sy);n.zone=m.zone;n.born=time;n.id=id;MONS[i]=n;nmTake(n);
  if(onScreen(n)){FX.push({x:n.x,y:n.y,r0:4,r1:n.size*2.4,t:0,dur:.45,col:n.b.col});for(let k=0;k<7;k++)PART.push({x:n.x+rnd(-n.size,n.size)*.6,y:n.y+rnd(-n.size,n.size)*.6,h:.1,vx:rnd(-8,8),vy:rnd(-8,8),vh:rnd(1.2,2.6),g:0,life:.6,max:.6,col:n.b.col,sz:rnd(2,3.5)});}}
 function nmTick(dt){NM.t-=dt;if(NM.t>0)return;NM.t=.15;
- if(NM.gen!==NMGEN){NM.gen=NMGEN;NM.ok=false;NM.sub='';NM.by=new Map();}
+ if(NM.gen!==NMGEN){NM.gen=NMGEN;NM.ok=false;NM.sub='';NM.by=new Map();NM.dead=new Set();}
  const on=started&&weltOn()&&!INDG&&!!NMH;
  if(!on){if(NM.ok)nmOff();NM.sub='';return;}
  if(WELT.state!=='ok')return;
@@ -2310,9 +2311,11 @@ function nmTick(dt){NM.t-=dt;if(NM.t>0)return;NM.t=.15;
  if(NM.sub!==key||(!NM.ok&&now-NM.ask>3000)){if(svbRaw({t:'mj',k:key})){NM.sub=key;NM.ask=now;NM.ok=false;}return;}
  if(!NM.ok)return;
  const a=[],n=[],town=inTown(P);
- const tpl=m=>[m.id,m.maxHp,m.b.spd,m.size,m.b.acd,Math.round(m.sx),Math.round(m.sy),Math.round(rnd(RESPT[0],RESPT[1])*10)/10,Math.round(m.x),Math.round(m.y)];
+ const tpl=m=>[m.id,m.maxHp,m.b.spd,m.size,m.b.acd,Math.round(m.sx),Math.round(m.sy),m.elite?25:Math.round(rnd(RESPT[0],RESPT[1])*10)/10,Math.round(m.x),Math.round(m.y),m.summon?2:m.elite?1:0];
  for(let i=0;i<MONS.length&&a.length<50;i++){const m=MONS[i];if(!m.net)continue;
-  if(!m.alive){if(m.resp<1e8){a.push([m.id,1e9,0,0,0]);n.push(tpl(m));m.resp=1e9;}continue;}
+  if(!m.alive){if(m.resp<1e8){a.push([m.id,1e9,0,0,0]);n.push(tpl(m));m.resp=1e9;if(nmExtra(m)){m.gone=true;NM.by.delete(m.id);}}continue;}
+  // Sicherung: bleibt ein Monster trotz eigener Treffer lange bei 1 Leben stehen, stimmt etwas mit dem Abgleich nicht – dann zählt der Sieg im eigenen Spiel
+  if(m._hp<=1&&m.nMine>0){m.nLow=(m.nLow||0)+1;if(m.nLow>30){m.nLow=0;m.tagged=true;m.eng=false;killMonster(m);i--;continue;}}else m.nLow=0;
   const st=m.stun>m.nStun+.05?m.stun:0,sl=m.slow>m.nSlow+.05?m.slow:0;m.nStun=m.stun>0?m.stun:0;m.nSlow=m.slow>0?m.slow:0;
   const want=!m.eng&&m.state==='chase'&&m.foe===P,drop=m.eng&&town&&m.nFoe===NET.me?1:0;
   if(m.nOut<1&&!st&&!sl&&!want&&!drop)continue;
@@ -2321,13 +2324,13 @@ function nmTick(dt){NM.t-=dt;if(NM.t>0)return;NM.t=.15;
  if(a.length){const sp=SPECS[P.ck]&&P.spec!=null?SPECS[P.ck][P.spec]:null;svbRaw({t:'ma',k:key,a,n:n.length?n:undefined,tk:sp&&sp.tank?1:0});}}
 function nmMsg(q){if(q.k!==NM.sub||!weltOn()||NM.gen!==NMGEN)return;
  if(q.full){NM.ok=true;for(const m of MONS)if(nmCan(m)){if(!m.net)nmTake(m);else{m.eng=false;m.nSent=0;NM.by.set(m.id,m);}}
-  const dead=new Set();if(Array.isArray(q.x))for(const e of q.x)if(Array.isArray(e))dead.add(e[0]);
+  const dead=NM.dead=new Set();if(Array.isArray(q.x))for(const e of q.x)if(Array.isArray(e))dead.add(e[0]);
   for(const m of[...MONS])if(m.net){if(dead.has(m.id)){if(m.alive)nmQuiet(m);else m.resp=1e9;}else if(!m.alive)nmBack(m.id);}}
  if(!NM.ok)return;
- if(Array.isArray(q.d))for(const e of q.d){if(!Array.isArray(e))continue;const m=NM.by.get(e[0]);if(!m||!m.alive)continue;const by=Array.isArray(e[1])?e[1]:[];
+ if(Array.isArray(q.d))for(const e of q.d){if(!Array.isArray(e))continue;if(e[0]>=5500)NM.dead.add(e[0]);const m=NM.by.get(e[0]);if(!m||!m.alive)continue;const by=Array.isArray(e[1])?e[1]:[];
   let mit=by.includes(NET.me);if(!mit&&NET.pt&&dist(m,P)<900)for(const r of NET.rem.values())if(inParty(r)&&by.includes(r.peer)){mit=true;break;}
   if(!mit&&dist(m,P)>1600){nmQuiet(m);continue;}
-  m.tagged=mit;m.eng=false;killMonster(m);m.resp=1e9;}
+  m.tagged=mit;m.eng=false;killMonster(m);m.resp=1e9;if(nmExtra(m)){m.gone=true;NM.by.delete(m.id);}}
  if(Array.isArray(q.r))for(const id of q.r)nmBack(id);
  if(Array.isArray(q.i))for(const id of q.i){const m=NM.by.get(id);if(!m||!m.alive)continue;m.eng=false;m.state='idle';m.foe=null;m._hp=m.maxHp;m.nMine=0;m.nSent=0;m.nOut=0;m.tagged=false;m.wx=m.sx;m.wy=m.sy;m.wT=rnd(2,6);}
  if(Array.isArray(q.u))for(const e of q.u){if(!Array.isArray(e))continue;const m=NM.by.get(e[0]);if(!m||!m.alive)continue;
@@ -2361,6 +2364,7 @@ function svbTick(dt){SVB.t-=dt;if(SVB.t>0)return;SVB.t=.15;
  if(!m){m=SVB.m=MONS.find(q=>q.b.boss&&!q.b.dg&&!q.summon)||null;SVB.sub='';if(!m)return;}
  const key=WORLD+':'+m.type+':'+(m.hero?'h':'n'),now=Date.now();
  if(SVB.sub!==key||(!m.srv&&now-SVB.ask>3000)){if(svbRaw({t:'bj',k:key,tpl:{mx:m.srv?m.sBase:m.maxHp,spd:m.b.spd,size:m.size,acd:m.b.acd,aggro:m.b.aggro|0,sx:Math.round(m.sx),sy:Math.round(m.sy),ring:m.b.ring?1:0,hero:m.hero?1:0,lv:m.lv}})){SVB.sub=key;SVB.ask=now;}}
+ if(m.srv&&m.alive&&m._hp<=1&&m.sMine>0){m.sLow=(m.sLow||0)+1;if(m.sLow>40){m.sLow=0;svbFree(m);SVB.ask=Date.now()+20000;return;}}else m.sLow=0;
  if(m.srv&&m.alive&&(m.sOut>=1||m.slow>0)){const d=Math.round(m.sOut),sp=SPECS[P.ck]&&P.spec!=null?SPECS[P.ck][P.spec]:null;if(svbRaw({t:'bd',k:key,d,sl:m.slow>0?1:0,tk:sp&&sp.tank?1:0})){m.sSent+=d;m.sOut-=d;m.slow=0;}}}
 function svbMsg(q){const m=SVB.m;if(!m||q.k!==SVB.sub||!Array.isArray(q.s)||MONS.indexOf(m)<0||!weltOn())return;const s=q.s,me=q.me>0?+q.me:0;
  if(!m.srv)svbTake(m);
@@ -2376,7 +2380,8 @@ function svbEv(m,e){if(!e||typeof e!=='object')return;const fx=m.b.fx,near=dist(
  switch(e.e){
  case'enr':if(!m.enr&&near){log(`💢 ${m.n} gerät in Raserei!`,'#ff5a3a');burst(m.x,m.y,fx,90,2);FX.push({x:m.x,y:m.y,r0:20,r1:260,t:0,dur:.8,col:fx});}m.enr=true;break;
  case'adds':{if(!near||!P.alive||!(m.sMine>0||mine))break;const ph=clamp(e.ph|0,1,2);log(`☠ ${m.n} ${m.b.txt[3]}`,'#ff8a3d');
-  for(let i=0;i<3+ph;i++){const a=rnd(0,TAU),s=newMon(m.b.adds,m.hero?MAXLV:m.b.addLv,m.x+Math.cos(a)*120,m.y+Math.sin(a)*120);s.zone=m.zone;s.summon=true;s.state='chase';s.foe=P;s.tagged=true;if(m.hero){s.maxHp=s.hp=Math.round(m.sBase*.025);s.atk=Math.round(m.atk*.12);s.def=Math.round(m.def*.6);}MONS.push(s);burst(s.x,s.y,fx,24,1);}break;}
+  for(let i=0;i<3+ph;i++){const a=rnd(0,TAU),q=Array.isArray(e.p)&&Array.isArray(e.p[i])&&fin(e.p[i][0])&&fin(e.p[i][1])?e.p[i]:null,s=newMon(m.b.adds,m.hero?MAXLV:m.b.addLv,q?q[0]:m.x+Math.cos(a)*120,q?q[1]:m.y+Math.sin(a)*120);s.zone=m.zone;s.summon=true;s.state='chase';s.foe=P;s.tagged=true;if(m.hero){s.maxHp=s.hp=Math.round(m.sBase*.025);s.atk=Math.round(m.atk*.12);s.def=Math.round(m.def*.6);}
+   if(q&&typeof NM!=='undefined'&&NM.ok){const id=5000+ph*10+i,old=NM.by.get(id);if(old&&old.alive)nmQuiet(old);s.id=id;nmTake(s);}MONS.push(s);burst(s.x,s.y,fx,24,1);}break;}
  case'cast':{const t=nNum(e.t,.2,5,1.4);m.cast={t,max:t,r:nNum(e.r,50,400,230)};if(near)log(e.a?`🌋 ${m.n} lässt den Boden nachbeben – weg von ihm!`:`🔥 ${m.n} ${m.b.txt[0]}`,'#ff8a3d');break;}
  case'met':{if(!Array.isArray(e.p))break;m.pend=m.pend||[];for(const q of e.p.slice(0,12)){if(!Array.isArray(q)||!fin(q[0])||!fin(q[1]))continue;const x=q[0],y=q[1],t=nNum(q[2],.2,6,1.2);FX.push({x,y,r0:85,r1:85,t:0,dur:t,col:fx,warn:true});m.pend.push({x,y,r:85,t,mult:1.4});if(m.b.pfx==='fire'||m.b.met)sfx({k:'meteor',x,y,col:fx,dur:t,fall:.75,sz:1.2});}if(near)log(`☄️ ${m.n} ${m.b.txt[1]}`,'#ff8a3d');break;}
  case'ring':{if(!fin(e.x)||!fin(e.y))break;m.pend=m.pend||[];for(let i=0;i<12;i++){const a=i/12*TAU,x=e.x+Math.cos(a)*190,y=e.y+Math.sin(a)*190;FX.push({x,y,r0:62,r1:62,t:0,dur:1.4,col:fx,warn:true});m.pend.push({x,y,r:62,t:1.4,mult:1.3});}if(near)log(`🌟 ${m.n} ${m.b.txt[4]||'schließt dich in einen Ring aus Einschlägen ein – bleib in der Mitte!'}`,'#ff8a3d');break;}
@@ -6030,7 +6035,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-06 12:25';
+const BUILD='2026-12-06 12:57';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
