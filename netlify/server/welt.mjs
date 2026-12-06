@@ -6,7 +6,7 @@
 
 import { createHash } from "node:crypto";
 
-export const PROTO = 1;
+export const PROTO = 2;
 
 const MAXP = 200; // Spieler gleichzeitig
 const MAXIP = 12; // Verbindungen je Adresse
@@ -69,7 +69,9 @@ const party = (a, b) => !!a.d.pt && a.d.pt === b.d.pt;
 const together = (a, b) => a.d.w === b.d.w && (!(a.d.in || b.d.in) || party(a, b));
 const near = (a, b) => !(Math.abs((a.d.x || 0) - (b.d.x || 0)) > NEAR || Math.abs((a.d.y || 0) - (b.d.y || 0)) > NEAR);
 
-export function createWorld() {
+// auth (wahlweise): Funktion, die zu einer Anmelde-Marke das Konto liefert { key, names } oder null.
+// Ist sie gesetzt, kommt nur in die Welt, wer angemeldet ist, und nur mit einem Heldennamen seines Kontos.
+export function createWorld({ auth } = {}) {
   const P = new Map(); // Kennung -> Spieler
   const waiting = new Set(); // verbunden, aber noch ohne Begrüßung
   const started = Date.now();
@@ -113,11 +115,33 @@ export function createWorld() {
   function strike(c, n) { c.bad += n; if (c.bad > 120) kick(c, 4008, "zu viel"); }
 
   function hello(c, m) {
-    if (c.ok) return;
+    if (c.ok || c.asking) return;
     if (m.v !== PROTO) { send(c, { t: "x", why: "alt" }); kick(c, 4002, "alt"); return; }
     if (typeof m.s !== "string" || m.s.length < 16 || m.s.length > 64) { kick(c, 4003, "hi"); return; }
+    if (!auth) { enter(c, m, null); return; }
+    c.asking = true;
+    Promise.resolve().then(() => auth(m.k)).then((u) => {
+      if (c.closed) return;
+      if (!u) { send(c, { t: "x", why: "konto" }); kick(c, 4010, "konto"); return; }
+      enter(c, m, u);
+    }, () => {
+      if (!c.closed) { send(c, { t: "x", why: "speicher" }); kick(c, 4012, "speicher"); }
+    });
+  }
+
+  function enter(c, m, u) {
     const id = createHash("sha256").update("eldoria-welt|" + m.s).digest("base64url").slice(0, 10);
-    const old = P.get(id);
+    if (u) {
+      c.acct = u.key; c.names = new Set(u.names);
+      // ein Konto ist nur einmal in der Welt: eine ältere Verbindung von einem anderen Gerät oder Tab muss gehen
+      for (const q of [...P.values()]) {
+        if (q.acct !== c.acct || q.id === id) continue;
+        if (q.dead) drop(q);
+        else { send(q, { t: "x", why: "doppelt" }); kick(q, 4011, "doppelt"); }
+      }
+    }
+    let old = P.get(id);
+    if (old && old.acct !== c.acct) { if (old.dead) drop(old); else kick(old, 4001, "ersetzt"); old = null; } // gleiche Sitzung, anderes Konto: nichts übernehmen
     if (old) {
       // dieselbe Sitzung verbindet neu: Stand übernehmen, alte Leitung schließen
       c.d = old.d; c.vis = old.vis; c.ch = old.ch; c.chat = old.chat;
@@ -148,6 +172,10 @@ export function createWorld() {
       if (noChat && (k === "m" || k === "mt")) continue;
       const v = clean(k, d[k]);
       if (v === undefined) continue;
+      if (k === "n" && c.names && v !== null && !c.names.has(v)) {
+        if (!c.warned) { c.warned = true; send(c, { t: "x", why: "name" }); }
+        continue;
+      }
       if (v === null) { if (k in c.d) { delete c.d[k]; c.ch.add(k); } }
       else if (!same(c.d[k], v)) { c.d[k] = v; c.ch.add(k); }
     }
@@ -262,6 +290,7 @@ export function createWorld() {
     const c = {
       sock, ip: String(info.ip || ""), id: "", d: {}, vis: false, ok: false, fresh: false, closed: false, bye: false, dead: 0,
       ch: new Set(), need: new Set(), stale: new Map(), gone: [], tok: RATE * 2, tt: now, bad: 0, chat: 0, born: now,
+      acct: "", names: null, asking: false, warned: false,
     };
     waiting.add(c);
     if (!timer) timer = setInterval(tick, TICK);

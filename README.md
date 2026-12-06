@@ -3,12 +3,13 @@
 Ein Fantasy-Rollenspiel in 3D, das direkt im Browser läuft.
 
 - `public/index.html` – das komplette Spiel (eine einzige Datei)
-- `netlify/server/` – der Server der **gemeinsamen Welt**: Wer das Spiel auf der Netlify-Seite öffnet, landet automatisch in derselben Welt, sieht die anderen Spieler, kann chatten und Gruppen bilden. Monster, Beute und Spielstände bleiben bei jedem Spieler selbst.
-  - `index.mjs` – Anbindung an Netlify Server (WebSocket unter `/api/welt`, Zustandsbericht bei normalem Aufruf derselben Adresse)
-  - `welt.mjs` – die eigentliche Logik (wer sieht wen, was wird wie oft weitergegeben)
+- `netlify/server/` – der Server des Spiels (Netlify Server):
+  - `index.mjs` – Anbindung an Netlify: WebSocket unter `/api/welt` (gemeinsame Welt), Konten unter `/api/konto`, Zustandsbericht bei normalem Aufruf von `/api/welt`
+  - `welt.mjs` – die **gemeinsame Welt**: wer sieht wen, was wird wie oft weitergegeben. In die Welt kommt nur, wer mit einem Konto angemeldet ist, und nur mit einem Heldennamen aus diesem Konto.
+  - `konto.mjs` – die **Konten**: Name und Passwort (gespeichert wird nur ein Prüfwert des Passworts), bis zu acht Helden je Konto, jeder Heldenname gehört genau einem Konto. Die Daten liegen in Netlify Blobs (Speicher `eldoria-konten`, Frankfurt) und bleiben bei neuen Fassungen erhalten.
 - `netlify.toml` – sagt Netlify, dass der Ordner `public` veröffentlicht wird und Node 24 benutzt werden soll
-- `package.json` – einzige Abhängigkeit ist `@netlify/server`
+- `package.json` – Abhängigkeiten: `@netlify/server` und `@netlify/blobs`
 
-Private Räume mit Code (direkte Verbindung von Browser zu Browser) gibt es weiterhin im Gruppenfenster.
+Ohne Konto kann man weiter allein spielen (Helden liegen dann nur auf dem Gerät) und private Räume mit Code benutzen (direkte Verbindung von Browser zu Browser, im Gruppenfenster).
 
 Jede Änderung im Zweig `main` wird von Netlify automatisch übernommen und ist kurz danach online.
