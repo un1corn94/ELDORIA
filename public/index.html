@@ -69,6 +69,12 @@ body.mob.land.shopOpen #winNpc{left:6px!important;transform:none!important;width
 .fmRow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#cbbd9c}.fmProg{flex:1;display:flex;gap:4px}.fmProg i{flex:1;height:10px;background:#1a1410;border:1px solid #000;box-shadow:0 0 0 1px #4a3620}.fmProg i.on{background:linear-gradient(#f2d27a,#9a6f1c);box-shadow:0 0 0 1px #4a3620,0 0 8px rgba(240,190,90,.7)}
 #fmMiss{color:#ff7b6b;letter-spacing:2px;min-width:34px;text-align:right}.fmTime{height:4px;background:#1a1410;margin-top:6px}.fmTime>div{height:100%;background:#6aa8d8}
 #invBox{position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:75;padding:12px 18px;text-align:center;font-size:14px;border-color:#8fd8ff!important}
+#trdBox{position:fixed;left:50%;top:225px;transform:translateX(-50%);z-index:75;padding:12px 18px;text-align:center;font-size:14px;border-color:#7fe07f!important}
+#winTrade{right:354px;top:70px;width:400px;max-width:calc(100vw - 360px);z-index:21}.trw{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trc{min-width:0}#winTrade .tgrid{grid-template-columns:repeat(3,1fr);margin-bottom:6px}body.mob #winTrade .tgrid{grid-template-columns:repeat(6,1fr)}body.mob #winTrade .trw{grid-template-columns:1fr}body.mob #winTrade .trh{display:none}.trs{font-size:12px;min-height:16px}
+.cell.tro{border-color:#7fe07f!important;box-shadow:inset 0 0 0 2px #7fe07f}.cell.tro::after{content:'⇄';position:absolute;left:3px;top:0;font-size:11px;color:#7fe07f;text-shadow:0 0 3px #000}
+.rbt{background:linear-gradient(90deg,#ff5a5a,#ffb35c,#ffe14a,#7fe07f,#6fb8e8,#b070ff,#ff5a9a,#ff5a5a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:bold;animation:rbt 4s linear infinite}@keyframes rbt{to{background-position:200% 0}}
+body.mob #winTrade{max-width:none}body.mob.tradeOpen #winTrade{max-height:calc(var(--vh,100vh)*.50);z-index:22}body.mob.tradeOpen #winInv{top:auto!important;bottom:4px;max-height:calc(var(--vh,100vh)*.46);z-index:21}
+body.mob.land.tradeOpen #winTrade{left:6px!important;transform:none!important;width:calc(50vw - 9px)!important;max-height:calc(var(--vh,100vh) - 12px)}body.mob.land.tradeOpen #winInv{left:auto!important;right:6px!important;transform:none!important;width:calc(50vw - 9px)!important;top:6px!important;bottom:auto;max-height:calc(var(--vh,100vh) - 12px)}body.mob.land.tradeOpen #winInv .grid{grid-template-columns:repeat(6,1fr)}
 @media (max-width:820px){#party{top:96px;width:150px}}
 #buffs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;font-size:13px;min-height:4px}
 #buffs span{background:#2a2218;border:1px solid #6b5530;border-radius:4px;padding:1px 5px}
@@ -334,7 +340,9 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
 <div id="winTal" class="win panel hidden"></div>
 <div id="winSkill" class="win panel hidden"></div>
 <div id="winGrp" class="win panel hidden"></div>
+<div id="winTrade" class="win panel hidden"></div>
 <div id="invBox" class="panel hidden"></div>
+<div id="trdBox" class="panel hidden"></div>
 <div id="fishBox" class="panel hidden" onclick="reel()"></div>
 <div id="winStory" class="win panel hidden"></div>
 <div id="winMap" class="win panel hidden"></div>
@@ -355,6 +363,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div><b>Tränke:</b> <kbd>Q</kbd> Heiltrank · <kbd>E</kbd> Manatrank</div>
   <div><b>Inventar, Taschen und Lagertruhe:</b> Im Inventar (<kbd>I</kbd>) ziehst du Gegenstände mit der Maus auf einen anderen Platz (am Handy: gedrückt halten und ziehen, oder ↔ Verschieben antippen); 🧹 Aufräumen sortiert alles. Waldläuferin Lilou näht dir aus Monster-Materialien bis zu fünf Taschen – jede bringt 6 Plätze mehr. In der Stadt steht deine 📦 Lagertruhe (20 Plätze): Klick im Inventar lagert ein, Klick in der Truhe nimmt heraus. Die Bosse im Verlies der Vier lassen sehr selten einen 🗝️ Truhenschlüssel fallen – jeder öffnet ein weiteres Fach mit 5 Plätzen (bis 70).</div>
   <div><b>Gruppen (höchstens 5):</b> In der gemeinsamen Welt kämpft eine Gruppe im Verlies der Vier und im Endlos-Turm gegen dieselben Gegner. Sie richten sich nach dem Mitglied, das zuerst drin ist, und haben zu mehreren mehr Leben; jeder bekommt seine eigene Beute. Erfahrung und Beute von Gruppen-Abschüssen gibt es nur, wenn du in der Nähe stehst – im Verlies und im Turm in derselben Kammer.</div>
+  <div><b>Handeln:</b> In der gemeinsamen Welt kannst du mit einem Spieler handeln, der bei dir steht: im Gruppenfenster (<kbd>G</kbd>) auf ⇄ neben seinem Namen. Jeder legt bis zu sechs Gegenstände und Gold ins Angebot – Materialien lassen sich nicht handeln. Getauscht wird erst, wenn beide zugestimmt haben; ändert einer sein Angebot, müssen beide neu zustimmen.</div>
   <div><b>Zusatzwerte (✦):</b> Erbeutete Ausrüstung trägt neben ihren Grundwerten 1 bis 10 verborgene Zusatzwerte (❓) – Stärke, Krit, Lebensraub und mehr. Meist sind es ein bis drei, zehn sind extrem selten. Aufdecken: im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil, oder „Alle aufdecken“. Schriftrollen verkauft Händlerin Mira, und Monster lassen sie fallen. Bis dahin zählen nur die Grundwerte. Garrick und Kira verkaufen Gewöhnliches und Seltenes, ebenfalls mit verborgenen Zusatzwerten. Episches lassen Monster fallen; Legendäres gibt es für jeden Platz, aber nur selten und nur von Bossen.</div>
   <div><b>Fenster:</b> <kbd>I</kbd> Inventar · <kbd>C</kbd> Charakter · <kbd>T</kbd> Talente · <kbd>G</kbd> Gruppe · <kbd>J</kbd> Chronik · <kbd>M</kbd> Karte · <kbd>O</kbd> Einstellungen · <kbd>R</kbd> Angeln · <kbd>Enter</kbd> Chat · <kbd>Esc</kbd> schließen</div>
   <div><b>Einstellungen:</b> <kbd>O</kbd> oder Menü → ⚙ Einstellungen – Lautstärke (gesamt, Geräusche, Musik), Vorlesestimme, Grafikqualität, Schadenszahlen und mehr</div>
@@ -1377,7 +1386,7 @@ function weltOpen(){
  clearTimeout(WELT.to);WELT.to=setTimeout(()=>{if(WELT.ws===ws&&WELT.state!=='ok'){WELT.ws=null;try{ws.close();}catch(e){}weltLost(0);}},25000);
  refreshGrp();}
 function weltMsg(data){let m;try{m=JSON.parse(data);}catch(e){return;}if(!m||typeof m!=='object')return;WELT.seen=Date.now();
- if(m.t==='h'){if(typeof m.id!=='string'||!m.id)return;WELT.me=m.id.slice(0,40);WELT.n=m.n|0;weltUp();}
+ if(m.t==='h'){if(typeof m.id!=='string'||!m.id)return;WELT.me=m.id.slice(0,40);WELT.n=m.n|0;if(Array.isArray(m.gaben))admSync(m.gaben);weltUp();}
  else if(m.t==='s'){if(WELT.state!=='ok')return;
   if(m.r)WELT.pres.clear();
   if(Array.isArray(m.g))for(const id of m.g)WELT.pres.delete(id);
@@ -1388,6 +1397,8 @@ function weltMsg(data){let m;try{m=JSON.parse(data);}catch(e){return;}if(!m||typ
  else if(m.t==='b')svbMsg(m);
  else if(m.t==='m')nmMsg(m);
  else if(m.t==='i')giMsg(m);
+ else if(m.t==='hd')trMsg(m);
+ else if(m.t==='adm')admGot(m);
  else if(m.t==='gv'){if(NET.pt&&NET.pt===m.k){NET.pt='';NET.iv=null;NET.t=0;log(`⚠️ Diese Gruppe ist schon voll (höchstens ${PMAX} Mitglieder).`,'#ff7b6b');refreshGrp();}}
  else if(m.t==='k')WELT.n=m.n|0;
  else if(m.t==='x'){WELT.why=String(m.why||'').slice(0,12);if(WELT.why==='name'&&started)log('⚠️ Dieser Held gehört nicht zu deinem Konto – andere Spieler sehen dich nicht. Geh zur Heldenauswahl und verschiebe ihn ins Konto.','#ffb08a');}}
@@ -1446,6 +1457,7 @@ function setOnline(v){
  try{NET.apply(NET.room.peers());}catch(e){}refreshGrp();
 }
 function netTick(dt){
+ if(TRD.st&&(TRD.tk+=dt)>=.3){TRD.tk=0;trTick();}
  if(NET.ks.length&&time-(NET.ks[0].t||0)>8){NET.ks=NET.ks.filter(e=>time-(e.t||0)<=8);NET.t=0;}
  if(NET.gs&&NET.gs.length&&time-(NET.gs[0].t||0)>8){NET.gs=NET.gs.filter(e=>time-(e.t||0)<=8);NET.t=0;}
  if(!NET.room||NET.dead||!NET.on)return;
@@ -1497,15 +1509,15 @@ function refreshGrp(){
  else if(!weltOK())h+=`<div class="row" style="border:0;padding-top:0"><span>${!can?'⚪ <b>Nicht verbunden</b>':NET.on?'🟢 <b style="color:#7dffb0">Du bist online</b>':'⚪ <b>Du bist offline</b>'}<br><span class="muted">${!can?`Mehrspieler ist hier gerade nicht verfügbar. <span style="color:#ffb08a">Grund: ${({A:'Seite ohne Mehrspieler-Zugang geladen',B:'Plattform lässt dieses Konto nicht verbinden'})[NET.why]||esc(NET.why||'Verbindung wird aufgebaut …')}</span>`:NET.on?'Andere Spieler sehen deinen Helden.':'Du spielst allein und bist unsichtbar.'}</span></span><button class="btn${can&&!NET.on?' glow':''}" ${can?'':'disabled'} onclick="setOnline(${!NET.on})">${NET.on?'Offline gehen':'🌐 Online gehen'}</button></div>`;
  h+=`<div class="qt">Deine Gruppe${NET.pt&&pl.length?` (${pl.length+1}/${PMAX})`:` <span class="muted" style="font-weight:normal">· höchstens ${PMAX} Mitglieder</span>`}</div>`;
  if(!NET.pt||!pl.length)h+=`<p class="muted">Du bist in keiner Gruppe${NET.pt?' (Einladung läuft …)':''}.</p>`;
- else{h+=`<div class="row"><span>${CLS.icon} <b>${esc(P.name)}</b> <span class="muted">(du)</span></span><span class="muted">${P.sp?P.sp.ic+' '+P.sp.n+' · ':''}Stufe ${P.lvl}</span></div>`;for(const r of pl)h+=`<div class="row"><span>${CLASSES[r.ck].icon} <b style="color:#8fd8ff">${esc(r.name)}</b></span><span class="muted">${r.sp>=0?SPECS[r.ck][r.sp].ic+' '+SPECS[r.ck][r.sp].n+' · ':''}Stufe ${r.lv} · ${esc(WORLDS[r.w].zones[Math.min(r.zn,WORLDS[r.w].zones.length-1)].name)}</span></div>`;}
+ else{h+=`<div class="row"><span>${CLS.icon} <b>${esc(P.name)}</b> <span class="muted">(du)</span></span><span class="muted">${P.sp?P.sp.ic+' '+P.sp.n+' · ':''}Stufe ${P.lvl}</span></div>`;for(const r of pl)h+=`<div class="row"><span>${CLASSES[r.ck].icon} <b style="color:#8fd8ff">${esc(r.name)}</b></span><span class="muted">${r.sp>=0?SPECS[r.ck][r.sp].ic+' '+SPECS[r.ck][r.sp].n+' · ':''}Stufe ${r.lv} · ${esc(WORLDS[r.w].zones[Math.min(r.zn,WORLDS[r.w].zones.length-1)].name)}${trBtn(all.indexOf(r))}</span></div>`;}
  if(NET.pt)h+=`<div style="text-align:right;margin-top:6px"><button class="btn" style="font-size:12px;padding:4px 9px" onclick="leaveParty()">Gruppe verlassen</button></div>`;
  h+=`<div class="qt" style="margin-top:10px">⭐ Freundesliste</div><div style="display:flex;gap:6px;margin-bottom:6px"><input id="frIn" maxlength="16" placeholder="Charaktername" autocomplete="off" style="flex:1;min-width:0;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:13px;font-family:inherit"><button class="btn" onclick="addFriend($('frIn').value)">Hinzufügen</button></div>`;
  if(!FRIENDS.length)h+=`<p class="muted">Noch keine Freunde. Gib oben den Charakternamen ein.</p>`;
  FRIENDS.forEach((n,k)=>{const ri=all.findIndex(r=>fKey(r.name)===fKey(n)),r=all[ri];
-  h+=`<div class="row"><span>${r?'🟢':'⚪'} <b style="color:${r?'#7dffb0':'#999'}">${esc(n)}</b><br><span class="muted">${r?`${CLASSES[r.ck].name} · Stufe ${r.lv} · ${esc(WORLDS[r.w].zones[Math.min(r.zn,WORLDS[r.w].zones.length-1)].name)}`:'offline'}</span></span><span style="white-space:nowrap">${r&&!inParty(r)?`<button class="btn" onclick="inviteIdx(${ri})">Einladen</button> `:r?'<span class="muted">in Gruppe</span> ':''}<button class="btn" title="Entfernen" onclick="delFriend(${k})">✕</button></span></div>`;});
+  h+=`<div class="row"><span>${r?'🟢':'⚪'} <b style="color:${r?'#7dffb0':'#999'}">${esc(n)}</b><br><span class="muted">${r?`${CLASSES[r.ck].name} · Stufe ${r.lv} · ${esc(WORLDS[r.w].zones[Math.min(r.zn,WORLDS[r.w].zones.length-1)].name)}`:'offline'}</span></span><span style="white-space:nowrap">${r?trBtn(ri)+' ':''}${r&&!inParty(r)?`<button class="btn" onclick="inviteIdx(${ri})">Einladen</button> `:r?'<span class="muted">in Gruppe</span> ':''}<button class="btn" title="Entfernen" onclick="delFriend(${k})">✕</button></span></div>`;});
  const others=all.map((r,i)=>[r,i]).filter(([r])=>!isFriend(r.name));
- if(others.length){h+=`<div class="qt" style="margin-top:10px">Andere Spieler online</div>`;for(const[r,i]of others)h+=`<div class="row"><span>${CLASSES[r.ck].icon} <b>${esc(r.name)}</b><br><span class="muted">Stufe ${r.lv}${r.pt&&!inParty(r)?' · in anderer Gruppe':''}</span></span><span style="white-space:nowrap"><button class="btn" title="Als Freund hinzufügen" onclick="addFriendIdx(${i})">⭐</button>${inParty(r)?'':` <button class="btn" onclick="inviteIdx(${i})">Einladen</button>`}</span></div>`;}
- h+=`<p class="muted" style="margin-top:10px">Freunde erscheinen als online, sobald sie mit diesem Charakternamen im Spiel sind. In einer Gruppe zählen Kills von Mitgliedern in deiner Nähe auch für deine Aufträge (halbe Erfahrung, eigene Chance aufs Material, +10 % Erfahrung pro Mitglied).</p>`;
+ if(others.length){h+=`<div class="qt" style="margin-top:10px">Andere Spieler online</div>`;for(const[r,i]of others)h+=`<div class="row"><span>${CLASSES[r.ck].icon} <b>${esc(r.name)}</b><br><span class="muted">Stufe ${r.lv}${r.pt&&!inParty(r)?' · in anderer Gruppe':''}</span></span><span style="white-space:nowrap"><button class="btn" title="Als Freund hinzufügen" onclick="addFriendIdx(${i})">⭐</button>${trBtn(i)}${inParty(r)?'':` <button class="btn" onclick="inviteIdx(${i})">Einladen</button>`}</span></div>`;}
+ h+=`<p class="muted" style="margin-top:10px">Freunde erscheinen als online, sobald sie mit diesem Charakternamen im Spiel sind. In einer Gruppe zählen Kills von Mitgliedern in deiner Nähe auch für deine Aufträge (halbe Erfahrung, eigene Chance aufs Material, +10 % Erfahrung pro Mitglied).${weltOn()?' Mit ⇄ handelst du mit einem Spieler, der bei dir steht: Gold und Gegenstände, keine Materialien.':''}</p>`;
  w.innerHTML=h;const ni=$('frIn');if(ni){ni.value=ov;ni.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')addFriend(ni.value);});ni.addEventListener('keyup',e=>e.stopPropagation());if(of){ni.focus();ni.setSelectionRange(ov.length,ov.length);}}
  const rc=$('rcIn');if(rc){rc.value=cv;rc.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')p2pJoin(rc.value);});rc.addEventListener('keyup',e=>e.stopPropagation());if(cf){rc.focus();rc.setSelectionRange(cv.length,cv.length);}}
 }
@@ -1788,7 +1800,7 @@ function refreshStory(){
  const ln=Object.keys(STORY.lil).map(Number).filter(k=>k<=(P.q2||0));
  h+=`<div class="qt" style="margin-top:12px">Nebengeschichte · Lilous Heilmittel</div>`;
  h+=ln.length?ln.map(k=>`<div class="ste"><span>„${stTxt(STORY.lil[k])}“</span></div>`).join(''):`<p class="muted">Hilf der Waldläuferin Lilou mit ihren Sammelaufträgen, um mehr zu erfahren.</p>`;
- h+=campChron()+achChron();
+ h+=campChron()+achChron()+(campOn()||!(P.titles.length||P.auras.length)?'':cosChron(0));
  w.innerHTML=h;
 }
 
@@ -2203,7 +2215,7 @@ function dqEv(ev,v){const q=P.dq;if(!q||!dqOn()||q.d!==dqDay())return;
 function dqTick(){if((frame&3)===0){if(P.aura&&AURAS[P.aura]&&P.alive)auraPart(P,AURAS[P.aura][1]);if(NET.rem.size)for(const r of NET.rem.values())if(r.au&&r.al&&seeR(r))auraPart(r,AURAS[r.au][1]);}
  if(--DQN>0)return;DQN=45;if(!dqOn())return;if(!P.dq||P.dq.d!==dqDay())dqRoll();
  const t=P.dq.t[1],k=t&&!t.d?t.z:null;if(k&&!INDG&&CQG[k]&&CAMPK[k].w===WORLD){const m=ELM[k];if(m){if(!m.alive){ELM[k]=null;ELT[k]=time+25;}}else if(time>=(ELT[k]||0))campElite(CAMPK[k]);}}
-function auraPart(u,col){PART.push({x:u.x+rnd(-15,15),y:u.y+rnd(-15,15),h:rnd(.1,.5)+(u.jz||0),vx:rnd(-3,3),vy:rnd(-3,3),vh:rnd(.9,1.7),g:0,life:.9,max:.9,col,sz:rnd(2.5,4.2)});}
+function auraPart(u,col){if(col[0]!=='#'){dvAura(u,col);return;}PART.push({x:u.x+rnd(-15,15),y:u.y+rnd(-15,15),h:rnd(.1,.5)+(u.jz||0),vx:rnd(-3,3),vy:rnd(-3,3),vh:rnd(.9,1.7),g:0,life:.9,max:.9,col,sz:rnd(2.5,4.2)});}
 const dqLine=t=>t.k==='jagd'?`${t.c} / ${t.n} Gegner · ${CAMPK[t.z].zo.name}`:t.k==='elite'?`★ ${CAMPK[t.z].el[1]} · ${CAMPK[t.z].zo.name}`:dqTxt(t);
 function dqTrack(){if(INDG||!dqOn()||!P.dq)return'';if(!DQTD)return DQT;DQTD=false;const op=P.dq.t.filter(t=>!t.d);
  return DQT=op.length?'<div class="qt" style="margin-top:8px">📅 Tagesaufträge</div>'+op.map(t=>dqLine(t)+'<br>').join(''):'';}
@@ -2221,7 +2233,7 @@ const MSHOP=[{ic:'💎',n:'3 Aufwertungssteine',d:'für Glutschmied Teemla',p:6,
 function mAfter(){DQTD=true;refreshInv();if(openNpcId)renderNpc();save();}
 function mBuy(i){const s=MSHOP[i];if(!s||!mPay(s.p))return;s.f();log(`🎖️ Eingetauscht: ${s.n} für ${s.p} Ehrenmarken.`,'#f0d28a');mAfter();}
 function mTitle(id){if(!TITLES[id])return;if(!P.titles.includes(id)){if(!TITLEB.includes(id)||!mPay(TITLEP))return;P.titles.push(id);P.title=id;log(`🏷️ Neuer Titel: <b>${TITLES[id]}</b> – er steht jetzt unter deinem Namen.`,'#ffd34d');}else P.title=P.title===id?'':id;mAfter();}
-function mAura(id){if(!AURAS[id])return;if(!P.auras.includes(id)){if(!mPay(AURAP))return;P.auras.push(id);P.aura=id;log(`✨ Neuer Lichtschein: <b>${AURAS[id][0]}</b>.`,'#ffd34d');}else P.aura=P.aura===id?'':id;mAfter();}
+function mAura(id){if(!AURAS[id]||DVA[id])return;if(!P.auras.includes(id)){if(!mPay(AURAP))return;P.auras.push(id);P.aura=id;log(`✨ Neuer Lichtschein: <b>${AURAS[id][0]}</b>.`,'#ffd34d');}else P.aura=P.aura===id?'':id;mAfter();}
 function mDye(i){const it=P.equip.umhang;if(!it||!PALS[i]||it.pal===i||!mPay(DYEP))return;it.pal=i;recalc();log(`🎨 Dein Umhang ist jetzt ${i?PALS[i].n:'in Klassenfarbe'}.`,'#f0d28a');refreshChar();mAfter();}
 const TITLEB=Object.keys(TITLES);
 function markShopHtml(){if(!campOn()||(P.lvl<DQLV&&!(P.marks|0)))return'';const M=P.marks|0;
@@ -2230,7 +2242,7 @@ function markShopHtml(){if(!campOn()||(P.lvl<DQLV&&!(P.marks|0)))return'';const 
  h+=`<div class="qt" style="margin-top:8px">🏷️ Titel <span class="muted" style="font-family:system-ui;font-size:11px">· stehen unter deinem Namen, je ${TITLEP} 🎖️</span></div>`;
  for(const id of TITLEB){const own=P.titles.includes(id);h+=`<div class="row"><span>${own&&P.title===id?'<b style="color:#e8c878">':'<span>'}&lt;${TITLES[id]}&gt;${own&&P.title===id?'</b>':'</span>'}</span><button class="btn" style="white-space:nowrap;flex:none" onclick="mTitle('${id}')" ${!own&&M<TITLEP?'disabled':''}>${own?(P.title===id?'Ablegen':'Tragen'):TITLEP+' 🎖️'}</button></div>`;}
  h+=`<div class="qt" style="margin-top:8px">✨ Lichtschein <span class="muted" style="font-family:system-ui;font-size:11px">· Funken um deinen Helden, je ${AURAP} 🎖️</span></div>`;
- for(const id in AURAS){const own=P.auras.includes(id);h+=`<div class="row"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${AURAS[id][1]};box-shadow:0 0 6px ${AURAS[id][1]};margin-right:6px"></span>${AURAS[id][0]}</span><button class="btn" style="white-space:nowrap;flex:none" onclick="mAura('${id}')" ${!own&&M<AURAP?'disabled':''}>${own?(P.aura===id?'Ablegen':'Tragen'):AURAP+' 🎖️'}</button></div>`;}
+ for(const id in AURAS){if(DVA[id])continue;const own=P.auras.includes(id);h+=`<div class="row"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${AURAS[id][1]};box-shadow:0 0 6px ${AURAS[id][1]};margin-right:6px"></span>${AURAS[id][0]}</span><button class="btn" style="white-space:nowrap;flex:none" onclick="mAura('${id}')" ${!own&&M<AURAP?'disabled':''}>${own?(P.aura===id?'Ablegen':'Tragen'):AURAP+' 🎖️'}</button></div>`;}
  const cp=P.equip.umhang;h+=`<div class="qt" style="margin-top:8px">🎨 Umhang färben <span class="muted" style="font-family:system-ui;font-size:11px">· ${DYEP} 🎖️ je Farbe</span></div>`+(cp?`<div class="lks">${PALS.map((c,i)=>`<span class="sw${cp.pal===i?' on':''}" style="background:${i?c.sw:CLS.col};${M<DYEP&&cp.pal!==i?'opacity:.4':''}" title="${i?c.n:'Klassenfarbe'}" onclick="mDye(${i})"></span>`).join('')}</div>`:`<p class="muted">Dafür musst du einen Umhang tragen.</p>`);
  return h+`</div>`;}
 function dqLoad(){P.marks=clamp(P.marks|0,0,99999);P.titles=Array.isArray(P.titles)?P.titles.filter(t=>TITLES[t]):[];P.auras=Array.isArray(P.auras)?P.auras.filter(a=>AURAS[a]):[];if(!P.titles.includes(P.title))P.title='';if(!P.auras.includes(P.aura))P.aura='';
@@ -2272,7 +2284,7 @@ function achTitle(id){if(!P.titles.includes(id))return;P.title=P.title===id?'':i
 function achChron(){if(!campOn())return'';const dn=ACH.filter(a=>P.ach[a[0]]).length,D=k=>`${ACHO[k]?'open':''} ontoggle="achTog('${k}',this.open)" style="margin-top:12px"`;
  let h=`<details ${D('a')}><summary class="stc">🏅 Erfolge · ${dn}/${ACH.length}</summary>`;
  for(const a of ACH){const ok=P.ach[a[0]],v=Math.min(a[4],a[5]());h+=`<div class="ste" style="${ok?'':'opacity:.75'}"><b style="color:${ok?'#7fe07f':'#fff'}">${ok?'✔':a[1]} ${a[2]}</b> <span class="muted">· ${a[3]}${ok||a[4]<=1?'':` · ${v.toLocaleString('de-DE')}/${a[4].toLocaleString('de-DE')}`} · ${a[6]} 🎖️${a[7]?` · Titel &lt;${TITLES[a[7]]}&gt;`:''}</span></div>`;}
- h+=`</details><details ${D('t')}><summary class="stc">🏷️ Titel · ${P.titles.length}</summary>`+(P.titles.length?P.titles.map(id=>`<div class="row"><span style="color:${P.title===id?'#e8c878':'#ddd'}">&lt;${TITLES[id]}&gt;</span><button class="btn" style="flex:none" onclick="achTitle('${id}')">${P.title===id?'Ablegen':'Tragen'}</button></div>`).join(''):`<p class="muted">Noch kein Titel. Titel gibt es für manche Erfolge und bei Händlerin Mira gegen Ehrenmarken.</p>`)+`</details>`;
+ h+=`</details>`+cosChron(1);
  h+=`<details ${D('m')}><summary class="stc">📖 Monsterbuch · ${monSeenN()}/${MONALL.length}</summary>`;const mon=k=>{const n=P.rec.mon[k]|0;return n?`<span style="color:#ddd">${MOBS[k].n}</span> <span class="muted">×${n.toLocaleString('de-DE')}</span>`:'<span class="muted">???</span>';};
  for(const w of WORLDS){if(w.dungeon){h+=`<div class="ste"><b>Verlies der Vier</b><br>${[1,2,3,4].map(i=>mon('dg'+i)).join(' · ')}</div>`;continue;}for(const z of w.zones)if(z.mobs)h+=`<div class="ste"><b>${z.name}</b> <span class="muted">· ${w.name}</span><br>${z.mobs.map(mon).join(' · ')}</div>`;if(w.boss)h+=`<div class="ste"><b>Weltboss</b> <span class="muted">· ${w.name}</span><br>${mon(w.boss)}</div>`;}
  h+=`</details><details ${D('f')}><summary class="stc">🐟 Fischbuch · ${fishSeenN()}/${FISHALL.length}</summary>`;
@@ -2415,6 +2427,180 @@ function makeChest3(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);b.r
  mesh(geo('ltLock',()=>new THREE.BoxGeometry(.32,.4,.12)),gd,0,.92,.68,b);
  mesh(geo('ltFoot',()=>new THREE.BoxGeometry(2.3,.12,1.5)),dk,0,.06,0,b);
  return{g,b,wp:new THREE.Object3D(),rig:'truhe'};}
+
+// ================= Dev-Titel und Dev-Lichtscheine (nur über das Dev-Werkzeug zu vergeben) =================
+// Schlüssel beginnen mit "dv": der Server zeigt sie anderen nur, wenn sie dem Konto verliehen wurden.
+const DVT={dvgruender:{n:'Gründer',sz:16,ic:'👑'},dvleiter:{n:'Spielleiter',sz:11},dvbauer:{n:'Weltenbauer',sz:11},dvlegende:{n:'Lebende Legende',sz:11},dvtester:{n:'Tester der ersten Stunde',sz:11},dvfreund:{n:'Freund des Gründers',sz:11}};
+const DVA={dvregen:['Regenbogenschein','rb'],dvstern:['Sternenglanz','st'],dvprisma:['Prismenfeuer','pr']};
+for(const k in DVT)TITLES[k]=DVT[k].n;
+Object.assign(AURAS,DVA);
+const RBC=['#ff5a5a','#ff9a3d','#ffe14a','#9be85a','#4ade80','#3dd6c8','#5ab8ff','#6a7dff','#a070ff','#e06aff','#ff6ac8','#ff5a8a'];
+const RBCSS='linear-gradient(90deg,#ff5a5a,#ffb35c,#ffe14a,#7fe07f,#6fb8e8,#b070ff,#ff5a9a)';
+const cosName=id=>DVT[id]?DVT[id].n:DVA[id]?DVA[id][0]:'';
+function titleLabel(x,y,id){const d=DVT[id],t='<'+TITLES[id]+'>';if(!d){label(x,y,t,'#e8c878','10px system-ui,sans-serif');return;}
+ const f=`bold ${d.sz}px system-ui,sans-serif`,s=(d.ic?d.ic+' ':'')+t;octx.font=f;const w=octx.measureText(s).width,g=octx.createLinearGradient(x-w/2,0,x+w/2,0);
+ for(let i=0;i<=6;i++)g.addColorStop(i/6,`hsl(${Math.round(time*90+i*60)%360},100%,66%)`);label(x,y,s,g,f);}
+function dvAura(u,k){const n=k==='pr'?3:2;for(let i=0;i<n;i++){const a=rnd(0,TAU),d=k==='rb'?rnd(9,20):rnd(0,18);
+  const c=k==='st'?(Math.random()<.5?'#fff3b0':'#ffffff'):RBC[(Math.floor(time*(k==='pr'?9:2.5))+i*4+Math.floor(Math.random()*3))%RBC.length];
+  PART.push({x:u.x+Math.cos(a)*d,y:u.y+Math.sin(a)*d,h:(k==='st'?rnd(1.6,2.8):rnd(.1,.6))+(u.jz||0),vx:rnd(-4,4),vy:rnd(-4,4),vh:k==='st'?rnd(-1.4,-.5):rnd(1.2,2.5),g:0,life:1.1,max:1.1,col:c,sz:rnd(3,5.4)});}}
+function achAura(id){if(!P.auras.includes(id)||!AURAS[id])return;P.aura=P.aura===id?'':id;NET.t=0;refreshStory();save();}
+function auraDot(id){const c=AURAS[id][1],dv=!!DVA[id];return`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${dv?RBCSS:c};box-shadow:0 0 6px ${dv?'#fff':c};margin-right:6px"></span>`;}
+function titleRows(){return P.titles.length?P.titles.map(id=>{const d=DVT[id];return`<div class="row"><span class="${d?'rbt':''}" style="${d?(d.sz>12?'font-size:16px':''):'color:'+(P.title===id?'#e8c878':'#ddd')}">${d&&d.ic?d.ic+' ':''}&lt;${TITLES[id]}&gt;</span><button class="btn" style="flex:none" onclick="achTitle('${id}')">${P.title===id?'Ablegen':'Tragen'}</button></div>`;}).join(''):`<p class="muted">Noch kein Titel. Titel gibt es für manche Erfolge und bei Händlerin Mira gegen Ehrenmarken.</p>`;}
+function cosChron(){const D=k=>`${ACHO[k]?'open':''} ontoggle="achTog('${k}',this.open)" style="margin-top:12px"`;
+ return`<details ${D('t')}><summary class="stc">🏷️ Titel · ${P.titles.length}</summary>${titleRows()}</details><details ${D('l')}><summary class="stc">✨ Lichtscheine · ${P.auras.length}</summary>${auraChron()}</details>`;}
+function auraChron(){return P.auras.length?P.auras.map(id=>`<div class="row"><span>${auraDot(id)}<span class="${DVA[id]?'rbt':''}" style="${DVA[id]?'':'color:'+(P.aura===id?'#e8c878':'#ddd')}">${AURAS[id][0]}</span></span><button class="btn" style="flex:none" onclick="achAura('${id}')">${P.aura===id?'Ablegen':'Tragen'}</button></div>`).join(''):`<p class="muted">Noch kein Lichtschein. Händlerin Mira tauscht sie gegen Ehrenmarken.</p>`;}
+
+// ================= Dev-Werkzeug für andere Spieler (nur in der gemeinsamen Welt; der Server prüft das Dev-Passwort) =================
+const ADM={sel:'',cos:'dvgruender',msg:''};
+const admPw=()=>{try{return localStorage.getItem('eldoria_dev')||'';}catch(e){return'';}};
+function admMsg(t){ADM.msg=t;const e=$('dvAm');if(e&&!$('winDev').classList.contains('hidden'))e.textContent=t;else log('🛠 '+esc(t),'#9fd');}
+function admSend(to,c){if(!devOk())return false;if(!weltOn()||WELT.state!=='ok'){admMsg('Dafür musst du in der gemeinsamen Welt sein.');return false;}if(!svbRaw({t:'adm',dev:admPw(),to,c})){admMsg('Gerade keine Verbindung.');return false;}return true;}
+function admDo(k,arg){if(!devOk())return;const to=($('dvPl')||{}).value||'';ADM.sel=to;ADM.cos=($('dvCos')||{}).value||ADM.cos;const r=NET.rem.get(to);if(!r){admMsg('Wähle zuerst einen Spieler.');return;}
+ const num=(id,a,b,d)=>clamp(Math.round(+(($(id)||{}).value))||d,a,b);
+ if(k==='lv')admSend(to,['lv',num('dvPlLv',1,MAXLV,1)]);
+ else if(k==='gold')admSend(to,['gold',clamp(Math.round((+(($('dvPlG')||{}).value)||0)*100),0,1e8)]);
+ else if(k==='item')admSend(to,['item',num('dvLv',1,ILVMAX,P.lvl),clamp(+(($('dvRar')||{}).value)|0,0,4),($('dvSlot')||{}).value||'']);
+ else if(k==='stone'||k==='scroll'||k==='hp'||k==='mp')admSend(to,['gib',k]);
+ else if(k==='heal')admSend(to,['heal']);
+ else if(k==='her'){if(INDG){admMsg('Aus dem Verlies oder Turm heraus kann ich niemanden holen.');return;}admSend(to,['port',WORLD,Math.round(P.x+30),Math.round(P.y+30)]);}
+ else if(k==='stadt')admSend(to,['port',-1,0,0]);
+ else if(k==='hin'){if(!weltOn()||WELT.state!=='ok'||!svbRaw({t:'adm',dev:admPw(),to,q:'wo'}))admMsg('Dafür musst du in der gemeinsamen Welt sein.');}
+ else if(k==='gabe'){if(ADM.cos)admSend(to,['gabe',ADM.cos,arg?1:0]);}}
+function admCosMe(on){if(!devOk())return;ADM.cos=($('dvCos')||{}).value||ADM.cos;if(!ADM.cos)return;
+ if(weltOn()&&WELT.state==='ok'&&WELT.me)admSend(WELT.me,['gabe',ADM.cos,on?1:0]);else admGot({c:['gabe',ADM.cos,on?1:0],von:P.name});}
+function admPort(w,x,y){if(!WORLDS[w]||WORLDS[w].dungeon||!isFinite(x)||!isFinite(y))return false;if(!P.alive)revive();closeAll();
+ if(w!==WORLD||INDG)travel(w,[x,y]);else{P.wside=null;P.x=x;P.y=y;P.target=null;P.chase=false;P.moveTo=null;P.pending=null;P.npc=null;burst(P.x,P.y,'#9fd',24);}return true;}
+function admGot(m){if(!m||typeof m!=='object'||!P||!started)return;
+ if(m.err){admMsg(m.err==='warte'?`Zu viele Fehlversuche – warte ${m.warte|0} s.`:m.err==='dev'?'Das Dev-Passwort wurde abgelehnt.':m.err==='weg'?'Der Spieler ist nicht mehr da.':'Das hat gerade nicht geklappt.');return;}
+ if(Array.isArray(m.wo)){const w=m.wo[1]|0,x=+m.wo[2],y=+m.wo[3];if(m.wo[4]||!WORLDS[w]||WORLDS[w].dungeon){admMsg('Der Spieler ist im Verlies oder Turm – dorthin kann ich dich nicht porten.');return;}if(admPort(w,x+30,y+30))admMsg('Du stehst jetzt beim Spieler.');return;}
+ if(m.ok){const r=NET.rem.get(String(m.to||'')),a=Array.isArray(m.c)?m.c:[];admMsg(`Erledigt${r?' für '+r.name:m.to===WELT.me?' für dich':''}: ${({lv:'Stufe '+a[1],gold:'Gold',item:'Gegenstand',gib:'Vorrat',heal:'geheilt',port:'geportet',gabe:(a[2]?'verliehen: ':'genommen: ')+cosName(String(a[1]))})[a[0]]||a[0]}.`);return;}
+ const a=m.c;if(!Array.isArray(a))return;const who=esc(String(m.von||'Der Gründer').slice(0,16));
+ const give=it=>{if(!addItem(it))LOOT.push({x:P.x+10,y:P.y+10,it,t:600});refreshInv();};
+ switch(a[0]){
+  case'lv':{const old=P.lvl;P.lvl=clamp(a[1]|0,1,MAXLV);if(P.lvl>old)P.free+=3*(P.lvl-old);P.xp=0;recalc();P.hp=P.maxHp;P.mp=P.maxMp;burst(P.x,P.y,'#ffd34d',30,1.2);log(`🛠 ${who} hat deine Stufe auf <b>${P.lvl}</b> gesetzt.`,'#9fd');refreshChar();break;}
+  case'gold':{const g=clamp(a[1]|0,0,1e8);P.gold+=g;log(`🛠 ${who} gibt dir ${mny(g)}.`,'#9fd');refreshInv();break;}
+  case'item':{const it=genItem(clamp(a[1]|0,1,ILVMAX),SLOTS.includes(a[3])?a[3]:null,clamp(a[2]|0,0,4));give(it);log(`🛠 ${who} gibt dir: <span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span>.`,'#9fd');break;}
+  case'gib':{const k=a[1],it=k==='stone'?{type:'stone',count:10}:k==='scroll'?{type:'scroll',count:20}:k==='hp'||k==='mp'?{type:'potion',kind:k,count:20}:null;if(!it)return;give(it);log(`🛠 ${who} gibt dir: ${esc(itemName(it))} ×${it.count}.`,'#9fd');break;}
+  case'heal':{if(!P.alive)revive();P.hp=P.maxHp;P.mp=P.maxMp;burst(P.x,P.y,'#7fe07f',20,1.2);log(`🛠 ${who} hat dich geheilt.`,'#9fd');break;}
+  case'port':{let w=a[1]|0,x=+a[2],y=+a[3];if(w<0){w=INDG?(P.dgFrom||0):WORLD;x=C;y=C+60;}if(!admPort(w,x,y))return;log(`🛠 ${who} hat dich geportet.`,'#9fd');break;}
+  case'gabe':{const id=String(a[1]||''),on=!!a[2],ti=!!DVT[id];if(!ti&&!DVA[id])return;const L=ti?P.titles:P.auras;
+   if(on){if(!L.includes(id))L.push(id);if(ti)P.title=id;else P.aura=id;toast(`${ti?'🏷️':'✨'} <b>${cosName(id)}</b>`,'#ffd34d');log(`${ti?'🏷️':'✨'} ${who} verleiht dir ${ti?'den Titel':'den Lichtschein'} <b class="rbt">${cosName(id)}</b>. An- und ablegen kannst du ihn in der Chronik.`,'#ffd34d');}
+   else{const i=L.indexOf(id);if(i>=0)L.splice(i,1);if(ti&&P.title===id)P.title='';if(!ti&&P.aura===id)P.aura='';log(`${ti?'🏷️':'✨'} ${ti?'Der Titel':'Der Lichtschein'} <b>${cosName(id)}</b> wurde dir wieder genommen.`,'#9ab');}
+   NET.t=0;if(!$('winStory').classList.contains('hidden'))refreshStory();break;}
+  default:return;}
+ save();if(!$('winDev').classList.contains('hidden'))renderDev();}
+function admPick(v){ADM.sel=v;const r=NET.rem.get(v),e=$('dvPlLv');if(r&&e)e.value=r.lv;}
+function admSync(g){if(!P||!started||!Array.isArray(g))return;const set=new Set(g.filter(x=>typeof x==='string'));let ch=false;
+ for(const[L,D,cur]of[[P.titles,DVT,'title'],[P.auras,DVA,'aura']]){for(let i=L.length-1;i>=0;i--)if(D[L[i]]&&!set.has(L[i])){if(P[cur]===L[i])P[cur]='';L.splice(i,1);ch=true;}
+  for(const k in D)if(set.has(k)&&!L.includes(k)){L.push(k);ch=true;}}
+ if(ch){NET.t=0;save();if(!$('winStory').classList.contains('hidden'))refreshStory();}}
+function admHtml(){const all=weltOn()?[...NET.rem.values()]:[];if(!NET.rem.has(ADM.sel))ADM.sel=all.length?all[0].peer:'';const r=NET.rem.get(ADM.sel);
+ const inp='padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px;font-family:inherit';
+ let h='';if(weltOK()){h+=`<div class="dvh">👥 Andere Spieler (gemeinsame Welt)</div>`;
+ if(!weltOn()||!all.length)h+=`<p class="muted" style="margin:2px 0 6px">${weltOn()?'Gerade ist sonst niemand online.':'Du bist nicht in der gemeinsamen Welt.'}</p>`;
+ else h+=`<div class="row"><select id="dvPl" onchange="admPick(this.value)" style="max-width:100%">${all.map(q=>`<option value="${esc(q.peer)}" ${q.peer===ADM.sel?'selected':''}>${esc(q.name)} · Stufe ${q.lv} · ${esc(WORLDS[q.w].name)}</option>`).join('')}</select></div>
+  <div class="dvg" style="align-items:center"><input id="dvPlLv" type="number" min="1" max="${MAXLV}" value="${r?r.lv:1}" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:70px;${inp}"><button class="btn" onclick="admDo('lv')">Stufe setzen</button>
+  <input id="dvPlG" type="number" min="0" value="100" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:90px;${inp}"><button class="btn" onclick="admDo('gold')">Gold geben</button></div>
+  <div class="dvg"><button class="btn" onclick="admDo('item')">🎁 Gegenstand geben (Auswahl oben)</button><button class="btn" onclick="admDo('stone')">💎 10 Steine</button><button class="btn" onclick="admDo('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="admDo('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="admDo('mp')">🔷 20 Manatränke</button><button class="btn" onclick="admDo('heal')">Voll heilen</button></div>
+  <div class="dvg"><button class="btn" onclick="admDo('her')">🌀 Zu mir holen</button><button class="btn" onclick="admDo('hin')">🌀 Zu ihm porten</button><button class="btn" onclick="admDo('stadt')">🏠 In die Stadt schicken</button></div>`;}
+ h+=`<div class="dvh">🏷️ Dev-Titel und Lichtscheine</div><div class="dvg" style="align-items:center"><select id="dvCos" onchange="ADM.cos=this.value">${Object.keys(DVT).map(k=>`<option value="${k}" ${k===ADM.cos?'selected':''}>Titel: ${DVT[k].n}${P.titles.includes(k)?' ✔':''}</option>`).join('')}${Object.keys(DVA).map(k=>`<option value="${k}" ${k===ADM.cos?'selected':''}>Lichtschein: ${DVA[k][0]}${P.auras.includes(k)?' ✔':''}</option>`).join('')}</select>
+  <button class="btn glow" onclick="admCosMe(1)">Mir geben</button><button class="btn" onclick="admCosMe(0)">Mir nehmen</button>${all.length?`<button class="btn" onclick="admDo('gabe',1)">Dem Spieler geben</button><button class="btn" onclick="admDo('gabe',0)">Dem Spieler nehmen</button>`:''}</div>
+  <p id="dvAm" style="color:#9fd;font-size:12.5px;min-height:16px;margin:6px 0 0">${esc(ADM.msg)}</p>`;
+ return h;}
+
+// ================= Handel zwischen zwei Spielern (gemeinsame Welt): Gold und Gegenstände, keine Materialien =================
+// Der Server führt die Verhandlung. Stimmen beide zu, legt jedes Spiel sein Angebot beiseite (trHold) und meldet sich bereit;
+// erst auf das Zeichen des Servers wird getauscht. Bricht etwas ab, kommt das Beiseitegelegte zurück ins Inventar.
+const TRD={st:'',mit:'',id:'',v:0,my:{g:0,it:[]},his:{g:0,it:[]},okMe:false,okHim:false,froz:false,esc:null,sig:'',ft:0,qt:0,lt:0,sv:0,to:0,tk:0};
+const TRMAX=6;
+const trName=()=>{const r=NET.rem.get(TRD.mit);return r?r.name:'Spieler';};
+const trCopy=o=>{const c=JSON.parse(JSON.stringify(o));delete c.nb;return c;};
+const trSig=()=>TRD.my.it.map(o=>JSON.stringify(trCopy(o))).join('|')+'#'+TRD.my.g;
+const trLive=()=>weltOn()&&WELT.state==='ok';
+// fremde Gegenstände nie ungeprüft übernehmen: nur bekannte Felder, Werte in Grenzen, neue Nummer
+function itemClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const N=(v,a,b,d)=>nNum(v,a,b,d);
+ if(o.type==='potion')return o.kind==='hp'||o.kind==='mp'?{type:'potion',kind:o.kind,count:N(o.count,1,9999,1)|0}:null;
+ if(o.type==='stone'||o.type==='scroll')return{type:o.type,count:N(o.count,1,9999,1)|0};
+ if(o.type==='fish')return typeof o.kind==='string'&&(o.kind==='boot'||FISHALL.includes(o.kind))?{type:'fish',kind:o.kind,count:N(o.count,1,9999,1)|0}:null;
+ if(o.type!=='equip'||!SLOTS.includes(o.slot)||typeof o.ck!=='string'||!CLASSES[o.ck])return null;
+ const it={type:'equip',id:UID++,slot:o.slot,rar:N(o.rar,0,4,0)|0,lvl:N(o.lvl,1,ILVMAX,1)|0,req:N(o.req,1,MAXLV,1)|0,upg:N(o.upg,0,15,0)|0,atk:Math.round(N(o.atk,0,1e6,0)),def:Math.round(N(o.def,0,1e6,0)),hp:Math.round(N(o.hp,0,1e7,0)),crit:N(o.crit,0,1,0),ck:o.ck};
+ if(o.mp!=null)it.mp=Math.round(N(o.mp,0,1e7,0));if(o.spd!=null)it.spd=N(o.spd,0,1,0);
+ if(o.pal!=null)it.pal=N(o.pal,0,PALS.length-1,0)|0;if(o.lk!=null){const ln=lookNames(it.slot,it.ck);it.lk=N(o.lk,0,ln&&ln.length?ln.length-1:0,0)|0;}
+ if(typeof o.wing==='string'&&WINGS[o.wing])it.wing=o.wing;
+ it.name=(typeof o.name==='string'?o.name:'').replace(/[<>&"'`\\]/g,'').slice(0,80)||'Gegenstand';
+ if(Array.isArray(o.ex)){it.ex=[];for(const e of o.ex.slice(0,10))if(Array.isArray(e)&&typeof e[0]==='string'&&XST[e[0]]&&Number.isFinite(+e[1]))it.ex.push([e[0],clamp(+e[1],0,1e6)]);}
+ if(o.un)it.un=1;if(typeof o.set==='string'&&SETS[o.set])it.set=o.set;return it;}
+function trAsk(peer){const r=NET.rem.get(peer);if(!r||!P.alive)return;if(TRD.st==='asked'&&TRD.mit===peer){trAnswer(true);return;}if(TRD.st){log('Du handelst gerade schon.','#ff7b6b');return;}
+ if(!trLive()||!seeR(r)){log('Handeln geht nur in der gemeinsamen Welt, mit Spielern in deiner Nähe.','#ff7b6b');return;}
+ if(!r.al||hyp((r.tx==null?r.x:r.tx)-P.x,(r.ty==null?r.y:r.ty)-P.y)>450){log(`Geht näher zusammen, um zu handeln – ${esc(r.name)} ist zu weit weg.`,'#ff7b6b');return;}
+ if(!svbRaw({t:'hd',a:'ask',to:peer}))return;TRD.st='wait';TRD.mit=peer;log(`⇄ Handelsanfrage an ${esc(r.name)} gesendet.`,'#8fd8ff');refreshGrp();}
+function trAskIdx(k){const r=[...NET.rem.values()][k];if(r)trAsk(r.peer);}
+function trBtn(k){const r=[...NET.rem.values()][k];return k<0||!r||!weltOn()?'':TRD.st==='wait'&&TRD.mit===r.peer?` <button class="btn" title="Handelsanfrage zurückziehen" onclick="trCancel()">⇄ ✕</button>`:` <button class="btn" title="Handeln" ${(TRD.st&&!(TRD.st==='asked'&&TRD.mit===r.peer))||!seeR(r)?'disabled':''} onclick="trAskIdx(${k})">⇄</button>`;}
+function trBox(show){const b=$('trdBox');clearTimeout(TRD.to);if(!show){b.classList.add('hidden');return;}
+ b.innerHTML=`<div>⇄ <b></b> möchte mit dir handeln.</div><div style="margin-top:8px;display:flex;gap:8px;justify-content:center"><button class="btn glow" onclick="trAnswer(true)">Annehmen</button><button class="btn" onclick="trAnswer(false)">Ablehnen</button></div>`;b.querySelector('b').textContent=trName();b.classList.remove('hidden');TRD.to=setTimeout(()=>trAnswer(false),28000);}
+function trAnswer(yes){trBox(false);if(TRD.st!=='asked')return;if(yes)svbRaw({t:'hd',a:'ja'});else{svbRaw({t:'hd',a:'nein'});trReset();}}
+// Angebot beiseitelegen und zurückholen
+function trHold(){TRD.esc={it:[],g:TRD.my.g|0};for(const o of TRD.my.it){const i=P.inv.indexOf(o);if(i>=0){P.inv[i]=null;TRD.esc.it.push([i,o]);}}P.gold-=TRD.esc.g;}
+function trBack(){const e=TRD.esc;if(!e)return;TRD.esc=null;
+ for(const[i,o]of e.it){if(P.inv[i]||(stackable(o)&&P.inv.some(x=>x&&x.type===o.type&&x.kind===o.kind))){if(!addItem(o))LOOT.push({x:P.x+rnd(-12,12),y:P.y+rnd(-12,12),it:o,t:900});}else P.inv[i]=o;}
+ P.gold+=e.g;}
+function trReset(){trBack();const sv=TRD.sv;TRD.st='';TRD.mit='';TRD.id='';TRD.v=0;TRD.my={g:0,it:[]};TRD.his={g:0,it:[]};TRD.okMe=TRD.okHim=TRD.froz=false;TRD.sig='';TRD.sv=0;trBox(false);$('winTrade').classList.add('hidden');document.body.classList.remove('tradeOpen');tip.classList.add('hidden');refreshInv();if(sv)save();if(!$('winGrp').classList.contains('hidden'))refreshGrp();}
+function trCancel(){if(!TRD.st)return;if(TRD.froz){log('⇄ Der Tausch läuft gerade – einen Augenblick.','#9ab');return;}svbRaw({t:'hd',a:'ab'});const was=TRD.st;trReset();if(was==='open'||was==='wait')log(was==='wait'?'⇄ Handelsanfrage zurückgezogen.':'⇄ Handel abgebrochen.','#9ab');}
+function trSend(){TRD.okMe=TRD.okHim=false;TRD.sig=trSig();svbRaw({t:'hd',a:'bot',g:TRD.my.g,it:TRD.my.it.map(trCopy)});trRender();refreshInv();}
+function trToggle(i){const it=P.inv[i];if(!it||TRD.st!=='open'||TRD.froz)return;const k=TRD.my.it.indexOf(it);
+ if(k>=0)TRD.my.it.splice(k,1);
+ else{if(it.type==='mat'){log('Materialien lassen sich nicht handeln.','#ff7b6b');return;}if(TRD.my.it.length>=TRMAX){log(`Höchstens ${TRMAX} Gegenstände je Handel.`,'#ff7b6b');return;}
+  if(JSON.stringify(trCopy(it)).length>880||JSON.stringify(TRD.my.it.concat(it).map(trCopy)).length>5300){log('Das passt nicht mehr in dieses Angebot.','#ff7b6b');return;}TRD.my.it.push(it);}
+ trSend();}
+function trTake(k){if(TRD.st!=='open'||TRD.froz||!TRD.my.it[k])return;TRD.my.it.splice(k,1);trSend();}
+function trGold(){if(TRD.st!=='open'||TRD.froz)return;const v=clamp(Math.round((+(($('trG')||{}).value)||0)*100),0,Math.max(0,P.gold|0));if(v===TRD.my.g){trRender();return;}TRD.my.g=v;trSend();}
+// kann ich liefern und annehmen? (Gegenstände noch da und unverändert, genug Gold, genug Platz)
+function trCheck(){for(const o of TRD.my.it)if(!P.inv.includes(o))return'Ein angebotener Gegenstand ist nicht mehr im Inventar.';if(TRD.my.g>P.gold)return'Du hast nicht mehr genug Gold.';if(trSig()!==TRD.sig)return'Dein Angebot hat sich verändert.';
+ let free=P.inv.reduce((a,x)=>a+(x?0:1),0)+TRD.my.it.length;const seen={};for(const it of TRD.his.it){const key=it.type+':'+it.kind,st=stackable(it)&&(seen[key]||P.inv.some(x=>x&&!TRD.my.it.includes(x)&&x.type===it.type&&x.kind===it.kind));if(stackable(it))seen[key]=1;if(!st)free--;}
+ return free<0?'Dein Inventar hat nicht genug Platz.':'';}
+function trOk(){if(TRD.st!=='open'||TRD.froz)return;if(TRD.okMe){TRD.okMe=false;svbRaw({t:'hd',a:'ok',on:0});trRender();return;}const e=trCheck();if(e){log('⇄ '+e,'#ff7b6b');trRender();return;}TRD.okMe=true;svbRaw({t:'hd',a:'ok',on:1,v:TRD.v});trRender();}
+function trDo(m){const e=TRD.esc||{it:[],g:0},nimm=m.nimm||{},get=[];TRD.esc=null;
+ if(Array.isArray(nimm.it))for(const raw of nimm.it.slice(0,TRMAX)){const it=itemClean(raw);if(!it)continue;get.push(it);if(!addItem(it))LOOT.push({x:P.x+rnd(-12,12),y:P.y+rnd(-12,12),it,t:900});}
+ const g=clamp(nimm.g|0,0,1e9);P.gold+=g;const nm=esc(trName()),gave=e.it.length,mg=e.g|0;TRD.sv=1;trReset();snd('coin');
+ log(`⇄ Handel mit ${nm} abgeschlossen. Du gibst: ${gave?gave+' Gegenstand'+(gave>1?'e':''):'nichts'}${mg?' und '+mny(mg):''}. Du bekommst: ${get.length?get.map(it=>`<span style="color:${itemColor(it)}">${esc(itemName(it))}${it.count>1?' ×'+it.count:''}</span>`).join(', '):'nichts'}${g?' und '+mny(g):''}.`,'#8fd8ff');
+ toast('⇄ <b>Handel abgeschlossen</b>','#8fd8ff');}
+const TRWHY={nein:n=>`${n} hat den Handel abgelehnt.`,ab:n=>`${n} hat den Handel abgebrochen.`,fern:()=>'Handel abgebrochen – ihr steht zu weit auseinander.',belegt:n=>`${n} handelt gerade schon.`,weg:n=>`Handel abgebrochen – ${n} ist nicht mehr da.`,zeit:()=>'Handel abgebrochen – das hat zu lange gedauert.',voll:()=>'Gerade wird zu viel gehandelt – versuch es gleich noch einmal.'};
+function trMsg(m){if(!m||typeof m!=='object'||!P||!started)return;const e=m.e;
+ if(e==='ask'){if(TRD.st==='wait'&&TRD.mit===String(m.von))return;if(TRD.st||!NET.rem.has(String(m.von))||!P.alive){svbRaw({t:'hd',a:'nein'});return;}TRD.st='asked';TRD.mit=String(m.von);trBox(true);snd('quest');return;}
+ if(e==='wait'||!TRD.st)return;
+ if(e==='open'){if(TRD.st!=='wait'&&TRD.st!=='asked')return;trBox(false);IVM.on=false;IVM.sel=null;IDM=false;closeAll();TRD.st='open';TRD.mit=String(m.mit||TRD.mit);TRD.v=0;TRD.my={g:0,it:[]};TRD.his={g:0,it:[]};TRD.okMe=TRD.okHim=TRD.froz=false;TRD.sig=trSig();
+  $('winTrade').classList.remove('hidden');$('winInv').classList.remove('hidden');document.body.classList.add('tradeOpen');trRender();refreshInv();log(`⇄ Du handelst mit ${esc(trName())}. Ein Klick im Inventar legt etwas ins Angebot.`,'#8fd8ff');return;}
+ if(e==='ab'){if(TRD.froz&&m.id&&m.id!==TRD.id)return;const was=TRD.st,nm=esc(trName());TRD.froz=false;trReset();if(was==='asked')return;log('⇄ '+(TRWHY[m.why]?TRWHY[m.why](nm):'Handel abgebrochen.'),'#9ab');return;}
+ if(TRD.st!=='open')return;
+ if(e==='do'){if(TRD.froz&&m.id===TRD.id)trDo(m);return;}
+ if(TRD.froz)return;
+ if(e==='bot'){TRD.his={g:clamp(m.g|0,0,1e9),it:(Array.isArray(m.it)?m.it.slice(0,TRMAX):[]).map(itemClean).filter(Boolean)};TRD.v=m.v|0;TRD.okMe=TRD.okHim=false;trRender();return;}
+ if(e==='v'){TRD.v=m.v|0;if(m.alt){TRD.okMe=false;log('⇄ Das Angebot hat sich geändert – bitte prüfe es noch einmal.','#ffb08a');}trRender();return;}
+ if(e==='ok'){TRD.okHim=!!m.on;trRender();return;}
+ if(e==='nein'){log('⇄ Dieses Angebot geht so nicht.','#ff7b6b');return;}
+ if(e==='prep'){const er=(m.v|0)!==TRD.v?'Das Angebot hat sich geändert.':trCheck();if(er){svbRaw({t:'hd',a:'ab'});log('⇄ Handel abgebrochen: '+er,'#ff7b6b');trReset();return;}
+  TRD.id=String(m.id||'');TRD.froz=true;TRD.ft=TRD.qt=performance.now();TRD.lt=0;trHold();svbRaw({t:'hd',a:'rdy',v:TRD.v});trRender();refreshInv();}}
+// läuft nebenher: hält das Angebot aktuell, bricht bei Tod oder Verbindungsverlust ab und fragt nach, wenn das Zeichen zum Tauschen ausbleibt
+function trTick(){if(!TRD.st)return;const t=performance.now();
+ if(TRD.froz){const live=trLive();if(!live)TRD.lt=t;if(live?t-Math.max(TRD.ft,TRD.lt)>25000:t-TRD.ft>150000){TRD.froz=false;trReset();log('⇄ Der Handel wurde nicht bestätigt – deine Sachen sind wieder im Inventar.','#ffb08a');}else if(live&&t-TRD.qt>4000){TRD.qt=t;svbRaw({t:'hd',a:'war',id:TRD.id});}return;}
+ if(!trLive()){const was=TRD.st;trReset();if(was!=='asked')log('⇄ Handel abgebrochen – die Verbindung zur Welt ist weg.','#9ab');return;}
+ if(TRD.st!=='open')return;if(!P.alive){trCancel();return;}
+ const n=TRD.my.it.length;TRD.my.it=TRD.my.it.filter(o=>P.inv.includes(o));if(TRD.my.g>P.gold)TRD.my.g=Math.max(0,P.gold|0);
+ if(TRD.my.it.length!==n||trSig()!==TRD.sig)trSend();}
+function trRender(){const w=$('winTrade');if(w.classList.contains('hidden'))return;const cells=(L,cls)=>{let h='';for(let k=0;k<TRMAX;k++)h+=L[k]?cellHtml(L[k],cls):`<div class="cell ${cls}"></div>`;return h;};
+ const er=TRD.okMe||TRD.froz?'':trCheck(),inp='width:86px;padding:5px 7px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px;font-family:inherit';
+ let h=`<h3>⇄ Handel mit ${esc(trName())}<span class="x" onclick="trCancel()">✕</span></h3><div class="trw"><div class="trc"><div class="qt">Du gibst</div><div class="grid tgrid">${cells(TRD.my.it,'tm')}</div>
+  <div class="row" style="border:0"><span>💰 <input id="trG" type="number" min="0" step="0.01" inputmode="decimal" value="${TRD.my.g?TRD.my.g/100:''}" placeholder="Gold" ${TRD.froz?'disabled':''} style="${inp}"></span><button class="btn" onclick="trGold()" ${TRD.froz?'disabled':''}>Setzen</button></div>
+  <div class="trs">${TRD.okMe?'<span style="color:#7fe07f">✔ du hast zugestimmt</span>':'<span class="muted">noch nicht zugestimmt</span>'}</div></div>
+  <div class="trc"><div class="qt">${esc(trName())} gibt</div><div class="grid tgrid">${cells(TRD.his.it,'th')}</div><div class="row" style="border:0"><span>💰 ${mny(TRD.his.g)}</span></div>
+  <div class="trs">${TRD.okHim?'<span style="color:#7fe07f">✔ hat zugestimmt</span>':'<span class="muted">überlegt noch …</span>'}</div></div></div>
+  <p class="muted${TRD.froz?'':' trh'}" style="margin:8px 0 6px">${TRD.froz?'⏳ Der Tausch läuft …':'Ein Klick im Inventar legt etwas ins Angebot, ein Klick im Angebot nimmt es zurück. Materialien lassen sich nicht handeln. Ändert einer sein Angebot, müssen beide neu zustimmen.'}</p>
+  ${er?`<p style="color:#ffb08a;font-size:12.5px;margin:0 0 6px">⚠️ ${er}</p>`:''}
+  <div class="dvg"><button class="btn${TRD.okMe?'':' glow'}" onclick="trOk()" ${TRD.froz?'disabled':''}>${TRD.okMe?'Zustimmung zurücknehmen':'✔ Handel annehmen'}</button><button class="btn" onclick="trCancel()" ${TRD.froz?'disabled':''}>Abbrechen</button></div>`;
+ const act=document.activeElement,foc=act&&act.id==='trG',val=foc?act.value:null;w.innerHTML=h;
+ const gi=$('trG');if(gi){gi.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')trGold();});gi.addEventListener('keyup',ev=>ev.stopPropagation());gi.addEventListener('change',()=>trGold());if(foc&&!TRD.froz){gi.value=val;gi.focus();}}
+ w.querySelectorAll('.tm').forEach((el,k)=>{el.onclick=()=>trTake(k);tipOn(el,()=>TRD.my.it[k]?itemTip(TRD.my.it[k],false):'<span class="muted">Leerer Platz</span>');});
+ w.querySelectorAll('.th').forEach((el,k)=>{tipOn(el,()=>TRD.his.it[k]?itemTip(TRD.his.it[k],false):'<span class="muted">Leerer Platz</span>');});}
 
 // ================= Verlies und Turm für Gruppen: ein Spiel führt die Gegner, die anderen folgen ihm =================
 // Führend ist das Spiel des ersten Gruppenmitglieds im Verlies. Es rechnet die Bosse wie im Alleinspiel,
@@ -5719,12 +5905,12 @@ function drawOverlay(){
   if(m.b.boss)label(p.x,p.y-16,`☠ ${m.n} [${m.lv}]${m.enr?' 💢':''}`,'#ff8a3d','bold 14px system-ui,sans-serif');else if(m.elite)label(p.x,p.y-14,`★ ${m.n} [${m.lv}]`,'#ffd34d','bold 13px system-ui,sans-serif');else label(p.x,p.y-12,`${m.n} [${m.lv}]`,lvlColor(m.lv));
   if(m.hp<m.maxHp||m===P.target)hpbarNum(p.x,p.y-6,m.b.boss?180:m.elite?110:62,m.hp,m.maxHp);
   if(m.stun>0)label(p.x,p.y-30,'💫','#fff','15px system-ui');}
- for(const r of friendsHere())if(r.al){const p=proj(r.x,r.y,2.5+(r.jz||0));if(!p||p.d>80)continue;label(p.x,p.y-8,`${inParty(r)?'🤝 ':isFriend(r.name)?'⭐ ':''}${r.name} [${r.lv}]`,inParty(r)?'#8fd8ff':isFriend(r.name)?'#7dffb0':'#e8e8e8','bold 12px system-ui,sans-serif');if(r.ti)label(p.x,p.y-21,'<'+TITLES[r.ti]+'>','#e8c878','10px system-ui,sans-serif');hpbar(p.x,p.y-3,36,r.hpP,'#4c4');}
+ for(const r of friendsHere())if(r.al){const p=proj(r.x,r.y,2.5+(r.jz||0));if(!p||p.d>80)continue;label(p.x,p.y-8,`${inParty(r)?'🤝 ':isFriend(r.name)?'⭐ ':''}${r.name} [${r.lv}]`,inParty(r)?'#8fd8ff':isFriend(r.name)?'#7dffb0':'#e8e8e8','bold 12px system-ui,sans-serif');if(r.ti)titleLabel(p.x,p.y-(DVT[r.ti]&&DVT[r.ti].sz>12?24:21),r.ti);hpbar(p.x,p.y-3,36,r.hpP,'#4c4');}
  for(const b of BOTS)if(b.alive){const p=proj(b.x,b.y,2.4+(b.jz||0));if(!p||p.d>60)continue;label(p.x,p.y-8,`${b.name} [${b.lv}]`,'#8fd8ff');if(b.hp<b.maxHp)hpbar(p.x,p.y-3,32,b.hp/b.maxHp,'#4c4');}
  for(const n of NPCS){const p=proj(n.x,n.y,n.id==='schmied'?2.7:n.id==='lager'?1.95:2.35);if(!p||p.d>70)continue;if(n.title){label(p.x,p.y-12,npcN(n),n.tcol||'#d6a8ff','bold 12px system-ui,sans-serif');label(p.x,p.y,`<${n.title}>`,n.tcol||'#a98bc9','10px system-ui,sans-serif');p.y-=12;}else label(p.x,p.y,n.name,'#ffe08a');let ic=n.icon;if(n.id==='hauptmann')ic=canTurnIn()?'❓':QUESTS[P.q]?'❗':'';if(n.id==='alchemist')ic=canTurnIn2()?'❓':QUESTS2[P.q2||0]?'⚗️':'';{const cq=CQIC[n.id];if(cq===2)ic='❓';else if(cq===1&&ic!=='❓')ic='❗';}{const q0=QUESTS0[P.q0];if(q0&&q0.t==='talk'&&q0.npc===n.id)ic='🧭';}if(ic)label(p.x,p.y-18+Math.sin(time*3)*3,ic,'#fff','20px system-ui,sans-serif');}
  q0Arrow();campLabels();
  for(const q of PORTALS){const p=proj(q.x,q.y,6);if(p&&p.d<90){label(p.x,p.y,(q.ic||'🌀')+' '+q.label,q.to===2?'#ff9b6b':'#d6a8ff','bold 13px system-ui,sans-serif');if(q.to===1&&!P.w2)label(p.x,p.y+15,'🔒 versiegelt','#aaa','11px system-ui,sans-serif');if(q.to===2)label(p.x,p.y+15,P.lvl<5?'🔒 ab Stufe 5':'Dungeon · 4 Bosse','#aaa','11px system-ui,sans-serif');}}
- if(P.alive){const p=proj(P.x,P.y,2.45+(P.jz||0));if(p){const ti=P.title&&TITLES[P.title];label(p.x,ti?p.y-12:p.y,P.name,'#ffe7a8','bold 12px system-ui,sans-serif');if(ti)label(p.x,p.y,'<'+ti+'>','#e8c878','10px system-ui,sans-serif');}}
+ if(P.alive){const p=proj(P.x,P.y,2.45+(P.jz||0));if(p){const ti=P.title&&TITLES[P.title],td=DVT[P.title];label(p.x,ti?p.y-(td&&td.sz>12?td.sz+3:12):p.y,P.name,'#ffe7a8','bold 12px system-ui,sans-serif');if(ti)titleLabel(p.x,p.y,P.title);}}
  for(const q of TXT){const p=projS(q.x,q.y,q.h);if(!p)continue;octx.globalAlpha=clamp(q.t*1.6,0,1);label(p.x,p.y,q.s,q.col,`bold ${q.sz}px system-ui,sans-serif`);}
  octx.globalAlpha=1;
  if(P.alive&&P.hp<P.maxHp*.25){octx.fillStyle=`rgba(180,0,0,${.12+.08*Math.sin(time*6)})`;octx.fillRect(0,0,W,H);}
@@ -5926,7 +6112,7 @@ function updateHud(){
 let zoneTO=null;
 function showZone(z){const b=$('zoneBanner');b.querySelector('.z1').textContent=ZONES[z].name;b.querySelector('.z2').textContent=ZONES[z].sub;b.style.opacity=1;clearTimeout(zoneTO);zoneTO=setTimeout(()=>b.style.opacity=0,2600);}
 function toggleWin(id){const w=$(id);if(id==='winInv')IDM=false;w.classList.toggle('hidden');tip.classList.add('hidden');if(!w.classList.contains('hidden')){if(id==='winInv')refreshInv();if(id==='winChar')refreshChar();if(id==='winTal')refreshTal();if(id==='winSkill')refreshSkill();if(id==='winGrp')refreshGrp();if(id==='winStory')refreshStory();if(id==='winMap')refreshMap();if(id==='winDev')renderDev();if(id==='winSet')renderSet();}if(id==='winSkill'){if(w.classList.contains('hidden'))SKSEL=null;skState();}}
-function closeAll(){TRY=null;SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=false;for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winDg','winHelp','winDev','winSet'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
+function closeAll(){TRY=null;SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=TRD.st==='open'&&!TRD.froz;if(any)trCancel();for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winDg','winHelp','winDev','winSet'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
 function closeNpc(){TRY=null;document.body.classList.remove('shopOpen');$('winNpc').classList.add('hidden');openNpcId=null;tip.classList.add('hidden');if(P)for(const it of P.inv)if(it&&it.nb)delete it.nb;refreshInv();}
 function cellHtml(it,cls){
  const bg=it.type==='potion'?(it.kind==='hp'?'background:#3a1515;':'background:#15203a;'):'';
@@ -5941,11 +6127,11 @@ function refreshInv(){
  for(const sl of SLOTS){const it=P.equip[sl];h+=it?cellHtml(it,'eqc').replace('</div>',`<span class="lbl">${SLOTN[sl]}</span></div>`):`<div class="cell eqc"><span class="empty">${SLOTI[sl]}</span><span class="lbl">${SLOTN[sl]}</span></div>`;}
  h+='</div>'+invFoot()+'<div class="grid">';
  for(const it of P.inv)h+=it?cellHtml(it,'ic'):'<div class="cell ic"></div>';
- h+=`</div><div class="row" style="border:0;margin-top:6px"><span>💰 ${mny(P.gold)}</span><span class="muted">${IDM?'<span style="color:#c9a0ff">📜 Teil mit ❓ anklicken</span>':openNpcId==='lager'?'Klick = einlagern':isShop(openNpcId)?'Klick = verkaufen · <span style="color:#7fe07f">neu</span> = anlegen':'Klick = ausrüsten / benutzen'}</span></div>`;
+ h+=`</div><div class="row" style="border:0;margin-top:6px"><span>💰 ${mny(P.gold)}</span><span class="muted">${TRD.st==='open'?'<span style="color:#7fe07f">⇄ Klick = anbieten / zurücknehmen</span>':IDM?'<span style="color:#c9a0ff">📜 Teil mit ❓ anklicken</span>':openNpcId==='lager'?'Klick = einlagern':isShop(openNpcId)?'Klick = verkaufen · <span style="color:#7fe07f">neu</span> = anlegen':'Klick = ausrüsten / benutzen'}</span></div>`;
  {const u=unidList().length,sc=scrollN();if(u)h+=`<div class="row" style="border:0;margin-top:2px"><span style="color:#c9a0ff">❓ ${u} Teil${u===1?'':'e'} mit verborgenen Werten · 📜 ${sc}</span>${sc?`<button class="btn" onclick="identifyAll()">📜 Alle aufdecken</button>`:'<span class="muted">Schriftrollen: Händlerin Mira, Beute</span>'}</div>`;}
  w.innerHTML=h;w.classList.toggle('idm',IDM);
  w.querySelectorAll('.eqc').forEach((el,i)=>{const sl=SLOTS[i];el.onclick=()=>eqClick(sl);tipOn(el,()=>P.equip[sl]?itemTip(P.equip[sl],true):`<span class="muted">${SLOTN[sl]}: leer</span>`);});
- w.querySelectorAll('.ic').forEach((el,i)=>{el.onclick=()=>invClick(i);tipOn(el,()=>P.inv[i]?itemTip(P.inv[i],false):'<span class="muted">Leerer Platz</span>',IVM.on);ivWire(el,'inv',i);});
+ w.querySelectorAll('.ic').forEach((el,i)=>{el.onclick=()=>invClick(i);tipOn(el,()=>P.inv[i]?itemTip(P.inv[i],false):'<span class="muted">Leerer Platz</span>',IVM.on);ivWire(el,'inv',i);if(TRD.st==='open'&&P.inv[i]&&TRD.my.it.includes(P.inv[i]))el.classList.add('tro');});
 }
 // Beim Händler verkauft ein Klick im Inventar. Gerade Gekauftes (nb) ist davon ausgenommen, bis das Händlerfenster zugeht –
 // sonst verkauft man es beim Anlegen sofort wieder.
@@ -5953,6 +6139,7 @@ function markBought(it){const t=P.inv.includes(it)?it:P.inv.find(x=>x&&x.type===
 let EQT=-1e9;   // Zeitpunkt des letzten Anlegens: kurz danach wird am Händler nichts verkauft (Schutz vor Doppelklick)
 function invClick(i){
  if(IVM.on){ivPick('inv',i);return;}if(performance.now()-IVT<400)return;
+ if(TRD.st==='open'){trToggle(i);return;}if(TRD.st&&TRD.froz)return;
  const it=P.inv[i];if(!it)return;
  if(openNpcId==='lager'&&!IDM){stash(i);return;}
  if(it.type==='scroll'){const u=unidList().length;if(!u){IDM=false;log('Gerade gibt es nichts aufzudecken. Erbeutete Ausrüstung mit ❓ trägt verborgene Zusatzwerte.','#aaa');}else{IDM=!IDM;if(IDM)log('📜 Klicke jetzt ein Teil mit ❓ an – im Inventar oder an deiner Figur. (Rolle noch einmal anklicken = abbrechen)','#d8c8ff');}refreshInv();refreshChar();return;}
@@ -6032,7 +6219,7 @@ addEventListener('pointercancel',()=>{winDrag=null;},true);
 try{const d=JSON.parse(localStorage.getItem('eldoria_winpos')||'{}');for(const id in d){const w=$(id);if(w&&w.classList.contains('win')){WPOS[id]=d[id];w.style.left=clamp(d[id][0],0,Math.max(0,innerWidth-120))+'px';w.style.top=clamp(d[id][1],0,Math.max(0,innerHeight-60))+'px';w.style.right='auto';w.style.transform='none';}}}catch(e){}
 
 // ================= NPCs =================
-function openNpc(n){openNpcId=n.id;$('winNpc').classList.remove('hidden');q0Ev('talk',n.id);renderNpc();document.body.classList.toggle('shopOpen',isShop(n.id)||n.id==='lager');if(isShop(n.id)||n.id==='lager'){$('winInv').classList.remove('hidden');}refreshInv();}
+function openNpc(n){if(TRD.st==='open')trCancel();openNpcId=n.id;$('winNpc').classList.remove('hidden');q0Ev('talk',n.id);renderNpc();document.body.classList.toggle('shopOpen',isShop(n.id)||n.id==='lager');if(isShop(n.id)||n.id==='lager'){$('winInv').classList.remove('hidden');}refreshInv();}
 function renderNpc(){
  const n=NPCS.find(x=>x.id===openNpcId);if(!n)return;
  let h=`<h3>${n.icon} ${npcN(n)}<span class="x" onclick="closeNpc()">✕</span></h3>`;
@@ -6232,7 +6419,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}if(KON
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){if(KONTO.t)return;try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave)return false;if(TRD.esc){TRD.sv=1;return false;}try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);if(KONTO.t)kontoPush(CUR_SLOT).then(v=>{if(v)log('☁️ Im Konto gesichert.','#7fe07f');});}
@@ -6297,7 +6484,7 @@ function devTry(pw){if(devOk())return true;const w=DEVKEY.wait();if(w){devMsg(`Z
  devMsg('Falsches Passwort.');return false;}
 function devLock(){DEVKEY.lock();for(const k of['god','infMp','noCd','fast','oneHit','fps'])DEV[k]=false;DEV.speed=1;$('winDev').classList.add('hidden');devSync();log('🔒 Dev-Modus auf diesem Gerät gesperrt.','#9ab');}
 function devAuto(){if(!devOk()){let pw=null;try{pw=localStorage.getItem('eldoria_dev');}catch(e){}if(pw&&!DEVKEY.try(pw,true))try{localStorage.removeItem('eldoria_dev');}catch(e){}}devSync();}
-for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','devDelete']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
+for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','devDelete','admDo','admCosMe','admSend']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
 function renderDev(){
  const w=$('winDev');if(w.classList.contains('hidden'))return;
  if(!devOk()){w.innerHTML=`<h3>🛠 Gamedev-Menü<span class="x" onclick="toggleWin('winDev')">✕</span></h3><p class="muted" style="margin-top:0">🔒 Dieses Menü ist gesperrt. Gib das Dev-Passwort ein:</p><div style="display:flex;gap:6px"><input id="dvPw" type="password" autocomplete="off" placeholder="Passwort" style="flex:1;min-width:0;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:13px;font-family:inherit"><button class="btn glow" onclick="devTry($('dvPw').value)">Freischalten</button></div><p id="dvMsg" style="color:#ffb08a;font-size:12.5px;min-height:16px;margin:6px 0 0"></p>`;
@@ -6320,6 +6507,7 @@ function renderDev(){
   <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button><button class="btn" onclick="devCamp()">🗺️ Kampagnen-Quests erfüllen</button><button class="btn" onclick="devDg()">🏆 Verlies-Stufen bis 20 freischalten</button><button class="btn" onclick="devHero()">☠ Wochenbeute zurücksetzen</button><button class="btn" onclick="devMarks()">🎖️ +50 Ehrenmarken</button><button class="btn" onclick="devDaily()">📅 Tagesaufträge neu</button></div>`;
  h+=sec('Spielstand')+`<div class="dvg"><button class="btn" onclick="manualSave()">💾 Jetzt speichern</button><button class="btn" onclick="devLock()">🔒 Dev-Modus sperren</button><button class="btn" style="${DEV.delArm?'background:#8a2a1a':''}" onclick="devDelete()">🗑 ${DEV.delArm?'Wirklich löschen? Nochmal klicken':'Spielstand löschen (Platz '+(CUR_SLOT+1)+')'}</button></div>`;
  if(kontoOK())h+=sec('Konten')+`<div class="dvg" style="align-items:center"><input id="dvKn" placeholder="Kontoname" maxlength="16" autocomplete="off" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:150px;padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px"><input id="dvKp" placeholder="Neues Passwort (mind. 6)" maxlength="72" autocomplete="off" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:190px;padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px"><button class="btn" onclick="devKontoReset()">🔑 Passwort neu setzen</button></div><div id="dvKm" style="color:#ffd76a;font-size:12px;min-height:14px;margin-bottom:4px"></div><div class="muted" style="font-size:11px;margin-bottom:6px">Für Spieler, die ihr Passwort vergessen haben: Du setzt ein neues und gibst es ihnen weiter. Danach können sie es in der Heldenauswahl selbst ändern.</div>`;
+ h+=admHtml();
  w.innerHTML=h;updateDevInfo();
 }
 function updateDevInfo(){
@@ -6331,7 +6519,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-06 17:59';
+const BUILD='2026-12-06 19:32';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};

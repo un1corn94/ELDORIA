@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { createBosses } from "./boss.mjs";
 import { createMobs } from "./mobs.mjs";
 import { createGroups } from "./gruppe.mjs";
+import { createTrades } from "./handel.mjs";
 
 export const PROTO = 2;
 
@@ -76,7 +77,7 @@ const near = (a, b) => !(Math.abs((a.d.x || 0) - (b.d.x || 0)) > NEAR || Math.ab
 
 // auth (wahlweise): Funktion, die zu einer Anmelde-Marke das Konto liefert { key, names } oder null.
 // Ist sie gesetzt, kommt nur in die Welt, wer angemeldet ist, und nur mit einem Heldennamen seines Kontos.
-export function createWorld({ auth, bossRespawn = 120 } = {}) {
+export function createWorld({ auth, dev, gabe, bossRespawn = 120 } = {}) {
   const P = new Map(); // Kennung -> Spieler
   const waiting = new Set(); // verbunden, aber noch ohne Begrüßung
   const started = Date.now();
@@ -84,7 +85,7 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
   let timer = null, round = 0;
 
   const count = () => { let n = 0; for (const c of P.values()) if (c.vis && !c.dead) n++; return n; };
-  let bosses = null, mobs = null, groups = null, lastTick = Date.now();
+  let bosses = null, mobs = null, groups = null, trades = null, lastTick = Date.now();
 
   function send(c, obj) {
     if (c.dead || c.closed) return;
@@ -99,7 +100,7 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
 
   function drop(c) {
     if (P.get(c.id) !== c) return;
-    bosses.leave(c); mobs.leave(c); groups.leave(c);
+    bosses.leave(c); mobs.leave(c); groups.leave(c); trades.leave(c);
     P.delete(c.id);
     for (const q of P.values()) { if (c.vis) q.gone.push(c.id); q.need.delete(c.id); q.stale.delete(c.id); }
   }
@@ -139,7 +140,7 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
   function enter(c, m, u) {
     const id = createHash("sha256").update("eldoria-welt|" + m.s).digest("base64url").slice(0, 10);
     if (u) {
-      c.acct = u.key; c.names = new Set(u.names);
+      c.acct = u.key; c.names = new Set(u.names); c.gaben = new Set(u.gaben || []);
       // ein Konto ist nur einmal in der Welt: eine ältere Verbindung von einem anderen Gerät oder Tab muss gehen
       for (const q of [...P.values()]) {
         if (q.acct !== c.acct || q.id === id) continue;
@@ -151,6 +152,7 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
     if (old && old.acct !== c.acct) { if (old.dead) drop(old); else kick(old, 4001, "ersetzt"); old = null; } // gleiche Sitzung, anderes Konto: nichts übernehmen
     if (old) {
       // dieselbe Sitzung verbindet neu: Stand übernehmen, alte Leitung schließen
+      if (old.trade) trades.leave(old); // ein laufender Handel endet beim Neuverbinden
       c.d = old.d; c.vis = old.vis; c.ch = old.ch; c.chat = old.chat; c.boss = old.boss; c.mob = old.mob; c.inst = old.inst;
       const live = !old.closed;
       old.closed = true;
@@ -167,7 +169,7 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
     c.id = id; c.ok = true; c.fresh = true;
     P.set(id, c);
     stat.joins++;
-    send(c, { t: "h", id, n: count(), v: PROTO });
+    send(c, c.acct ? { t: "h", id, n: count(), v: PROTO, gaben: [...c.gaben] } : { t: "h", id, n: count(), v: PROTO });
   }
 
   function presence(c, d, t) {
@@ -183,6 +185,8 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
         if (!c.warned) { c.warned = true; send(c, { t: "x", why: "name" }); }
         continue;
       }
+      // Dev-Titel und Dev-Lichtscheine (Schlüssel mit "dv") zeigt nur, wem sie über das Dev-Werkzeug verliehen wurden
+      if ((k === "ti" || k === "au") && typeof v === "string" && v.startsWith("dv") && !c.gaben.has(v)) continue;
       if (k === "pt" && v && v !== c.d.pt) {
         // Gruppe voll: der Beitritt gilt nicht, das Spiel erfährt es und nimmt ihn zurück
         let n = 0;
@@ -210,6 +214,35 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
     if (!vis) c.ch.clear();
   }
 
+  // Dev-Werkzeug für andere Spieler: nur mit dem Dev-Passwort (der Kontenteil prüft es und bremst Fehlversuche).
+  // Der Server reicht die Anweisung an das Spiel des Zielspielers weiter; Dev-Titel vermerkt er vorher im Konto.
+  function admin(c, m) {
+    if (!dev) return;
+    if (!c.isDev) {
+      const r = dev(m.dev, c.ip);
+      if (!r || !r.ok) { send(c, { t: "adm", err: r && r.warte ? "warte" : "dev", warte: (r && r.warte) || 0 }); return; }
+      c.isDev = true;
+    }
+    const z = typeof m.to === "string" ? P.get(m.to) : null;
+    if (!z || !z.vis || z.dead) { send(c, { t: "adm", err: "weg" }); return; }
+    if (m.q === "wo") { send(c, { t: "adm", wo: [m.to, z.d.w | 0, z.d.x | 0, z.d.y | 0, z.d.in | 0] }); return; }
+    const a = m.c;
+    if (!Array.isArray(a) || !a.length || a.length > 8 || typeof a[0] !== "string" || a[0].length > 12) return;
+    for (const q of a) if (!(q === null || (typeof q === "number" && Number.isFinite(q)) || (typeof q === "string" && q.length <= 24))) return;
+    const von = String(c.d.n || "").slice(0, 16);
+    const fwd = (ziel) => { send(ziel, { t: "adm", c: a, von }); send(c, { t: "adm", ok: 1, to: m.to, c: a }); };
+    if (a[0] !== "gabe") { fwd(z); return; }
+    const id = a[1], on = !!a[2];
+    if (typeof id !== "string" || !/^dv[a-z0-9]{1,14}$/.test(id)) return;
+    if (!gabe || !z.acct) { if (on) z.gaben.add(id); else z.gaben.delete(id); fwd(z); return; }
+    Promise.resolve().then(() => gabe(z.acct, id, on)).then((g) => {
+      const ziel = P.get(m.to);
+      if (!g || !ziel || ziel.acct !== z.acct) { send(c, { t: "adm", err: "speicher" }); return; }
+      ziel.gaben = new Set(g);
+      fwd(ziel);
+    }, () => send(c, { t: "adm", err: "speicher" }));
+  }
+
   function onMsg(c, data) {
     if (c.closed) return;
     if (typeof data !== "string" || data.length > MAXMSG) { strike(c, 5); return; }
@@ -226,6 +259,8 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
     else if (m.t === "bj" || m.t === "bd" || m.t === "bl") bosses.msg(c, m);
     else if (m.t === "mj" || m.t === "ma") mobs.msg(c, m);
     else if (m.t === "ij" || m.t === "ig" || m.t === "il") groups.msg(c, m);
+    else if (m.t === "hd") trades.msg(c, m);
+    else if (m.t === "adm") admin(c, m);
     else if (m.t === "k") send(c, { t: "k", n: count() });
     else if (m.t === "bye") kick(c, 1000, "bye");
   }
@@ -247,7 +282,7 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
       for (const c of [...P.values()]) { if (c.dead && t - c.dead > GRACE) drop(c); c.bad = Math.max(0, c.bad - 3); }
       if (!P.size && !waiting.size) { clearInterval(timer); timer = null; return; }
     }
-    { const dt = Math.min(0.5, (t - lastTick) / 1000); lastTick = t; bosses.tick(dt); mobs.tick(dt); groups.tick(); }
+    { const dt = Math.min(0.5, (t - lastTick) / 1000); lastTick = t; bosses.tick(dt); mobs.tick(dt); groups.tick(); trades.tick(); }
     // 1. Was hat sich bei wem geändert?
     const changed = [];
     for (const c of P.values()) {
@@ -304,6 +339,7 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
   bosses = createBosses({ players: P, send, respawn: bossRespawn });
   mobs = createMobs({ players: P, send });
   groups = createGroups({ players: P, send });
+  trades = createTrades({ players: P, send, together });
 
   function join(sock, info = {}) {
     if (waiting.size >= 300) { try { sock.close(1013, "voll"); } catch { /* schon zu */ } return { message() {}, close() {} }; }
@@ -311,7 +347,7 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
     const c = {
       sock, ip: String(info.ip || ""), id: "", d: {}, vis: false, ok: false, fresh: false, closed: false, bye: false, dead: 0,
       ch: new Set(), need: new Set(), stale: new Map(), gone: [], tok: RATE * 2, tt: now, bad: 0, chat: 0, born: now,
-      acct: "", names: null, asking: false, warned: false, boss: "", mob: "", inst: "",
+      acct: "", names: null, asking: false, warned: false, boss: "", mob: "", inst: "", trade: "", gaben: new Set(), isDev: false,
     };
     waiting.add(c);
     if (!timer) timer = setInterval(tick, TICK);
@@ -323,7 +359,7 @@ export function createWorld({ auth, bossRespawn = 120 } = {}) {
     for (const c of P.values()) if (c.vis && !c.dead) w[c.d.w] = (w[c.d.w] || 0) + 1;
     return {
       ok: true, welt: "eldoria", v: PROTO, spieler: count(), verbindungen: P.size + waiting.size, welten: w,
-      bosse: bosses.count(), monster: mobs.count(), verliese: groups.count(), seit: new Date(started).toISOString(), gesendetKB: Math.round(stat.out / 1024), nachrichten: stat.msgs, beitritte: stat.joins,
+      bosse: bosses.count(), monster: mobs.count(), verliese: groups.count(), handel: trades.done(), seit: new Date(started).toISOString(), gesendetKB: Math.round(stat.out / 1024), nachrichten: stat.msgs, beitritte: stat.joins,
     };
   }
 

@@ -269,7 +269,31 @@ export function createAccounts(store) {
   // Für die gemeinsame Welt: Wer ist das, und welche Heldennamen gehören ihm?
   async function auth(t) {
     const u = await who(t);
-    return u ? { key: u.key, names: Object.values(u.rec.slots || {}).map((s) => s.name) } : null;
+    return u ? { key: u.key, names: Object.values(u.rec.slots || {}).map((s) => s.name), gaben: Array.isArray(u.rec.gaben) ? u.rec.gaben : [] } : null;
+  }
+
+  // Dev-Passwort prüfen (für die Dev-Werkzeuge in der Welt). Fehlversuche bremsen wie beim Zurücksetzen eines Passworts.
+  function dev(pw, ip) {
+    const k = "dev:" + (ip || "?");
+    const w = blocked(k);
+    if (w) return { ok: false, warte: w };
+    if (!devOk(pw)) { fail(k, 3, 60); return { ok: false, warte: blocked(k) }; }
+    fails.delete(k);
+    return { ok: true };
+  }
+
+  // Dev-Titel und Dev-Lichtscheine eines Kontos (Schlüssel beginnen mit "dv"): nur über das Dev-Werkzeug zu vergeben.
+  async function gabe(key, id, on) {
+    if (typeof key !== "string" || !key || typeof id !== "string" || !/^dv[a-z0-9]{1,14}$/.test(id)) return null;
+    return lock(key, async () => {
+      const rec = await store.get("k/" + key);
+      if (!rec) return null;
+      const g = new Set(Array.isArray(rec.gaben) ? rec.gaben : []);
+      if (on) g.add(id); else g.delete(id);
+      rec.gaben = [...g].slice(0, 40);
+      await store.setJSON("k/" + key, rec);
+      return rec.gaben;
+    });
   }
 
   // Kurze Probe, ob der Speicher erreichbar ist (für den Zustandsbericht)
@@ -280,5 +304,5 @@ export function createAccounts(store) {
     return probe.v;
   }
 
-  return { handle, auth, health, stat };
+  return { handle, auth, health, stat, dev, gabe };
 }
