@@ -28,10 +28,10 @@ const NUM = {
   lv: [1, 99, 1], w: [0, 31, 1], x: [-1e6, 1e6, 1], y: [-1e6, 1e6, 1], f: [-10, 10, 0], hp: [0, 1, 0],
   al: [0, 1, 1], j: [0, 6, 0], a: [0, 1e9, 1], mt: [0, 9e15, 1], zi: [0, 9, 1], sp: [-1, 1, 1], in: [0, 2, 1], bn: [0, 1, 1],
 };
-const STR = { n: 16, ck: 12, wg: 16, m: 140, pt: 40, lo: 90, ti: 16, au: 16 };
+const STR = { n: 16, ck: 12, wg: 16, m: 140, pt: 40, lo: 90, ti: 16, au: 16, pe: 16 };
 // SLOW geht an alle, WLD an die eigene Gruppe in derselben Welt, FAST sofort an Spieler in der Nähe.
 // Weiter weg: Gruppenmitglieder bekommen FAST etwa einmal je Sekunde, Fremde nur die Position etwa alle 4 Sekunden.
-const SLOW = new Set(["n", "ck", "lv", "w", "zi", "pt", "sp", "m", "mt", "iv", "lo", "ti", "au", "wg", "al", "in", "bn"]);
+const SLOW = new Set(["n", "ck", "lv", "w", "zi", "pt", "sp", "m", "mt", "iv", "lo", "ti", "au", "wg", "al", "in", "bn", "pe"]);
 const WLD = new Set(["ks", "gs"]);
 const FASTK = ["x", "y", "f", "j", "a", "hp"];
 const FAST = new Set(FASTK);
@@ -190,7 +190,8 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
       // Dev-Titel und Dev-Lichtscheine (Schlüssel mit "dv") zeigt nur, wem sie über das Dev-Werkzeug verliehen wurden
       if ((k === "ti" || k === "au") && typeof v === "string" && v.startsWith("dv") && !c.gaben.has(v)) continue;
       // Titel, Lichtscheine und Aussehen aus dem Shop (Schlüssel mit "sh") nur, wenn das Konto sie besitzt
-      if ((k === "ti" || k === "au") && typeof v === "string" && v.startsWith("sh") && !shop.hat(c, v)) continue;
+      if ((k === "ti" || k === "au" || k === "wg" || k === "pe") && typeof v === "string" && v.startsWith("sh") && !shop.hat(c, v)) continue;
+      if (k === "pe" && v && !(typeof v === "string" && v.startsWith("sh"))) continue; // Begleiter gibt es nur aus dem Shop
       if (k === "lo" && typeof v === "string") v = shop.look(c, v);
       if ((k === "x" || k === "y") && v !== c.d[k]) shop.aktiv(c); // bewegt sich: zählt als aktive Spielzeit
       if (k === "pt" && v && v !== c.d.pt) {

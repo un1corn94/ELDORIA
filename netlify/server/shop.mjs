@@ -9,7 +9,8 @@ export const LOHN = { min: 10, mob: 5, boss: 5, woche: 30, serie: 20 };
 const TZ = "Europe/Zurich", SHIFT = 5 * 3600 * 1000; // der Shop-Tag wechselt um 5 Uhr früh
 const EVENTS = new Set(["xmas"]);
 
-// art: v = Vorrat (Verbrauchsgut), t = Titel, a = Lichtschein, s = Aussehen. lim = Käufe je Woche. ev = nur während dieses Events zu kaufen.
+// art: v = Vorrat (Verbrauchsgut), t = Titel, a = Lichtschein, s = Aussehen (Rüstung/Waffe), f = Flügel, p = Begleiter.
+// lim = Käufe je Woche. ev = nur während dieses Events zu kaufen.
 export const KATALOG = {
   trank: { p: 40, art: "v", lim: 5 },
   gross: { p: 120, art: "v", lim: 2 },
@@ -25,9 +26,19 @@ export const KATALOG = {
   shschnee: { p: 250, art: "a", ev: "xmas" },
   shxmasr: { p: 500, art: "s", ev: "xmas" },
   shxmasw: { p: 500, art: "s", ev: "xmas" },
+  shsternr: { p: 500, art: "s" },
+  shschattenr: { p: 500, art: "s" },
+  shsternw: { p: 500, art: "s" },
+  shwstern: { p: 500, art: "f" },
+  shwfee: { p: 500, art: "f" },
+  shwdrache: { p: 500, art: "f" },
+  shpfuchs: { p: 800, art: "p" },
+  shpdrache: { p: 800, art: "p" },
+  shpschleim: { p: 800, art: "p" },
+  shpschnee: { p: 600, art: "p", ev: "xmas" },
 };
 // Farbsätze der Aussehen (im Aussehen-Text der Spieler) -> welches Aussehen man dafür besitzen muss
-const SKINPAL = { 20: "shxmasr", 21: "shxmasw" };
+const SKINPAL = { 20: "shxmasr", 21: "shxmasw", 22: "shsternr", 23: "shschattenr", 24: "shsternw" };
 
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 const utc = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
