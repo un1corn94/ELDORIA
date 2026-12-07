@@ -61,7 +61,7 @@ body.cine .win,body.cine #storyBox,body.cine #toast,body.cine #zoneBanner,body.c
 body.mob.shopOpen #winNpc{max-height:calc(var(--vh,100vh)*.50)}body.mob.shopOpen #winInv{top:auto!important;bottom:4px;max-height:calc(var(--vh,100vh)*.46);z-index:21}
 body.mob.land.shopOpen #winNpc{left:6px!important;transform:none!important;width:calc(50vw - 9px)!important;max-height:calc(var(--vh,100vh) - 12px)}body.mob.land.shopOpen #winInv{left:auto!important;right:6px!important;transform:none!important;width:calc(50vw - 9px)!important;top:6px!important;bottom:auto;max-height:calc(var(--vh,100vh) - 12px)}body.mob.land.shopOpen #winInv .grid{grid-template-columns:repeat(6,1fr)}
 #winGrp{left:50%;top:50%;transform:translate(-50%,-50%);width:380px;max-width:94vw}
-#winShop{left:50%;top:50%;transform:translate(-50%,-50%);width:500px;max-width:96vw;font-size:13.5px}#winShop .row>span:first-child{min-width:0}#winShop details{margin:4px 0 2px}#winShop .btn,#shTryBar .btn{min-width:44px}
+#winShop{left:50%;top:50%;transform:translate(-50%,-50%);width:500px;max-width:96vw;font-size:13.5px}#winProf{left:12px;top:64px;width:450px;max-width:96vw;font-size:13.5px}#winProf .row>span:first-child{min-width:0}#winProf .btn{min-width:38px}.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}.ptabs .btn{padding:6px 8px;font-size:12.5px;white-space:nowrap}.plist{max-height:calc(var(--vh,100vh)*.5);overflow:auto;padding-right:4px}body.mob .plist{max-height:none;overflow:visible;padding-right:0}.pbar{height:8px;background:#0c0a08;border:1px solid #4a3c22;border-radius:4px;overflow:hidden;margin:4px 0 3px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#c98a2a,#ffd34d)}#knBox{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:30;padding:8px 16px;font-size:14px;text-align:center;white-space:nowrap;pointer-events:none;min-width:230px}body.mob #knBox{bottom:150px}#winShop .row>span:first-child{min-width:0}#winShop details{margin:4px 0 2px}#winShop .btn,#shTryBar .btn{min-width:44px}
 #fishBox{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:30;padding:10px 18px;font-size:15px;cursor:pointer;text-align:center;white-space:nowrap}#fishBox.bite{border-color:#ffd34d!important;box-shadow:0 0 0 1px #ffd34d,0 0 22px rgba(255,211,77,.5);white-space:normal;width:400px;max-width:92vw;padding:12px 16px;user-select:none}
 .fmT{font-size:13.5px;margin-bottom:8px}.fmTrack{position:relative;height:40px;background:linear-gradient(#0d2a3c,#081a28);border:1px solid #000;box-shadow:0 0 0 1px #6b5230,inset 0 0 14px #000;border-radius:4px;overflow:hidden}
 .fmTrack.good{box-shadow:0 0 0 2px #7fe07f,inset 0 0 14px #000}.fmTrack.bad{box-shadow:0 0 0 2px #ff5a4a,inset 0 0 14px #000}
@@ -326,6 +326,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
     <button class="btn" title="Chronik – deine Geschichte (J)" onclick="toggleWin('winStory')">📖 Chronik</button>
     <button class="btn" title="Weltkarte (M)" onclick="toggleWin('winMap')">🗺️ Karte</button>
     <button class="btn" id="grpBtn" title="Gruppe (G)" onclick="toggleWin('winGrp')">🤝 Gruppe</button>
+    <button class="btn" id="profBtn" title="Berufe: Bergbau, Kräuterkunde, Kochen, Angeln (B)" onclick="profToggle()">⚒️<span class="ml"> Berufe</span></button>
     <button class="btn" id="shopBtn" title="Sternenladen – Tränke, Titel und Aussehen für Sternsplitter" onclick="$('winShop').classList.contains('hidden')?shOpen():toggleWin('winShop')">💠<span class="ml"> Laden</span></button>
     <button class="btn" title="Chat mit Freunden (Enter)" onclick="openChat()">💬<span class="ml"> Chat</span></button>
     <button class="btn" title="Angeln am nächsten See (R)" onclick="fishKey()">🎣<span class="ml"> Angeln</span></button>
@@ -346,6 +347,8 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
 <div id="winGrp" class="win panel hidden"></div>
 <div id="winTrade" class="win panel hidden"></div>
 <div id="winShop" class="win panel hidden"></div>
+<div id="winProf" class="win panel hidden"></div>
+<div id="knBox" class="panel hidden"></div>
 <div id="shTryBar" class="panel hidden"></div>
 <div id="invBox" class="panel hidden"></div>
 <div id="trdBox" class="panel hidden"></div>
@@ -370,6 +373,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div><b>Tränke:</b> <kbd>Q</kbd> Heiltrank · <kbd>E</kbd> Manatrank</div>
   <div><b>Inventar, Taschen und Lagertruhe:</b> Im Inventar (<kbd>I</kbd>) ziehst du Gegenstände mit der Maus auf einen anderen Platz (am Handy: gedrückt halten und ziehen, oder ↔ Verschieben antippen); 🧹 Aufräumen sortiert alles. Waldläuferin Lilou näht dir aus Monster-Materialien bis zu fünf Taschen – jede bringt 6 Plätze mehr. In der Stadt steht deine 📦 Lagertruhe (20 Plätze): Klick im Inventar lagert ein, Klick in der Truhe nimmt heraus. Die Bosse im Verlies der Vier lassen sehr selten einen 🗝️ Truhenschlüssel fallen – jeder öffnet ein weiteres Fach mit 5 Plätzen (bis 70).</div>
   <div><b>Gruppen (höchstens 5):</b> In der gemeinsamen Welt kämpft eine Gruppe im Verlies der Vier und im Endlos-Turm gegen dieselben Gegner. Sie richten sich nach dem Mitglied, das zuerst drin ist, und haben zu mehreren mehr Leben; jeder bekommt seine eigene Beute. Erfahrung und Beute von Gruppen-Abschüssen gibt es nur, wenn du in der Nähe stehst – im Verlies und im Turm in derselben Kammer.</div>
+  <div><b>Berufe (⚒️, Taste B):</b> In jeder Stadt stehen eine Köchin, ein Steiger und eine Kräuterfrau. Bei ihnen lernst du Kochen, Bergbau und Kräuterkunde; Angeln kann jeder. Jeder Beruf geht von Stufe 1 bis 200, und je höher du kommst, desto mehr Erfolge braucht die nächste Stufe (bei 180 sind es zehn). Zu Leichtes zählt irgendwann nicht mehr – dann geht es im nächsten Gebiet weiter. Alle 50 Stufen lernst du beim Spezialisten den nächsten Rang. Erzadern und Kräuter tippst du draußen an; in der gemeinsamen Welt teilen sich alle Spieler dieselben Stellen, und sie wachsen erst nach etwa einer Stunde nach. Gekocht und verhüttet wird in der Stadt. Gerichte geben für 30 bis 60 Minuten einen Bonus (immer nur eines gleichzeitig) und lassen sich handeln.</div>
   <div><b>Sternenladen (💠):</b> Bei Sternenhändlerin Nyra in jeder Stadt – oder über den Knopf 💠 – zahlst du mit Sternsplittern. Die verdienst du in der gemeinsamen Welt: 20 aktive Minuten am Tag, 50 Monster am Tag, Weltbosse, eine Wochenaufgabe und eine Serie über sieben Tage. Dafür gibt es Erfahrungstränke (+50 %), ein Gruppenbanner (+20 % für alle in der Nähe), Titel, Lichtscheine, Aussehen für Rüstung und Waffe, Flügel, kleine Begleiter und zu Festen Besonderes. Mit 👁 siehst du dir alles vorher an deinem Helden an. Nichts davon macht dich im Kampf stärker.</div>
   <div><b>Handeln:</b> In der gemeinsamen Welt kannst du mit einem Spieler handeln, der bei dir steht: im Gruppenfenster (<kbd>G</kbd>) auf ⇄ neben seinem Namen. Jeder legt bis zu sechs Gegenstände und Gold ins Angebot – Materialien lassen sich nicht handeln. Getauscht wird erst, wenn beide zugestimmt haben; ändert einer sein Angebot, müssen beide neu zustimmen.</div>
   <div><b>Zusatzwerte (✦):</b> Erbeutete Ausrüstung trägt neben ihren Grundwerten 1 bis 10 verborgene Zusatzwerte (❓) – Stärke, Krit, Lebensraub und mehr. Meist sind es ein bis drei, zehn sind extrem selten. Aufdecken: im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil, oder „Alle aufdecken“. Schriftrollen verkauft Händlerin Mira, und Monster lassen sie fallen. Bis dahin zählen nur die Grundwerte. Garrick und Kira verkaufen Gewöhnliches und Seltenes, ebenfalls mit verborgenen Zusatzwerten. Episches lassen Monster fallen; Legendäres gibt es für jeden Platz, aber nur selten und nur von Bossen.</div>
@@ -1026,6 +1030,9 @@ const NPCS_ALL=[
  {kind:'npc',id:'segen',name:'Seherin Yara',title:'Segen & Stärkung',tcol:'#8ff0e0',rig:'seherin',x:C-85,y:C+195,col:'#1f6a6a',icon:'✨'},
  {kind:'npc',id:'lager',name:'Lagertruhe',title:'Dein Lager',tcol:'#e8c878',rig:'truhe',x:C,y:C+215,col:'#8a5a2a',icon:'📦'},
  {kind:'npc',id:'stern',name:'Sternenhändlerin Nyra',title:'Sternenladen',tcol:'#9fd8ff',rig:'seherin',x:C+238,y:C+38,col:'#3a4ac0',icon:'💠'},
+ {kind:'npc',id:'pkoch',name:'Köchin Hedda',title:'Kochen & Angeln',tcol:'#ffc98a',rig:'haendlerin',x:C-252,y:C-163,col:'#c8641e',icon:'🍳'},
+ {kind:'npc',id:'pberg',name:'Steiger Brom',title:'Bergbau',tcol:'#d8c8b0',rig:'ruestmeister',x:C+252,y:C-163,col:'#5a5048',icon:'⛏️'},
+ {kind:'npc',id:'pkraut',name:'Kräuterfrau Mirle',title:'Kräuterkunde',tcol:'#a8f0a0',rig:'waldlaeuferin',x:C-106,y:C-291,col:'#4f8a3a',icon:'🌿'},
 ];
 let NPCS=NPCS_ALL;
 const isShop=id=>['haendler','ruest','waffen','juwel'].includes(id);
@@ -1408,6 +1415,7 @@ function weltMsg(data){let m;try{m=JSON.parse(data);}catch(e){return;}if(!m||typ
  else if(m.t==='i')giMsg(m);
  else if(m.t==='hd')trMsg(m);
  else if(m.t==='sh')shMsg(m);
+ else if(m.t==='kn')knMsg(m);
  else if(m.t==='adm')admGot(m);
  else if(m.t==='gv'){if(NET.pt&&NET.pt===m.k){NET.pt='';NET.iv=null;NET.t=0;log(`⚠️ Diese Gruppe ist schon voll (höchstens ${PMAX} Mitglieder).`,'#ff7b6b');refreshGrp();}}
  else if(m.t==='k')WELT.n=m.n|0;
@@ -1611,18 +1619,18 @@ function refreshMap(){
 setInterval(()=>{if(started)refreshMap();},400);
 
 // ================= Angeln =================
-const FISHB={gras:['Forelle','Karpfen','Silberhecht','Smaragdlachs','Königskoi'],wald:['Waldbarsch','Schattenhecht','Mondaal','Nachtwels','Geisterkoi'],wueste:['Oasenwels','Sandaal','Sonnenbarsch','Skarabäusfisch','Dschinnrochen'],eis:['Eislachs','Frosthecht','Gletscherforelle','Kristallstör','Wintergeist'],moor:['Moorkarpfen','Geisteraal','Nebelhecht','Irrlichtfisch','Seelenschlinger'],hoelle:['Magmabarsch','Glutrochen','Aschenhecht','Feuerschuppe','Höllenleviathan'],kristall:['Kristallforelle','Prismenfisch','Splitterhai','Diamantrochen','Äonenkoi'],sumpf:['Schlammwels','Seelenaal','Giftzahn','Totenkopfbarsch','Sumpfkönig'],leere:['Leerenfisch','Sternenrochen','Nachtschwimmer','Ereignisaal','Weltenschlucker']};
-const FISHLV={gras:1,wald:6,wueste:11,eis:21,moor:26,hoelle:31,kristall:36,sumpf:41,leere:46};
+const FISHB={gras:['Forelle','Karpfen','Silberhecht','Smaragdlachs','Königskoi'],wald:['Waldbarsch','Schattenhecht','Mondaal','Nachtwels','Geisterkoi'],wueste:['Oasenwels','Sandaal','Sonnenbarsch','Skarabäusfisch','Dschinnrochen'],asche:['Aschenbarbe','Glutgrundel','Rußhecht','Schlackenaal','Drachenkarpfen'],eis:['Eislachs','Frosthecht','Gletscherforelle','Kristallstör','Wintergeist'],moor:['Moorkarpfen','Geisteraal','Nebelhecht','Irrlichtfisch','Seelenschlinger'],hoelle:['Magmabarsch','Glutrochen','Aschenhecht','Feuerschuppe','Höllenleviathan'],kristall:['Kristallforelle','Prismenfisch','Splitterhai','Diamantrochen','Äonenkoi'],sumpf:['Schlammwels','Seelenaal','Giftzahn','Totenkopfbarsch','Sumpfkönig'],leere:['Leerenfisch','Sternenrochen','Nachtschwimmer','Ereignisaal','Weltenschlucker'],strand:['Korallenbarsch','Sonnenmakrele','Perlenrochen','Riffjäger','Gezeitenkönig'],dschungel:['Lianenwels','Pfeilgiftfisch','Smaragdpiranha','Tempelhecht','Schlangenkaiser'],pilz:['Sporenkarpfen','Leuchtkappenfisch','Myzelaal','Hutrochen','Traumschwimmer'],herbst:['Laubforelle','Kupferbarsch','Bernsteinhecht','Ahornstör','Herbstgeist'],steppe:['Graswels','Donnerbarbe','Windsalmler','Blitzaal','Sturmreiter'],eisen:['Rostflosse','Zahnradbarsch','Kolbenhecht','Stahlstör','Uhrwerkleviathan'],rabenmark:['Nebelkarpfen','Rabenflosse','Mondbarsch','Blutaal','Grabesfürst'],salz:['Salzgrundel','Sodabarsch','Wüstenlungenfisch','Rosenquarzrochen','Salzkönig'],wolke:['Wolkenschwimmer','Nebelsegler','Sturmflosse','Himmelsrochen','Zephyrwal'],stern:['Funkelbarsch','Kometenhecht','Nebulaaal','Sternenwal','Ewigkeitsfisch']};
+const FISHLV={gras:1,wald:6,wueste:11,eis:21,moor:26,hoelle:31,kristall:36,sumpf:41,leere:46,asche:16,strand:51,dschungel:56,pilz:61,herbst:66,steppe:71,eisen:76,rabenmark:81,salz:86,wolke:91,stern:96};
 const FRAR=[{ic:'🐟',vm:1,heal:.2,mp:0,need:3,w:.27,sp:1,xp:1},{ic:'🐠',vm:2.5,heal:.35,mp:.2,need:4,w:.23,sp:1.1,xp:1.5},{ic:'🐡',vm:6,heal:.5,mp:.35,need:5,w:.19,sp:1.25,xp:2.5},{ic:'🦈',vm:15,heal:.75,mp:.6,need:6,w:.155,sp:1.4,xp:4,buff:[.1,120]},{ic:'🐋',vm:40,heal:1,mp:1,need:8,w:.125,sp:1.6,xp:8,buff:[.2,300]}];
-function fishInfo(kind){if(kind==='boot')return{n:'Alter Stiefel',ic:'🥾',v:1,r:0};const gold=kind.startsWith('gold_'),bio=gold?kind.slice(5):kind.slice(0,-1),lv=FISHLV[bio]||1;
+function fishInfo(kind){if(kind[0]==='m'&&kind[1]==='_')return mahlInfo(kind);if(kind==='boot')return{n:'Alter Stiefel',ic:'🥾',v:1,r:0};const gold=kind.startsWith('gold_'),bio=gold?kind.slice(5):kind.slice(0,-1),lv=FISHLV[bio]||1;
  if(gold)return{n:'Goldfisch',ic:'🐡',v:60+lv*25,heal:1,mp:1,r:3};const r=clamp(+kind.slice(-1)||0,0,4),F=FRAR[r];
  return{n:(FISHB[bio]||FISHB.gras)[r],ic:F.ic,v:Math.round((3+lv*1.2)*F.vm),heal:F.heal,mp:F.mp,r,buff:F.buff};}
 function rollFish(l){const L=fishLv(),x=Math.random();let a=.10-L*.003;if(x<a)return{t:'boot',need:2,w:.3,sp:.9,lbl:'Etwas Schweres',col:'#aaa'};
  a+=.04+L*.002;if(x<a)return{t:'chest',need:4,w:.2,sp:1.2,lbl:'Etwas Glänzendes',col:'#ffd34d'};
  let r=0;a+=.01+L*.0015;if(x<a)r=4;else{a+=.04+L*.003;if(x<a)r=3;else{a+=.10+L*.005;if(x<a)r=2;else{a+=.25+L*.004;if(x<a)r=1;}}}
  const F=FRAR[r];return{t:'fish',r,kind:l.bio+r,need:F.need,w:F.w,sp:F.sp,lbl:`${RAR[r].n}er Fisch`,col:RAR[r].c};}
-const fishLv=()=>Math.min(20,1+Math.floor(Math.sqrt((P.fishN||0)/2)));
-function eatFish(i){const it=P.inv[i],f=fishInfo(it.kind);if(!f.heal){log('Den kannst du nur verkaufen.','#aaa');return;}if(!P.alive||P.potCd>0)return;
+const fishLv=()=>profFishLv();
+function eatFish(i){const it=P.inv[i],f=fishInfo(it.kind);if(f.mahl){mahlEat(i);return;}if(!f.heal){log('Den kannst du nur verkaufen.','#aaa');return;}if(!P.alive||P.potCd>0)return;
  if(P.hp>=P.maxHp&&(!f.mp||P.mp>=P.maxMp)){log('Du bist satt.','#aaa');return;}
  P.potCd=1.5;healP(f.heal);if(f.mp)P.mp=Math.min(P.maxMp,P.mp+Math.round(P.maxMp*f.mp));if(f.buff){P.buffs=P.buffs.filter(b=>b.n!=='Fischmahl');P.buffs.push({n:'Fischmahl',ic:'🍽️',s:'atk',v:f.buff[0],t:f.buff[1]});recalc();log(`🍽️ ${esc(f.n)} verspeist: +${Math.round(f.buff[0]*100)}% Angriff für ${f.buff[1]/60} Minuten.`,'#7fe07f');}if(--it.count<=0)P.inv[i]=null;refreshInv();}
 function fishUI(){const b=$('fishBox'),f=P&&P.fishing;b.classList.toggle('hidden',!f);if(!f)return;b.classList.toggle('bite',!!f.bite);
@@ -1647,7 +1655,7 @@ function startFish(l,x,y){
  if(d>l.r+90){const a=Math.atan2(P.y-l.y,P.x-l.x);P.moveTo={x:l.x+Math.cos(a)*(l.r+14),y:l.y+Math.sin(a)*(l.r+14)};P.fishGo={l,x,y};P.chase=false;P.target=null;P.pending=null;P.npc=null;return;}
  let bx,by;if(x!=null&&hyp(x-l.x,y-l.y)<l.r-8&&hyp(x-P.x,y-P.y)<240){bx=x;by=y;}else{const a=Math.atan2(l.y-P.y,l.x-P.x),q=Math.max(0,d-l.r)+rnd(35,Math.min(95,l.r*.8));bx=P.x+Math.cos(a)*q;by=P.y+Math.sin(a)*q;}
  P.moveTo=null;P.chase=false;P.target=null;P.pending=null;P.npc=null;P.fishGo=null;P.face=Math.atan2(by-P.y,bx-P.x);P.lunge=.18;
- snd('cast');P.fishing={l,bx,by,t:rnd(2.5,6)*(1-fishLv()*.02),bite:false,bt:0,age:0};setTimeout(()=>{if(P.fishing)burst(bx,by,'#cfeaff',10,.15);},250);
+ snd('cast');P.fishing={l,bx,by,t:rnd(2.5,6)*(1-fishLv()*.02)*profAngK(),bite:false,bt:0,age:0};setTimeout(()=>{if(P.fishing)burst(bx,by,'#cfeaff',10,.15);},250);
  if(!P.fishHint){P.fishHint=1;log('🎣 Angel ausgeworfen. Wenn ein Fisch anbeißt, erscheint ein Balken: Drücke F (oder tippe), sobald der Fisch im grünen Feld ist.','#9fd8ff');}fishUI();
 }
 function reel(){const f=P.fishing;if(!f)return;if(f.bite){fishHit();return;}if(!f.bite){log('🎣 Zu früh eingeholt – nichts am Haken.','#9ab');endFish();return;}const l=f.l;endFish();catchFish(l);}
@@ -1666,7 +1674,7 @@ function catchFish(l,c){
   log(`🎣 Gefangen: <span style="color:${RAR[c.r].c}">${f.ic} ${f.n}</span> <span class="muted">(${RAR[c.r].n})</span>${neu?' <span style="color:#7fe07f">– neue Art!</span>':''}`);floatText(P.x,P.y,`${f.ic} ${f.n}!`,RAR[c.r].c,c.r>=3?20:16,3.2);
   if(c.r>=3){burst(P.x,P.y,RAR[c.r].c,40,1.5);FX.push({x:P.x,y:P.y,r0:10,r1:110,t:0,dur:.7,col:RAR[c.r].c});}
   if(c.r===4){toast(`🐋 Legendärer Fang: <b>${esc(f.n)}</b>!`,RAR[4].c);}}
- P.fishN=(P.fishN||0)+1;if(fishLv()>L)log(`🎣 Angelstufe ${fishLv()} erreicht! Das Feld wird etwas breiter, und seltene Fische beißen häufiger.`,'#7fe07f');
+ P.fishN=(P.fishN||0)+1;if(c.t!=='boot')profFishGain(l);
  const zm=ZONES[l.zi].mobs;gainXp(Math.max(2,Math.round(MOBS[zm?zm[0]:'schleim'].xp*.2*xm)),true);refreshInv();refreshChar();save();
 }
 function updateFishing(dt){
@@ -1788,7 +1796,7 @@ const STORY={
 const chOf=qi=>{let c=0;STORY.ch.forEach((x,i)=>{if(x.from<=Math.min(qi,QUESTS.length-1))c=i;});return c;};
 const stTxt=t=>esc(t).replace('{name}',esc(P.name));
 const QEND=22;   // so viele Aufträge hat die erste Geschichte (bis zum Leerenkönig) – danach ist Andrew König, die Aufträge gehen in neuen Ländern weiter
-const npcN=n=>n.id==='hauptmann'&&P&&P.q>=QEND?'König Andrew':n.name;
+const npcN=n=>PNPC[n.id]?profNpcName(n):n.id==='hauptmann'&&P&&P.q>=QEND?'König Andrew':n.name;
 let STQ=[];
 function showStory(o){STQ.push(o);renderStory();}
 function renderStory(){const b=$('storyBox'),o=STQ[0];if(!o){b.classList.add('hidden');return;}
@@ -2255,7 +2263,7 @@ function markShopHtml(){if(!campOn()||(P.lvl<DQLV&&!(P.marks|0)))return'';const 
  for(const id in AURAS){if(DVA[id]||SHA[id])continue;const own=P.auras.includes(id);h+=`<div class="row"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${AURAS[id][1]};box-shadow:0 0 6px ${AURAS[id][1]};margin-right:6px"></span>${AURAS[id][0]}</span><button class="btn" style="white-space:nowrap;flex:none" onclick="mAura('${id}')" ${!own&&M<AURAP?'disabled':''}>${own?(P.aura===id?'Ablegen':'Tragen'):AURAP+' 🎖️'}</button></div>`;}
  const cp=P.equip.umhang;h+=`<div class="qt" style="margin-top:8px">🎨 Umhang färben <span class="muted" style="font-family:system-ui;font-size:11px">· ${DYEP} 🎖️ je Farbe</span></div>`+(cp?`<div class="lks">${PALS.map((c,i)=>`<span class="sw${cp.pal===i?' on':''}" style="background:${i?c.sw:CLS.col};${M<DYEP&&cp.pal!==i?'opacity:.4':''}" title="${i?c.n:'Klassenfarbe'}" onclick="mDye(${i})"></span>`).join('')}</div>`:`<p class="muted">Dafür musst du einen Umhang tragen.</p>`);
  return h+`</div>`;}
-function dqLoad(){shLoad();P.marks=clamp(P.marks|0,0,99999);P.titles=Array.isArray(P.titles)?P.titles.filter(t=>TITLES[t]):[];P.auras=Array.isArray(P.auras)?P.auras.filter(a=>AURAS[a]):[];if(!P.titles.includes(P.title))P.title='';if(!P.auras.includes(P.aura))P.aura='';
+function dqLoad(){shLoad();profLoad();P.marks=clamp(P.marks|0,0,99999);P.titles=Array.isArray(P.titles)?P.titles.filter(t=>TITLES[t]):[];P.auras=Array.isArray(P.auras)?P.auras.filter(a=>AURAS[a]):[];if(!P.titles.includes(P.title))P.title='';if(!P.auras.includes(P.aura))P.aura='';
  const q=P.dq;if(!q||typeof q!=='object'||!Array.isArray(q.t)||q.t.length!==3||q.t.some(t=>!t||(t.z&&!CAMPK[t.z])||(t.b&&!MOBS[t.b])||!['jagd','elite','dg','dgs','hero'].includes(t.k)))P.dq=null;DQTD=true;DQN=0;}
 
 // ================= Erfolge, Sammelbuch und Endlos-Turm =================
@@ -2575,6 +2583,282 @@ function shDevHtml(){if(!weltOK())return'';const live=shLive(),inp='padding:6px 
   <div class="dvg">${Object.keys(SHEV).map(e=>{const on=(SH.st.ev||[]).includes(e);return`<button class="btn${on?' glow':''}" onclick="shDevEv('${e}')">${SHEV[e].ic} ${SHEV[e].n}: ${on?'AN – ausschalten':'aus – einschalten'}</button>`;}).join('')}</div>
   <p class="muted" style="margin:2px 0 0">Eine negative Zahl nimmt Sternsplitter weg. Das Event gilt sofort für alle Spieler.</p>`;return h;}
 
+// ================= Berufe (Schritt 1): Bergbau, Kräuterkunde, Kochen, Angeln =================
+// Jeder Beruf hat eine Stufe von 1 bis 200. Für die nächste Stufe braucht man 1 + Stufe/20 Erfolge (bei Stufe 180 also zehn).
+// Zu Leichtes zählt nicht mehr: jede Sorte zählt nur bis 50 Stufen über ihrer Mindeststufe (Verhütten 25).
+// Vier Ränge zu je 50 Stufen lernt man bei den Spezialisten, die in jeder Stadt stehen (Köchin, Steiger, Kräuterfrau).
+// Erzadern und Kräuter (KN) teilen sich in der gemeinsamen Welt alle Spieler: Der Server (knoten.mjs) vergibt jede Stelle nur einmal,
+// nach rund einer Stunde wächst sie nach. Ohne gemeinsame Welt führt das Spiel die Stellen selbst (P.kn, ebenfalls eine Stunde).
+// Gerichte liegen als Fisch-Gegenstand mit der Art "m_<Rezept>" im Inventar – so lassen sie sich stapeln, verkaufen und handeln.
+const PROF={bergbau:{n:'Bergbau',ic:'⛏️',haupt:1,npc:'pberg',wer:'einem Steiger'},kraut:{n:'Kräuterkunde',ic:'🌿',haupt:1,npc:'pkraut',wer:'einer Kräuterfrau'},kochen:{n:'Kochen',ic:'🍳',npc:'pkoch',wer:'einer Köchin'},angeln:{n:'Angeln',ic:'🎣',npc:'pkoch',frei:1,wer:'einer Köchin'}};
+const PROFK=Object.keys(PROF),PROFMAX=200,PRANK=['','Lehrling','Geselle','Fachmann','Meister'],PRCOST=[0,50,2000,12000,50000],KNV=1,KNRESP=3600;
+const profNeed=lv=>1+Math.floor(lv/20),PTMIN=t=>t<=1?1:(t-1)*25,PTL=[1,16,26,41,51,66,76,91];
+const tierLv=lv=>{let t=1;for(let i=0;i<8;i++)if(lv>=PTL[i])t=i+1;return t;};
+const PTIER=[null,
+ {erz:'Kupfererz',ader:'Kupferader',bar:'Kupferbarren',kr:'Wiesenminze',fl:'Wildfleisch',col:'#d9814a',kcol:'#8fe07a',geb:'Herzlande'},
+ {erz:'Zinnerz',ader:'Zinnader',bar:'Zinnbarren',kr:'Bitterwurz',fl:'Bergwildfleisch',col:'#c8d4dc',kcol:'#e8d86a',geb:'Dracheninsel, Frostgipfel'},
+ {erz:'Eisenerz',ader:'Eisenader',bar:'Eisenbarren',kr:'Nebeldistel',fl:'Düsterfleisch',col:'#9aa4b4',kcol:'#b890e8',geb:'Schattenmoor, Aschenfelder, Kristallklüfte'},
+ {erz:'Silbererz',ader:'Silberader',bar:'Silberbarren',kr:'Seelenmoos',fl:'Schattenkeule',col:'#eef4ff',kcol:'#6ae0d0',geb:'Seelensumpf, Leerenschlund'},
+ {erz:'Golderz',ader:'Goldader',bar:'Goldbarren',kr:'Sonnenhibiskus',fl:'Tropenfleisch',col:'#ffd34d',kcol:'#ff7a9a',geb:'Sonnenlande'},
+ {erz:'Donnererz',ader:'Donnerader',bar:'Donnerstahlbarren',kr:'Donnerklee',fl:'Steppenwild',col:'#6aa8ff',kcol:'#ffb35c',geb:'Herbsthain, Donnersteppe'},
+ {erz:'Nachtstahlerz',ader:'Nachtstahlader',bar:'Nachtstahlbarren',kr:'Schattenlilie',fl:'Dämmerwild',col:'#9a7aff',kcol:'#d0a8ff',geb:'Eisenklamm, Dämmerlande'},
+ {erz:'Sternenerz',ader:'Sternenader',bar:'Sternenstahlbarren',kr:'Sternblüte',fl:'Himmelswild',col:'#9fe8ff',kcol:'#ffffff',geb:'Himmelsriff'}];
+const PMAT={};
+{const B=[0,6,40,110,200,300,410,520,640];for(let t=1;t<=8;t++){const T=PTIER[t];
+ MATS['erz'+t]={n:T.erz,ic:'🪨',v:B[t]};MATS['bar'+t]={n:T.bar,ic:'🧱',v:Math.round(B[t]*2.4)};MATS['kr'+t]={n:T.kr,ic:'🌿',v:Math.round(B[t]*.8)};MATS['fl'+t]={n:T.fl,ic:'🥩',v:Math.round(B[t]*.5)};
+ PMAT['erz'+t]={art:'erz',t};PMAT['bar'+t]={art:'bar',t};PMAT['kr'+t]={art:'kr',t};PMAT['fl'+t]={art:'fl',t};}}
+// Spezialisten: in jeder Stadt dieselben Plätze, aber eigene Namen
+const PNPC={pkoch:'kochen',pberg:'bergbau',pkraut:'kraut'};
+const PNAMES={pkoch:{0:'Köchin Hedda',1:'Köchin Vesna',3:'Köchin Ingrid',5:'Köchin Paola',6:'Köchin Greta',7:'Köchin Morwen',8:'Köchin Celeste'},
+ pberg:{0:'Steiger Brom',1:'Steiger Ysgar',3:'Steiger Thorvald',5:'Steiger Inigo',6:'Steiger Falk',7:'Steiger Elmar',8:'Steiger Orin'},
+ pkraut:{0:'Kräuterfrau Mirle',1:'Kräuterfrau Sel',3:'Kräuterfrau Runa',5:'Kräuterfrau Tia',6:'Kräuterfrau Linde',7:'Kräuterfrau Raba',8:'Kräuterfrau Lyra'}};
+const profNpcName=n=>(PNAMES[n.id]&&PNAMES[n.id][WORLD])||n.name;
+const PBN={atk:'Angriff',def:'Verteidigung',hp:'Lebenspunkte',crit:'kritische Trefferchance',spd:'Lauftempo',aspd:'Angriffstempo',ang:'schnellere Bisse beim Angeln',sam:'Chance auf ein Stück mehr beim Sammeln'};
+// Rezepte: a = Fischgericht, b = Fleischgericht (bei jeder Köchin), c = Eintopf (nur in der Stadt der Gegend), dazu Stadt-Spezialitäten und seltene Boss-Rezepte.
+// z = Zutaten ('F3' = beliebiger Fisch aus Gewässern der Sorte 3), b = Wirkung, w = Welt der Stadt, die es verkauft, boss = fällt bei diesem Weltboss.
+const REZ={},REZL=[];
+{const N=[null,['Kräuterforelle','Wildbraten mit Minze','Eldorianer Eintopf'],['Geräucherter Frostfisch','Bergwild am Spieß','Graufjorder Fischtopf'],['Nebelfisch im Distelsud','Düsterbraten','Zufluchter Glutsuppe'],['Fischfilet auf Seelenmoos','Geschmorte Schattenkeule','Leerentopf'],
+  ['Gegrillter Korallenfisch','Tropenspieß','Sonnenkaier Fischpfanne'],['Fischsuppe mit Donnerklee','Steppenbraten','Kupferfurter Herbsttopf'],['Salzkrustenfisch','Dämmerwild in Liliensoße','Rabenhorster Nachtmahl'],['Sternblütenfisch','Himmelsbraten','Sternwachter Festmahl']];
+ const W=[0,0,3,1,1,5,6,7,8],CO=[0,60,250,600,1200,2500,4000,6000,9000],add=(id,o)=>{o.id=id;REZ[id]=o;REZL.push(o);};
+ for(let t=1;t<=8;t++){const m=PTMIN(t);
+  add('a'+t,{n:N[t][0],ic:'🐟',t,req:m,z:[['F'+t,2],['kr'+t,1]],b:[['hp',(3+t)/100]],dur:1800,cost:CO[t]});
+  add('b'+t,{n:N[t][1],ic:'🍖',t,req:m+5,z:[['fl'+t,2],['kr'+t,1]],b:[['atk',(2+t)/100]],dur:1800,cost:CO[t]});
+  add('c'+t,{n:N[t][2],ic:'🍲',t,req:m+15,z:[['F'+t,2],['fl'+t,2],['kr'+t,2]],b:[['atk',(2+t)/100],['hp',(3+t)/100]],dur:3600,cost:CO[t]*3,w:W[t]});}
+ add('reise',{n:'Reiseproviant',ic:'🥪',t:2,req:40,z:[['fl2',1],['kr2',2]],b:[['spd',.08]],dur:1800,cost:900,w:3});
+ add('angler',{n:'Anglerschmaus',ic:'🍤',t:5,req:100,z:[['F5',2],['kr5',1]],b:[['ang',.3]],dur:1800,cost:6000,w:5});
+ add('sammler',{n:'Sammlerbrot',ic:'🥖',t:6,req:125,z:[['kr6',3],['fl6',1]],b:[['sam',.25]],dur:1800,cost:9000,w:6});
+ add('nacht',{n:'Mitternachtshappen',ic:'🍢',t:7,req:160,z:[['fl7',2],['kr7',2]],b:[['crit',.04]],dur:1800,cost:15000,w:7});
+ add('xboss',{n:'Grillplatte des Aschenfürsten',ic:'🍗',t:3,req:60,z:[['fl3',3],['kr3',2]],b:[['atk',.06],['crit',.02]],dur:3600,boss:'boss'});
+ add('xboss2',{n:'Mahl des Leerenkönigs',ic:'🥘',t:4,req:100,z:[['F4',3],['fl4',2],['kr4',3]],b:[['aspd',.06],['crit',.02]],dur:3600,boss:'boss2'});
+ add('xboss3',{n:'Schmaus des Erzfürsten',ic:'🥩',t:7,req:150,z:[['fl7',3],['kr7',3]],b:[['def',.15],['hp',.08]],dur:3600,boss:'boss3'});
+ add('xboss4',{n:'Sternenbankett',ic:'🌠',t:8,req:185,z:[['F8',3],['fl8',3],['kr8',3]],b:[['atk',.12],['hp',.12]],dur:3600,boss:'boss4'});}
+const profOf=k=>(P&&P.prof&&P.prof[k])||null,profLv=k=>{const q=profOf(k);return q?q.lv:0;};
+const profBuff=s=>{const b=P&&P.buffs&&P.buffs.find(x=>x.s===s);return b?b.v:0;};
+const profFishLv=()=>clamp(1+Math.round(((profLv('angeln')||1)-1)*19/199),1,20);
+const profAngK=()=>1-profBuff('ang');
+const ptZones=t=>{const a=[];for(const w of WORLDS)if(!w.dungeon)for(const z of w.zones)if(z.lv&&tierLv(z.lv[0])===t)a.push(z.name);return a.join(', ');};
+const rezTxt=r=>r.b.map(q=>`+${Math.round(q[1]*100)} % ${PBN[q[0]]}`).join(' und ')+` für ${Math.round(r.dur/60)} Minuten`;
+// ---------- Gerichte ----------
+const mahlOk=k=>typeof k==='string'&&k[0]==='m'&&k[1]==='_'&&!!REZ[k.slice(2)];
+function mahlInfo(kind){const r=REZ[kind.slice(2)];if(!r)return{n:'Verdorbenes Essen',ic:'🍽️',v:1,r:0};return{n:r.n,ic:r.ic,v:Math.round(MATS['kr'+r.t].v*1.2)+4,heal:.5,mp:.5,r:r.boss?4:Math.min(3,Math.floor((r.t-1)/2)),mahl:r};}
+function mahlBuff(r,t){P.buffs=P.buffs.filter(b=>!b.mahl);r.b.forEach((q,j)=>P.buffs.push({n:'Wohlgenährt: '+r.n,ic:j?'🍴':r.ic,s:q[0],v:q[1],t,shop:true,mahl:r.id}));}
+function mahlEat(i){const it=P.inv[i];if(!it)return;const r=REZ[it.kind.slice(2)];if(!r){P.inv[i]=null;refreshInv();return;}if(!P.alive||P.potCd>0)return;
+ P.potCd=1.5;healP(.5);P.mp=Math.min(P.maxMp,P.mp+Math.round(P.maxMp*.5));mahlBuff(r,r.dur);recalc();snd('buff');
+ log(`🍽️ ${esc(r.n)} verspeist: ${rezTxt(r)}.`,'#7fe07f');if(--it.count<=0)P.inv[i]=null;refreshInv();refreshChar();save();}
+function mahlTip(it,f){const r=f.mahl;return`<b style="color:${itemColor(it)}">${r.ic} ${r.n}</b><br><span class="muted">Gericht · gekocht</span><br>Essen: stellt 50% LP und 50% MP wieder her.<br><span style="color:#7fe07f">Wohlgenährt: ${rezTxt(r)}.</span><br><span class="muted">Immer nur ein Gericht wirkt gleichzeitig. Bleibt auch nach einem Tod erhalten.<br>Anzahl: ${it.count} · Verkaufswert: ${mny(f.v)} · Klicken zum Essen</span>`;}
+const profMahlSave=()=>{const b=P.buffs&&P.buffs.find(x=>x.mahl);return b?{k:b.mahl,t:Math.round(b.t)}:null;};
+function profMahlLoad(){const m=P.mahl;P.mahl=null;if(m&&typeof m==='object'&&REZ[m.k]&&+m.t>0)mahlBuff(REZ[m.k],Math.min(REZ[m.k].dur,+m.t));}
+// ---------- Zutaten ----------
+const fishTier=k=>{if(typeof k!=='string'||k==='boot'||k.startsWith('gold_')||mahlOk(k))return 0;const lv=FISHLV[k.slice(0,-1)];return lv?tierLv(lv):0;};
+const zHave=k=>k[0]==='F'?P.inv.reduce((a,x)=>a+(x&&x.type==='fish'&&fishTier(x.kind)===+k.slice(1)?x.count:0),0):countMat(k);
+function zTake(k,n){if(k[0]!=='F'){takeMat(k,n);return;}const t=+k.slice(1),c=[];P.inv.forEach((x,i)=>{if(x&&x.type==='fish'&&fishTier(x.kind)===t)c.push(i);});
+ c.sort((a,b)=>fishInfo(P.inv[a].kind).v-fishInfo(P.inv[b].kind).v);for(const i of c){if(n<=0)break;const x=P.inv[i],q=Math.min(n,x.count);x.count-=q;n-=q;if(x.count<=0)P.inv[i]=null;}}
+const zName=k=>k[0]==='F'?`Fisch (${PTIER[+k.slice(1)].geb})`:MATS[k].n;
+// ---------- Spielstand ----------
+function profLoad(){if(!P)return;const o=P.prof&&typeof P.prof==='object'&&!Array.isArray(P.prof)?P.prof:{},n={};
+ for(const k of PROFK){const q=o[k];if(q&&typeof q==='object'){const rg=clamp(q.rg|0,1,4),lv=Math.min(clamp(q.lv|0,1,PROFMAX),rg*50);n[k]={lv,p:clamp(q.p|0,0,profNeed(lv)-1),rg};}}
+ if(!n.angeln){const L=Math.min(20,1+Math.floor(Math.sqrt((P.fishN||0)/2))),lv=L<=1?1:Math.min(PROFMAX,1+Math.ceil((L-1)*199/19));n.angeln={lv,p:0,rg:clamp(Math.ceil(lv/50),1,4)};}   // bisherige Angelstufe (1–20) umgerechnet
+ P.prof=n;P.rez=Array.isArray(P.rez)?[...new Set(P.rez.filter(k=>typeof k==='string'&&REZ[k]))]:[];
+ if(!P.kn||typeof P.kn!=='object'||Array.isArray(P.kn))P.kn={};
+ for(const w in P.kn){const o=P.kn[w];if(!o||typeof o!=='object'){delete P.kn[w];continue;}for(const id in o)if(!(+o[id]>Date.now()))delete o[id];if(!Object.keys(o).length)delete P.kn[w];}
+ P.profi=P.profi?1:0;P.sammeln=null;P.knGo=null;}
+// ---------- Fortschritt ----------
+const PW={tab:'bergbau',hint:{}};
+function profHint(key,msg){const t=Date.now();if(t-(PW.hint[key]||0)<90000)return;PW.hint[key]=t;log(msg,'#ffb08a');}
+function profGain(k,min,span){const q=profOf(k);if(!q||q.lv>=PROFMAX)return 0;const D=PROF[k];
+ if(q.lv>=min+span){profHint(k+'g',`${D.ic} Das ist für deine ${D.n}-Stufe zu leicht und zählt nicht mehr. Was noch zählt, zeigt das Berufe-Fenster (B).`);return 0;}
+ if(q.lv>=q.rg*50){profHint(k+'r',`${D.ic} ${D.n} ${q.lv}: Das ist die Grenze für den Rang ${PRANK[q.rg]}. Lerne bei ${D.wer} in einer Stadt den Rang ${PRANK[q.rg+1]}.`);return 0;}
+ q.p++;const nd=profNeed(q.lv);
+ if(q.p>=nd){q.p=0;q.lv++;snd('item');floatText(P.x,P.y,`${D.ic} ${D.n} ${q.lv}`,'#7fe07f',16,3.6);
+  log(`${D.ic} <b>${D.n}</b> ist auf Stufe <b>${q.lv}</b> gestiegen.${q.lv>=q.rg*50&&q.rg<4?` Für mehr brauchst du den Rang ${PRANK[q.rg+1]} – den lernst du bei ${D.wer} in einer Stadt.`:''}`,'#7fe07f');
+  if(q.lv>=PROFMAX)toast(`${D.ic} <b>${D.n}</b>: Stufe 200 – Meisterschaft erreicht!`,'#ffd34d');}
+ else if(nd>1)floatText(P.x,P.y,`${D.ic} ${q.p}/${nd}`,'#cfe8c8',12,3.3);
+ return 1;}
+function profFishGain(l){const z=ZONES[l.zi],t=z&&z.lv?tierLv(z.lv[0]):1;profGain('angeln',PTMIN(t),50);profRefresh();}
+// ---------- Spezialisten ----------
+function profLearn(k){const D=PROF[k],q=profOf(k);if(!D||D.npc!==openNpcId)return;
+ if(!q){if(D.frei)return;if(P.gold<PRCOST[1]){log('Nicht genug Geld.','#ff7b6b');return;}
+  if(D.haupt&&PROFK.filter(x=>PROF[x].haupt&&profOf(x)).length>=2){log('Du hast schon zwei Hauptberufe.','#ff7b6b');return;}
+  P.gold-=PRCOST[1];P.prof[k]={lv:1,p:0,rg:1};snd('buff');toast(`${D.ic} Beruf erlernt: <b>${D.n}</b>`,'#7fe07f');
+  log(`${D.ic} Du hast <b>${D.n}</b> erlernt (Rang Lehrling, bis Stufe 50). ${k==='kochen'?'Kauf dir hier gleich die ersten Rezepte.':k==='bergbau'?'Erzadern findest du in allen Gebieten – tippe sie an.':'Kräuter wachsen in allen Gebieten – tippe sie an.'}`,'#7fe07f');}
+ else{if(q.rg>=4||q.lv<q.rg*50-10)return;const c=PRCOST[q.rg+1];if(P.gold<c){log('Nicht genug Geld.','#ff7b6b');return;}
+  P.gold-=c;q.rg++;snd('buff');toast(`${D.ic} ${D.n}: Rang <b>${PRANK[q.rg]}</b>`,'#7fe07f');log(`${D.ic} <b>${D.n}</b>: Du bist jetzt ${PRANK[q.rg]} und kannst bis Stufe ${q.rg*50} aufsteigen.`,'#7fe07f');}
+ profRefresh();save();}
+const rezHere=r=>!r.boss&&(r.w==null||r.w===WORLD);
+function profBuyRez(id){const r=REZ[id],q=profOf('kochen');if(!r||!q||openNpcId!=='pkoch'||!rezHere(r)||P.rez.includes(id)||q.lv<r.req)return;
+ if(P.gold<r.cost){log('Nicht genug Geld.','#ff7b6b');return;}P.gold-=r.cost;P.rez.push(id);snd('item');log(`📜 Rezept gelernt: <b>${esc(r.n)}</b> – ${rezTxt(r)}.`,'#7fe07f');profRefresh();save();}
+function profRankHtml(k){const D=PROF[k],q=profOf(k);
+ if(!q)return`<div class="row"><span>${D.ic} <b>${D.n}</b> erlernen<br><span class="muted">Rang Lehrling · Stufe 1 bis 50</span></span><button class="btn glow" style="white-space:nowrap;flex:none" onclick="profLearn('${k}')" ${P.gold<PRCOST[1]?'disabled':''}>${mny(PRCOST[1])}</button></div>`;
+ let h=`<div class="row"><span>${D.ic} <b>${D.n}</b> · ${PRANK[q.rg]}<br><span class="muted">Stufe ${q.lv} von ${q.rg*50}${q.lv<PROFMAX?` · noch ${profNeed(q.lv)-q.p} bis Stufe ${q.lv+1}`:''}</span></span>`;
+ if(q.rg>=4)h+=`<span class="muted" style="flex:none">höchster Rang</span>`;
+ else if(q.lv<q.rg*50-10)h+=`<span class="muted" style="flex:none;text-align:right">${PRANK[q.rg+1]}<br>ab Stufe ${q.rg*50-10}</span>`;
+ else h+=`<button class="btn glow" style="white-space:nowrap;flex:none" onclick="profLearn('${k}')" ${P.gold<PRCOST[q.rg+1]?'disabled':''}>${PRANK[q.rg+1]}: ${mny(PRCOST[q.rg+1])}</button>`;
+ return h+`</div>`;}
+function profNpcHtml(n){const k=PNPC[n.id],town=ZONES[0].name;
+ let h=`<p class="muted">„${k==='kochen'?`Hunger macht schwach. In ${town} koche ich – und zeige dir, wie es geht. Fisch angelst du selbst, Fleisch lassen Monster fallen, wenn du kochen kannst, und Kräuter pflückst du draußen.`:k==='bergbau'?`Unter ${town} und überall draußen stecken Adern im Fels. Wer zuerst abbaut, hat das Erz – danach dauert es etwa eine Stunde, bis die Ader nachwächst.`:`Jedes Gebiet hat sein Kraut. Pflück, was du findest – aber rechne damit, dass andere schneller sind. Nach etwa einer Stunde wächst es nach.`}“</p>`;
+ h+=`<div class="row" style="border:0;padding:0 0 4px"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div>`+profRankHtml(k);
+ if(k==='kochen'){h+=profRankHtml('angeln');const q=profOf('kochen');
+  if(q){const L=REZL.filter(r=>rezHere(r)&&!P.rez.includes(r.id)&&r.req<=q.rg*50).sort((a,b)=>a.req-b.req);
+   h+=`<div class="qt" style="margin-top:10px">📜 Rezepte${L.length?'':' – du kennst alle, die ich für deinen Rang habe'}</div>`;
+   for(const r of L){const ok=q.lv>=r.req;h+=`<div class="row"><span>${r.ic} <b>${r.n}</b>${r.w!=null?` <span style="color:#ffd34d">· nur in ${town}</span>`:''}<br><span class="muted">${rezTxt(r)}<br>${r.z.map(([zk,zn])=>zn+'× '+zName(zk)).join(' · ')}${ok?'':` · <span style="color:#ff9b6b">ab Stufe ${r.req}</span>`}</span></span><button class="btn" style="white-space:nowrap;flex:none" onclick="profBuyRez('${r.id}')" ${!ok||P.gold<r.cost?'disabled':''}>${mny(r.cost)}</button></div>`;}
+   h+=`<p class="muted" style="margin-top:8px">Die Köchinnen anderer Städte haben eigene Rezepte. Vier besondere lassen nur die Weltbosse fallen.</p>`;}}
+ if(profOf(k))h+=`<button class="btn" style="margin-top:8px" onclick="profOpen('${k}')">${k==='kochen'?'🍳 Kochen':k==='bergbau'?'🔥 Verhütten':'🌿 Kräuterliste'} (Berufe-Fenster)</button>`;
+ return h;}
+function profTown(){const by=id=>NPCS.find(n=>n.id===id),at=(id,d,s)=>{const n=by(id);if(!n)return null;const a=Math.atan2(n.y-C,n.x-C),t=new THREE.Group();t.position.set(TX(n.x)+Math.cos(a+s)*d,0,TZ(n.y)+Math.sin(a+s)*d);t.rotation.y=-a;scene.add(t);return t;};
+ const wood=M('#6a4a2a'),iron=M('#26262b',{metalness:.35,roughness:.6}),stone=M('#8a8478');
+ {const t=at('pkoch',1.5,1.1);if(t){for(let i=0;i<7;i++){const a=i*TAU/7;mesh(geo('pfSt',()=>new THREE.DodecahedronGeometry(.16,0)),stone,Math.cos(a)*.55,.1,Math.sin(a)*.55,t);}
+  for(const r of[.4,1.9])mesh(geo('pfLog',()=>new THREE.CylinderGeometry(.07,.07,.8,6)),wood,0,.12,0,t).rotation.set(Math.PI/2,0,r);
+  const fl=mesh(geo('pfFl',()=>new THREE.ConeGeometry(.22,.5,6)),basic('#ff9a30'),0,.4,0,t);fl.castShadow=false;
+  for(const z of[-.6,.6])mesh(geo('pfPole',()=>new THREE.CylinderGeometry(.04,.04,1.5,5)),wood,0,.75,z,t);mesh(geo('pfBar',()=>new THREE.CylinderGeometry(.03,.03,1.3,5)),iron,0,1.45,0,t).rotation.x=Math.PI/2;
+  mesh(geo('pfPot',()=>new THREE.SphereGeometry(.32,10,8,0,TAU,Math.PI/2,Math.PI/2)),iron,0,1.0,0,t);mesh(geo('pfSoup',()=>new THREE.CylinderGeometry(.3,.3,.03,10)),basic('#9a4a1c'),0,.99,0,t).castShadow=false;
+  const L=lightSrc(0xff8a30,1.1,7,2);L.position.set(0,.8,0);t.add(L);}}
+ {const t=at('pberg',1.6,1.1);if(t){mesh(geo('pbCart',()=>new THREE.BoxGeometry(.9,.5,1.3)),wood,0,.55,0,t);for(const x of[-.4,.4])for(const z of[-.45,.45])mesh(geo('pbWh',()=>new THREE.CylinderGeometry(.2,.2,.08,10)),iron,x,.2,z,t).rotation.z=Math.PI/2;
+  [['#d9814a',-.2,-.3],['#c8d4dc',.15,.1],['#9aa4b4',-.1,.35],['#ffd34d',.2,-.25]].forEach(([c,x,z])=>mesh(geo('pbOre',()=>new THREE.DodecahedronGeometry(.2,0)),M(c,{metalness:.5,roughness:.4}),x,.88,z,t));
+  const pk=new THREE.Group();pk.position.set(.75,0,.2);pk.rotation.z=-.25;t.add(pk);mesh(geo('pbHd',()=>new THREE.CylinderGeometry(.035,.035,1.2,5)),wood,0,.6,0,pk);mesh(geo('pbPk',()=>new THREE.BoxGeometry(.7,.07,.07)),iron,0,1.18,0,pk);}}
+ {const t=at('pkraut',1.5,1.1);if(t){for(const z of[-.5,.5])mesh(geo('pkPole',()=>new THREE.CylinderGeometry(.04,.04,1.7,5)),wood,0,.85,z,t);mesh(geo('pkBar',()=>new THREE.CylinderGeometry(.03,.03,1.2,5)),wood,0,1.6,0,t).rotation.x=Math.PI/2;
+  ['#8fe07a','#e8d86a','#b890e8','#ff7a9a','#6ae0d0'].forEach((c,i)=>{const b=mesh(geo('pkBun',()=>new THREE.ConeGeometry(.1,.42,6)),M(c),0,1.36,-.4+i*.2,t);b.rotation.x=Math.PI;});
+  mesh(geo('pkBas',()=>new THREE.CylinderGeometry(.34,.26,.34,10)),M('#a8824a'),.55,.17,0,t);for(let i=0;i<5;i++){const a=i*TAU/5;mesh(geo('pkLf',()=>new THREE.ConeGeometry(.09,.3,5)),M('#4f9a44'),.55+Math.cos(a)*.16,.45,Math.sin(a)*.16,t);}}}
+}
+// ---------- Erzadern und Kräuter in der Welt ----------
+const KN={list:[],h:'',sub:'',ok:false,ask:0,weg:new Map(),near:[],nt:0,scene:null,mat:{},pend:-1,on:null};
+const knName=nd=>nd.art==='erz'?PTIER[nd.t].ader:PTIER[nd.t].kr;
+const knFree=nd=>(weltOn()?KN.ok:true)&&!((KN.weg.get(nd.id)||0)>Date.now());
+function knLocal(){KN.weg=new Map();const o=P&&P.kn&&P.kn[WORLD],now=Date.now();if(o&&typeof o==='object')for(const id in o){if(+o[id]>now)KN.weg.set(+id,Math.min(+o[id],now+KNRESP*1500));else delete o[id];}}
+function knGen(){for(const nd of KN.list)if(nd.m3&&nd.m3.parent)nd.m3.parent.remove(nd.m3);
+ KN.list=[];KN.h='';KN.weg=new Map();KN.ok=false;KN.sub='';KN.near=[];KN.nt=0;KN.pend=-1;KN.on=null;if(P){P.sammeln=null;P.knGo=null;}knUI();
+ if(INDG||!ZPTS)return;
+ let sd=((WORLD+1)*48271+KNV*9973+WVER*131)>>>0;const R=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^(sd>>>15),1|sd);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
+ const bp=WORLDS[WORLD].boss?bossPos():null,L=KN.list;
+ for(let zi=1;zi<=lastZ(ZONES);zi++){const z=ZONES[zi],pts=ZPTS[zi];if(!z.lv||!pts||!pts.length)continue;const t=tierLv(z.lv[0]),n=Math.max(8,Math.round((z.n||0)/7)),i0=L.length;
+  for(const art of['erz','kr'])for(let i=0;i<n;i++){let x=0,y=0,ok=false;
+   for(let k=0;k<14&&!ok;k++){const q=pts[Math.floor(R()*pts.length)];x=Math.round(q[0]+R()*50-25);y=Math.round(q[1]+R()*50-25);ok=zoneAt(x,y)===zi&&!lakeAt(x,y,45)&&roadDist(x,y)>55&&!(bp&&hyp(x-bp.x,y-bp.y)<420);
+    if(ok)for(let j=i0;j<L.length;j++){const o=L[j];if(Math.abs(o.x-x)<170&&Math.abs(o.y-y)<170){ok=false;break;}}}
+   if(ok)L.push({id:L.length,x,y,art,t,zi,ph:R()*TAU,m3:null});}}
+ let hh=11;for(const o of L)hh=(Math.imul(hh,31)+o.x*17+o.y*19+o.t*7+(o.art==='erz'?3:5))|0;KN.h=(hh>>>0).toString(36)+'k'+L.length;
+ if(!weltOn())knLocal();}
+function knMsg(m){if(!m||typeof m.k!=='string'||m.k!==KN.sub)return;const now=Date.now(),set=e=>{if(Array.isArray(e)&&Number.isInteger(e[0])&&e[0]>=0&&+e[1]>0)KN.weg.set(e[0],now+Math.min(+e[1],KNRESP*2)*1000);};
+ if(m.full){KN.weg=new Map();KN.ok=true;}
+ if(Array.isArray(m.x))for(const e of m.x.slice(0,4000))set(e);
+ const s=P&&P.sammeln;
+ if(Array.isArray(m.ok)){set(m.ok);const nd=KN.list[m.ok[0]];if(nd&&KN.pend===nd.id){KN.pend=-1;if(s&&s.nd===nd)knEnd();knWin(nd);}}
+ if(Array.isArray(m.no)){set(m.no);if(KN.pend===m.no[0])KN.pend=-1;if(s&&s.wait&&s.nd.id===m.no[0]){knEnd();log(m.why==='weg'?`${s.nd.art==='erz'?'⛏️':'🌿'} Jemand war schneller – hier ist nichts mehr zu holen.`:'Das hat nicht geklappt – versuch es gleich noch einmal.','#ffb08a');}}
+ KN.nt=0;}
+function knNear(){const a=[],now=Date.now(),on=weltOn();if(P&&!INDG&&(!on||KN.ok))for(const nd of KN.list){if(Math.abs(nd.x-P.x)<1400&&Math.abs(nd.y-P.y)<1400&&!((KN.weg.get(nd.id)||0)>now))a.push(nd);else if(nd.m3){if(nd.m3.parent)nd.m3.parent.remove(nd.m3);nd.m3=null;}}
+ else for(const nd of KN.list)if(nd.m3){if(nd.m3.parent)nd.m3.parent.remove(nd.m3);nd.m3=null;}
+ KN.near=a;}
+function knTick(dt){
+ const on=started&&weltOn()&&!INDG&&!!KN.h;
+ if(on!==KN.on){KN.on=on;KN.ok=false;KN.sub='';KN.nt=0;if(!on&&!INDG)knLocal();else KN.weg=new Map();}
+ if(on){if(WELT.state!=='ok')KN.ok=false;else{const key=WORLD+':'+KN.h,now=Date.now();if(KN.sub!==key||(!KN.ok&&now-KN.ask>3000)){if(svbRaw({t:'kj',k:key})){KN.sub=key;KN.ask=now;KN.ok=false;}}}}
+ KN.nt-=dt;if(KN.nt<=0){KN.nt=.4;knNear();}
+ if(!P)return;
+ if(P.knGo){const g=P.knGo;if(!knFree(g))P.knGo=null;else if(hyp(P.x-g.x,P.y-g.y)<48)knStart(g);else if(!P.moveTo)P.knGo=null;}
+ const s=P.sammeln;if(!s)return;s.age+=dt;
+ if(!P.alive||(P.moving&&s.age>.25)||P.chase||time-P.lastHit<.1){knEnd();return;}
+ if(s.wait){s.wait-=dt;if(s.wait<=0){knEnd();log('Keine Antwort aus der gemeinsamen Welt – versuch es gleich noch einmal.','#ffb08a');}return;}
+ if(!knFree(s.nd)){knEnd();log(`${s.nd.art==='erz'?'⛏️':'🌿'} Jemand war schneller – hier ist nichts mehr zu holen.`,'#ffb08a');return;}
+ s.t-=dt;s.sw-=dt;if(s.sw<=0){s.sw=s.nd.art==='erz'?.65:.9;P.lunge=.18;if(s.nd.art==='erz'){snd('hit');burst(s.nd.x,s.nd.y,'#b8b0a0',5,.5);}}
+ if(s.t<=0){if(weltOn()){if(WELT.state==='ok'&&KN.ok&&svbRaw({t:'kn',k:KN.sub,id:s.nd.id,x:s.nd.x,y:s.nd.y})){s.wait=4;KN.pend=s.nd.id;}else{knEnd();log('Gerade besteht keine Verbindung zur gemeinsamen Welt.','#ffb08a');return;}}
+  else{const nd=s.nd,at=Date.now()+KNRESP*1000*(.85+.3*Math.random());KN.weg.set(nd.id,at);if(!P.kn[WORLD])P.kn[WORLD]={};P.kn[WORLD][nd.id]=Math.round(at);knEnd();knWin(nd);return;}}
+ knUI();}
+function knUI(){const b=$('knBox');if(!b)return;const s=P&&P.sammeln;b.classList.toggle('hidden',!s);if(!s)return;const nd=s.nd,pc=clamp(1-s.t/s.max,0,1)*100;
+ if(b._nd!==nd){b._nd=nd;b.innerHTML=`${nd.art==='erz'?'⛏️':'🌿'} <b style="color:${nd.art==='erz'?PTIER[nd.t].col:PTIER[nd.t].kcol}">${knName(nd)}</b> ${nd.art==='erz'?'wird abgebaut':'wird gepflückt'} …<div class="pbar"><i id="knBar"></i></div>`;}
+ const i=$('knBar');if(i)i.style.width=pc+'%';}
+function knEnd(){if(P)P.sammeln=null;const b=$('knBox');if(b){b._nd=null;b.classList.add('hidden');}}
+function knAt(x,y){let b=null,bd=52;for(const nd of KN.near){const d=hyp(nd.x-x,nd.y-y);if(d<bd&&knFree(nd)){bd=d;b=nd;}}return b;}
+function knCan(nd,say){const k=nd.art==='erz'?'bergbau':'kraut',D=PROF[k],q=profOf(k);
+ if(!q){if(say)log(`${D.ic} Dafür brauchst du den Beruf <b>${D.n}</b>. Den lernst du bei ${D.wer} – in jeder Stadt steht ${k==='bergbau'?'einer':'eine'}.`,'#ffb08a');return false;}
+ if(q.lv<PTMIN(nd.t)){if(say)log(`${D.ic} ${knName(nd)}: Dafür brauchst du ${D.n} Stufe ${PTMIN(nd.t)} (du hast ${q.lv}).`,'#ffb08a');return false;}
+ return true;}
+function knGo(nd){if(!P.alive)return;if(!knFree(nd)){log(weltOn()&&!KN.ok?'Gerade besteht keine Verbindung zur gemeinsamen Welt.':`${nd.art==='erz'?'⛏️':'🌿'} Hier ist nichts mehr zu holen – das wächst erst nach.`,'#ffb08a');return;}if(!knCan(nd,true))return;if(P.sammeln&&P.sammeln.nd===nd)return;
+ if(hyp(P.x-nd.x,P.y-nd.y)>46){const a=Math.atan2(P.y-nd.y,P.x-nd.x);P.moveTo={x:nd.x+Math.cos(a)*30,y:nd.y+Math.sin(a)*30};P.knGo=nd;P.chase=false;P.target=null;P.pending=null;P.npc=null;P.fishGo=null;if(P.sammeln)knEnd();return;}
+ knStart(nd);}
+function knStart(nd){P.knGo=null;if(!knFree(nd)||!knCan(nd,true))return;if(P.fishing)endFish();P.moveTo=null;P.chase=false;P.target=null;P.pending=null;P.npc=null;P.fishGo=null;P.face=Math.atan2(nd.y-P.y,nd.x-P.x);
+ const T=nd.art==='erz'?2.6:2;P.sammeln={nd,t:T,max:T,age:0,wait:0,sw:.1};snd('cast');knUI();}
+function knWin(nd){const erz=nd.art==='erz',k=erz?'bergbau':'kraut',T=PTIER[nd.t],sb=profBuff('sam');let n=1+(Math.random()<.35?1:0);if(sb&&Math.random()<sb)n++;
+ const it={type:'mat',kind:(erz?'erz':'kr')+nd.t,count:n},nm=erz?T.erz:T.kr,col=erz?T.col:T.kcol;if(!addItem(it))LOOT.push({x:P.x+rnd(-15,15),y:P.y+rnd(-15,15),it,t:120});
+ snd('mat');burst(nd.x,nd.y,col,18,.6);floatText(P.x,P.y,`${erz?'🪨':'🌿'} ${n>1?n+'× ':''}${nm}`,col,15,3);log(`${erz?'⛏️':'🌿'} ${erz?'Abgebaut':'Gepflückt'}: <span style="color:${col}">${n}× ${nm}</span>`);
+ if(nd.m3){if(nd.m3.parent)nd.m3.parent.remove(nd.m3);nd.m3=null;}KN.nt=0;
+ profGain(k,PTMIN(nd.t),50);const zm=ZONES[nd.zi]&&ZONES[nd.zi].mobs;gainXp(Math.max(2,Math.round(MOBS[zm?zm[0]:'schleim'].xp*.15)),true);
+ refreshInv();profRefresh();save();}
+// zusammengesetzte Formen: je Stelle nur drei Zeichenaufrufe (Fels oder Blätter, Erz oder Blüten, Bodenring)
+function knMerge(parts){let n=0;const gs=parts.map(([g,px,py,pz,sx,sy,sz,ry,rz])=>{const q=g.index?g.toNonIndexed():g.clone();q.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(px,py,pz),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry||0,rz||0)),new THREE.Vector3(sx,sy,sz)));q.computeVertexNormals();n+=q.attributes.position.count;return q;});
+ const pos=new Float32Array(n*3),nor=new Float32Array(n*3);let o=0;for(const q of gs){pos.set(q.attributes.position.array,o);nor.set(q.attributes.normal.array,o);o+=q.attributes.position.count*3;q.dispose();}
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));return G;}
+function knModel(nd){const g=new THREE.Group(),T=PTIER[nd.t],erz=nd.art==='erz',col=erz?T.col:T.kcol,km=erz?'e':'k';
+ if(!KN.mat.rock){KN.mat.rock=M('#77706a',{roughness:.95});KN.mat.leaf=M('#3f8f3c',{roughness:.9});}
+ if(!KN.mat[km+nd.t]){KN.mat[km+nd.t]=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:erz?.3:.35,roughness:.35,metalness:erz?.6:0,flatShading:true});KN.mat['r'+km+nd.t]=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide});}
+ let a,b;
+ if(erz){a=geo('knRock',()=>{const d=new THREE.DodecahedronGeometry(.5,0),G=knMerge([[d,0,.3,0,1.05,.8,1],[d,-.5,.19,.26,.62,.55,.6,.8],[d,.44,.17,-.3,.55,.5,.58,2.1],[d,.1,.12,.52,.42,.34,.4,1.2]]);d.dispose();return G;});
+  b=geo('knCry',()=>{const d=new THREE.OctahedronGeometry(.16,0),G=knMerge([[d,-.08,.72,.05,1,1.7,1,0,.2],[d,.24,.6,-.14,.8,1.4,.8,.6,-.35],[d,-.3,.52,-.18,.7,1.2,.7,1.3,.4],[d,-.55,.4,.3,.6,1,.6,.3,.5],[d,.48,.34,-.34,.6,1,.6,2,-.5],[d,.12,.3,.6,.55,.9,.55,1,.1]]);d.dispose();return G;});}
+ else{a=geo('knLeaf',()=>{const d=new THREE.ConeGeometry(.1,.62,5),p=[];for(let i=0;i<7;i++){const an=i*TAU/7,r=.14+(i%2)*.1;p.push([d,Math.cos(an)*r,.3,Math.sin(an)*r,1,1,1,-an,-.38-(i%2)*.2]);}p.push([d,0,.36,0,1.2,1.25,1.2]);const G=knMerge(p);d.dispose();return G;});
+  b=geo('knBloom',()=>{const d=new THREE.IcosahedronGeometry(.1,0),G=knMerge([[d,0,.78,0,1.25,1.25,1.25],[d,.27,.6,.1,1,1,1],[d,-.2,.58,.2,.9,.9,.9],[d,-.1,.6,-.27,1,1,1],[d,.16,.56,-.22,.8,.8,.8]]);d.dispose();return G;});}
+ const ma=new THREE.Mesh(a,erz?KN.mat.rock:KN.mat.leaf),mb=new THREE.Mesh(b,KN.mat[km+nd.t]),ring=new THREE.Mesh(geo('knRing',()=>new THREE.RingGeometry(.7,.84,28)),KN.mat['r'+km+nd.t]);
+ ma.castShadow=QUAL>0;ma.receiveShadow=true;ring.rotation.x=-Math.PI/2;ring.position.y=.04;ring.renderOrder=1;g.add(ma,mb,ring);
+ const sc=erz?1.15+nd.t*.02:1.25;g.scale.setScalar(sc);g.rotation.y=nd.ph;g.position.set(TX(nd.x),0,TZ(nd.y));return g;}
+function knDraw(){if(!P||INDG||!KN.near.length)return;if(KN.scene!==scene){KN.scene=scene;for(const nd of KN.list)nd.m3=null;}
+ for(const nd of KN.near){const v=inVB(nd.x,nd.y,50);if(!nd.m3){if(!v)continue;nd.m3=knModel(nd);scene.add(nd.m3);}if(nd.m3.visible!==v)nd.m3.visible=v;
+  if(v&&Math.random()<.012&&Math.abs(nd.x-P.x)<700&&Math.abs(nd.y-P.y)<700)PART.push({x:nd.x+rnd(-12,12),y:nd.y+rnd(-12,12),h:.5,vx:0,vy:0,vh:rnd(.8,1.6),g:0,life:.9,max:.9,col:nd.art==='erz'?PTIER[nd.t].col:PTIER[nd.t].kcol,sz:rnd(2,3)});}}
+function knLabels(){if(!P||INDG)return;for(const nd of KN.near){if(Math.abs(nd.x-P.x)>330||Math.abs(nd.y-P.y)>330||!inVB(nd.x,nd.y,30))continue;const p=proj(nd.x,nd.y,nd.art==='erz'?1.55:1.4);if(!p||p.d>60)continue;
+  const k=nd.art==='erz'?'bergbau':'kraut',q=profOf(k),okk=q&&q.lv>=PTMIN(nd.t);label(p.x,p.y,(nd.art==='erz'?'⛏️ ':'🌿 ')+knName(nd)+(okk?'':q?` (ab Stufe ${PTMIN(nd.t)})`:` (${PROF[k].n})`),okk?(nd.art==='erz'?PTIER[nd.t].col:PTIER[nd.t].kcol):'#ff9b8b','bold 11px system-ui,sans-serif');}}
+function knMini(m,X,Y){if(!P||INDG)return;const e=!!profOf('bergbau'),k=!!profOf('kraut');if(!e&&!k)return;
+ for(const nd of KN.near){if(nd.art==='erz'?!e:!k)continue;if(Math.abs(nd.x-P.x)>1250||Math.abs(nd.y-P.y)>1250)continue;const x=X(nd.x),y=Y(nd.y);m.fillStyle='#000';m.fillRect(x-2.5,y-2.5,5,5);m.fillStyle=nd.art==='erz'?'#ffa84a':'#7ff06a';m.fillRect(x-1.5,y-1.5,3,3);}}
+// ---------- Beute: Fleisch für Köche, Rezepte der Weltbosse ----------
+function profLoot(m,at){if(!profOf('kochen')||m.b.dg||m.summon||INDG)return;const t=tierLv(m.lv);
+ if(Math.random()<(m.b.boss?1:m.elite?.6:.14))at({type:'mat',kind:'fl'+t,count:m.b.boss?3:1});
+ if(m.b.boss){const r=REZL.find(x=>x.boss===m.type);if(r&&!P.rez.includes(r.id)&&Math.random()<.2){P.rez.push(r.id);toast(`📜 Seltenes Rezept: <b>${esc(r.n)}</b>`,'#ffd34d');log(`📜 ${esc(m.b.n)} hat ein seltenes Rezept fallen lassen: <b>${esc(r.n)}</b> (Kochen ab Stufe ${r.req}) – ${rezTxt(r)}.`,'#ffd34d');profRefresh();}}}
+// ---------- Herstellen: Kochen und Verhütten ----------
+function profMake(id,n){const sm=id.slice(0,3)==='bar',t=sm?+id.slice(3):0,r=sm?(PTIER[t]?{req:PTMIN(t),z:[['erz'+t,2]]}:null):REZ[id],k=sm?'bergbau':'kochen',q=profOf(k);
+ if(!r||!q||(!sm&&!P.rez.includes(id))||q.lv<r.req)return;
+ if(INDG||!inTown(P)){log(sm?'🔥 Verhütten kannst du nur am Schmelzofen – also in einer Stadt oder einem Lager.':'🔥 Kochen kannst du nur am Feuer – also in einer Stadt oder einem Lager.','#ffb08a');return;}
+ const max=Math.min(clamp(n|0,1,999),...r.z.map(([zk,zn])=>Math.floor(zHave(zk)/zn)));if(max<1){log('Dafür fehlen dir Zutaten.','#ffb08a');return;}
+ let cnt=0;for(let i=0;i<max;i++){for(const[zk,zn]of r.z)zTake(zk,zn);const it=sm?{type:'mat',kind:id,count:1}:{type:'fish',kind:'m_'+id,count:1};if(!addItem(it))LOOT.push({x:P.x+rnd(-15,15),y:P.y+rnd(-15,15),it,t:300});cnt+=profGain(k,r.req,sm?25:50);}
+ snd('item');log(`${sm?'🔥 Verhüttet':'🍳 Gekocht'}: <b>${max}× ${sm?PTIER[t].bar:esc(r.n)}</b>${cnt?'':' <span class="muted">(zählt nicht für die Stufe)</span>'}`,'#e8dcc0');refreshInv();profRefresh();save();}
+// ---------- Fenster ----------
+function profTab(k){if(PROF[k]){PW.tab=k;profRender();}}
+function profOpen(k){if(PROF[k])PW.tab=k;$('winProf').classList.remove('hidden');profRender();}
+function profToggle(){const w=$('winProf');w.classList.toggle('hidden');tip.classList.add('hidden');profRender();}
+function profRefresh(){profRender();if(openNpcId&&PNPC[openNpcId])renderNpc();}
+function profMatClick(it){const m=PMAT[it.kind];if(!m)return;if(m.art==='fl'||m.art==='kr')log(m.art==='fl'?'🥩 Fleisch brauchst du zum Kochen (Berufe-Fenster, Taste B) – oder du verkaufst es.':'🌿 Kräuter brauchst du zum Kochen (Berufe-Fenster, Taste B) – oder du verkaufst sie.','#aaa');else log(m.art==='erz'?'🪨 Erz verhüttest du am Schmelzofen in jeder Stadt zu Barren (Berufe-Fenster, Taste B) – oder du verkaufst es.':'🧱 Barren heb dir für spätere Berufe auf – oder verkauf sie.','#aaa');}
+function profMatTip(it){const m=PMAT[it.kind],T=PTIER[m.t],M0=MATS[it.kind];
+ const src=m.art==='erz'?`Erz · abgebaut aus: ${T.ader} (Bergbau ab Stufe ${PTMIN(m.t)})`:m.art==='kr'?`Kraut · gepflückt (Kräuterkunde ab Stufe ${PTMIN(m.t)})`:m.art==='bar'?`Barren · verhüttet aus 2× ${T.erz}`:'Fleisch · Beute von Monstern, wenn du kochen kannst';
+ return`<b style="color:#ffb35c">${M0.ic} ${M0.n}</b><br><span class="muted">${src}<br>${m.art==='bar'?'':'Fundort: '+T.geb+'<br>'}Material · lässt sich nicht handeln<br>Anzahl: ${it.count} · Verkaufswert: ${mny(M0.v)}</span>`;}
+function profMakeBtns(id,max){return`<span style="flex:none;white-space:nowrap">${[1,5].map(n=>`<button class="btn" onclick="profMake('${id}',${n})" ${max<n?'disabled':''}>${n}</button>`).join(' ')} <button class="btn" onclick="profMake('${id}',999)" ${max<1?'disabled':''}>Alle${max>0?' ('+max+')':''}</button></span>`;}
+function profRender(){const w=$('winProf');if(!w||w.classList.contains('hidden')||!P)return;const k=PW.tab,D=PROF[k],q=profOf(k),pl=w.querySelector('.plist'),st=pl?pl.scrollTop:0,town=!INDG&&inTown(P);PW.rt=town;
+ let h=`<h3>⚒️ Berufe<span class="x" onclick="toggleWin('winProf')">✕</span></h3><div class="ptabs">${PROFK.map(x=>`<button class="btn${x===k?' glow':''}" onclick="profTab('${x}')">${PROF[x].ic} ${PROF[x].n}${profOf(x)?` <b>${profOf(x).lv}</b>`:''}</button>`).join('')}</div>`;
+ const zs=(t,lv)=>lv<PTMIN(t)?`<span style="color:#ff9b6b">🔒 ab Stufe ${PTMIN(t)}</span>`:lv<PTMIN(t)+50?`<span style="color:#ffb35c">zählt bis Stufe ${Math.min(PROFMAX,PTMIN(t)+50)}</span>`:`<span class="muted">zählt nicht mehr</span>`;
+ if(!q)h+=`<p><b>${D.ic} ${D.n}</b> hast du noch nicht erlernt.</p><p class="muted">Das geht bei ${D.wer}: In jeder Stadt steht ${k==='kochen'?'eine Köchin':k==='bergbau'?'ein Steiger':'eine Kräuterfrau'} – ${mnyT(PRCOST[1])}.${D.haupt?' Bergbau und Kräuterkunde sind Hauptberufe (höchstens zwei), Kochen und Angeln kann jeder dazu lernen.':''}</p>`;
+ else{const nd=profNeed(q.lv),cap=q.rg*50,mx=q.lv>=PROFMAX;
+  h+=`<div class="row" style="border:0;padding-bottom:2px"><span><b>${D.ic} ${D.n}</b> · ${PRANK[q.rg]}</span><b>Stufe ${q.lv} / ${cap}</b></div><div class="pbar"><i style="width:${mx?100:Math.round(q.p/nd*100)}%"></i></div>`;
+  h+=`<div class="muted" style="margin-bottom:6px">${mx?'Höchste Stufe erreicht.':q.lv>=cap?`<span style="color:#ff9b6b">Grenze des Rangs erreicht – lerne bei ${D.wer} in einer Stadt den Rang ${PRANK[q.rg+1]}.</span>`:`Noch ${nd-q.p} von ${nd} ${k==='kochen'?'Gerichten':k==='angeln'?'Fängen':k==='bergbau'?'Erfolgen (Abbauen oder Verhütten)':'Kräutern'} bis Stufe ${q.lv+1}.`}</div><div class="plist">`;
+  if(k==='bergbau'||k==='kraut'){const erz=k==='bergbau';
+   h+=`<p class="muted" style="margin:2px 0 6px">${erz?'Erzadern':'Kräuter'} stehen in allen Gebieten – antippen zum ${erz?'Abbauen':'Pflücken'}. In der gemeinsamen Welt teilen sich alle Spieler dieselben Stellen: Wer zuerst fertig ist, bekommt sie. Nach etwa einer Stunde wächst sie nach.</p>`;
+   for(let t=1;t<=8;t++){const T=PTIER[t],mk=(erz?'erz':'kr')+t;h+=`<div class="row"><span><b style="color:${erz?T.col:T.kcol}">${erz?'🪨 '+T.erz:'🌿 '+T.kr}</b>${countMat(mk)?` <span class="muted">×${countMat(mk)}</span>`:''}<br><span class="muted">${ptZones(t)}</span></span><span style="flex:none;text-align:right;font-size:12px">${zs(t,q.lv)}</span></div>`;}
+   if(erz){h+=`<div class="qt" style="margin-top:10px">🔥 Verhütten <span class="muted" style="font-weight:normal">· ${town?'du stehst am Schmelzofen':'nur in einer Stadt'}</span></div>`;
+    for(let t=1;t<=8;t++){if(q.lv<PTMIN(t))continue;const T=PTIER[t],have=countMat('erz'+t),max=Math.floor(have/2),cz=q.lv<PTMIN(t)+25;
+     h+=`<div class="row"><span><b style="color:${cz?'#ffb35c':'#aaa'}">🧱 ${T.bar}</b>${countMat('bar'+t)?` <span class="muted">×${countMat('bar'+t)}</span>`:''}<br><span class="muted">2× ${T.erz} <b style="color:${have>=2?'#7fe07f':'#ff9b6b'}">${have}/2</b> · ${cz?`zählt bis Stufe ${PTMIN(t)+25}`:'zählt nicht mehr'}</span></span>${profMakeBtns('bar'+t,town?max:0)}</div>`;}}}
+  else if(k==='kochen'){const kn=REZL.filter(r=>P.rez.includes(r.id)).sort((a,b)=>b.req-a.req),un=REZL.filter(r=>!P.rez.includes(r.id)).sort((a,b)=>a.req-b.req);
+   h+=`<p class="muted" style="margin:2px 0 6px">${town?'🔥 Du stehst am Feuer – hier kannst du kochen.':'Kochen kannst du nur am Feuer, also in einer Stadt oder einem Lager.'} Fleisch lassen Monster fallen, Fisch angelst du, Kräuter pflückst du.</p>`;
+   if(!kn.length)h+=`<p>Du kennst noch kein Rezept. Die Köchinnen in den Städten verkaufen welche.</p>`;
+   for(const r of kn){const cz=q.lv<r.req+50,max=Math.min(...r.z.map(([zk,zn])=>Math.floor(zHave(zk)/zn)));
+    h+=`<div class="row"><span><b style="color:${cz?'#ffb35c':'#aaa'}">${r.ic} ${r.n}</b><br><span class="muted">${rezTxt(r)}<br>${r.z.map(([zk,zn])=>{const hv=zHave(zk);return`${zn}× ${zName(zk)} <b style="color:${hv>=zn?'#7fe07f':'#ff9b6b'}">${hv}/${zn}</b>`;}).join(' · ')}<br>${cz?`zählt bis Stufe ${Math.min(PROFMAX,r.req+50)}`:'zählt nicht mehr für die Stufe'}</span></span>${profMakeBtns(r.id,town?max:0)}</div>`;}
+   if(un.length){h+=`<details${kn.length?'':' open'}><summary class="stc" style="font-size:13.5px;cursor:pointer">📜 Noch nicht gelernt (${un.length})</summary>`;
+    for(const r of un)h+=`<div class="row"><span>${r.ic} ${r.n}<br><span class="muted">${rezTxt(r)}</span></span><span class="muted" style="flex:none;text-align:right">ab Stufe ${r.req}<br>${r.boss?'seltene Beute: '+MOBS[r.boss].n:r.w!=null?'nur in '+WORLDS[r.w].zones[0].name:'bei jeder Köchin'}</span></div>`;h+=`</details>`;}}
+  else{h+=`<p class="muted" style="margin:2px 0 6px">Angeln kannst du an jedem See (Taste R oder den See antippen). Mit der Stufe wird das grüne Feld breiter, Fische beißen schneller, und seltene Fische kommen häufiger. Den nächsten Rang lernst du bei einer Köchin.</p><div class="row"><span>Fänge insgesamt</span><b>${P.fishN||0}</b></div><div class="qt" style="margin-top:8px">Gewässer</div>`;
+   for(let t=1;t<=8;t++){const zz=ptZones(t),same=zz.split(', ').sort().join()===PTIER[t].geb.split(', ').sort().join(),nf=zHave('F'+t);h+=`<div class="row"><span><b>🎣 ${PTIER[t].geb}</b>${same?'':`<br><span class="muted">${zz}</span>`}${nf?`<br><span class="muted">${nf} ${nf>1?'Fische':'Fisch'} im Inventar</span>`:''}</span><span style="flex:none;text-align:right;font-size:12px">${q.lv<PTMIN(t)+50?`<span style="color:#ffb35c">zählt bis Stufe ${Math.min(PROFMAX,PTMIN(t)+50)}</span>`:`<span class="muted">zählt nicht mehr</span>`}</span></div>`;}}
+  h+=`</div>`;}
+ w.innerHTML=h;const p2=w.querySelector('.plist');if(p2&&st)p2.scrollTop=st;}
+// ---------- Takt ----------
+function profTick(dt){if(!P||!started)return;knTick(dt);
+ if(!P.profi&&time>6){P.profi=1;log('⚒️ <b>Neu: Berufe.</b> In jeder Stadt stehen eine Köchin, ein Steiger und eine Kräuterfrau. Bei ihnen lernst du Kochen, Bergbau und Kräuterkunde – das Fenster dazu öffnet der Knopf ⚒️ (Taste B).','#ffd34d');}
+ PW.t=(PW.t||0)-dt;if(PW.t<=0){PW.t=.5;if((!INDG&&inTown(P))!==PW.rt)profRender();}}   // am Feuer oder nicht: die Knöpfe im offenen Fenster folgen
+// ---------- Dev ----------
+function profDev(){const n=clamp(Math.round(+(($('dvPf')||{}).value)||1),1,PROFMAX);for(const k of PROFK)P.prof[k]={lv:n,p:0,rg:clamp(Math.ceil(n/50),1,4)};P.rez=REZL.map(r=>r.id);log(`🛠 Alle Berufe auf Stufe ${n}, alle Rezepte gelernt.`,'#9fd');profRefresh();save();}
+function profDevMat(){let ok=true;for(let t=1;t<=8;t++){for(const a of['erz','kr','fl'])ok=addItem({type:'mat',kind:a+t,count:20})&&ok;const bio=Object.keys(FISHLV).find(b=>tierLv(FISHLV[b])===t);if(bio)ok=addItem({type:'fish',kind:bio+'0',count:20})&&ok;}log(ok?'🛠 Je 20 Erz, Kräuter, Fleisch und Fische jeder Sorte erhalten.':'Inventar voll!','#9fd');refreshInv();profRefresh();}
+function profDevKn(){if(weltOn()){if(WELT.me)admSend(WELT.me,['knoten']);}else{P.kn={};KN.weg=new Map();KN.nt=0;log('🛠 Alle Erzadern und Kräuter sind nachgewachsen.','#9fd');save();}}
+function profDevHtml(){const inp='padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px;font-family:inherit';
+ return`<div class="dvh">⚒️ Berufe</div><div class="dvg" style="align-items:center"><input id="dvPf" type="number" value="200" min="1" max="200" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:80px;${inp}"><button class="btn glow" onclick="profDev()">Alle Berufe auf diese Stufe</button><button class="btn" onclick="profDevMat()">Zutaten geben</button><button class="btn" onclick="profDevKn()">Adern und Kräuter nachwachsen lassen</button></div><p class="muted" style="margin:2px 0 0">Das Nachwachsen gilt in der gemeinsamen Welt sofort für alle Spieler.</p>`;}
+
 // ================= Händler: von einem Stapel mehrere auf einmal verkaufen =================
 const SELLQ={it:null,n:1,mx:0};
 const sellNum=v=>clamp(Math.round(+v)||1,1,SELLQ.it?SELLQ.it.count:1);
@@ -2640,7 +2924,7 @@ function admPort(w,x,y){if(!WORLDS[w]||WORLDS[w].dungeon||!isFinite(x)||!isFinit
 function admGot(m){if(!m||typeof m!=='object'||!P||!started)return;
  if(m.err){admMsg(m.err==='warte'?`Zu viele Fehlversuche – warte ${m.warte|0} s.`:m.err==='dev'?'Das Dev-Passwort wurde abgelehnt.':m.err==='weg'?'Der Spieler ist nicht mehr da.':'Das hat gerade nicht geklappt.');return;}
  if(Array.isArray(m.wo)){const w=m.wo[1]|0,x=+m.wo[2],y=+m.wo[3];if(m.wo[4]||!WORLDS[w]||WORLDS[w].dungeon){admMsg('Der Spieler ist im Verlies oder Turm – dorthin kann ich dich nicht porten.');return;}if(admPort(w,x+30,y+30))admMsg('Du stehst jetzt beim Spieler.');return;}
- if(m.ok){const r=NET.rem.get(String(m.to||'')),a=Array.isArray(m.c)?m.c:[];admMsg(`Erledigt${r?' für '+r.name:m.to===WELT.me?' für dich':''}: ${({lv:'Stufe '+a[1],gold:'Gold',item:'Gegenstand',gib:'Vorrat',heal:'geheilt',stern:a[1]+' Sternsplitter',event:'Event '+(a[2]?'eingeschaltet':'ausgeschaltet'),port:'geportet',gabe:(a[2]?'verliehen: ':'genommen: ')+cosName(String(a[1]))})[a[0]]||a[0]}.`);return;}
+ if(m.ok){const r=NET.rem.get(String(m.to||'')),a=Array.isArray(m.c)?m.c:[];admMsg(`Erledigt${r?' für '+r.name:m.to===WELT.me?' für dich':''}: ${({lv:'Stufe '+a[1],gold:'Gold',item:'Gegenstand',gib:'Vorrat',heal:'geheilt',knoten:'Adern und Kräuter sind nachgewachsen',stern:a[1]+' Sternsplitter',event:'Event '+(a[2]?'eingeschaltet':'ausgeschaltet'),port:'geportet',gabe:(a[2]?'verliehen: ':'genommen: ')+cosName(String(a[1]))})[a[0]]||a[0]}.`);return;}
  const a=m.c;if(!Array.isArray(a))return;const who=esc(String(m.von||'Der Gründer').slice(0,16));
  const give=it=>{if(!addItem(it))LOOT.push({x:P.x+10,y:P.y+10,it,t:600});refreshInv();};
  switch(a[0]){
@@ -2688,7 +2972,7 @@ const trLive=()=>weltOn()&&WELT.state==='ok';
 function itemClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const N=(v,a,b,d)=>nNum(v,a,b,d);
  if(o.type==='potion')return o.kind==='hp'||o.kind==='mp'?{type:'potion',kind:o.kind,count:N(o.count,1,9999,1)|0}:null;
  if(o.type==='stone'||o.type==='scroll')return{type:o.type,count:N(o.count,1,9999,1)|0};
- if(o.type==='fish')return typeof o.kind==='string'&&(o.kind==='boot'||FISHALL.includes(o.kind))?{type:'fish',kind:o.kind,count:N(o.count,1,9999,1)|0}:null;
+ if(o.type==='fish')return typeof o.kind==='string'&&(o.kind==='boot'||FISHALL.includes(o.kind)||mahlOk(o.kind))?{type:'fish',kind:o.kind,count:N(o.count,1,9999,1)|0}:null;
  if(o.type!=='equip'||!SLOTS.includes(o.slot)||typeof o.ck!=='string'||!CLASSES[o.ck])return null;
  const it={type:'equip',id:UID++,slot:o.slot,rar:N(o.rar,0,4,0)|0,lvl:N(o.lvl,1,ILVMAX,1)|0,req:N(o.req,1,MAXLV,1)|0,upg:N(o.upg,0,15,0)|0,atk:Math.round(N(o.atk,0,1e6,0)),def:Math.round(N(o.def,0,1e6,0)),hp:Math.round(N(o.hp,0,1e7,0)),crit:N(o.crit,0,1,0),ck:o.ck};
  if(o.mp!=null)it.mp=Math.round(N(o.mp,0,1e7,0));if(o.spd!=null)it.spd=N(o.spd,0,1,0);
@@ -3721,6 +4005,7 @@ function dropLoot(m){
  if(m.b.boss||Math.random()<.07)at({type:'scroll',count:m.b.boss&&!m.b.dg?3:1});
  if(Math.random()<.05+(m.lv>10?.03:0))at({type:'stone',count:1});
  if(Math.random()<(m.b.boss?1:MAT_CHANCE))at({type:'mat',kind:m.type,count:1});
+ profLoot(m,at);
  // Legendäres: nur Bosse, selten, zufälliger Platz. Verlies 1,5 % je Boss (Brocken 4 %), Ignaroth 8 %, Morgathul und Thalvarok 12 %, Aeonar 15 %.
  const BL={boss:[.08,6],boss2:[.12,12],boss3:[.12,15],boss4:[.15,20]}[m.type]||[.08,6];   // [Chance auf Legendäres, Aufwertungssteine]
  if(m.b.dg){const hi=DGLV&&!(DGRUN&&DGRUN.t>DGLIM),ch=m.b.dg===4?(hi?Math.min(.15,.04+.01*DGLV):.04):(hi?Math.min(.05,.015+.002*DGLV):.015);if(Math.random()<ch)at(genItem(DGLV?dgIlv(DGLV):Math.max(m.lv,P.lvl),null,4));return;}
@@ -4126,7 +4411,7 @@ function update(dt){
  MTICK=(MTICK+1)&7;const mv=CINE||P;
  GIM=GI.role==='h';const gone=monsTick(dt,mv);GIM=false;
  if(gone)MONS=MONS.filter(m=>!m.gone);
- checkPortals();netTick(dt);svbTick(dt);shTick(dt);nmTick(dt);giTick(dt);campTick();dgTick(dt);dqTick();achTick();towerTick(dt);
+ checkPortals();netTick(dt);svbTick(dt);shTick(dt);profTick(dt);nmTick(dt);giTick(dt);campTick();dgTick(dt);dqTick();achTick();towerTick(dt);
  for(const b of BOTS)updateBot(b,dt);
  for(let i=PROJ.length-1;i>=0;i--){
   const pr=PROJ[i],t=pr.tgt;if(!t.alive){PROJ.splice(i,1);continue;}
@@ -4221,7 +4506,7 @@ function loadWorld(){
  WORLD=P.world||0;const W=WORLDS[WORLD];INDG=!!W.dungeon;NOTOWN=INDG||!!W.camp;ZONES=W.zones;SITES=W.sites;ROADS=W.roads;TR=NOTOWN&&!INDG?ZONES[0].r1:TOWN_R;hover=null;clickMark=null;
  if(INDG){WORLD_R=6000;WCX=WCY=C;}else{const b=worldBox(W);WORLD_R=b.R;WCX=b.cx;WCY=b.cy;ZSEAI=ZONES.length-1;ZFARI=ZONES.length-2;if(!W.camp){if(!P.seen)P.seen={};P.seen[WORLD]=1;}}
  NPCS=INDG?[]:(W.camp?CAMPNPC:NPCS_ALL).concat(W.npcs||[]);
- genWorld();campGen();if(!INDG&&landAt(P.x,P.y)<COAST){P.x=C;P.y=C+60;}spawnAll();spawnBots();newScene();build3DWorld();regStatics();RSA.t0=performance.now();
+ genWorld();campGen();if(!INDG&&landAt(P.x,P.y)<COAST){P.x=C;P.y=C+60;}spawnAll();knGen();spawnBots();newScene();build3DWorld();regStatics();RSA.t0=performance.now();
  LOOT=[];PROJ=[];FX=[];TXT=[];PART=[];GZ=[];curZone=-1;camS.cx=TX(P.x);camS.cz=TZ(P.y);lastQuestHtml='';applyQual();prewarm();   // erst die Qualität (Schatten, Lichter), dann vorwärmen – sonst werden die Shader doppelt übersetzt
 }
 function groundAt(sx,sy){if(!camera3)return null;_ndc.set(sx/W*2-1,-(sy/H)*2+1);ray.setFromCamera(_ndc,camera3);if(!ray.ray.intersectPlane(gPlane,_hit))return null;return{x:_hit.x*S+C,y:_hit.z*S+C};}
@@ -4463,6 +4748,7 @@ function buildTown(){
  {const lp=[];for(let i=0;i<12;i++){const a=i*TAU/12+TAU/24;lp.push([Math.cos(a)*13.2,Math.sin(a)*13.2]);}for(const d of[15.5,20.5])for(const sg of[-1,1]){lp.push([sg*d,2.2],[sg*d,-2.2],[2.2,sg*d],[-2.2,sg*d]);}
   const pg=geo('lpole',()=>new THREE.CylinderGeometry(.07,.09,2.6,6)),lg=geo('lbulb',()=>new THREE.SphereGeometry(.2,8,6)),pm=M('#2a2a2a'),lm=basic(WORLD===1?'#b080ff':'#ffe08a');for(const[x,z]of lp){mesh(pg,pm,x,1.3,z,scene);mesh(lg,lm,x,2.7,z,scene).castShadow=false;}}
  // Stände & Requisiten hinter den NPCs (von der Platzmitte aus gesehen)
+ profTown();
  const byId=id=>NPCS.find(n=>n.id===id);
  const stall=(id,awnCol,fill)=>{const n=byId(id),a=Math.atan2(n.y-C,n.x-C),t=new THREE.Group();t.position.set(TX(n.x)+Math.cos(a)*1.9,0,TZ(n.y)+Math.sin(a)*1.9);t.rotation.y=-a;scene.add(t);
   mesh(new THREE.BoxGeometry(1.1,.9,2.8),wood,0,.45,0,t);
@@ -5897,7 +6183,7 @@ function render3D(dt){
   if(h.rig==='hero'&&n.id!=='schmied'){const d=hyp(n.x-V.x,n.y-V.y),on=!!(h.fz&&h.fz.on);if(!on&&d>150&&(h.liveN|0)>3&&FZF!==frame){FZF=frame;npcFreeze(n);}else if(on&&d<120)npcThaw(n);}
   if(h.rig==='hero'){if(!(h.fz&&h.fz.on)){h.liveN=(h.liveN|0)+1;animRig(h,n,lg,n.face);}const au=n.h3.g.userData.aura;if(au){au.ar.rotation.y=time*.8;au.ar.material.opacity=.4+Math.sin(time*2.5)*.18;au.ag.material.opacity=.28+Math.sin(time*2.5)*.1;if(Math.random()<.35)PART.push({x:n.x+rnd(-18,18),y:n.y+rnd(-18,18),h:rnd(.1,1.2),vx:rnd(-4,4),vy:rnd(-4,4),vh:rnd(.8,1.8),g:0,life:1.1,max:1.1,col:pick(au.cols),sz:rnd(2,4)});if(au.orbs)au.orbs.forEach((o,i)=>{const a=time*1.4+i*TAU/6;o.position.set(Math.cos(a)*.75,1.0+Math.sin(time*2+i)*.5,Math.sin(a)*.75);});}}else{n.h3.g.position.set(TX(n.x),0,TZ(n.y));n.h3.b.position.y=Math.sin(time*2+n.x)*.012;}}
  if(!NEARU)nearFill(V);NEARU=false;   // update() hat die Liste gefüllt; lief es nicht (Standbild), hier nachholen
- petDraw();
+ petDraw();knDraw();
  for(let i=0;i<NEARM.length;i++){const m=NEARM[i];
   const vis=m.alive&&inVB(m.x,m.y,m.size+(m.b.boss?260:60));
   if(!m.m3){if(!vis)continue;m.m3=takeMonModel(m);scene.add(m.m3.g);R_MON.add(m);}m._f=frame;   // Modell erst bauen, wenn das Monster ins Sichtfeld kommt
@@ -6076,6 +6362,7 @@ function drawOverlay(){
   if(m.stun>0)label(p.x,p.y-30,'💫','#fff','15px system-ui');}
  for(const r of friendsHere())if(r.al){const p=proj(r.x,r.y,2.5+(r.jz||0));if(!p||p.d>80)continue;label(p.x,p.y-8,`${inParty(r)?'🤝 ':isFriend(r.name)?'⭐ ':''}${r.name} [${r.lv}]`,inParty(r)?'#8fd8ff':isFriend(r.name)?'#7dffb0':'#e8e8e8','bold 12px system-ui,sans-serif');if(r.ti)titleLabel(p.x,p.y-(DVT[r.ti]&&DVT[r.ti].sz>12?24:21),r.ti);hpbar(p.x,p.y-3,36,r.hpP,'#4c4');}
  for(const b of BOTS)if(b.alive){const p=proj(b.x,b.y,2.4+(b.jz||0));if(!p||p.d>60)continue;label(p.x,p.y-8,`${b.name} [${b.lv}]`,'#8fd8ff');if(b.hp<b.maxHp)hpbar(p.x,p.y-3,32,b.hp/b.maxHp,'#4c4');}
+ knLabels();
  for(const n of NPCS){const p=proj(n.x,n.y,n.id==='schmied'?2.7:n.id==='lager'?1.95:2.35);if(!p||p.d>70)continue;if(n.title){label(p.x,p.y-12,npcN(n),n.tcol||'#d6a8ff','bold 12px system-ui,sans-serif');label(p.x,p.y,`<${n.title}>`,n.tcol||'#a98bc9','10px system-ui,sans-serif');p.y-=12;}else label(p.x,p.y,n.name,'#ffe08a');let ic=n.icon;if(n.id==='hauptmann')ic=canTurnIn()?'❓':QUESTS[P.q]?'❗':'';if(n.id==='alchemist')ic=canTurnIn2()?'❓':QUESTS2[P.q2||0]?'⚗️':'';{const cq=CQIC[n.id];if(cq===2)ic='❓';else if(cq===1&&ic!=='❓')ic='❗';}{const q0=QUESTS0[P.q0];if(q0&&q0.t==='talk'&&q0.npc===n.id)ic='🧭';}if(ic)label(p.x,p.y-18+Math.sin(time*3)*3,ic,'#fff','20px system-ui,sans-serif');}
  q0Arrow();campLabels();
  for(const q of PORTALS){const p=proj(q.x,q.y,6);if(p&&p.d<90){label(p.x,p.y,(q.ic||'🌀')+' '+q.label,q.to===2?'#ff9b6b':'#d6a8ff','bold 13px system-ui,sans-serif');if(q.to===1&&!P.w2)label(p.x,p.y+15,'🔒 versiegelt','#aaa','11px system-ui,sans-serif');if(q.to===2)label(p.x,p.y+15,P.lvl<5?'🔒 ab Stufe 5':'Dungeon · 4 Bosse','#aaa','11px system-ui,sans-serif');}}
@@ -6092,7 +6379,7 @@ function drawMinimap(){
  m.strokeStyle='rgba(170,135,88,.9)';m.lineWidth=1.6;m.lineCap='round';roadPath(m,X,Y);
  if(!INDG){m.fillStyle='#8a8478';m.strokeStyle='#2a2620';m.lineWidth=1;m.beginPath();m.arc(X(C),Y(C),TR*k+1,0,TAU);m.fill();m.stroke();for(const h of WORLDS[WORLD].harbors||[]){m.fillStyle='#fdf6e3';m.strokeStyle='#16324f';m.lineWidth=1.5;m.beginPath();m.arc(X(h.x+h.dx*60),Y(h.y+h.dy*60),4,0,TAU);m.fill();m.stroke();}}
  m.fillStyle='rgba(255,70,60,.85)';for(let i=0;i<MONS.length;i++){const mo=MONS[i];if(!mo.alive||(!INDG&&(Math.abs(mo.x-ox)>MR||Math.abs(mo.y-oy)>MR)))continue;if(mo.b.boss){m.fillStyle='#ff7a2a';m.beginPath();m.arc(X(mo.x),Y(mo.y),4,0,TAU);m.fill();m.fillStyle='rgba(255,70,60,.85)';}else m.fillRect(X(mo.x)-1,Y(mo.y)-1,2,2);}
- m.fillStyle='#ffe08a';for(const n of NPCS)m.fillRect(X(n.x)-1,Y(n.y)-1,2.5,2.5);
+ m.fillStyle='#ffe08a';for(const n of NPCS)m.fillRect(X(n.x)-1,Y(n.y)-1,2.5,2.5);knMini(m,X,Y);
  for(const l of LAKES){m.fillStyle='#'+WCOL[l.bio].toString(16).padStart(6,'0');m.strokeStyle='rgba(255,255,255,.5)';m.lineWidth=.6;m.beginPath();m.arc(X(l.x),Y(l.y),Math.max(2.5,l.r*k),0,TAU);m.fill();m.stroke();}
  for(const q of PORTALS){m.fillStyle='#c070ff';m.strokeStyle='#fff';m.lineWidth=1;m.beginPath();m.arc(X(q.x),Y(q.y),3.5,0,TAU);m.fill();m.stroke();}
  for(const r of friendsHere()){m.fillStyle=inParty(r)?'#5ac8ff':'#7dffb0';m.strokeStyle='#063';m.lineWidth=1;m.beginPath();m.arc(X(r.x),Y(r.y),3.2,0,TAU);m.fill();m.stroke();}
@@ -6106,11 +6393,12 @@ function drawMinimap(){
 // ================= Eingabe =================
 function handleClick(sx,sy){
  if(P.fishing){holdMove=false;reel();return;}
- const e=pickAt(sx,sy);P.npc=null;holdMove=false;P.fishGo=null;
+ const e=pickAt(sx,sy);P.npc=null;holdMove=false;P.fishGo=null;P.knGo=null;
  if(e&&e.kind==='npc'){P.npc=e;P.moveTo=null;P.chase=false;P.pending=null;return;}
  if(e&&e.kind==='mon'){P.target=e;P.chase=!inTown(P);P.moveTo=null;P.pending=null;return;}
  if(e&&e.it){P.moveTo={x:e.x,y:e.y};P.chase=false;P.pending=null;return;}
  const g=groundAt(sx,sy);if(!g)return;
+ {const nd=knAt(g.x,g.y);if(nd){knGo(nd);return;}}
  {const lk=lakeAt(g.x,g.y,0);if(lk){startFish(lk,g.x,g.y);return;}}
  P.moveTo=g;P.chase=false;P.pending=null;clickMark={x:g.x,y:g.y,t:.5};holdMove=true;
 }
@@ -6145,7 +6433,7 @@ addEventListener('keydown',e=>{
  if(e.repeat&&!['1','2','3','4','5','6'].includes(k))return;
  if(['1','2','3','4','5','6'].includes(k))castSlot(+k-1);
  else if(k==='q')usePotion('hp');else if(k==='e')usePotion('mp');
- else if(k==='i')toggleWin('winInv');else if(k==='c')toggleWin('winChar');else if(k==='t')toggleWin('winTal');else if(k==='k'||k==='p')toggleWin('winSkill');else if(k==='g')toggleWin('winGrp');else if(k==='r')fishKey();else if(k==='j')toggleWin('winStory');else if(k==='m')toggleWin('winMap');else if(k==='h')toggleWin('winHelp');else if(k==='o')toggleWin('winSet');
+ else if(k==='i')toggleWin('winInv');else if(k==='c')toggleWin('winChar');else if(k==='t')toggleWin('winTal');else if(k==='k'||k==='p')toggleWin('winSkill');else if(k==='g')toggleWin('winGrp');else if(k==='r')fishKey();else if(k==='b')profToggle();else if(k==='j')toggleWin('winStory');else if(k==='m')toggleWin('winMap');else if(k==='h')toggleWin('winHelp');else if(k==='o')toggleWin('winSet');
  else if(k==='enter'){e.preventDefault();openChat();}
  else if(k==='tab')cycleTarget();
  else if(k==='f2'||k==='`'||k==='^'||k==='dead'){e.preventDefault();toggleWin('winDev');}
@@ -6171,8 +6459,9 @@ function skillTip(s){return`<b style="color:#f0d28a">${s.ic} ${s.n}</b><br>${s.d
 function itemTip(it,equipped){
  if(it.type==='potion')return`<b>${itemName(it)}</b><br>Stellt ${it.kind==='hp'?'40% LP':'50% MP'} wieder her.<br><span class="muted">Anzahl: ${it.count} · Taste ${it.kind==='hp'?'Q':'E'}</span>`;
  if(it.type==='mat'&&it.kind==='truhe')return`<b style="color:#ffd34d">🗝️ Truhenschlüssel</b><br>Öffnet ein weiteres Fach deiner 📦 Lagertruhe in der Stadt (+${CHN} Plätze).<br><span class="muted">Material · sehr seltene Beute der vier Bosse im Verlies der Vier · Anzahl: ${it.count}</span>`;
+ if(it.type==='mat'&&PMAT[it.kind])return profMatTip(it);
  if(it.type==='mat'){const q=QUESTS2[P.q2||0],need=q&&q.mat===it.kind;const src=it.kind==='boss'?MOBS.boss.n:MOBS[it.kind].n;return`<b style="color:#ffb35c">${MATS[it.kind].ic} ${MATS[it.kind].n}</b><br><span class="muted">Material · erbeutet von: ${src} (${MAT_PCT(it.kind)}% Drop)</span><br>${need?`<span style="color:#7fe07f">Gesucht von Waldläuferin Lilou (${countMat(it.kind)}/${q.k})</span><br>`:''}${bagTip(it.kind)}<span class="muted">Anzahl: ${it.count} · Verkaufswert: ${mny(MATS[it.kind].v)}</span>`;}
- if(it.type==='fish'){const f=fishInfo(it.kind);return`<b style="color:${itemColor(it)}">${f.ic} ${f.n}</b><br><span class="muted">${it.kind==='boot'?'Plunder':RAR[f.r].n+'er Fisch'}</span><br>${f.heal?`Essen: stellt ${Math.round(f.heal*100)}% LP${f.mp?` und ${Math.round(f.mp*100)}% MP`:''} wieder her.${f.buff?`<br><span style="color:#7fe07f">+${Math.round(f.buff[0]*100)}% Angriff für ${f.buff[1]/60} Min.</span>`:''}`:'Nicht essbar.'}<br><span class="muted">Geangelt · Anzahl: ${it.count} · Verkaufswert: ${mny(f.v)}${f.heal?' · Klicken zum Essen':''}</span>`;}
+ if(it.type==='fish'){const f=fishInfo(it.kind);if(f.mahl)return mahlTip(it,f);return`<b style="color:${itemColor(it)}">${f.ic} ${f.n}</b><br><span class="muted">${it.kind==='boot'?'Plunder':RAR[f.r].n+'er Fisch'}</span><br>${f.heal?`Essen: stellt ${Math.round(f.heal*100)}% LP${f.mp?` und ${Math.round(f.mp*100)}% MP`:''} wieder her.${f.buff?`<br><span style="color:#7fe07f">+${Math.round(f.buff[0]*100)}% Angriff für ${f.buff[1]/60} Min.</span>`:''}`:'Nicht essbar.'}<br><span class="muted">Geangelt · Anzahl: ${it.count} · Verkaufswert: ${mny(f.v)}${f.heal?' · Klicken zum Essen':''}</span>`;}
  if(it.type==='stone')return`<b style="color:#8fd8ff">Aufwertungsstein</b><br>Bei Glutschmied Teemla verwenden, um Ausrüstung zu verstärken.<br><span class="muted">Anzahl: ${it.count}</span>`;
  if(it.type==='scroll')return`<b style="color:#c9a0ff">📜 Schriftrolle der Erkenntnis</b><br>Deckt die verborgenen Zusatzwerte eines Ausrüstungsteils auf (❓).<br><span class="muted">Anzahl: ${it.count} · ${IDM?'jetzt ein Teil mit ❓ anklicken':'Anklicken, dann das Teil wählen'}</span>`;
  const R=RAR[it.rar];let s=`<b style="color:${it.set?SETC:R.c}">${it.set?'◈ ':''}${esc(itemName(it))}</b><br><span class="muted">${it.set?'Set-Teil · '+R.n:R.n} · ${SLOTN[it.slot]} · Gegenstandsstufe ${it.lvl}</span><br>`;
@@ -6281,7 +6570,7 @@ function updateHud(){
 let zoneTO=null;
 function showZone(z){const b=$('zoneBanner');b.querySelector('.z1').textContent=ZONES[z].name;b.querySelector('.z2').textContent=ZONES[z].sub;b.style.opacity=1;clearTimeout(zoneTO);zoneTO=setTimeout(()=>b.style.opacity=0,2600);}
 function toggleWin(id){const w=$(id);if(id==='winInv')IDM=false;w.classList.toggle('hidden');tip.classList.add('hidden');if(!w.classList.contains('hidden')){if(id==='winInv')refreshInv();if(id==='winChar')refreshChar();if(id==='winTal')refreshTal();if(id==='winSkill')refreshSkill();if(id==='winGrp')refreshGrp();if(id==='winStory')refreshStory();if(id==='winMap')refreshMap();if(id==='winDev')renderDev();if(id==='winSet')renderSet();}if(id==='winSkill'){if(w.classList.contains('hidden'))SKSEL=null;skState();}}
-function closeAll(){TRY=null;sellClose();shTryEnd(false);SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=TRD.st==='open'&&!TRD.froz;if(any)trCancel();for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winDg','winHelp','winDev','winSet','winShop'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
+function closeAll(){TRY=null;sellClose();shTryEnd(false);SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=TRD.st==='open'&&!TRD.froz;if(any)trCancel();for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winDg','winHelp','winDev','winSet','winShop','winProf'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
 function closeNpc(){TRY=null;document.body.classList.remove('shopOpen');$('winNpc').classList.add('hidden');openNpcId=null;tip.classList.add('hidden');if(P)for(const it of P.inv)if(it&&it.nb)delete it.nb;refreshInv();}
 function cellHtml(it,cls){
  const bg=it.type==='potion'?(it.kind==='hp'?'background:#3a1515;':'background:#15203a;'):'';
@@ -6316,7 +6605,7 @@ function invClick(i){
  if(it.type==='mat'&&it.kind==='truhe'){log('🗝️ Den Truhenschlüssel verkaufst du besser nicht – bei der 📦 Lagertruhe in der Stadt öffnet er ein weiteres Fach.','#ffd34d');return;}
  if(isShop(openNpcId)&&!it.nb){if(performance.now()-EQT<500)return;if(it.count>1)sellAsk(i);else sell(i);return;}
  if(it.type==='fish'){eatFish(i);return;}
- if(it.type==='equip')equip(i);else if(it.type==='potion')usePotion(it.kind);else if(it.type==='mat')log('Materialien bringst du Waldläuferin Lilou in Eldoria – oder verkaufst sie bei Händlerin Mira.','#aaa');else log('Aufwertungssteine verwendest du bei Glutschmied Teemla in Eldoria.','#aaa');
+ if(it.type==='equip')equip(i);else if(it.type==='potion')usePotion(it.kind);else if(it.type==='mat'&&PMAT[it.kind])profMatClick(it);else if(it.type==='mat')log('Materialien bringst du Waldläuferin Lilou in Eldoria – oder verkaufst sie bei Händlerin Mira.','#aaa');else log('Aufwertungssteine verwendest du bei Glutschmied Teemla in Eldoria.','#aaa');
 }
 function equip(i){
  const it=P.inv[i];if(P.lvl<it.req){log(`Du benötigst Stufe ${it.req} für diesen Gegenstand.`,'#ff7b6b');return;}
@@ -6367,7 +6656,7 @@ function refreshChar(){
  h+=`<div class="dstats"><div class="dpn"><div class="ln" style="color:#f0d28a"><span>Freie Punkte</span><b style="color:#f0d28a">${P.free}</b></div>`;
  for(const[k,n,d]of st)h+=`<div class="ln" title="${d}"><span>${n}</span><span style="white-space:nowrap"><button class="btn plus" ${s[k]>CLS.stats[k]?'':'disabled'} onclick="remStat('${k}')">−</button> <b style="display:inline-block;min-width:22px;text-align:center;color:#7fe07f">${s[k]}${P.xb&&P.xb[k]?`<span style="color:#9fd8ff;font-weight:400" title="von der Ausrüstung">+${P.xb[k]}</span>`:''}</b> <button class="btn plus" ${P.free?'':'disabled'} onclick="addStat('${k}')">+</button></span></div>`;
  h+=`<div style="text-align:right;margin-top:4px"><button class="btn" style="font-size:11px;padding:3px 7px" onclick="resetStats()">↺ Zurücksetzen</button></div></div><div class="dpn">`;
- for(const[n,v]of[['Angriff',P.atk],['Verteidigung',P.def],['Leben',P.maxHp],['Mana',P.maxMp],['Krit. Treffer',Math.round(P.crit*100)+'%'],['Angriffe / s',P.aspd.toFixed(2)],['Lauftempo',Math.round(P.spd)],['Angelstufe',fishLv()]])h+=`<div class="ln"><span>${n}</span><b>${typeof v==='number'?v.toLocaleString('de-DE'):v}</b></div>`;
+ for(const[n,v]of[['Angriff',P.atk],['Verteidigung',P.def],['Leben',P.maxHp],['Mana',P.maxMp],['Krit. Treffer',Math.round(P.crit*100)+'%'],['Angriffe / s',P.aspd.toFixed(2)],['Lauftempo',Math.round(P.spd)],['Angeln',profLv('angeln')+' / 200']])h+=`<div class="ln"><span>${n}</span><b>${typeof v==='number'?v.toLocaleString('de-DE'):v}</b></div>`;
  h+='</div>';
  if(P.setN>0&&SETS[P.ck]){const S=SETS[P.ck];h+=`<div class="dpn" style="grid-column:1/-1"><div class="ln" style="color:${SETC}"><span>◈ Set: ${S.n}</span><span>${P.setN}/6 getragen</span></div>`;for(let i=0;i<3;i++)h+=`<div class="ln" style="color:${P.setN>=(i+1)*2?SETC:'#777'}"><span>(${(i+1)*2}) ${setTxt(S.b[i])}</span></div>`;h+=`</div>`;}
  {const xs=XKEYS.filter(k=>P.xb&&P.xb[k]);if(xs.length){h+=`<div class="dpn" style="grid-column:1/-1"><div class="ln" style="color:#9fd8ff"><span>✦ Zusatzwerte deiner Ausrüstung</span><span class="muted" style="font-size:11px">aufgedeckt, zusammengezählt</span></div><div class="xg">`;for(const k of xs)h+=`<div class="ln"><span>${XSH[k]||XST[k][0]}</span><b style="color:#9fd8ff;white-space:nowrap">${xval(k,P.xb[k])}</b></div>`;h+='</div></div>';}}
@@ -6392,7 +6681,8 @@ function openNpc(n){sellClose();if(TRD.st==='open')trCancel();if(n.id==='stern')
 function renderNpc(){
  const n=NPCS.find(x=>x.id===openNpcId);if(!n)return;
  let h=`<h3>${n.icon} ${npcN(n)}<span class="x" onclick="closeNpc()">✕</span></h3>`;
- if(n.id==='haendler'){
+ if(PNPC[n.id])h+=profNpcHtml(n);
+ else if(n.id==='haendler'){
   h+=`<p class="muted">„Willkommen! Tränke, Steine und Truhen – die besten Preise der Stadt. Rüstungen, Waffen und Schmuck findest du bei Garrick, Kira und Oswin.“</p>`;
   SHOP.forEach((s,i)=>h+=`<div class="row"><span>${s.ic} ${s.n}<br><span class="muted">${s.d}</span></span><button class="btn" onclick="buy(${i})" ${P.gold<s.p()?'disabled':''}>${mny(s.p())}</button></div>`);
   h+=`<p class="muted" style="margin-top:10px">Zum Verkaufen klicke im Inventar auf einen Gegenstand – bei einem Stapel wählst du, wie viele. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken benutzt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`+markShopHtml();
@@ -6588,7 +6878,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}if(KON
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){if(KONTO.t)return;try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;if(TRD.esc){TRD.sv=1;return false;}try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',skins:P.skins||[],skin:P.skin||{},bst:P.bst||{},rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave)return false;if(TRD.esc){TRD.sv=1;return false;}try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',skins:P.skins||[],skin:P.skin||{},bst:P.bst||{},prof:P.prof||{},rez:P.rez||[],mahl:profMahlSave(),kn:P.kn||{},profi:P.profi|0,rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);if(KONTO.t)kontoPush(CUR_SLOT).then(v=>{if(v)log('☁️ Im Konto gesichert.','#7fe07f');});}
@@ -6653,7 +6943,7 @@ function devTry(pw){if(devOk())return true;const w=DEVKEY.wait();if(w){devMsg(`Z
  devMsg('Falsches Passwort.');return false;}
 function devLock(){DEVKEY.lock();for(const k of['god','infMp','noCd','fast','oneHit','fps'])DEV[k]=false;DEV.speed=1;$('winDev').classList.add('hidden');devSync();log('🔒 Dev-Modus auf diesem Gerät gesperrt.','#9ab');}
 function devAuto(){if(!devOk()){let pw=null;try{pw=localStorage.getItem('eldoria_dev');}catch(e){}if(pw&&!DEVKEY.try(pw,true))try{localStorage.removeItem('eldoria_dev');}catch(e){}}devSync();}
-for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','devDelete','admDo','admCosMe','admSend','shDev','shDevEv']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
+for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','devDelete','admDo','admCosMe','admSend','shDev','shDevEv','profDev','profDevMat','profDevKn']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
 function renderDev(){
  const w=$('winDev');if(w.classList.contains('hidden'))return;
  if(!devOk()){w.innerHTML=`<h3>🛠 Gamedev-Menü<span class="x" onclick="toggleWin('winDev')">✕</span></h3><p class="muted" style="margin-top:0">🔒 Dieses Menü ist gesperrt. Gib das Dev-Passwort ein:</p><div style="display:flex;gap:6px"><input id="dvPw" type="password" autocomplete="off" placeholder="Passwort" style="flex:1;min-width:0;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:13px;font-family:inherit"><button class="btn glow" onclick="devTry($('dvPw').value)">Freischalten</button></div><p id="dvMsg" style="color:#ffb08a;font-size:12.5px;min-height:16px;margin:6px 0 0"></p>`;
@@ -6676,7 +6966,7 @@ function renderDev(){
   <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button><button class="btn" onclick="devCamp()">🗺️ Kampagnen-Quests erfüllen</button><button class="btn" onclick="devDg()">🏆 Verlies-Stufen bis 20 freischalten</button><button class="btn" onclick="devHero()">☠ Wochenbeute zurücksetzen</button><button class="btn" onclick="devMarks()">🎖️ +50 Ehrenmarken</button><button class="btn" onclick="devDaily()">📅 Tagesaufträge neu</button></div>`;
  h+=sec('Spielstand')+`<div class="dvg"><button class="btn" onclick="manualSave()">💾 Jetzt speichern</button><button class="btn" onclick="devLock()">🔒 Dev-Modus sperren</button><button class="btn" style="${DEV.delArm?'background:#8a2a1a':''}" onclick="devDelete()">🗑 ${DEV.delArm?'Wirklich löschen? Nochmal klicken':'Spielstand löschen (Platz '+(CUR_SLOT+1)+')'}</button></div>`;
  if(kontoOK())h+=sec('Konten')+`<div class="dvg" style="align-items:center"><input id="dvKn" placeholder="Kontoname" maxlength="16" autocomplete="off" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:150px;padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px"><input id="dvKp" placeholder="Neues Passwort (mind. 6)" maxlength="72" autocomplete="off" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:190px;padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px"><button class="btn" onclick="devKontoReset()">🔑 Passwort neu setzen</button></div><div id="dvKm" style="color:#ffd76a;font-size:12px;min-height:14px;margin-bottom:4px"></div><div class="muted" style="font-size:11px;margin-bottom:6px">Für Spieler, die ihr Passwort vergessen haben: Du setzt ein neues und gibst es ihnen weiter. Danach können sie es in der Heldenauswahl selbst ändern.</div>`;
- h+=admHtml()+shDevHtml();
+ h+=admHtml()+shDevHtml()+profDevHtml();
  w.innerHTML=h;updateDevInfo();
 }
 function updateDevInfo(){
@@ -6688,7 +6978,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-07 09:46';
+const BUILD='2026-12-07 19:23';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -6755,7 +7045,7 @@ resize();
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape'){$('chatIn').value='';sendChat();}});$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 function toCharSelect(){save();try{location.reload();}catch(e){log('Bitte lade die Seite neu, um zur Heldenauswahl zu gelangen.','#ffb08a');}}
 function startGame(p,fresh){
- invInit(p);P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();P.dgBest=clamp(P.dgBest|0,0,999);if(!P.dgRec||typeof P.dgRec!=='object')P.dgRec={};if(!P.hk||typeof P.hk!=='object')P.hk={};dqLoad();achLoad();P.dgSel=0;DGPICK=0;for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}recalc();P.hp=P.maxHp;}
+ invInit(p);P=p;if(P.q2==null)P.q2=0;P.world=WORLDS[P.world]&&!WORLDS[P.world].dungeon?P.world:0;P.w2=!!P.w2;P.w3=!!P.w3||P.q>=QEND||P.lvl>=50;P.w4=!!P.w4||P.q>=35;P.w5=!!P.w5||P.q>=QUESTS.length;if(!P.seen||typeof P.seen!=='object')P.seen={};campLoad();P.dgBest=clamp(P.dgBest|0,0,999);if(!P.dgRec||typeof P.dgRec!=='object')P.dgRec={};if(!P.hk||typeof P.hk!=='object')P.hk={};dqLoad();achLoad();P.dgSel=0;DGPICK=0;for(const sl of SLOTS)if(!(sl in P.equip))P.equip[sl]=null;talFix(P);P.spec=P.spec===0||P.spec===1?P.spec:null;P.bar=fixBar(P);if(!Number.isInteger(P.q0)||P.q0<0)P.q0=fresh?0:(P.lvl>=4||P.q>=1?QUESTS0.length:0);P.q0=Math.min(P.q0,QUESTS0.length);P.q0k=P.q0k|0;{const sb=Array.isArray(P.buffs)?P.buffs:[];initRuntime(P);for(const q of sb){const i=BUFFS.findIndex(b=>b[0]===q.n);if(i>=0&&q.t>0){giveBuff(i);P.buffs[P.buffs.length-1].t=Math.min(BUFF_T,+q.t||0);}}profMahlLoad();recalc();P.hp=P.maxHp;}
  // Spielstand aus der alten Welt (ein Stück Land um die Stadt): die Gebiete liegen jetzt auf Ländern im Meer – der Held startet in seiner Stadt.
  {const old=(P.wver|0)<WVER&&!fresh;if(old){P.world=P.world===1?1:0;P.x=C;P.y=C+60;P.seen={0:1};if(P.w2||P.world===1)P.seen[1]=1;if(P.lvl>=21)P.seen[3]=1;}P.wver=WVER;
   if(old)setTimeout(()=>log('🗺️ <b>Die Welt ist neu:</b> Eldoria liegt jetzt in den Herzlanden, rundherum ist Meer. Drachenhort, Frostgipfel und Schattenmoor erreichst du mit dem <b>Schiff</b> – der Hafen liegt vor dem Osttor. Für mehr Gold bringt dich DarkPrevaitor per <b>Stadtportal</b> in Städte, die du schon kennst. Karte (M) → „Seekarte“ zeigt die ganze Welt. Du startest in der Stadt.','#8fd8ff'),1600);}
