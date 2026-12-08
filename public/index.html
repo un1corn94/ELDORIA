@@ -61,7 +61,7 @@ body.cine .win,body.cine #storyBox,body.cine #toast,body.cine #zoneBanner,body.c
 body.mob.shopOpen #winNpc{max-height:calc(var(--vh,100vh)*.50)}body.mob.shopOpen #winInv{top:auto!important;bottom:4px;max-height:calc(var(--vh,100vh)*.46);z-index:21}
 body.mob.land.shopOpen #winNpc{left:6px!important;transform:none!important;width:calc(50vw - 9px)!important;max-height:calc(var(--vh,100vh) - 12px)}body.mob.land.shopOpen #winInv{left:auto!important;right:6px!important;transform:none!important;width:calc(50vw - 9px)!important;top:6px!important;bottom:auto;max-height:calc(var(--vh,100vh) - 12px)}body.mob.land.shopOpen #winInv .grid{grid-template-columns:repeat(6,1fr)}
 #winGrp{left:50%;top:50%;transform:translate(-50%,-50%);width:380px;max-width:94vw}
-#winShop{left:50%;top:50%;transform:translate(-50%,-50%);width:500px;max-width:96vw;font-size:13.5px}#winProf{left:12px;top:64px;width:450px;max-width:96vw;font-size:13.5px}#winProf .row>span:first-child{min-width:0}#winProf .btn{min-width:38px}.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}.ptabs .btn{padding:6px 8px;font-size:12.5px;white-space:nowrap}.plist{max-height:calc(var(--vh,100vh)*.5);overflow:auto;padding-right:4px}body.mob .plist{max-height:none;overflow:visible;padding-right:0}.pbar{height:8px;background:#0c0a08;border:1px solid #4a3c22;border-radius:4px;overflow:hidden;margin:4px 0 3px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#c98a2a,#ffd34d)}#knBox{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:30;padding:8px 16px;font-size:14px;text-align:center;white-space:nowrap;pointer-events:none;min-width:230px}body.mob #knBox{bottom:150px}#winShop .row>span:first-child{min-width:0}#winShop details{margin:4px 0 2px}#winShop .btn,#shTryBar .btn{min-width:44px}
+#winShop{left:50%;top:50%;transform:translate(-50%,-50%);width:500px;max-width:96vw;font-size:13.5px}#winProf{left:12px;top:64px;width:450px;max-width:96vw;font-size:13.5px}#winProf .row>span:first-child{min-width:0}#winProf .btn{min-width:38px}.ptabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:10px}.ptabs .btn{padding:6px 4px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.plist{max-height:calc(var(--vh,100vh)*.5);overflow:auto;padding-right:4px}body.mob .plist{max-height:none;overflow:visible;padding-right:0}.pbar{height:8px;background:#0c0a08;border:1px solid #4a3c22;border-radius:4px;overflow:hidden;margin:4px 0 3px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#c98a2a,#ffd34d)}#knBox{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:30;padding:8px 16px;font-size:14px;text-align:center;white-space:nowrap;pointer-events:none;min-width:230px}body.mob #knBox{bottom:150px}#winShop .row>span:first-child{min-width:0}#winShop details{margin:4px 0 2px}#winShop .btn,#shTryBar .btn{min-width:44px}
 #fishBox{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:30;padding:10px 18px;font-size:15px;cursor:pointer;text-align:center;white-space:nowrap}#fishBox.bite{border-color:#ffd34d!important;box-shadow:0 0 0 1px #ffd34d,0 0 22px rgba(255,211,77,.5);white-space:normal;width:400px;max-width:92vw;padding:12px 16px;user-select:none}
 .fmT{font-size:13.5px;margin-bottom:8px}.fmTrack{position:relative;height:40px;background:linear-gradient(#0d2a3c,#081a28);border:1px solid #000;box-shadow:0 0 0 1px #6b5230,inset 0 0 14px #000;border-radius:4px;overflow:hidden}
 .fmTrack.good{box-shadow:0 0 0 2px #7fe07f,inset 0 0 14px #000}.fmTrack.bad{box-shadow:0 0 0 2px #ff5a4a,inset 0 0 14px #000}
@@ -373,7 +373,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div><b>Tränke:</b> <kbd>Q</kbd> Heiltrank · <kbd>E</kbd> Manatrank</div>
   <div><b>Inventar, Taschen und Lagertruhe:</b> Im Inventar (<kbd>I</kbd>) ziehst du Gegenstände mit der Maus auf einen anderen Platz (am Handy: gedrückt halten und ziehen, oder ↔ Verschieben antippen); 🧹 Aufräumen sortiert alles. Waldläuferin Lilou näht dir aus Monster-Materialien bis zu fünf Taschen – jede bringt 6 Plätze mehr. In der Stadt steht deine 📦 Lagertruhe (20 Plätze): Klick im Inventar lagert ein, Klick in der Truhe nimmt heraus. Die Bosse im Verlies der Vier lassen sehr selten einen 🗝️ Truhenschlüssel fallen – jeder öffnet ein weiteres Fach mit 5 Plätzen (bis 70).</div>
   <div><b>Gruppen (höchstens 5):</b> In der gemeinsamen Welt kämpft eine Gruppe im Verlies der Vier und im Endlos-Turm gegen dieselben Gegner. Sie richten sich nach dem Mitglied, das zuerst drin ist, und haben zu mehreren mehr Leben; jeder bekommt seine eigene Beute. Erfahrung und Beute von Gruppen-Abschüssen gibt es nur, wenn du in der Nähe stehst – im Verlies und im Turm in derselben Kammer.</div>
-  <div><b>Berufe (⚒️, Taste B):</b> In jeder Stadt stehen eine Köchin, ein Steiger und eine Kräuterfrau. Bei ihnen lernst du Kochen, Bergbau und Kräuterkunde; Angeln kann jeder. Jeder Beruf geht von Stufe 1 bis 200, und je höher du kommst, desto mehr Erfolge braucht die nächste Stufe (bei 180 sind es zehn). Zu Leichtes zählt irgendwann nicht mehr – dann geht es im nächsten Gebiet weiter. Alle 50 Stufen lernst du beim Spezialisten den nächsten Rang. Erzadern und Kräuter tippst du draußen an; in der gemeinsamen Welt teilen sich alle Spieler dieselben Stellen, und sie wachsen erst nach etwa einer Stunde nach. Gekocht und verhüttet wird in der Stadt. Gerichte geben für 30 bis 60 Minuten einen Bonus (immer nur eines gleichzeitig) und lassen sich handeln.</div>
+  <div><b>Berufe (⚒️, Taste B):</b> In jeder Stadt stehen eine Köchin, ein Steiger und eine Kräuterfrau. Bei ihnen lernst du Kochen, Bergbau, Schmiedekunst, Kräuterkunde und Alchemie; Angeln kann jeder. Bergbau, Schmiedekunst, Kräuterkunde und Alchemie sind Hauptberufe: Davon gehen höchstens zwei gleichzeitig, verlernen kannst du im Berufe-Fenster. Schmiede machen aus Barren Wetzsteine, Waffen und Plattenteile, Alchemisten brauen aus frischen Kräutern Tränke und Elixiere. Jeder Beruf geht von Stufe 1 bis 200, und je höher du kommst, desto mehr Erfolge braucht die nächste Stufe (bei 180 sind es zehn). Zu Leichtes zählt irgendwann nicht mehr – dann geht es im nächsten Gebiet weiter. Alle 50 Stufen lernst du beim Spezialisten den nächsten Rang. Erzadern und Kräuter tippst du draußen an; in der gemeinsamen Welt teilen sich alle Spieler dieselben Stellen, und sie wachsen erst nach etwa einer Stunde nach. Gekocht und verhüttet wird in der Stadt. Gerichte, Elixiere und Wetzsteine geben für 30 bis 60 Minuten einen Bonus (je eines gleichzeitig) und lassen sich wie Tränke und geschmiedete Teile handeln – Erz, Barren, Kräuter und Fleisch nicht.</div>
   <div><b>Sternenladen (💠):</b> Bei Sternenhändlerin Nyra in jeder Stadt – oder über den Knopf 💠 – zahlst du mit Sternsplittern. Die verdienst du in der gemeinsamen Welt: 20 aktive Minuten am Tag, 50 Monster am Tag, Weltbosse, eine Wochenaufgabe und eine Serie über sieben Tage. Dafür gibt es Erfahrungstränke (+50 %), ein Gruppenbanner (+20 % für alle in der Nähe), Titel, Lichtscheine, Aussehen für Rüstung und Waffe, Flügel, kleine Begleiter und zu Festen Besonderes. Mit 👁 siehst du dir alles vorher an deinem Helden an. Nichts davon macht dich im Kampf stärker.</div>
   <div><b>Handeln:</b> In der gemeinsamen Welt kannst du mit einem Spieler handeln, der bei dir steht: im Gruppenfenster (<kbd>G</kbd>) auf ⇄ neben seinem Namen. Jeder legt bis zu sechs Gegenstände und Gold ins Angebot – Materialien lassen sich nicht handeln. Getauscht wird erst, wenn beide zugestimmt haben; ändert einer sein Angebot, müssen beide neu zustimmen.</div>
   <div><b>Zusatzwerte (✦):</b> Erbeutete Ausrüstung trägt neben ihren Grundwerten 1 bis 10 verborgene Zusatzwerte (❓) – Stärke, Krit, Lebensraub und mehr. Meist sind es ein bis drei, zehn sind extrem selten. Aufdecken: im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil, oder „Alle aufdecken“. Schriftrollen verkauft Händlerin Mira, und Monster lassen sie fallen. Bis dahin zählen nur die Grundwerte. Garrick und Kira verkaufen Gewöhnliches und Seltenes, ebenfalls mit verborgenen Zusatzwerten. Episches lassen Monster fallen; Legendäres gibt es für jeden Platz, aber nur selten und nur von Bossen.</div>
@@ -1031,8 +1031,8 @@ const NPCS_ALL=[
  {kind:'npc',id:'lager',name:'Lagertruhe',title:'Dein Lager',tcol:'#e8c878',rig:'truhe',x:C,y:C+215,col:'#8a5a2a',icon:'📦'},
  {kind:'npc',id:'stern',name:'Sternenhändlerin Nyra',title:'Sternenladen',tcol:'#9fd8ff',rig:'seherin',x:C+238,y:C+38,col:'#3a4ac0',icon:'💠'},
  {kind:'npc',id:'pkoch',name:'Köchin Hedda',title:'Kochen & Angeln',tcol:'#ffc98a',rig:'haendlerin',x:C-252,y:C-163,col:'#c8641e',icon:'🍳'},
- {kind:'npc',id:'pberg',name:'Steiger Brom',title:'Bergbau',tcol:'#d8c8b0',rig:'ruestmeister',x:C+252,y:C-163,col:'#5a5048',icon:'⛏️'},
- {kind:'npc',id:'pkraut',name:'Kräuterfrau Mirle',title:'Kräuterkunde',tcol:'#a8f0a0',rig:'waldlaeuferin',x:C-106,y:C-291,col:'#4f8a3a',icon:'🌿'},
+ {kind:'npc',id:'pberg',name:'Steiger Brom',title:'Bergbau & Schmieden',tcol:'#d8c8b0',rig:'ruestmeister',x:C+252,y:C-163,col:'#5a5048',icon:'⛏️'},
+ {kind:'npc',id:'pkraut',name:'Kräuterfrau Mirle',title:'Kräuter & Alchemie',tcol:'#a8f0a0',rig:'waldlaeuferin',x:C-106,y:C-291,col:'#4f8a3a',icon:'🌿'},
 ];
 let NPCS=NPCS_ALL;
 const isShop=id=>['haendler','ruest','waffen','juwel'].includes(id);
@@ -2583,14 +2583,16 @@ function shDevHtml(){if(!weltOK())return'';const live=shLive(),inp='padding:6px 
   <div class="dvg">${Object.keys(SHEV).map(e=>{const on=(SH.st.ev||[]).includes(e);return`<button class="btn${on?' glow':''}" onclick="shDevEv('${e}')">${SHEV[e].ic} ${SHEV[e].n}: ${on?'AN – ausschalten':'aus – einschalten'}</button>`;}).join('')}</div>
   <p class="muted" style="margin:2px 0 0">Eine negative Zahl nimmt Sternsplitter weg. Das Event gilt sofort für alle Spieler.</p>`;return h;}
 
-// ================= Berufe (Schritt 1): Bergbau, Kräuterkunde, Kochen, Angeln =================
+// ================= Berufe (Schritt 1 und 2): Bergbau, Schmiedekunst, Kräuterkunde, Alchemie, Kochen, Angeln =================
 // Jeder Beruf hat eine Stufe von 1 bis 200. Für die nächste Stufe braucht man 1 + Stufe/20 Erfolge (bei Stufe 180 also zehn).
 // Zu Leichtes zählt nicht mehr: jede Sorte zählt nur bis 50 Stufen über ihrer Mindeststufe (Verhütten 25).
 // Vier Ränge zu je 50 Stufen lernt man bei den Spezialisten, die in jeder Stadt stehen (Köchin, Steiger, Kräuterfrau).
 // Erzadern und Kräuter (KN) teilen sich in der gemeinsamen Welt alle Spieler: Der Server (knoten.mjs) vergibt jede Stelle nur einmal,
 // nach rund einer Stunde wächst sie nach. Ohne gemeinsame Welt führt das Spiel die Stellen selbst (P.kn, ebenfalls eine Stunde).
-// Gerichte liegen als Fisch-Gegenstand mit der Art "m_<Rezept>" im Inventar – so lassen sie sich stapeln, verkaufen und handeln.
-const PROF={bergbau:{n:'Bergbau',ic:'⛏️',haupt:1,npc:'pberg',wer:'einem Steiger'},kraut:{n:'Kräuterkunde',ic:'🌿',haupt:1,npc:'pkraut',wer:'einer Kräuterfrau'},kochen:{n:'Kochen',ic:'🍳',npc:'pkoch',wer:'einer Köchin'},angeln:{n:'Angeln',ic:'🎣',npc:'pkoch',frei:1,wer:'einer Köchin'}};
+// Gerichte, Tränke, Elixiere und Wetzsteine liegen als Fisch-Gegenstand mit der Art "m_<Rezept>" im Inventar – so lassen sie sich stapeln, verkaufen und handeln.
+// Hauptberufe (Bergbau, Schmiedekunst, Kräuterkunde, Alchemie): höchstens zwei gleichzeitig, verlernen im Berufe-Fenster. Kochen und Angeln kann jeder dazu.
+const PROF={bergbau:{n:'Bergbau',ic:'⛏️',haupt:1,npc:'pberg',wer:'einem Steiger'},schmied:{n:'Schmiedekunst',kn:'Schmied',ic:'🔨',haupt:1,werk:1,npc:'pberg',wer:'einem Steiger'},kraut:{n:'Kräuterkunde',kn:'Kräuter',ic:'🌿',haupt:1,npc:'pkraut',wer:'einer Kräuterfrau'},alch:{n:'Alchemie',ic:'⚗️',haupt:1,werk:1,npc:'pkraut',wer:'einer Kräuterfrau'},kochen:{n:'Kochen',ic:'🍳',werk:1,npc:'pkoch',wer:'einer Köchin'},angeln:{n:'Angeln',ic:'🎣',npc:'pkoch',frei:1,wer:'einer Köchin'}};
+const PMET=['','Kupfer','Zinn','Eisen','Silber','Gold','Donnerstahl','Nachtstahl','Sternenstahl'],PKP=['','Minz','Bitterwurz','Distel','Moos','Hibiskus','Klee','Lilien','Sternblüten'],PGW=[0,14,96,264,480,720,984,1248,1536],PSLOT=['ruestung','helm','handschuhe','stiefel','schultern'];
 const PROFK=Object.keys(PROF),PROFMAX=200,PRANK=['','Lehrling','Geselle','Fachmann','Meister'],PRCOST=[0,50,2000,12000,50000],KNV=1,KNRESP=3600;
 const profNeed=lv=>1+Math.floor(lv/20),PTMIN=t=>t<=1?1:(t-1)*25,PTL=[1,16,26,41,51,66,76,91];
 const tierLv=lv=>{let t=1;for(let i=0;i<8;i++)if(lv>=PTL[i])t=i+1;return t;};
@@ -2606,7 +2608,7 @@ const PTIER=[null,
 const PMAT={};
 {const B=[0,6,40,110,200,300,410,520,640];for(let t=1;t<=8;t++){const T=PTIER[t];
  MATS['erz'+t]={n:T.erz,ic:'🪨',v:B[t]};MATS['bar'+t]={n:T.bar,ic:'🧱',v:Math.round(B[t]*2.4)};MATS['kr'+t]={n:T.kr,ic:'🌿',v:Math.round(B[t]*.8)};MATS['fl'+t]={n:T.fl,ic:'🥩',v:Math.round(B[t]*.5)};
- PMAT['erz'+t]={art:'erz',t};PMAT['bar'+t]={art:'bar',t};PMAT['kr'+t]={art:'kr',t};PMAT['fl'+t]={art:'fl',t};}}
+ PMAT['erz'+t]={art:'erz',t};PMAT['bar'+t]={art:'bar',t};PMAT['kr'+t]={art:'kr',t};PMAT['fl'+t]={art:'fl',t};MATS['gw'+t]={n:T.kr+' (getrocknet)',ic:'🧂',v:Math.round(B[t]*.6)};PMAT['gw'+t]={art:'gw',t};}}
 // Spezialisten: in jeder Stadt dieselben Plätze, aber eigene Namen
 const PNPC={pkoch:'kochen',pberg:'bergbau',pkraut:'kraut'};
 const PNAMES={pkoch:{0:'Köchin Hedda',1:'Köchin Vesna',3:'Köchin Ingrid',5:'Köchin Paola',6:'Köchin Greta',7:'Köchin Morwen',8:'Köchin Celeste'},
@@ -2614,46 +2616,85 @@ const PNAMES={pkoch:{0:'Köchin Hedda',1:'Köchin Vesna',3:'Köchin Ingrid',5:'K
  pkraut:{0:'Kräuterfrau Mirle',1:'Kräuterfrau Sel',3:'Kräuterfrau Runa',5:'Kräuterfrau Tia',6:'Kräuterfrau Linde',7:'Kräuterfrau Raba',8:'Kräuterfrau Lyra'}};
 const profNpcName=n=>(PNAMES[n.id]&&PNAMES[n.id][WORLD])||n.name;
 const PBN={atk:'Angriff',def:'Verteidigung',hp:'Lebenspunkte',crit:'kritische Trefferchance',spd:'Lauftempo',aspd:'Angriffstempo',ang:'schnellere Bisse beim Angeln',sam:'Chance auf ein Stück mehr beim Sammeln'};
-// Rezepte: a = Fischgericht, b = Fleischgericht (bei jeder Köchin), c = Eintopf (nur in der Stadt der Gegend), dazu Stadt-Spezialitäten und seltene Boss-Rezepte.
-// z = Zutaten ('F3' = beliebiger Fisch aus Gewässern der Sorte 3), b = Wirkung, w = Welt der Stadt, die es verkauft, boss = fällt bei diesem Weltboss.
+// Rezepte. k = Beruf, art = mahl (Gericht) | trank (wirkt sofort) | elix (Elixier) | wetz (Wetzstein) | teil (Ausrüstung).
+// Kochen: a = Fischgericht, b = Fleischgericht (bei jeder Köchin), c = Eintopf (nur in der Stadt der Gegend), dazu Stadt-Spezialitäten und seltene Boss-Rezepte.
+// z = Zutaten ('F3' = beliebiger Fisch aus Gewässern der Sorte 3, 'K3' = Kraut der Sorte 3, frisch oder getrocknet), b = Wirkung,
+// w = Welt der Stadt, die es verkauft, boss = fällt bei diesem Weltboss, lq = Heldenstufe, ab der man es benutzen kann.
 const REZ={},REZL=[];
 {const N=[null,['Kräuterforelle','Wildbraten mit Minze','Eldorianer Eintopf'],['Geräucherter Frostfisch','Bergwild am Spieß','Graufjorder Fischtopf'],['Nebelfisch im Distelsud','Düsterbraten','Zufluchter Glutsuppe'],['Fischfilet auf Seelenmoos','Geschmorte Schattenkeule','Leerentopf'],
   ['Gegrillter Korallenfisch','Tropenspieß','Sonnenkaier Fischpfanne'],['Fischsuppe mit Donnerklee','Steppenbraten','Kupferfurter Herbsttopf'],['Salzkrustenfisch','Dämmerwild in Liliensoße','Rabenhorster Nachtmahl'],['Sternblütenfisch','Himmelsbraten','Sternwachter Festmahl']];
- const W=[0,0,3,1,1,5,6,7,8],CO=[0,60,250,600,1200,2500,4000,6000,9000],add=(id,o)=>{o.id=id;REZ[id]=o;REZL.push(o);};
+ const W=[0,0,3,1,1,5,6,7,8],CO=[0,60,250,600,1200,2500,4000,6000,9000],add=(id,o)=>{o.id=id;if(!o.k)o.k='kochen';if(!o.art)o.art='mahl';REZ[id]=o;REZL.push(o);};
  for(let t=1;t<=8;t++){const m=PTMIN(t);
-  add('a'+t,{n:N[t][0],ic:'🐟',t,req:m,z:[['F'+t,2],['kr'+t,1]],b:[['hp',(3+t)/100]],dur:1800,cost:CO[t]});
-  add('b'+t,{n:N[t][1],ic:'🍖',t,req:m+5,z:[['fl'+t,2],['kr'+t,1]],b:[['atk',(2+t)/100]],dur:1800,cost:CO[t]});
-  add('c'+t,{n:N[t][2],ic:'🍲',t,req:m+15,z:[['F'+t,2],['fl'+t,2],['kr'+t,2]],b:[['atk',(2+t)/100],['hp',(3+t)/100]],dur:3600,cost:CO[t]*3,w:W[t]});}
- add('reise',{n:'Reiseproviant',ic:'🥪',t:2,req:40,z:[['fl2',1],['kr2',2]],b:[['spd',.08]],dur:1800,cost:900,w:3});
- add('angler',{n:'Anglerschmaus',ic:'🍤',t:5,req:100,z:[['F5',2],['kr5',1]],b:[['ang',.3]],dur:1800,cost:6000,w:5});
- add('sammler',{n:'Sammlerbrot',ic:'🥖',t:6,req:125,z:[['kr6',3],['fl6',1]],b:[['sam',.25]],dur:1800,cost:9000,w:6});
- add('nacht',{n:'Mitternachtshappen',ic:'🍢',t:7,req:160,z:[['fl7',2],['kr7',2]],b:[['crit',.04]],dur:1800,cost:15000,w:7});
- add('xboss',{n:'Grillplatte des Aschenfürsten',ic:'🍗',t:3,req:60,z:[['fl3',3],['kr3',2]],b:[['atk',.06],['crit',.02]],dur:3600,boss:'boss'});
- add('xboss2',{n:'Mahl des Leerenkönigs',ic:'🥘',t:4,req:100,z:[['F4',3],['fl4',2],['kr4',3]],b:[['aspd',.06],['crit',.02]],dur:3600,boss:'boss2'});
- add('xboss3',{n:'Schmaus des Erzfürsten',ic:'🥩',t:7,req:150,z:[['fl7',3],['kr7',3]],b:[['def',.15],['hp',.08]],dur:3600,boss:'boss3'});
- add('xboss4',{n:'Sternenbankett',ic:'🌠',t:8,req:185,z:[['F8',3],['fl8',3],['kr8',3]],b:[['atk',.12],['hp',.12]],dur:3600,boss:'boss4'});}
+  add('a'+t,{n:N[t][0],ic:'🐟',t,req:m,z:[['F'+t,2],['K'+t,1]],b:[['hp',(3+t)/100]],dur:1800,cost:CO[t]});
+  add('b'+t,{n:N[t][1],ic:'🍖',t,req:m+5,z:[['fl'+t,2],['K'+t,1]],b:[['atk',(2+t)/100]],dur:1800,cost:CO[t]});
+  add('c'+t,{n:N[t][2],ic:'🍲',t,req:m+15,z:[['F'+t,2],['fl'+t,2],['K'+t,2]],b:[['atk',(2+t)/100],['hp',(3+t)/100]],dur:3600,cost:CO[t]*3,w:W[t]});}
+ add('reise',{n:'Reiseproviant',ic:'🥪',t:2,req:40,z:[['fl2',1],['K2',2]],b:[['spd',.08]],dur:1800,cost:900,w:3});
+ add('angler',{n:'Anglerschmaus',ic:'🍤',t:5,req:100,z:[['F5',2],['K5',1]],b:[['ang',.3]],dur:1800,cost:6000,w:5});
+ add('sammler',{n:'Sammlerbrot',ic:'🥖',t:6,req:125,z:[['K6',3],['fl6',1]],b:[['sam',.25]],dur:1800,cost:9000,w:6});
+ add('nacht',{n:'Mitternachtshappen',ic:'🍢',t:7,req:160,z:[['fl7',2],['K7',2]],b:[['crit',.04]],dur:1800,cost:15000,w:7});
+ add('xboss',{n:'Grillplatte des Aschenfürsten',ic:'🍗',t:3,req:60,z:[['fl3',3],['K3',2]],b:[['atk',.06],['crit',.02]],dur:3600,boss:'boss'});
+ add('xboss2',{n:'Mahl des Leerenkönigs',ic:'🥘',t:4,req:100,z:[['F4',3],['fl4',2],['K4',3]],b:[['aspd',.06],['crit',.02]],dur:3600,boss:'boss2'});
+ add('xboss3',{n:'Schmaus des Erzfürsten',ic:'🥩',t:7,req:150,z:[['fl7',3],['K7',3]],b:[['def',.15],['hp',.08]],dur:3600,boss:'boss3'});
+ add('xboss4',{n:'Sternenbankett',ic:'🌠',t:8,req:185,z:[['F8',3],['fl8',3],['K8',3]],b:[['atk',.12],['hp',.12]],dur:3600,boss:'boss4'});
+ // Alchemie: Tränke (stärker als die vom Händler), Elixier der Wehr bei jeder Kräuterfrau, Elixier der Schärfe nur in der Stadt der Gegend
+ for(let t=1;t<=8;t++){const m=PTMIN(t),lq=PTL[t-1];
+  add('h'+t,{k:'alch',art:'trank',n:PKP[t]+'-Heiltrank',ic:'🧪',t,req:m,z:[['kr'+t,2]],hp:(40+5*t)/100,lq,cost:CO[t]});
+  add('m'+t,{k:'alch',art:'trank',n:PKP[t]+'-Manatrank',ic:'🔷',t,req:m+5,z:[['kr'+t,2]],mp:(50+5*t)/100,lq,cost:CO[t]});
+  add('ea'+t,{k:'alch',art:'elix',n:PKP[t]+'-Elixier der Wehr',ic:'🛡️',t,req:m+10,z:[['kr'+t,3]],b:[['def',(4+2*t)/100]],dur:1800,lq,cost:CO[t]*2});
+  add('eb'+t,{k:'alch',art:'elix',n:PKP[t]+'-Elixier der Schärfe',ic:'🗡️',t,req:m+15,z:[['kr'+t,4]],b:[['crit',(2+t)/200]],dur:1800,lq,cost:CO[t]*3,w:W[t]});}
+ add('eile',{k:'alch',art:'elix',n:'Elixier der Eile',ic:'💨',t:3,req:60,z:[['kr3',4],['kr2',2]],b:[['aspd',.06]],dur:1800,lq:26,cost:2400,w:1});
+ add('wind',{k:'alch',art:'elix',n:'Elixier des Windes',ic:'🍃',t:5,req:110,z:[['kr5',4],['kr4',2]],b:[['spd',.08]],dur:1800,lq:51,cost:7500,w:5});
+ add('titan',{k:'alch',art:'elix',n:'Elixier des Titanen',ic:'🗿',t:8,req:180,z:[['kr8',5],['kr7',3]],b:[['hp',.1],['def',.1]],dur:3600,lq:91,cost:27000,w:8});
+ add('xalch',{k:'alch',art:'elix',n:'Tinktur des Leerenkönigs',ic:'🔮',t:4,req:90,z:[['kr4',5],['kr3',3]],b:[['atk',.06],['aspd',.04]],dur:3600,lq:41,boss:'boss2'});
+ add('xalch4',{k:'alch',art:'trank',n:'Sternentrank',ic:'🌟',t:8,req:190,z:[['kr8',4]],hp:1,mp:1,lq:91,boss:'boss4'});
+ // Schmiedekunst: Wetzsteine, Plattenteile und Waffen aus Barren
+ for(let t=1;t<=8;t++){const m=PTMIN(t),lq=PTL[t-1];
+  add('wz'+t,{k:'schmied',art:'wetz',n:PMET[t]+'-Wetzstein',ic:'🔪',t,req:m,z:[['bar'+t,1]],b:[['atk',(4+t)/200]],dur:1800,lq,cost:CO[t]});
+  add('sp'+t,{k:'schmied',art:'teil',pl:1,n:'Plattenteil aus '+PMET[t],ic:'🛡️',t,req:m+5,z:[['bar'+t,4]],cost:CO[t]*2});
+  add('sw'+t,{k:'schmied',art:'teil',n:'Waffe aus '+PMET[t],ic:'⚔️',t,req:m+10,z:[['bar'+t,6]],cost:CO[t]*3});}
+ add('xwz',{k:'schmied',art:'wetz',n:'Wetzstein des Erzfürsten',ic:'💠',t:7,req:160,z:[['bar7',3]],b:[['atk',.08],['crit',.02]],dur:3600,lq:76,boss:'boss3'});}
 const profOf=k=>(P&&P.prof&&P.prof[k])||null,profLv=k=>{const q=profOf(k);return q?q.lv:0;};
 const profBuff=s=>{const b=P&&P.buffs&&P.buffs.find(x=>x.s===s);return b?b.v:0;};
 const profFishLv=()=>clamp(1+Math.round(((profLv('angeln')||1)-1)*19/199),1,20);
 const profAngK=()=>1-profBuff('ang');
 const ptZones=t=>{const a=[];for(const w of WORLDS)if(!w.dungeon)for(const z of w.zones)if(z.lv&&tierLv(z.lv[0])===t)a.push(z.name);return a.join(', ');};
-const rezTxt=r=>r.b.map(q=>`+${Math.round(q[1]*100)} % ${PBN[q[0]]}`).join(' und ')+` für ${Math.round(r.dur/60)} Minuten`;
-// ---------- Gerichte ----------
-const mahlOk=k=>typeof k==='string'&&k[0]==='m'&&k[1]==='_'&&!!REZ[k.slice(2)];
-function mahlInfo(kind){const r=REZ[kind.slice(2)];if(!r)return{n:'Verdorbenes Essen',ic:'🍽️',v:1,r:0};return{n:r.n,ic:r.ic,v:Math.round(MATS['kr'+r.t].v*1.2)+4,heal:.5,mp:.5,r:r.boss?4:Math.min(3,Math.floor((r.t-1)/2)),mahl:r};}
-function mahlBuff(r,t){P.buffs=P.buffs.filter(b=>!b.mahl);r.b.forEach((q,j)=>P.buffs.push({n:'Wohlgenährt: '+r.n,ic:j?'🍴':r.ic,s:q[0],v:q[1],t,shop:true,mahl:r.id}));}
-function mahlEat(i){const it=P.inv[i];if(!it)return;const r=REZ[it.kind.slice(2)];if(!r){P.inv[i]=null;refreshInv();return;}if(!P.alive||P.potCd>0)return;
- P.potCd=1.5;healP(.5);P.mp=Math.min(P.maxMp,P.mp+Math.round(P.maxMp*.5));mahlBuff(r,r.dur);recalc();snd('buff');
- log(`🍽️ ${esc(r.n)} verspeist: ${rezTxt(r)}.`,'#7fe07f');if(--it.count<=0)P.inv[i]=null;refreshInv();refreshChar();save();}
-function mahlTip(it,f){const r=f.mahl;return`<b style="color:${itemColor(it)}">${r.ic} ${r.n}</b><br><span class="muted">Gericht · gekocht</span><br>Essen: stellt 50% LP und 50% MP wieder her.<br><span style="color:#7fe07f">Wohlgenährt: ${rezTxt(r)}.</span><br><span class="muted">Immer nur ein Gericht wirkt gleichzeitig. Bleibt auch nach einem Tod erhalten.<br>Anzahl: ${it.count} · Verkaufswert: ${mny(f.v)} · Klicken zum Essen</span>`;}
+const pct=v=>String(Math.round(v*1000)/10).replace('.',',');
+const gearLv=t=>clamp(P.lvl,PTL[t-1],t<8?PTL[t]-1:MAXLV);
+const rezTxt=r=>r.art==='trank'?`stellt ${[r.hp?pct(r.hp)+' % LP':'',r.mp?pct(r.mp)+' % MP':''].filter(Boolean).join(' und ')} wieder her`:r.art==='teil'?(r.pl?'ein Plattenteil nach Wahl':'eine Waffe für eine Klasse nach Wahl')+' · Selten, manchmal Episch · Zusatzwerte sofort erkannt':r.b.map(q=>`+${pct(q[1])} % ${PBN[q[0]]}`).join(' und ')+` für ${Math.round(r.dur/60)} Minuten`;
+// ---------- Gerichte, Tränke, Elixiere, Wetzsteine ----------
+// Drei Plätze für lang wirkende Stärkungen: ein Gericht (mahl), ein Elixier (elix), ein Wetzstein (wetz) – jeweils nur eines gleichzeitig.
+const VBSLOT={mahl:'Wohlgenährt',elix:'Elixier',wetz:'Geschärft'};
+const mahlOk=k=>typeof k==='string'&&k[0]==='m'&&k[1]==='_'&&!!REZ[k.slice(2)]&&REZ[k.slice(2)].art!=='teil';
+function mahlInfo(kind){const r=REZ[kind.slice(2)];if(!r||r.art==='teil')return{n:'Verdorbenes Essen',ic:'🍽️',v:1,r:0};
+ return{n:r.n,ic:r.ic,v:Math.round(r.k==='schmied'?MATS['bar'+r.t].v*.5:MATS['kr'+r.t].v*1.2)+4,heal:.5,mp:.5,r:r.boss?4:Math.min(3,Math.floor((r.t-1)/2)),mahl:r};}
+function mahlBuff(r,t){const sl=r.art||'mahl';P.buffs=P.buffs.filter(b=>(b.slot||(b.mahl?'mahl':''))!==sl);
+ r.b.forEach((q,j)=>{const b={n:VBSLOT[sl]+': '+r.n,ic:j?(sl==='mahl'?'🍴':'➕'):r.ic,s:q[0],v:q[1],t,shop:true,slot:sl,vb:r.id};if(sl==='mahl')b.mahl=r.id;P.buffs.push(b);});}
+function mahlEat(i){const it=P.inv[i];if(!it)return;const r=REZ[it.kind.slice(2)];if(!r||r.art==='teil'){P.inv[i]=null;refreshInv();return;}if(!P.alive||P.potCd>0)return;
+ if(r.lq&&P.lvl<r.lq){log(`${r.ic} ${esc(r.n)}: Dafür brauchst du Stufe ${r.lq}.`,'#ffb08a');return;}
+ P.potCd=1.5;
+ if(r.art==='trank'){if(r.hp)healP(r.hp);if(r.mp){const a=Math.round(P.maxMp*r.mp);P.mp=Math.min(P.maxMp,P.mp+a);floatText(P.x,P.y,'+'+a+' MP','#6af',14,2.8);}snd('potion');if(--it.count<=0)P.inv[i]=null;refreshInv();return;}
+ if(r.art==='mahl'){healP(.5);P.mp=Math.min(P.maxMp,P.mp+Math.round(P.maxMp*.5));}
+ mahlBuff(r,r.dur);recalc();snd('buff');log(r.art==='mahl'?`🍽️ ${esc(r.n)} verspeist: ${rezTxt(r)}.`:`${r.ic} ${esc(r.n)}: ${rezTxt(r)}.`,'#7fe07f');
+ if(--it.count<=0)P.inv[i]=null;refreshInv();refreshChar();save();}
+function mahlTip(it,f){const r=f.mahl,a=r.art,lq=r.lq?`<span style="color:${P.lvl>=r.lq?'#aaa':'#ff7b6b'}">Benötigt Stufe ${r.lq}</span><br>`:'';
+ const head=`<b style="color:${itemColor(it)}">${r.ic} ${r.n}</b><br><span class="muted">${a==='mahl'?'Gericht · gekocht':a==='trank'?'Trank · Alchemie':a==='elix'?'Elixier · Alchemie':'Wetzstein · Schmiedekunst'}</span><br>`+lq;
+ const eff=a==='trank'?`Trinken: ${rezTxt(r)}.<br><span class="muted">Die Schnelltasten Q und E nehmen immer deinen stärksten Trank.<br>`
+  :a==='mahl'?`Essen: stellt 50% LP und 50% MP wieder her.<br><span style="color:#7fe07f">Wohlgenährt: ${rezTxt(r)}.</span><br><span class="muted">Immer nur ein Gericht wirkt gleichzeitig. Bleibt auch nach einem Tod erhalten.<br>`
+  :`<span style="color:#7fe07f">${VBSLOT[a]}: ${rezTxt(r)}.</span><br><span class="muted">Immer nur ${a==='elix'?'ein Elixier':'ein Wetzstein'} wirkt gleichzeitig – zusätzlich zu einem Gericht. Bleibt auch nach einem Tod erhalten.<br>`;
+ return head+eff+`Anzahl: ${it.count} · Verkaufswert: ${mny(f.v)} · Klicken zum ${a==='mahl'?'Essen':a==='wetz'?'Benutzen':'Trinken'}</span>`;}
 const profMahlSave=()=>{const b=P.buffs&&P.buffs.find(x=>x.mahl);return b?{k:b.mahl,t:Math.round(b.t)}:null;};
-function profMahlLoad(){const m=P.mahl;P.mahl=null;if(m&&typeof m==='object'&&REZ[m.k]&&+m.t>0)mahlBuff(REZ[m.k],Math.min(REZ[m.k].dur,+m.t));}
+const profVbSave=()=>{const o=[];for(const sl of['elix','wetz']){const b=P.buffs&&P.buffs.find(x=>x.slot===sl);if(b)o.push({k:b.vb,t:Math.round(b.t)});}return o;};
+function profMahlLoad(){const L=[P.mahl].concat(Array.isArray(P.vb)?P.vb.slice(0,4):[]);P.mahl=null;P.vb=null;for(const m of L)if(m&&typeof m==='object'&&REZ[m.k]&&REZ[m.k].b&&+m.t>0)mahlBuff(REZ[m.k],Math.min(REZ[m.k].dur,+m.t));}
+// Schnelltasten Q und E: der stärkste Trank aus der Alchemie zuerst, sonst der vom Händler
+function profPotIdx(kind){let bi=-1,bv=0;for(let i=0;i<P.inv.length;i++){const x=P.inv[i];if(!x||x.type!=='fish'||!mahlOk(x.kind))continue;const r=REZ[x.kind.slice(2)];if(r.art!=='trank'||(r.lq&&P.lvl<r.lq))continue;const v=kind==='hp'?r.hp||0:r.mp||0;if(v>bv){bv=v;bi=i;}}return bi;}
+function profPotUse(kind){const i=profPotIdx(kind);if(i<0)return false;mahlEat(i);return true;}
+function profPotN(){let h=0,m=0;for(const x of P.inv)if(x&&x.type==='fish'&&mahlOk(x.kind)){const r=REZ[x.kind.slice(2)];if(r.art==='trank'&&!(r.lq&&P.lvl<r.lq)){if(r.hp)h+=x.count;if(r.mp)m+=x.count;}}return[h,m];}
 // ---------- Zutaten ----------
 const fishTier=k=>{if(typeof k!=='string'||k==='boot'||k.startsWith('gold_')||mahlOk(k))return 0;const lv=FISHLV[k.slice(0,-1)];return lv?tierLv(lv):0;};
-const zHave=k=>k[0]==='F'?P.inv.reduce((a,x)=>a+(x&&x.type==='fish'&&fishTier(x.kind)===+k.slice(1)?x.count:0),0):countMat(k);
-function zTake(k,n){if(k[0]!=='F'){takeMat(k,n);return;}const t=+k.slice(1),c=[];P.inv.forEach((x,i)=>{if(x&&x.type==='fish'&&fishTier(x.kind)===t)c.push(i);});
+const zHave=k=>k[0]==='F'?P.inv.reduce((a,x)=>a+(x&&x.type==='fish'&&fishTier(x.kind)===+k.slice(1)?x.count:0),0):k[0]==='K'?countMat('gw'+k.slice(1))+countMat('kr'+k.slice(1)):countMat(k);
+function zTake(k,n){if(k[0]==='K'){const t=k.slice(1),a=Math.min(n,countMat('gw'+t));if(a)takeMat('gw'+t,a);if(n>a)takeMat('kr'+t,n-a);return;}if(k[0]!=='F'){takeMat(k,n);return;}const t=+k.slice(1),c=[];P.inv.forEach((x,i)=>{if(x&&x.type==='fish'&&fishTier(x.kind)===t)c.push(i);});
  c.sort((a,b)=>fishInfo(P.inv[a].kind).v-fishInfo(P.inv[b].kind).v);for(const i of c){if(n<=0)break;const x=P.inv[i],q=Math.min(n,x.count);x.count-=q;n-=q;if(x.count<=0)P.inv[i]=null;}}
-const zName=k=>k[0]==='F'?`Fisch (${PTIER[+k.slice(1)].geb})`:MATS[k].n;
+const zName=k=>k[0]==='F'?`Fisch (${PTIER[+k.slice(1)].geb})`:k[0]==='K'?PTIER[+k.slice(1)].kr:MATS[k].n;
 // ---------- Spielstand ----------
 function profLoad(){if(!P)return;const o=P.prof&&typeof P.prof==='object'&&!Array.isArray(P.prof)?P.prof:{},n={};
  for(const k of PROFK){const q=o[k];if(q&&typeof q==='object'){const rg=clamp(q.rg|0,1,4),lv=Math.min(clamp(q.lv|0,1,PROFMAX),rg*50);n[k]={lv,p:clamp(q.p|0,0,profNeed(lv)-1),rg};}}
@@ -2661,9 +2702,9 @@ function profLoad(){if(!P)return;const o=P.prof&&typeof P.prof==='object'&&!Arra
  P.prof=n;P.rez=Array.isArray(P.rez)?[...new Set(P.rez.filter(k=>typeof k==='string'&&REZ[k]))]:[];
  if(!P.kn||typeof P.kn!=='object'||Array.isArray(P.kn))P.kn={};
  for(const w in P.kn){const o=P.kn[w];if(!o||typeof o!=='object'){delete P.kn[w];continue;}for(const id in o)if(!(+o[id]>Date.now()))delete o[id];if(!Object.keys(o).length)delete P.kn[w];}
- P.profi=P.profi?1:0;P.sammeln=null;P.knGo=null;}
+ P.profi=clamp(P.profi|0,0,2);P.sammeln=null;P.knGo=null;}
 // ---------- Fortschritt ----------
-const PW={tab:'bergbau',hint:{}};
+const PW={tab:'bergbau',hint:{},ck:'',sl:'ruestung',ask:null};
 function profHint(key,msg){const t=Date.now();if(t-(PW.hint[key]||0)<90000)return;PW.hint[key]=t;log(msg,'#ffb08a');}
 function profGain(k,min,span){const q=profOf(k);if(!q||q.lv>=PROFMAX)return 0;const D=PROF[k];
  if(q.lv>=min+span){profHint(k+'g',`${D.ic} Das ist für deine ${D.n}-Stufe zu leicht und zählt nicht mehr. Was noch zählt, zeigt das Berufe-Fenster (B).`);return 0;}
@@ -2676,33 +2717,44 @@ function profGain(k,min,span){const q=profOf(k);if(!q||q.lv>=PROFMAX)return 0;co
  return 1;}
 function profFishGain(l){const z=ZONES[l.zi],t=z&&z.lv?tierLv(z.lv[0]):1;profGain('angeln',PTMIN(t),50);profRefresh();}
 // ---------- Spezialisten ----------
+const profHaupt=()=>PROFK.filter(x=>PROF[x].haupt&&profOf(x));
 function profLearn(k){const D=PROF[k],q=profOf(k);if(!D||D.npc!==openNpcId)return;
- if(!q){if(D.frei)return;if(P.gold<PRCOST[1]){log('Nicht genug Geld.','#ff7b6b');return;}
-  if(D.haupt&&PROFK.filter(x=>PROF[x].haupt&&profOf(x)).length>=2){log('Du hast schon zwei Hauptberufe.','#ff7b6b');return;}
+ if(!q){if(D.frei)return;
+  if(D.haupt&&profHaupt().length>=2){log(`Du hast schon zwei Hauptberufe (${profHaupt().map(x=>PROF[x].n).join(' und ')}). Verlerne zuerst einen davon im Berufe-Fenster (B).`,'#ff7b6b');return;}
+  if(P.gold<PRCOST[1]){log('Nicht genug Geld.','#ff7b6b');return;}
   P.gold-=PRCOST[1];P.prof[k]={lv:1,p:0,rg:1};snd('buff');toast(`${D.ic} Beruf erlernt: <b>${D.n}</b>`,'#7fe07f');
-  log(`${D.ic} Du hast <b>${D.n}</b> erlernt (Rang Lehrling, bis Stufe 50). ${k==='kochen'?'Kauf dir hier gleich die ersten Rezepte.':k==='bergbau'?'Erzadern findest du in allen Gebieten – tippe sie an.':'Kräuter wachsen in allen Gebieten – tippe sie an.'}`,'#7fe07f');}
+  log(`${D.ic} Du hast <b>${D.n}</b> erlernt (Rang Lehrling, bis Stufe 50). ${k==='bergbau'?'Erzadern findest du in allen Gebieten – tippe sie an.':k==='kraut'?'Kräuter wachsen in allen Gebieten – tippe sie an.':k==='schmied'?'Kauf dir hier gleich die ersten Rezepte. Zum Schmieden brauchst du Barren.':k==='alch'?'Kauf dir hier gleich die ersten Rezepte. Zum Brauen brauchst du frische Kräuter.':'Kauf dir hier gleich die ersten Rezepte.'}`,'#7fe07f');}
  else{if(q.rg>=4||q.lv<q.rg*50-10)return;const c=PRCOST[q.rg+1];if(P.gold<c){log('Nicht genug Geld.','#ff7b6b');return;}
   P.gold-=c;q.rg++;snd('buff');toast(`${D.ic} ${D.n}: Rang <b>${PRANK[q.rg]}</b>`,'#7fe07f');log(`${D.ic} <b>${D.n}</b>: Du bist jetzt ${PRANK[q.rg]} und kannst bis Stufe ${q.rg*50} aufsteigen.`,'#7fe07f');}
  profRefresh();save();}
+function profForget(k){const D=PROF[k],q=profOf(k);if(!D||!q||!D.haupt)return;if(PW.ask!==k){PW.ask=k;profRender();return;}
+ PW.ask=null;delete P.prof[k];P.rez=P.rez.filter(id=>REZ[id]&&REZ[id].k!==k);snd('item');
+ log(`${D.ic} Du hast <b>${D.n}</b> verlernt. Stufe${D.werk?' und Rezepte':''} sind weg – dafür ist wieder Platz für einen anderen Hauptberuf.`,'#ffb08a');profRefresh();save();}
 const rezHere=r=>!r.boss&&(r.w==null||r.w===WORLD);
-function profBuyRez(id){const r=REZ[id],q=profOf('kochen');if(!r||!q||openNpcId!=='pkoch'||!rezHere(r)||P.rez.includes(id)||q.lv<r.req)return;
+function profBuyRez(id){const r=REZ[id];if(!r)return;const q=profOf(r.k);if(!q||PROF[r.k].npc!==openNpcId||!rezHere(r)||P.rez.includes(id)||q.lv<r.req)return;
  if(P.gold<r.cost){log('Nicht genug Geld.','#ff7b6b');return;}P.gold-=r.cost;P.rez.push(id);snd('item');log(`📜 Rezept gelernt: <b>${esc(r.n)}</b> – ${rezTxt(r)}.`,'#7fe07f');profRefresh();save();}
+function profBuyGw(t,n){if(openNpcId!=='pkoch'||!PTIER[t]||!profOf('kochen'))return;n=clamp(n|0,1,20);const c=PGW[t]*n;if(P.gold<c){log('Nicht genug Geld.','#ff7b6b');return;}
+ if(!addItem({type:'mat',kind:'gw'+t,count:n})){log('Inventar voll!','#ff7b6b');return;}P.gold-=c;snd('item');refreshInv();profRefresh();}
 function profRankHtml(k){const D=PROF[k],q=profOf(k);
- if(!q)return`<div class="row"><span>${D.ic} <b>${D.n}</b> erlernen<br><span class="muted">Rang Lehrling · Stufe 1 bis 50</span></span><button class="btn glow" style="white-space:nowrap;flex:none" onclick="profLearn('${k}')" ${P.gold<PRCOST[1]?'disabled':''}>${mny(PRCOST[1])}</button></div>`;
+ if(!q){const voll=D.haupt&&profHaupt().length>=2;return`<div class="row"><span>${D.ic} <b>${D.n}</b> erlernen<br><span class="muted">${voll?'Du hast schon zwei Hauptberufe – verlernen kannst du im Berufe-Fenster (B).':'Rang Lehrling · Stufe 1 bis 50'+(D.haupt?' · Hauptberuf':'')}</span></span>${voll?'':`<button class="btn glow" style="white-space:nowrap;flex:none" onclick="profLearn('${k}')" ${P.gold<PRCOST[1]?'disabled':''}>${mny(PRCOST[1])}</button>`}</div>`;}
  let h=`<div class="row"><span>${D.ic} <b>${D.n}</b> · ${PRANK[q.rg]}<br><span class="muted">Stufe ${q.lv} von ${q.rg*50}${q.lv<PROFMAX?` · noch ${profNeed(q.lv)-q.p} bis Stufe ${q.lv+1}`:''}</span></span>`;
  if(q.rg>=4)h+=`<span class="muted" style="flex:none">höchster Rang</span>`;
  else if(q.lv<q.rg*50-10)h+=`<span class="muted" style="flex:none;text-align:right">${PRANK[q.rg+1]}<br>ab Stufe ${q.rg*50-10}</span>`;
  else h+=`<button class="btn glow" style="white-space:nowrap;flex:none" onclick="profLearn('${k}')" ${P.gold<PRCOST[q.rg+1]?'disabled':''}>${PRANK[q.rg+1]}: ${mny(PRCOST[q.rg+1])}</button>`;
  return h+`</div>`;}
-function profNpcHtml(n){const k=PNPC[n.id],town=ZONES[0].name;
- let h=`<p class="muted">„${k==='kochen'?`Hunger macht schwach. In ${town} koche ich – und zeige dir, wie es geht. Fisch angelst du selbst, Fleisch lassen Monster fallen, wenn du kochen kannst, und Kräuter pflückst du draußen.`:k==='bergbau'?`Unter ${town} und überall draußen stecken Adern im Fels. Wer zuerst abbaut, hat das Erz – danach dauert es etwa eine Stunde, bis die Ader nachwächst.`:`Jedes Gebiet hat sein Kraut. Pflück, was du findest – aber rechne damit, dass andere schneller sind. Nach etwa einer Stunde wächst es nach.`}“</p>`;
- h+=`<div class="row" style="border:0;padding:0 0 4px"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div>`+profRankHtml(k);
- if(k==='kochen'){h+=profRankHtml('angeln');const q=profOf('kochen');
-  if(q){const L=REZL.filter(r=>rezHere(r)&&!P.rez.includes(r.id)&&r.req<=q.rg*50).sort((a,b)=>a.req-b.req);
-   h+=`<div class="qt" style="margin-top:10px">📜 Rezepte${L.length?'':' – du kennst alle, die ich für deinen Rang habe'}</div>`;
-   for(const r of L){const ok=q.lv>=r.req;h+=`<div class="row"><span>${r.ic} <b>${r.n}</b>${r.w!=null?` <span style="color:#ffd34d">· nur in ${town}</span>`:''}<br><span class="muted">${rezTxt(r)}<br>${r.z.map(([zk,zn])=>zn+'× '+zName(zk)).join(' · ')}${ok?'':` · <span style="color:#ff9b6b">ab Stufe ${r.req}</span>`}</span></span><button class="btn" style="white-space:nowrap;flex:none" onclick="profBuyRez('${r.id}')" ${!ok||P.gold<r.cost?'disabled':''}>${mny(r.cost)}</button></div>`;}
-   h+=`<p class="muted" style="margin-top:8px">Die Köchinnen anderer Städte haben eigene Rezepte. Vier besondere lassen nur die Weltbosse fallen.</p>`;}}
- if(profOf(k))h+=`<button class="btn" style="margin-top:8px" onclick="profOpen('${k}')">${k==='kochen'?'🍳 Kochen':k==='bergbau'?'🔥 Verhütten':'🌿 Kräuterliste'} (Berufe-Fenster)</button>`;
+function profNpcHtml(n){const id=n.id,ks=PROFK.filter(k=>PROF[k].npc===id),town=ZONES[0].name;
+ let h=`<p class="muted">„${id==='pkoch'?`Hunger macht schwach. In ${town} koche ich – und zeige dir, wie es geht. Fisch angelst du selbst, Fleisch lassen Monster fallen, wenn du kochen kannst, und Kräuter pflückst du draußen.`:id==='pberg'?`Unter ${town} und überall draußen stecken Adern im Fels. Wer zuerst abbaut, hat das Erz – danach dauert es etwa eine Stunde, bis die Ader nachwächst. Und wer Barren hat, dem zeige ich das Schmieden.`:`Jedes Gebiet hat sein Kraut. Pflück, was du findest – aber rechne damit, dass andere schneller sind. Nach etwa einer Stunde wächst es nach. Was man daraus braut, bringe ich dir auch bei.`}“</p>`;
+ h+=`<div class="row" style="border:0;padding:0 0 4px"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div>`;for(const k of ks)h+=profRankHtml(k);
+ let werk=false;
+ for(const k of ks){const D=PROF[k],q=profOf(k);if(!D.werk||!q)continue;werk=true;
+  const L=REZL.filter(r=>r.k===k&&rezHere(r)&&!P.rez.includes(r.id)&&r.req<=q.rg*50).sort((a,b)=>a.req-b.req);
+  h+=`<div class="qt" style="margin-top:10px">📜 ${k==='kochen'?'Rezepte':'Rezepte: '+D.n}${L.length?'':' – du kennst alle, die ich für deinen Rang habe'}</div>`;
+  for(const r of L){const ok=q.lv>=r.req;h+=`<div class="row"><span>${r.ic} <b>${r.n}</b>${r.w!=null?` <span style="color:#ffd34d">· nur in ${town}</span>`:''}<br><span class="muted">${rezTxt(r)}<br>${r.z.map(([zk,zn])=>zn+'× '+zName(zk)).join(' · ')}${ok?'':` · <span style="color:#ff9b6b">ab Stufe ${r.req}</span>`}</span></span><button class="btn" style="white-space:nowrap;flex:none" onclick="profBuyRez('${r.id}')" ${!ok||P.gold<r.cost?'disabled':''}>${mny(r.cost)}</button></div>`;}}
+ if(id==='pkoch'&&profOf('kochen')){const q=profOf('kochen');
+  h+=`<div class="qt" style="margin-top:10px">🧂 Getrocknete Kräuter <span class="muted" style="font-weight:normal">· zum Kochen, wenn du keine frischen hast</span></div>`;
+  for(let t=1;t<=8;t++){if(PTMIN(t)>q.rg*50)continue;const nn=countMat('gw'+t);h+=`<div class="row"><span>🧂 ${MATS['gw'+t].n}${nn?` <span class="muted">×${nn}</span>`:''}<br><span class="muted">je ${mny(PGW[t])}</span></span><span style="flex:none;white-space:nowrap"><button class="btn" style="min-width:44px" onclick="profBuyGw(${t},1)" ${P.gold<PGW[t]?'disabled':''}>1</button> <button class="btn" style="min-width:44px" onclick="profBuyGw(${t},5)" ${P.gold<PGW[t]*5?'disabled':''}>5</button></span></div>`;}}
+ if(werk)h+=`<p class="muted" style="margin-top:8px">${id==='pkoch'?'Die Köchinnen anderer Städte haben eigene Rezepte. Vier besondere lassen nur die Weltbosse fallen.':'In anderen Städten gibt es eigene Rezepte, besondere lassen nur die Weltbosse fallen.'}</p>`;
+ for(const k of ks)if(profOf(k)&&k!=='angeln')h+=`<button class="btn" style="margin:8px 6px 0 0" onclick="profOpen('${k}')">${PROF[k].ic} ${k==='bergbau'?'Verhütten':k==='kraut'?'Kräuterliste':k==='kochen'?'Kochen':k==='alch'?'Brauen':'Schmieden'} (Berufe-Fenster)</button>`;
  return h;}
 function profTown(){const by=id=>NPCS.find(n=>n.id===id),at=(id,d,s)=>{const n=by(id);if(!n)return null;const a=Math.atan2(n.y-C,n.x-C),t=new THREE.Group();t.position.set(TX(n.x)+Math.cos(a+s)*d,0,TZ(n.y)+Math.sin(a+s)*d);t.rotation.y=-a;scene.add(t);return t;};
  const wood=M('#6a4a2a'),iron=M('#26262b',{metalness:.35,roughness:.6}),stone=M('#8a8478');
@@ -2804,57 +2856,74 @@ function knLabels(){if(!P||INDG)return;for(const nd of KN.near){if(Math.abs(nd.x
 function knMini(m,X,Y){if(!P||INDG)return;const e=!!profOf('bergbau'),k=!!profOf('kraut');if(!e&&!k)return;
  for(const nd of KN.near){if(nd.art==='erz'?!e:!k)continue;if(Math.abs(nd.x-P.x)>1250||Math.abs(nd.y-P.y)>1250)continue;const x=X(nd.x),y=Y(nd.y);m.fillStyle='#000';m.fillRect(x-2.5,y-2.5,5,5);m.fillStyle=nd.art==='erz'?'#ffa84a':'#7ff06a';m.fillRect(x-1.5,y-1.5,3,3);}}
 // ---------- Beute: Fleisch für Köche, Rezepte der Weltbosse ----------
-function profLoot(m,at){if(!profOf('kochen')||m.b.dg||m.summon||INDG)return;const t=tierLv(m.lv);
- if(Math.random()<(m.b.boss?1:m.elite?.6:.14))at({type:'mat',kind:'fl'+t,count:m.b.boss?3:1});
- if(m.b.boss){const r=REZL.find(x=>x.boss===m.type);if(r&&!P.rez.includes(r.id)&&Math.random()<.2){P.rez.push(r.id);toast(`📜 Seltenes Rezept: <b>${esc(r.n)}</b>`,'#ffd34d');log(`📜 ${esc(m.b.n)} hat ein seltenes Rezept fallen lassen: <b>${esc(r.n)}</b> (Kochen ab Stufe ${r.req}) – ${rezTxt(r)}.`,'#ffd34d');profRefresh();}}}
-// ---------- Herstellen: Kochen und Verhütten ----------
-function profMake(id,n){const sm=id.slice(0,3)==='bar',t=sm?+id.slice(3):0,r=sm?(PTIER[t]?{req:PTMIN(t),z:[['erz'+t,2]]}:null):REZ[id],k=sm?'bergbau':'kochen',q=profOf(k);
+function profLoot(m,at){if(m.b.dg||m.summon||INDG)return;
+ if(profOf('kochen')){const t=tierLv(m.lv);if(Math.random()<(m.b.boss?1:m.elite?.6:.14))at({type:'mat',kind:'fl'+t,count:m.b.boss?3:1});}
+ if(m.b.boss)for(const r of REZL)if(r.boss===m.type&&profOf(r.k)&&!P.rez.includes(r.id)&&Math.random()<.2){P.rez.push(r.id);toast(`📜 Seltenes Rezept: <b>${esc(r.n)}</b>`,'#ffd34d');
+  log(`📜 ${esc(m.b.n)} hat ein seltenes Rezept fallen lassen: <b>${esc(r.n)}</b> (${PROF[r.k].n} ab Stufe ${r.req}) – ${rezTxt(r)}.`,'#ffd34d');profRefresh();}}
+// ---------- Herstellen: Kochen, Brauen, Schmieden und Verhütten ----------
+const WERK={kochen:['🍳 Gekocht','🔥 Kochen kannst du nur am Feuer – also in einer Stadt oder einem Lager.'],alch:['⚗️ Gebraut','⚗️ Brauen kannst du nur am Alchemietisch – also in einer Stadt oder einem Lager.'],schmied:['🔨 Geschmiedet','🔨 Schmieden kannst du nur am Amboss – also in einer Stadt oder einem Lager.']};
+// Geschmiedete Ausrüstung: Selten, mit Glück Episch (Meisterwerk); nie besser als Set- und Verlies-Teile. Stufe = eigene Stufe, begrenzt auf die Gebiete des Metalls.
+function profGear(r){const q=profOf('schmied'),mw=Math.random()<(q.lv>=r.req+25?.25:.12);
+ const ck=r.pl?(CLASSES[PW.ck]&&CLASSES[PW.ck].armor==='heavy'?PW.ck:'krieger'):(CLASSES[PW.ck]?PW.ck:P.ck),slot=r.pl?(PSLOT.includes(PW.sl)?PW.sl:'ruestung'):'waffe';
+ const it=genItem(gearLv(r.t),slot,mw?3:2,ck);delete it.un;return{it,mw};}
+function profMake(id,n){const sm=id.slice(0,3)==='bar',t=sm?+id.slice(3):0,r=sm?(PTIER[t]?{req:PTMIN(t),z:[['erz'+t,2]]}:null):REZ[id],k=sm?'bergbau':r&&r.k,q=profOf(k);
  if(!r||!q||(!sm&&!P.rez.includes(id))||q.lv<r.req)return;
- if(INDG||!inTown(P)){log(sm?'🔥 Verhütten kannst du nur am Schmelzofen – also in einer Stadt oder einem Lager.':'🔥 Kochen kannst du nur am Feuer – also in einer Stadt oder einem Lager.','#ffb08a');return;}
- const max=Math.min(clamp(n|0,1,999),...r.z.map(([zk,zn])=>Math.floor(zHave(zk)/zn)));if(max<1){log('Dafür fehlen dir Zutaten.','#ffb08a');return;}
- let cnt=0;for(let i=0;i<max;i++){for(const[zk,zn]of r.z)zTake(zk,zn);const it=sm?{type:'mat',kind:id,count:1}:{type:'fish',kind:'m_'+id,count:1};if(!addItem(it))LOOT.push({x:P.x+rnd(-15,15),y:P.y+rnd(-15,15),it,t:300});cnt+=profGain(k,r.req,sm?25:50);}
- snd('item');log(`${sm?'🔥 Verhüttet':'🍳 Gekocht'}: <b>${max}× ${sm?PTIER[t].bar:esc(r.n)}</b>${cnt?'':' <span class="muted">(zählt nicht für die Stufe)</span>'}`,'#e8dcc0');refreshInv();profRefresh();save();}
+ if(INDG||!inTown(P)){log(sm?'🔥 Verhütten kannst du nur am Schmelzofen – also in einer Stadt oder einem Lager.':WERK[k][1],'#ffb08a');return;}
+ const gear=!sm&&r.art==='teil',max=Math.min(clamp(n|0,1,gear?1:999),...r.z.map(([zk,zn])=>Math.floor(zHave(zk)/zn)));if(max<1){log('Dafür fehlen dir Zutaten.','#ffb08a');return;}
+ if(gear&&P.inv.indexOf(null)<0){log('Inventar voll!','#ff7b6b');return;}
+ let cnt=0;for(let i=0;i<max;i++){for(const[zk,zn]of r.z)zTake(zk,zn);
+  if(gear){const g=profGear(r);addItem(g.it);cnt+=profGain(k,r.req,50);snd(g.mw?'lvl':'item');if(g.mw)toast(`🔨 Meisterwerk: <b style="color:${RAR[3].c}">${esc(itemName(g.it))}</b>`,'#c77dff');
+   log(`🔨 Geschmiedet: <span style="color:${RAR[g.it.rar].c}">${esc(itemName(g.it))}</span> (Stufe ${g.it.lvl})${g.mw?' – <b style="color:#c77dff">ein Meisterwerk!</b>':''}${cnt?'':' <span class="muted">(zählt nicht für die Stufe)</span>'}`,'#e8dcc0');}
+  else{const it=sm?{type:'mat',kind:id,count:1}:{type:'fish',kind:'m_'+id,count:1};if(!addItem(it))LOOT.push({x:P.x+rnd(-15,15),y:P.y+rnd(-15,15),it,t:300});cnt+=profGain(k,r.req,sm?25:50);}}
+ if(!gear){snd('item');log(`${sm?'🔥 Verhüttet':WERK[k][0]}: <b>${max}× ${sm?PTIER[t].bar:esc(r.n)}</b>${cnt?'':' <span class="muted">(zählt nicht für die Stufe)</span>'}`,'#e8dcc0');}
+ refreshInv();profRefresh();save();}
 // ---------- Fenster ----------
-function profTab(k){if(PROF[k]){PW.tab=k;profRender();}}
-function profOpen(k){if(PROF[k])PW.tab=k;$('winProf').classList.remove('hidden');profRender();}
-function profToggle(){const w=$('winProf');w.classList.toggle('hidden');tip.classList.add('hidden');profRender();}
+function profTab(k){if(PROF[k]){PW.tab=k;PW.ask=null;profRender();}}
+function profOpen(k){if(PROF[k])PW.tab=k;PW.ask=null;$('winProf').classList.remove('hidden');profRender();}
+function profToggle(){const w=$('winProf');w.classList.toggle('hidden');PW.ask=null;tip.classList.add('hidden');profRender();}
 function profRefresh(){profRender();if(openNpcId&&PNPC[openNpcId])renderNpc();}
-function profMatClick(it){const m=PMAT[it.kind];if(!m)return;if(m.art==='fl'||m.art==='kr')log(m.art==='fl'?'🥩 Fleisch brauchst du zum Kochen (Berufe-Fenster, Taste B) – oder du verkaufst es.':'🌿 Kräuter brauchst du zum Kochen (Berufe-Fenster, Taste B) – oder du verkaufst sie.','#aaa');else log(m.art==='erz'?'🪨 Erz verhüttest du am Schmelzofen in jeder Stadt zu Barren (Berufe-Fenster, Taste B) – oder du verkaufst es.':'🧱 Barren heb dir für spätere Berufe auf – oder verkauf sie.','#aaa');}
+function profPick(key,v){if(key==='ck'&&CLASSES[v])PW.ck=v;else if(key==='sl'&&PSLOT.includes(v))PW.sl=v;profRender();}
+function profMatClick(it){const m=PMAT[it.kind];if(!m)return;
+ log(m.art==='fl'?'🥩 Fleisch brauchst du zum Kochen (Berufe-Fenster, Taste B) – oder du verkaufst es.':m.art==='kr'?'🌿 Kräuter brauchst du zum Kochen und für die Alchemie (Berufe-Fenster, Taste B) – oder du verkaufst sie.':m.art==='gw'?'🧂 Getrocknete Kräuter sind nur zum Kochen da (Berufe-Fenster, Taste B).':m.art==='erz'?'🪨 Erz verhüttest du in jeder Stadt zu Barren (Berufe-Fenster, Taste B) – oder du verkaufst es.':'🧱 Barren brauchst du zum Schmieden (Berufe-Fenster, Taste B) – oder du verkaufst sie.','#aaa');}
 function profMatTip(it){const m=PMAT[it.kind],T=PTIER[m.t],M0=MATS[it.kind];
- const src=m.art==='erz'?`Erz · abgebaut aus: ${T.ader} (Bergbau ab Stufe ${PTMIN(m.t)})`:m.art==='kr'?`Kraut · gepflückt (Kräuterkunde ab Stufe ${PTMIN(m.t)})`:m.art==='bar'?`Barren · verhüttet aus 2× ${T.erz}`:'Fleisch · Beute von Monstern, wenn du kochen kannst';
- return`<b style="color:#ffb35c">${M0.ic} ${M0.n}</b><br><span class="muted">${src}<br>${m.art==='bar'?'':'Fundort: '+T.geb+'<br>'}Material · lässt sich nicht handeln<br>Anzahl: ${it.count} · Verkaufswert: ${mny(M0.v)}</span>`;}
+ const src=m.art==='erz'?`Erz · abgebaut aus: ${T.ader} (Bergbau ab Stufe ${PTMIN(m.t)})`:m.art==='kr'?`Kraut · gepflückt (Kräuterkunde ab Stufe ${PTMIN(m.t)})`:m.art==='bar'?`Barren · verhüttet aus 2× ${T.erz} · zum Schmieden`:m.art==='gw'?'Getrocknetes Kraut · von der Köchin · nur zum Kochen':'Fleisch · Beute von Monstern, wenn du kochen kannst';
+ return`<b style="color:#ffb35c">${M0.ic} ${M0.n}</b><br><span class="muted">${src}<br>${m.art==='bar'||m.art==='gw'?'':'Fundort: '+T.geb+'<br>'}Material · lässt sich nicht handeln<br>Anzahl: ${it.count} · Verkaufswert: ${mny(M0.v)}</span>`;}
 function profMakeBtns(id,max){return`<span style="flex:none;white-space:nowrap">${[1,5].map(n=>`<button class="btn" onclick="profMake('${id}',${n})" ${max<n?'disabled':''}>${n}</button>`).join(' ')} <button class="btn" onclick="profMake('${id}',999)" ${max<1?'disabled':''}>Alle${max>0?' ('+max+')':''}</button></span>`;}
 function profRender(){const w=$('winProf');if(!w||w.classList.contains('hidden')||!P)return;const k=PW.tab,D=PROF[k],q=profOf(k),pl=w.querySelector('.plist'),st=pl?pl.scrollTop:0,town=!INDG&&inTown(P);PW.rt=town;
- let h=`<h3>⚒️ Berufe<span class="x" onclick="toggleWin('winProf')">✕</span></h3><div class="ptabs">${PROFK.map(x=>`<button class="btn${x===k?' glow':''}" onclick="profTab('${x}')">${PROF[x].ic} ${PROF[x].n}${profOf(x)?` <b>${profOf(x).lv}</b>`:''}</button>`).join('')}</div>`;
+ let h=`<h3>⚒️ Berufe<span class="x" onclick="toggleWin('winProf')">✕</span></h3><div class="ptabs">${PROFK.map(x=>`<button class="btn${x===k?' glow':''}" onclick="profTab('${x}')">${PROF[x].ic} ${PROF[x].kn||PROF[x].n}${profOf(x)?` <b>${profOf(x).lv}</b>`:''}</button>`).join('')}</div>`;
  const zs=(t,lv)=>lv<PTMIN(t)?`<span style="color:#ff9b6b">🔒 ab Stufe ${PTMIN(t)}</span>`:lv<PTMIN(t)+50?`<span style="color:#ffb35c">zählt bis Stufe ${Math.min(PROFMAX,PTMIN(t)+50)}</span>`:`<span class="muted">zählt nicht mehr</span>`;
- if(!q)h+=`<p><b>${D.ic} ${D.n}</b> hast du noch nicht erlernt.</p><p class="muted">Das geht bei ${D.wer}: In jeder Stadt steht ${k==='kochen'?'eine Köchin':k==='bergbau'?'ein Steiger':'eine Kräuterfrau'} – ${mnyT(PRCOST[1])}.${D.haupt?' Bergbau und Kräuterkunde sind Hauptberufe (höchstens zwei), Kochen und Angeln kann jeder dazu lernen.':''}</p>`;
+ const hp=profHaupt();
+ if(!q)h+=`<p><b>${D.ic} ${D.n}</b> hast du noch nicht erlernt.</p><p class="muted">Das geht bei ${D.wer}: In jeder Stadt steht ${D.npc==='pkoch'?'eine Köchin':D.npc==='pberg'?'ein Steiger':'eine Kräuterfrau'} – ${mnyT(PRCOST[1])}.${k==='schmied'?' Zum Schmieden brauchst du Barren, also am besten auch Bergbau.':k==='alch'?' Zum Brauen brauchst du frische Kräuter, also am besten auch Kräuterkunde.':''}</p>`+(D.haupt?`<p class="muted">Bergbau, Schmiedekunst, Kräuterkunde und Alchemie sind Hauptberufe – davon kannst du höchstens zwei gleichzeitig haben${hp.length?` (du hast: ${hp.map(x=>PROF[x].n).join(' und ')})`:''}. Kochen und Angeln kann jeder dazu lernen.</p>`:'');
  else{const nd=profNeed(q.lv),cap=q.rg*50,mx=q.lv>=PROFMAX;
-  h+=`<div class="row" style="border:0;padding-bottom:2px"><span><b>${D.ic} ${D.n}</b> · ${PRANK[q.rg]}</span><b>Stufe ${q.lv} / ${cap}</b></div><div class="pbar"><i style="width:${mx?100:Math.round(q.p/nd*100)}%"></i></div>`;
-  h+=`<div class="muted" style="margin-bottom:6px">${mx?'Höchste Stufe erreicht.':q.lv>=cap?`<span style="color:#ff9b6b">Grenze des Rangs erreicht – lerne bei ${D.wer} in einer Stadt den Rang ${PRANK[q.rg+1]}.</span>`:`Noch ${nd-q.p} von ${nd} ${k==='kochen'?'Gerichten':k==='angeln'?'Fängen':k==='bergbau'?'Erfolgen (Abbauen oder Verhütten)':'Kräutern'} bis Stufe ${q.lv+1}.`}</div><div class="plist">`;
+  h+=`<div class="row" style="border:0;padding-bottom:2px"><span><b>${D.ic} ${D.n}</b> · ${PRANK[q.rg]}${D.haupt?' <span class="muted">· Hauptberuf</span>':''}</span><b>Stufe ${q.lv} / ${cap}</b></div><div class="pbar"><i style="width:${mx?100:Math.round(q.p/nd*100)}%"></i></div>`;
+  h+=`<div class="muted" style="margin-bottom:6px">${mx?'Höchste Stufe erreicht.':q.lv>=cap?`<span style="color:#ff9b6b">Grenze des Rangs erreicht – lerne bei ${D.wer} in einer Stadt den Rang ${PRANK[q.rg+1]}.</span>`:`Noch ${nd-q.p} von ${nd} ${k==='kochen'?'Gerichten':k==='angeln'?'Fängen':k==='bergbau'?'Erfolgen (Abbauen oder Verhütten)':k==='kraut'?'Kräutern':k==='alch'?'Tränken':'Schmiedestücken'} bis Stufe ${q.lv+1}.`}</div><div class="plist">`;
   if(k==='bergbau'||k==='kraut'){const erz=k==='bergbau';
    h+=`<p class="muted" style="margin:2px 0 6px">${erz?'Erzadern':'Kräuter'} stehen in allen Gebieten – antippen zum ${erz?'Abbauen':'Pflücken'}. In der gemeinsamen Welt teilen sich alle Spieler dieselben Stellen: Wer zuerst fertig ist, bekommt sie. Nach etwa einer Stunde wächst sie nach.</p>`;
    for(let t=1;t<=8;t++){const T=PTIER[t],mk=(erz?'erz':'kr')+t;h+=`<div class="row"><span><b style="color:${erz?T.col:T.kcol}">${erz?'🪨 '+T.erz:'🌿 '+T.kr}</b>${countMat(mk)?` <span class="muted">×${countMat(mk)}</span>`:''}<br><span class="muted">${ptZones(t)}</span></span><span style="flex:none;text-align:right;font-size:12px">${zs(t,q.lv)}</span></div>`;}
    if(erz){h+=`<div class="qt" style="margin-top:10px">🔥 Verhütten <span class="muted" style="font-weight:normal">· ${town?'du stehst am Schmelzofen':'nur in einer Stadt'}</span></div>`;
     for(let t=1;t<=8;t++){if(q.lv<PTMIN(t))continue;const T=PTIER[t],have=countMat('erz'+t),max=Math.floor(have/2),cz=q.lv<PTMIN(t)+25;
      h+=`<div class="row"><span><b style="color:${cz?'#ffb35c':'#aaa'}">🧱 ${T.bar}</b>${countMat('bar'+t)?` <span class="muted">×${countMat('bar'+t)}</span>`:''}<br><span class="muted">2× ${T.erz} <b style="color:${have>=2?'#7fe07f':'#ff9b6b'}">${have}/2</b> · ${cz?`zählt bis Stufe ${PTMIN(t)+25}`:'zählt nicht mehr'}</span></span>${profMakeBtns('bar'+t,town?max:0)}</div>`;}}}
-  else if(k==='kochen'){const kn=REZL.filter(r=>P.rez.includes(r.id)).sort((a,b)=>b.req-a.req),un=REZL.filter(r=>!P.rez.includes(r.id)).sort((a,b)=>a.req-b.req);
-   h+=`<p class="muted" style="margin:2px 0 6px">${town?'🔥 Du stehst am Feuer – hier kannst du kochen.':'Kochen kannst du nur am Feuer, also in einer Stadt oder einem Lager.'} Fleisch lassen Monster fallen, Fisch angelst du, Kräuter pflückst du.</p>`;
-   if(!kn.length)h+=`<p>Du kennst noch kein Rezept. Die Köchinnen in den Städten verkaufen welche.</p>`;
-   for(const r of kn){const cz=q.lv<r.req+50,max=Math.min(...r.z.map(([zk,zn])=>Math.floor(zHave(zk)/zn)));
-    h+=`<div class="row"><span><b style="color:${cz?'#ffb35c':'#aaa'}">${r.ic} ${r.n}</b><br><span class="muted">${rezTxt(r)}<br>${r.z.map(([zk,zn])=>{const hv=zHave(zk);return`${zn}× ${zName(zk)} <b style="color:${hv>=zn?'#7fe07f':'#ff9b6b'}">${hv}/${zn}</b>`;}).join(' · ')}<br>${cz?`zählt bis Stufe ${Math.min(PROFMAX,r.req+50)}`:'zählt nicht mehr für die Stufe'}</span></span>${profMakeBtns(r.id,town?max:0)}</div>`;}
+  else if(D.werk){const kn=REZL.filter(r=>r.k===k&&P.rez.includes(r.id)).sort((a,b)=>b.req-a.req),un=REZL.filter(r=>r.k===k&&!P.rez.includes(r.id)).sort((a,b)=>a.req-b.req);
+   h+=`<p class="muted" style="margin:2px 0 6px">${k==='kochen'?`${town?'🔥 Du stehst am Feuer – hier kannst du kochen.':'Kochen kannst du nur am Feuer, also in einer Stadt oder einem Lager.'} Fleisch lassen Monster fallen, Fisch angelst du, Kräuter pflückst du – oder du kaufst sie getrocknet bei einer Köchin.`:k==='alch'?`${town?'⚗️ Du stehst am Alchemietisch – hier kannst du brauen.':'Brauen kannst du nur in einer Stadt oder einem Lager.'} Dafür brauchst du frische Kräuter. Ein Elixier wirkt zusätzlich zu einem Gericht.`:`${town?'🔨 Du stehst am Amboss – hier kannst du schmieden.':'Schmieden kannst du nur in einer Stadt oder einem Lager.'} Barren verhüttest du mit Bergbau aus Erz. Geschmiedete Teile sind selten, manchmal gelingt ein episches Meisterwerk; ihre Zusatzwerte sind sofort erkannt.`}</p>`;
+   if(k==='schmied'&&kn.some(r=>r.art==='teil')){const ck=CLASSES[PW.ck]?PW.ck:P.ck,sl=PSLOT.includes(PW.sl)?PW.sl:'ruestung',sty='padding:5px 6px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px;font-family:inherit;font-size:13px';
+    h+=`<div class="row"><span>Waffe für</span><select style="${sty}" onchange="profPick('ck',this.value)">${Object.keys(CLASSES).map(c=>`<option value="${c}"${c===ck?' selected':''}>${CLASSES[c].name} (${CLASSES[c].weapon})</option>`).join('')}</select></div><div class="row"><span>Plattenteil</span><select style="${sty}" onchange="profPick('sl',this.value)">${PSLOT.map(s=>`<option value="${s}"${s===sl?' selected':''}>${SLOTN[s]}</option>`).join('')}</select></div>`;}
+   if(!kn.length)h+=`<p>Du kennst noch kein Rezept. ${k==='kochen'?'Die Köchinnen':k==='alch'?'Die Kräuterfrauen':'Die Steiger'} in den Städten verkaufen welche.</p>`;
+   for(const r of kn){const cz=q.lv<r.req+50,max=Math.min(...r.z.map(([zk,zn])=>Math.floor(zHave(zk)/zn))),gear=r.art==='teil';
+    h+=`<div class="row"><span><b style="color:${cz?'#ffb35c':'#aaa'}">${r.ic} ${r.n}</b><br><span class="muted">${rezTxt(r)}${gear?` · Stufe ${gearLv(r.t)}`:r.lq?` · ab Heldenstufe ${r.lq}`:''}<br>${r.z.map(([zk,zn])=>{const hv=zHave(zk);return`${zn}× ${zName(zk)} <b style="color:${hv>=zn?'#7fe07f':'#ff9b6b'}">${hv}/${zn}</b>`;}).join(' · ')}<br>${cz?`zählt bis Stufe ${Math.min(PROFMAX,r.req+50)}`:'zählt nicht mehr für die Stufe'}</span></span>${gear?`<span style="flex:none"><button class="btn" onclick="profMake('${r.id}',1)" ${town&&max>=1?'':'disabled'}>Schmieden</button></span>`:profMakeBtns(r.id,town?max:0)}</div>`;}
    if(un.length){h+=`<details${kn.length?'':' open'}><summary class="stc" style="font-size:13.5px;cursor:pointer">📜 Noch nicht gelernt (${un.length})</summary>`;
-    for(const r of un)h+=`<div class="row"><span>${r.ic} ${r.n}<br><span class="muted">${rezTxt(r)}</span></span><span class="muted" style="flex:none;text-align:right">ab Stufe ${r.req}<br>${r.boss?'seltene Beute: '+MOBS[r.boss].n:r.w!=null?'nur in '+WORLDS[r.w].zones[0].name:'bei jeder Köchin'}</span></div>`;h+=`</details>`;}}
+    for(const r of un)h+=`<div class="row"><span>${r.ic} ${r.n}<br><span class="muted">${rezTxt(r)}</span></span><span class="muted" style="flex:none;text-align:right">ab Stufe ${r.req}<br>${r.boss?'seltene Beute: '+MOBS[r.boss].n:r.w!=null?'nur in '+WORLDS[r.w].zones[0].name:k==='kochen'?'bei jeder Köchin':k==='alch'?'bei jeder Kräuterfrau':'bei jedem Steiger'}</span></div>`;h+=`</details>`;}}
   else{h+=`<p class="muted" style="margin:2px 0 6px">Angeln kannst du an jedem See (Taste R oder den See antippen). Mit der Stufe wird das grüne Feld breiter, Fische beißen schneller, und seltene Fische kommen häufiger. Den nächsten Rang lernst du bei einer Köchin.</p><div class="row"><span>Fänge insgesamt</span><b>${P.fishN||0}</b></div><div class="qt" style="margin-top:8px">Gewässer</div>`;
    for(let t=1;t<=8;t++){const zz=ptZones(t),same=zz.split(', ').sort().join()===PTIER[t].geb.split(', ').sort().join(),nf=zHave('F'+t);h+=`<div class="row"><span><b>🎣 ${PTIER[t].geb}</b>${same?'':`<br><span class="muted">${zz}</span>`}${nf?`<br><span class="muted">${nf} ${nf>1?'Fische':'Fisch'} im Inventar</span>`:''}</span><span style="flex:none;text-align:right;font-size:12px">${q.lv<PTMIN(t)+50?`<span style="color:#ffb35c">zählt bis Stufe ${Math.min(PROFMAX,PTMIN(t)+50)}</span>`:`<span class="muted">zählt nicht mehr</span>`}</span></div>`;}}
+  if(D.haupt)h+=`<div style="margin-top:10px;text-align:right"><button class="btn" style="font-size:12px${PW.ask===k?';border-color:#ff7b6b;color:#ffb0a0':''}" onclick="profForget('${k}')">${PW.ask===k?`Wirklich verlernen? Stufe${D.werk?' und Rezepte':''} gehen verloren – zum Bestätigen noch einmal`:`${D.n} verlernen`}</button></div>`;
   h+=`</div>`;}
  w.innerHTML=h;const p2=w.querySelector('.plist');if(p2&&st)p2.scrollTop=st;}
 // ---------- Takt ----------
 function profTick(dt){if(!P||!started)return;knTick(dt);
- if(!P.profi&&time>6){P.profi=1;log('⚒️ <b>Neu: Berufe.</b> In jeder Stadt stehen eine Köchin, ein Steiger und eine Kräuterfrau. Bei ihnen lernst du Kochen, Bergbau und Kräuterkunde – das Fenster dazu öffnet der Knopf ⚒️ (Taste B).','#ffd34d');}
+ if(P.profi<2&&time>6){log(P.profi?'⚒️ <b>Neu: Schmiedekunst und Alchemie.</b> Der Steiger lehrt jetzt auch das Schmieden, die Kräuterfrau das Brauen. Von den vier Hauptberufen (Bergbau, Schmiedekunst, Kräuterkunde, Alchemie) gehen höchstens zwei gleichzeitig – verlernen kannst du im Berufe-Fenster (B).':'⚒️ <b>Neu: Berufe.</b> In jeder Stadt stehen eine Köchin, ein Steiger und eine Kräuterfrau. Bei ihnen lernst du Kochen, Bergbau, Schmiedekunst, Kräuterkunde und Alchemie – das Fenster dazu öffnet der Knopf ⚒️ (Taste B).','#ffd34d');P.profi=2;}
  PW.t=(PW.t||0)-dt;if(PW.t<=0){PW.t=.5;if((!INDG&&inTown(P))!==PW.rt)profRender();}}   // am Feuer oder nicht: die Knöpfe im offenen Fenster folgen
 // ---------- Dev ----------
 function profDev(){const n=clamp(Math.round(+(($('dvPf')||{}).value)||1),1,PROFMAX);for(const k of PROFK)P.prof[k]={lv:n,p:0,rg:clamp(Math.ceil(n/50),1,4)};P.rez=REZL.map(r=>r.id);log(`🛠 Alle Berufe auf Stufe ${n}, alle Rezepte gelernt.`,'#9fd');profRefresh();save();}
-function profDevMat(){let ok=true;for(let t=1;t<=8;t++){for(const a of['erz','kr','fl'])ok=addItem({type:'mat',kind:a+t,count:20})&&ok;const bio=Object.keys(FISHLV).find(b=>tierLv(FISHLV[b])===t);if(bio)ok=addItem({type:'fish',kind:bio+'0',count:20})&&ok;}log(ok?'🛠 Je 20 Erz, Kräuter, Fleisch und Fische jeder Sorte erhalten.':'Inventar voll!','#9fd');refreshInv();profRefresh();}
+function profDevMat(){let ok=true;for(let t=1;t<=8;t++){for(const a of['erz','kr','fl'])ok=addItem({type:'mat',kind:a+t,count:20})&&ok;const bio=Object.keys(FISHLV).find(b=>tierLv(FISHLV[b])===t);if(bio)ok=addItem({type:'fish',kind:bio+'0',count:20})&&ok;}for(let t=1;t<=8;t++)ok=addItem({type:'mat',kind:'bar'+t,count:20})&&ok;log(ok?'🛠 Je 20 Erz, Kräuter, Fleisch, Fische und Barren jeder Sorte erhalten.':'Inventar voll – nicht alles hatte Platz.','#9fd');refreshInv();profRefresh();}
 function profDevKn(){if(weltOn()){if(WELT.me)admSend(WELT.me,['knoten']);}else{P.kn={};KN.weg=new Map();KN.nt=0;log('🛠 Alle Erzadern und Kräuter sind nachgewachsen.','#9fd');save();}}
 function profDevHtml(){const inp='padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px;font-family:inherit';
  return`<div class="dvh">⚒️ Berufe</div><div class="dvg" style="align-items:center"><input id="dvPf" type="number" value="200" min="1" max="200" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:80px;${inp}"><button class="btn glow" onclick="profDev()">Alle Berufe auf diese Stufe</button><button class="btn" onclick="profDevMat()">Zutaten geben</button><button class="btn" onclick="profDevKn()">Adern und Kräuter nachwachsen lassen</button></div><p class="muted" style="margin:2px 0 0">Das Nachwachsen gilt in der gemeinsamen Welt sofort für alle Spieler.</p>`;}
@@ -4173,6 +4242,7 @@ function zoneTick(z){snd(ZTICK[z.s.fx]||'tHoly',z.x,z.y);const{x,y,r,col,s}=z,rp
 function updZones(dt){for(let i=GZ.length-1;i>=0;i--){const z=GZ[i];z.t+=dt;while(z.next<=z.t&&z.next<z.dur){z.next+=z.s.int;zoneTick(z);}if(z.t>=z.dur)GZ.splice(i,1);}}
 function usePotion(kind){
  if(!P.alive||P.potCd>0)return;
+ if(profPotUse(kind))return;
  const it=P.inv.find(x=>x&&x.type==='potion'&&x.kind===kind);
  if(!it){log(kind==='hp'?'Keine Heiltränke mehr – Händlerin Mira verkauft welche.':'Keine Manatränke mehr.','#ff7b6b');return;}
  if(kind==='hp')healP(.4);else{const a=Math.round(P.maxMp*.5);P.mp=Math.min(P.maxMp,P.mp+a);floatText(P.x,P.y,'+'+a+' MP','#6af',14,2.8);}
@@ -6532,7 +6602,7 @@ function buildBar(){
 function updateBar(){
  if(!barEls)return;
  for(let n=0;n<NB;n++){const si=P.bar[n];if(si<0)continue;const e=barEls[n],s=CLS.skills[si],locked=skLock(s),cd=P.cd[si];e.el.classList.toggle('locked',locked);e.lk.textContent=locked?(P.lvl<s.lv?'Lv '+s.lv:'⚜️'):'';e.cd.style.height=(cd>0?Math.min(100,cd/s.cd*100):0)+'%';e.cdt.textContent=cd>0?Math.ceil(cd):'';e.el.classList.toggle('nomp',!locked&&P.mp<s.mp);}
- let nh=0,nm=0;for(const x of P.inv)if(x&&x.type==='potion'){if(x.kind==='hp')nh+=x.count;else nm+=x.count;}
+ let nh=0,nm=0;for(const x of P.inv)if(x&&x.type==='potion'){if(x.kind==='hp')nh+=x.count;else nm+=x.count;}{const q=profPotN();nh+=q[0];nm+=q[1];}
  for(const e of barEls.slice(NB)){const n=e.kind==='hp'?nh:nm;e.c.textContent=n;e.cd.style.height=(P.potCd/1.5*100)+'%';e.el.style.opacity=n?1:.5;}
  const a=$('gpHp'),b=$('gpMp');if(a._n!==nh){a._n=nh;a.textContent='🧪'+nh;}if(b._n!==nm){b._n=nm;b.textContent='🔷'+nm;}
 }
@@ -6878,7 +6948,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}if(KON
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){if(KONTO.t)return;try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;if(TRD.esc){TRD.sv=1;return false;}try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',skins:P.skins||[],skin:P.skin||{},bst:P.bst||{},prof:P.prof||{},rez:P.rez||[],mahl:profMahlSave(),kn:P.kn||{},profi:P.profi|0,rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave)return false;if(TRD.esc){TRD.sv=1;return false;}try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',skins:P.skins||[],skin:P.skin||{},bst:P.bst||{},prof:P.prof||{},rez:P.rez||[],mahl:profMahlSave(),vb:profVbSave(),kn:P.kn||{},profi:P.profi|0,rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);if(KONTO.t)kontoPush(CUR_SLOT).then(v=>{if(v)log('☁️ Im Konto gesichert.','#7fe07f');});}
@@ -6978,7 +7048,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-07 19:23';
+const BUILD='2026-12-08 10:22';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
