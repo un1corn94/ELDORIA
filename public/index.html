@@ -3173,6 +3173,412 @@ function admTstAsk(peer){if(!devOk()||!peer||!weltOn()||WELT.state!=='ok')return
 function admTstHtml(r){ADM.tst=ADM.tst||{};if(!r)return'';const st=ADM.tst[r.peer];if(st==null)admTstAsk(r.peer);
  return`<div class="dvg" style="align-items:center"><span>🧪 Tester-Rechte für <b>${esc(r.name)}</b>: <b style="color:${st?'#7dffb0':'#e8dcc0'}">${st==null?'…':st?'ja':'nein'}</b></span><button class="btn${st?'':' glow'}" onclick="admDo('tester',1)">Geben</button><button class="btn" onclick="admDo('tester',0)">Nehmen</button></div><p class="muted" style="margin:2px 0 6px;font-size:11.5px">Gilt nur für diesen einen Helden, nicht für das ganze Konto. Mit den Rechten bekommt er das Tester-Menü (Cheats, Stufe, Gegenstände, Porten – nur für sich selbst).</p>`;}
 
+// ================= Stil-Probe: handgemalter Look (eigener Entwurf „Nachtweberin“) =================
+// Gemalte Leinwand-Texturen (Falten, Silberborten, Rankenornament) und Federflügel aus einzelnen Federn.
+// STIL.an schaltet die Probe für den Magier und die Flügel ein.
+const STIL={an:true,v:2};
+const STILROCK=[[.25,.1],[.26,-.12],[.275,-.36],[.31,-.6],[.37,-.82],[.43,-.96],[.455,-1.0]];
+function stilTex(kind){const k='stil'+kind;if(_TEXC[k])return _TEXC[k];
+ const W=512,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let sd=11;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+ const SI='#c9cfdb',SL='#f4f7fc',SD='#6d7486',fx=W*.25;
+ // Grund: Anthrazit mit violettem Stich, nach unten dunkler
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#3d3b4c');gr.addColorStop(.45,'#2f2d3c');gr.addColorStop(1,'#201f2b');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ // Pinselstriche
+ for(let i=0;i<7000;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.10)':'rgba(150,135,210,.05)';g.fillRect(r()*W,r()*H,1+r()*1.5,3+r()*14);}
+ // gemalte Falten: weiche senkrechte Bänder, unregelmässig breit
+ const falten=(n,st)=>{let x=0;while(x<W){const w=W/n*(.6+r()*.9),gg=g.createLinearGradient(x,0,x+w,0);gg.addColorStop(0,`rgba(0,0,0,${.34*st})`);gg.addColorStop(.32,`rgba(150,140,205,${.26*st})`);gg.addColorStop(.5,`rgba(215,205,250,${.26*st})`);gg.addColorStop(.75,`rgba(40,34,70,${.10*st})`);gg.addColorStop(1,`rgba(0,0,0,${.34*st})`);g.fillStyle=gg;g.fillRect(x,0,w,H);x+=w;}};
+ // Silberlinie mit gemaltem Relief: dunkler Schatten, Grundton, helles Glanzlicht
+ const zug=(pfad,lw)=>{for(const[col,w,dx,dy,al]of[['#05050a',lw+3,1.5,2,.55],[SD,lw+1.2,0,0,1],[SI,lw,0,0,1],[SL,Math.max(1,lw*.38),-.6,-.8,.9]]){g.save();g.translate(dx,dy);g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();pfad(g);g.stroke();g.restore();}};
+ const raute=(x,y,s)=>{for(const[col,k,dx,dy]of[['#05050a',1.25,1.5,2],[SD,1.1,0,0],[SI,1,0,0]]){g.fillStyle=col;g.beginPath();g.moveTo(x+dx,y-s*k+dy);g.lineTo(x+s*.62*k+dx,y+dy);g.lineTo(x+dx,y+s*k+dy);g.lineTo(x-s*.62*k+dx,y+dy);g.closePath();g.fill();}g.fillStyle=SL;g.beginPath();g.moveTo(x,y-s*.75);g.lineTo(x+s*.22,y-s*.1);g.lineTo(x-s*.3,y-s*.1);g.closePath();g.fill();
+  g.fillStyle='#7a52e0';g.beginPath();g.moveTo(x,y-s*.42);g.lineTo(x+s*.26,y);g.lineTo(x,y+s*.42);g.lineTo(x-s*.26,y);g.closePath();g.fill();g.fillStyle='rgba(220,200,255,.8)';g.fillRect(x-s*.08,y-s*.2,s*.1,s*.12);};
+ // Ranke: geschwungener Trieb mit Blattpaaren, gespiegelt
+ const ranke=(x,y,s,dir)=>{zug(q=>{q.moveTo(x,y);q.bezierCurveTo(x+dir*s*.5,y-s*.1,x+dir*s*.9,y-s*.55,x+dir*s*.55,y-s*.9);q.bezierCurveTo(x+dir*s*.35,y-s*1.08,x+dir*s*.12,y-s*.9,x+dir*s*.3,y-s*.72);},s*.07);
+  zug(q=>{q.moveTo(x+dir*s*.42,y-s*.16);q.quadraticCurveTo(x+dir*s*.8,y-s*.05,x+dir*s*1.02,y-s*.3);},s*.05);zug(q=>{q.moveTo(x+dir*s*.74,y-s*.46);q.quadraticCurveTo(x+dir*s*1.1,y-s*.5,x+dir*s*1.18,y-s*.8);},s*.045);};
+ const borte=(y,h,dicht)=>{g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,y-2,W,h+5);g.fillStyle='#1e1c2a';g.fillRect(0,y,W,h);zug(q=>{q.moveTo(0,y+2);q.lineTo(W,y+2);},2.2);zug(q=>{q.moveTo(0,y+h-2);q.lineTo(W,y+h-2);},2.2);
+  const st=h*dicht;for(let x=st/2;x<W;x+=st){zug(q=>{q.moveTo(x-st*.46,y+h*.5);q.bezierCurveTo(x-st*.3,y+h*.12,x-st*.08,y+h*.2,x,y+h*.5);q.bezierCurveTo(x+st*.08,y+h*.8,x+st*.3,y+h*.88,x+st*.46,y+h*.5);},h*.07);raute(x,y+h*.5,h*.15);}};
+ if(kind==='skirt'){falten(13,1);
+  // vordere Bahn: schmale Silberkanten, dazwischen Ranken nach oben
+  g.fillStyle='rgba(0,0,0,.4)';g.fillRect(fx-44,0,88,H);g.fillStyle='#15141c';g.fillRect(fx-40,0,80,H);for(let i=0;i<500;i++){g.fillStyle='rgba(150,135,210,.05)';g.fillRect(fx-40+r()*80,r()*H,1,4+r()*10);}
+  zug(q=>{q.moveTo(fx-40,0);q.lineTo(fx-40,H);},2.6);zug(q=>{q.moveTo(fx+40,0);q.lineTo(fx+40,H);},2.6);
+  for(let y=118;y<H-70;y+=92){ranke(fx,y,36,1);ranke(fx,y,36,-1);raute(fx,y-44,9);}
+  borte(H-62,54,1.05);borte(8,30,1.3);}
+ else if(kind==='torso'){falten(9,.7);
+  g.fillStyle='rgba(0,0,0,.4)';g.fillRect(fx-32,0,64,H);g.fillStyle='#15141c';g.fillRect(fx-29,0,58,H);zug(q=>{q.moveTo(fx-29,0);q.lineTo(fx-29,H);},2.4);zug(q=>{q.moveTo(fx+29,0);q.lineTo(fx+29,H);},2.4);
+  // Brustornament: Mondsichel über einer Raute, flankiert von Ranken
+  const cy=H*.27;ranke(fx-4,cy+40,36,-1);ranke(fx+4,cy+40,36,1);zug(q=>{q.arc(fx,cy-18,21,Math.PI*.12,Math.PI*.88);},3.4);zug(q=>{q.moveTo(fx-70,cy+62);q.quadraticCurveTo(fx,cy+96,fx+70,cy+62);},3);raute(fx,cy+14,17);raute(fx,cy+70,8);
+  borte(H-44,36,1.2);}
+ else if(kind==='sleeve'){falten(8,1);borte(H-66,56,1.05);zug(q=>{q.moveTo(0,H-84);q.lineTo(W,H-84);},1.6);}
+ else if(kind==='cape'){falten(10,1.1);borte(H-72,60,1.05);for(let x=64;x<W;x+=128){ranke(x,H-96,30,1);ranke(x,H-96,30,-1);}}
+ else if(kind==='hood'){falten(6,.6);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,0,22,H);g.fillRect(W-22,0,22,H);zug(q=>{q.moveTo(15,0);q.lineTo(15,H);},3);zug(q=>{q.moveTo(W-15,0);q.lineTo(W-15,H);},3);zug(q=>{q.moveTo(24,0);q.lineTo(24,H);},1.2);zug(q=>{q.moveTo(W-24,0);q.lineTo(W-24,H);},1.2);}
+ else{falten(7,.6);borte(H-58,46,1.1);}
+ const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return _TEXC[k]={map:t};}
+function stilM(kind,ds){return Ms('#ffffff',Object.assign({map:stilTex(kind).map,roughness:.82,bumpMap:weaveBump(),bumpScale:.004},ds?{side:THREE.DoubleSide}:{}));}
+function stilMagier(){SKIRTS.stil=STILROCK;const v=STILV[STIL.v|0]||STILV[0],silber=Ms('#b9bfcc',{metalness:.85,roughness:.38,envMap:envTex(),envMapIntensity:.9});
+ return{torso:stilM('torso'),skirt:stilM('skirt',1),sleeveM:stilM('sleeve',1),sleeveO:stilM('mantel'),legs:Ms('#15141a',{roughness:.7}),dark:Ms('#15141a',{roughness:.85}),capeM:stilM('cape',1),
+  skirtP:'stil',sleeve:'flare',capeL:1.35,mantle:false,pauldron:v.paul,magePaul:!!v.paul,paulM:silber,trimM:silber,hk:v.hk,stilP:v,stilUm:true,
+  head:'hood',stilHood:true,noMask:true,female:true,pretty:true,hair:v.haar,eye:v.auge,hoodM:stilM('hood',1),weapon:'staff',orb:0x9a6aff,orbE:'#6a2aff',orbC:'#dccfff',offOrb:true};}
+
+// tiefe Kapuze: eigene Fläche um den Kopf, vorn offen, Saum fällt auf die Schultern; innen dunkel gefüttert
+function stilKapuzeGeo(){return geo('stilKap',()=>{const NU=34,NV=20,P=[],U=[],I=[];
+  const prof=v=>{const T=[[0,.02,.285],[.1,.12,.262],[.22,.2,.2],[.36,.236,.1],[.5,.24,-.01],[.64,.226,-.12],[.76,.222,-.215],[.88,.25,-.31],[1,.305,-.43]];let i=0;while(i<T.length-2&&v>T[i+1][0])i++;const f=(v-T[i][0])/(T[i+1][0]-T[i][0]);return[T[i][1]+(T[i+1][1]-T[i][1])*f,T[i][2]+(T[i+1][2]-T[i][2])*f];};
+  const offen=v=>v<.1?.02+v*1.8:v<.62?.2+Math.sin((v-.1)/.52*Math.PI)*.07:v<.82?.2-(v-.62)*.4:.12;
+  for(let j=0;j<=NV;j++){const v=j/NV,pr=prof(v),A=Math.PI*(1-offen(v));for(let i=0;i<=NU;i++){const u=i/NU,a=-A+2*A*u,c=Math.cos(a),vorn=Math.max(0,-c);
+    P.push(-c*pr[0]*(1.1+vorn*.7*Math.sin(Math.min(1,v/.55)*Math.PI*.5)*(v<.8?1:.6))-.012,pr[1]+vorn*.012,Math.sin(a)*pr[0]*(1+.22*sst(.72,1,v)));U.push(u,1-v);}}
+  for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+1,c=a+NU+1,d=c+1;I.push(a,c,b,b,c,d);}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();return G;});}
+function stilKapuzeSaum(){return geo('stilKapS',()=>{const G=stilKapuzeGeo(),p=G.attributes.position,NU=34,NV=20,pts=[];
+  for(let j=NV;j>=1;j--){const k=j*(NU+1);pts.push(new THREE.Vector3(p.getX(k),p.getY(k),p.getZ(k)));}
+  for(let j=1;j<=NV;j++){const k=j*(NU+1)+NU;pts.push(new THREE.Vector3(p.getX(k),p.getY(k),p.getZ(k)));}
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),90,.011,6,false);});}
+function stilKapuze(head,C,sm,mk){const k=sm(stilKapuzeGeo(),C.hoodM,0,0,0,head);
+ const f=new THREE.Mesh(stilKapuzeGeo(),mk(new THREE.MeshBasicMaterial({color:'#08070d',side:THREE.DoubleSide})));f.scale.setScalar(.965);f.castShadow=false;head.add(f);
+ sm(stilKapuzeSaum(),C.trimM,0,0,0,head);
+ return k;}
+
+// ---------- Federflügel ----------
+function stilFederTex(){return _TEXC.stilFeder||(_TEXC.stilFeder=(()=>{const W=128,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let sd=5;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  const form=q=>{q.beginPath();q.moveTo(W/2,H-4);q.bezierCurveTo(W*.42,H*.86,W*.06,H*.72,W*.07,H*.42);q.bezierCurveTo(W*.08,H*.2,W*.3,H*.05,W/2,6);q.bezierCurveTo(W*.7,H*.05,W*.92,H*.2,W*.93,H*.42);q.bezierCurveTo(W*.94,H*.72,W*.58,H*.86,W/2,H-4);q.closePath();};
+  g.save();form(g);g.clip();const gr=g.createLinearGradient(0,H,0,0);gr.addColorStop(0,'#3c3c46');gr.addColorStop(.35,'#74747f');gr.addColorStop(.8,'#a9a9b6');gr.addColorStop(1,'#d9d9e6');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  // Äste der Feder: schräge Striche zu beiden Seiten des Kiels
+  for(let y=H-30;y>10;y-=5){const a=.55+r()*.12;for(const s of[-1,1]){g.strokeStyle=r()<.5?'rgba(20,20,30,.28)':'rgba(240,240,255,.2)';g.lineWidth=1+r();g.beginPath();g.moveTo(W/2,y);g.lineTo(W/2+s*W*.48,y-W*.48*a);g.stroke();}}
+  // Schattierung zum Kiel hin und helle Kante
+  const sh=g.createLinearGradient(0,0,W,0);sh.addColorStop(0,'rgba(255,255,255,.34)');sh.addColorStop(.2,'rgba(255,255,255,0)');sh.addColorStop(.46,'rgba(0,0,0,.34)');sh.addColorStop(.54,'rgba(0,0,0,.3)');sh.addColorStop(.8,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(255,255,255,.3)');g.fillStyle=sh;g.fillRect(0,0,W,H);
+  for(let i=0;i<5;i++){const y=H*(.25+r()*.5),s=r()<.5?-1:1;g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.moveTo(W/2+s*W*.46,y);g.lineTo(W/2+s*W*.2,y+12);g.lineTo(W/2+s*W*.46,y+5);g.fill();}
+  g.restore();g.strokeStyle='#e9e9f4';g.lineWidth=2.4;g.beginPath();g.moveTo(W/2,H-4);g.lineTo(W/2,H*.08);g.stroke();g.strokeStyle='rgba(10,10,20,.6)';g.lineWidth=1;g.beginPath();g.moveTo(W/2+2,H-4);g.lineTo(W/2+2,H*.1);g.stroke();
+  const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return t;})());}
+// Geometrie eines Flügels: alle Federn als Vierecke in einem Stück (ein Zeichenaufruf je Flügel). Ebene: y nach oben, z nach aussen, x nach hinten.
+function stilFluegelGeo(key,farbe){return geo('stilFl'+key,()=>{const P=[],U=[],K=[],I=[];let n=0;const col=new THREE.Color(farbe);let sd=3;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  const arm=t=>{const A=[[0,0],[.5,.62],[1.12,1.02],[1.78,.86]],s=clamp(t,0,1)*3,i=Math.min(2,Math.floor(s)),f=s-i;return[A[i][0]+(A[i+1][0]-A[i][0])*f,A[i][1]+(A[i+1][1]-A[i][1])*f];};
+  const feder=(z,y,grad,len,wid,lage,hell)=>{const a=grad*Math.PI/180,dz=Math.cos(a),dy=Math.sin(a),nz=-dy,ny=dz,x0=-lage*.014-.09*Math.pow(z/2,2),x1=x0-.05*len-.05*Math.pow((z+dz*len)/2,2),h=hell*(.88+r()*.24);
+   const q=[[x0,y-ny*wid*.5,z-nz*wid*.5],[x0,y+ny*wid*.5,z+nz*wid*.5],[x1,y+dy*len+ny*wid*.5,z+dz*len+nz*wid*.5],[x1,y+dy*len-ny*wid*.5,z+dz*len-nz*wid*.5]];
+   for(const p of q)P.push(p[0],p[1],p[2]);U.push(0,0,1,0,1,1,0,1);for(let i=0;i<4;i++)K.push(col.r*h,col.g*h,col.b*h);I.push(n,n+1,n+2,n,n+2,n+3);n+=4;};
+  // Handschwingen: fächern von der Handwurzel bis zur Spitze auf
+  for(let i=0;i<11;i++){const t=i/10,p=arm(.64+t*.36);feder(p[0],p[1]-.03,-64+t*58,1.12+Math.sin(t*Math.PI)*.34-(t>.8?(t-.8)*1.1:0),.27,0,.72);}
+  // Armschwingen: hängen vom Arm nach unten
+  for(let i=0;i<12;i++){const t=i/11,p=arm(.06+t*.58);feder(p[0],p[1]-.03,-96+t*30,.78+t*.42,.25,0,.7);}
+  // grosse und kleine Decken, darüber die Randfedern am Flügelbug – nach vorn hin heller
+  for(let i=0;i<16;i++){const t=i/15,p=arm(.04+t*.9);feder(p[0],p[1]-.02,-94+t*76,.5+Math.sin(t*Math.PI)*.12,.2,1,.86);}
+  for(let i=0;i<18;i++){const t=i/17,p=arm(.03+t*.93);feder(p[0],p[1]-.005,-92+t*82,.29+Math.sin(t*Math.PI)*.07,.15,2,1.02);}
+  for(let i=0;i<22;i++){const t=i/21,p=arm(.02+t*.96),q=arm(.02+t*.96+.02);feder(p[0],p[1]+.035,Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI-152,.17,.105,3,1.2);}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setAttribute('color',new THREE.Float32BufferAttribute(K,3));G.setIndex(I);G.computeVertexNormals();return G;});}
+function stilFluegel(key){const w=WINGS[key]||SHW[key],g=new THREE.Group();g.position.set(-.3,1.22,0);
+ const m=new THREE.MeshStandardMaterial({map:stilFederTex(),vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,roughness:.62,metalness:.05,emissive:w.e,emissiveMap:stilFederTex(),emissiveIntensity:key==='schwarz'?.2:.28});
+ const G=stilFluegelGeo(key,key==='schwarz'?'#4c4662':w.c),R=new THREE.Group(),L=new THREE.Group();R.position.z=.09;L.position.z=-.09;L.scale.z=-1;
+ for(const p of[R,L]){const q=new THREE.Mesh(G,m);q.castShadow=true;p.add(q);}
+ g.add(R,L);g.userData={R,L,mats:[m]};return g;}
+
+// ================= Stil-Probe Teil 2: geformter Kopf und Körper in vier Fassungen =================
+// Kopf: eine geformte Fläche (Schädel, Kiefer, Kinn, Wangen, Nase, Augenhöhlen, Lippen) mit gemaltem Gesicht.
+// Körper: Rumpf mit Schultern, Brust und Taille, Hals, Arme, Hände, Ärmel und Rock mit echten Falten.
+// Umgebaut wird am Ende von makeHeroRig (stilUmbau) – Gelenke und Bewegung bleiben, wie sie sind.
+const sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);},gau=(d,s)=>Math.exp(-(d*d)/(s*s));
+const rgbaH=(hex,a)=>{const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;};
+const SK={RX:.172,RY:.198,RZ:.152,EY:.028,EZ:.06,NY:-.04,LY:-.092};
+const STILV=[
+ {n:'Elegant',haut:'#ecc9b4',schF:'#9a6258',rouge:'#de8f86',haar:'#e4e2ee',braueF:'#8d8898',auge:'#7d6ad6',lipO:'#b85c66',lipU:'#cf7a80',kap:'auf',frisur:'straehnen',paul:'',
+  hk:.78,hals:.24,kiefer:.46,kinn:.011,kinnL:.006,wange:.006,hohl:0,nase:.033,lippe:.0062,braue:.004,augeG:1.14,augeH:1,mundB:.04,lipH:1,
+  gr:1.02,schulter:.96,taille:.9,brust:.04,huefte:.96,arm:.92,falte:.1},
+ {n:'Heldin',haut:'#dcab88',schF:'#874f40',rouge:'#c9705f',haar:'#2b1d1a',braueF:'#1d1210',auge:'#3f9a72',lipO:'#9c4444',lipU:'#b65a56',kap:'ab',frisur:'lang',paul:'LR',
+  hk:.8,hals:.212,kiefer:.36,kinn:.016,kinnL:.004,wange:.01,hohl:.002,nase:.038,lippe:.0075,braue:.007,augeG:1.12,augeH:.95,mundB:.045,lipH:1.1,
+  gr:1.04,schulter:1.17,taille:1.12,brust:.052,huefte:1.1,arm:1.24,falte:.09},
+ {n:'Stilisiert',haut:'#f3d6c6',schF:'#b07a78',rouge:'#f0989a',haar:'#b79be6',braueF:'#7d62b0',auge:'#9a5cf0',lipO:'#d2707e',lipU:'#e58e96',kap:'ab',frisur:'bob',paul:'',halsT:.572,
+  hk:.9,hals:.18,kiefer:.56,kinn:.01,kinnL:.004,wange:.004,hohl:0,nase:.022,lippe:.005,braue:.002,augeG:1.5,augeH:1.25,mundB:.037,lipH:.95,unten:.8,
+  gr:.9,schulter:.9,taille:.88,brust:.032,huefte:.94,arm:.86,falte:.13},
+ {n:'Düster',haut:'#d9d0dc',schF:'#6c5c80',rouge:'#a88aa8',haar:'#f4f4fa',braueF:'#b4b2c4',auge:'#c9a2ff',lipO:'#5c3a58',lipU:'#74506e',kap:'auf',frisur:'straehnen',paul:'LR',tint:'#a59bbd',gluehen:1,braueT:4,
+  hk:.79,hals:.235,kiefer:.5,kinn:.014,kinnL:.008,wange:.012,hohl:.009,nase:.036,lippe:.0055,braue:.006,augeG:1.1,augeH:.85,mundB:.04,lipH:.9,
+  gr:1,schulter:1.03,taille:.93,brust:.038,huefte:.97,arm:.95,falte:.11}];
+// Fläche aus einer Funktion fn(u,v) -> [x,y,z(,tu,tv)]; zu = rundum geschlossen (Naht glätten)
+function stilFlaeche(NU,NV,fn,o){o=o||{};const P=[],U=[],I=[];
+ for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const u=i/NU,v=j/NV,p=fn(u,v);P.push(p[0],p[1],p[2]);U.push(p.length>3?p[3]:u,p.length>3?p[4]:1-v);}
+ for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+1,c=a+NU+1,d=c+1;if(o.dreh)I.push(a,b,c,b,d,c);else I.push(a,c,b,b,c,d);}
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();
+ if(o.zu){const n=G.attributes.normal;for(let j=0;j<=NV;j++){const a=j*(NU+1),b=a+NU,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l);}}
+ return G;}
+function stilMerge(gs){const P=[],N=[],U=[],I=[];let o=0;for(const q of gs){const p=q.attributes.position,n=q.attributes.normal,u=q.attributes.uv;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));U.push(u.getX(i),u.getY(i));}
+  const ix=q.index.array;for(let i=0;i<ix.length;i++)I.push(ix[i]+o);o+=p.count;q.dispose();}
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);return G;}
+// ---------- Kopf ----------
+// Punkt auf der Schädelschale: a = Winkel um die Hochachse (0 = vorn), th = Winkel vom Scheitel, kf = Kieferverjüngung, k = Abstand
+function stilSchale(a,th,kf,k,e){const dx=Math.sin(th)*Math.cos(a),dy=Math.cos(th),dz=Math.sin(th)*Math.sin(a);let x=SK.RX*dx*(dx<0?1.07:1),y=SK.RY*dy,z=SK.RZ*dz;
+ const t=clamp(-y/SK.RY,0,1);z*=1-kf*Math.pow(t,e||1.6);x*=dx<0?1-.3*t*t:1-.12*t*t;return[x*k,y*k,z*k,dx];}
+function stilKopfGeo(key,p){return geo('stilKopf'+key,()=>stilFlaeche(72,48,(u,v)=>{
+  const a0=(u-.5)*TAU,a=a0-.5*Math.sin(a0),th=Math.PI*v+.2*Math.sin(TAU*v),q=stilSchale(a,th,p.kiefer,1,p.kieferE),fr=sst(.15,.75,q[3]),nb=p.naseB||1;let x=q[0],y=q[1],z=q[2];
+  const az=Math.abs(z),sz=z<0?-1:1,top=SK.EY+.03;
+  x+=fr*.006*gau(y-SK.LY,.045)*gau(z,.06);
+  x-=fr*(p.hoehle||.011)*gau(y-SK.EY,.02)*gau(az-SK.EZ,.027);
+  x+=fr*p.braue*gau(y-(SK.EY+.034),.013)*gau(z,.095);
+  if(y>=SK.NY){const s=clamp((top-y)/(top-SK.NY),0,1);x+=fr*p.nase*(.2+.8*Math.pow(s,1.5))*sst(0,.12,s)*gau(z,(.0095+.0075*s)*nb);}
+  else x+=fr*p.nase*gau(y-SK.NY,.011)*gau(z,.017*nb);
+  x+=fr*.006*gau(y-(SK.NY-.002),.008)*gau(az-.016,.008);
+  x+=fr*p.lippe*(gau(y-(SK.LY+.009),.008)*gau(z,.03)+1.15*gau(y-(SK.LY-.012),.0095)*gau(z,.026));
+  {const w=fr*gau(y+.168,.03)*gau(z,p.kinnB||.04);x+=p.kinn*w;y-=p.kinnL*w;}
+  if(p.kieferW){const w=gau(y+.118,.032)*gau(az-.098,.03)*sst(-.3,.4,q[3]);z+=sz*p.kieferW*w;}
+  if(p.unten&&y<SK.LY)y=SK.LY+(y-SK.LY)*p.unten;
+  {const w=gau(y-(SK.EY-.036),.028)*gau(az-.098,.034)*sst(-.2,.5,q[3]);z+=sz*p.wange*w;x+=.004*w*fr;}
+  if(p.hohl){const w=gau(y+.075,.035)*gau(az-.085,.03)*sst(-.1,.5,q[3]);z-=sz*p.hohl*w;}
+  z*=p.kopfB||1;
+  return[x,y,z,.5+a/TAU,(Math.cos(th)+1)/2];},{dreh:1,zu:1}));}
+function stilGesichtTex(key,p){const k='stilGes'+key;if(_TEXC[k])return _TEXC[k];const W=1024,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const X=z=>W*(.5+Math.asin(clamp(z/SK.RZ,-1,1))/TAU),Y=y=>H*(1-(y/SK.RY+1)/2),hell=shade(p.haut,34),haarD=shade(p.haar,-50);
+ const fleck=(x,y,rx,ry,col,al)=>{g.save();g.translate(x,y);g.scale(rx,ry);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,rgbaH(col,al));gr.addColorStop(.6,rgbaH(col,al*.45));gr.addColorStop(1,rgbaH(col,0));g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.restore();};
+ g.fillStyle=p.haut;g.fillRect(0,0,W,H);
+ // Formschatten und Lichter
+ for(const s of[-1,1]){fleck(X(s*.145),Y(-.03),80,190,p.schF,.13);fleck(X(s*.078),Y(-.018),64,44,'#ffffff',.13);fleck(X(s*.088),Y(-.04),64,40,p.rouge,p.m?.12:.3);
+  fleck(X(s*SK.EZ),Y(SK.EY+.004),58*p.augeG,36*p.augeG,p.schF,.4);fleck(X(s*.019),Y(-.004),13,58,p.schF,.2);fleck(X(s*.1),Y(-.085),40,46,p.schF,p.hohl>.005?.34:p.m?.26:.1);}
+ fleck(X(0),Y(.1),150,52,'#ffffff',.16);fleck(X(0),Y(.004),7,56,'#ffffff',.3);fleck(X(0),Y(SK.NY+.007),11,10,'#ffffff',.36);
+ fleck(X(0),Y(SK.LY-.031),32,10,p.schF,.42);fleck(X(0),Y(-.165),30,16,'#ffffff',.14);
+ for(const s of[-1,1]){g.fillStyle=rgbaH(shade2(p.schF,-30),.5);g.beginPath();g.ellipse(X(s*.0105),Y(SK.NY-.0085),4.4,2.4,s*.3,0,TAU);g.fill();}
+ {const gr=g.createLinearGradient(0,Y(-.125),0,H);gr.addColorStop(0,rgbaH(p.schF,0));gr.addColorStop(1,rgbaH(p.schF,.36));g.fillStyle=gr;g.fillRect(0,Y(-.125),W,H);}
+ // Augen, Lider, Brauen
+ for(const s of[-1,1]){g.save();g.translate(X(s*SK.EZ),Y(SK.EY));g.scale(s,1);const ew=24*p.augeG,eh=12.5*p.augeG*p.augeH;
+  g.save();g.beginPath();g.moveTo(-ew,eh*.3);g.bezierCurveTo(-ew*.5,-eh*1.2,ew*.35,-eh*1.25,ew,-eh*.2);g.bezierCurveTo(ew*.5,eh*.95,-ew*.4,eh*.95,-ew,eh*.3);g.closePath();g.clip();
+  g.fillStyle=p.gluehen?'#2a2144':'#efeae6';g.fillRect(-ew*1.4,-eh*1.8,ew*2.8,eh*3.6);
+  const ir=eh*1.05,iy=-eh*.1,gi=g.createRadialGradient(0,iy+ir*.25,ir*.08,0,iy,ir);gi.addColorStop(0,shade(p.auge,p.gluehen?110:75));gi.addColorStop(.55,p.auge);gi.addColorStop(.86,shade(p.auge,-80));gi.addColorStop(1,'#120d18');g.fillStyle=gi;g.beginPath();g.arc(0,iy,ir,0,TAU);g.fill();
+  g.fillStyle=p.gluehen?'rgba(255,255,255,.75)':'#07060a';g.beginPath();g.arc(0,iy,ir*(p.gluehen?.24:.42),0,TAU);g.fill();
+  if(!p.gluehen){g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(-ir*.36,iy-ir*.38,ir*.2,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(ir*.34,iy+ir*.36,ir*.1,0,TAU);g.fill();}
+  const ls=g.createLinearGradient(0,-eh*1.2,0,eh*.1);ls.addColorStop(0,'rgba(20,10,20,.55)');ls.addColorStop(1,'rgba(20,10,20,0)');g.fillStyle=ls;g.fillRect(-ew*1.4,-eh*1.8,ew*2.8,eh*2.2);g.restore();
+  g.strokeStyle='#1a0f14';g.lineCap='round';g.lineJoin='round';g.lineWidth=(p.m?2.5:3.4)*p.augeG;g.beginPath();g.moveTo(-ew,eh*.3);g.bezierCurveTo(-ew*.5,-eh*1.2,ew*.35,-eh*1.25,ew,-eh*.2);if(!p.m)g.lineTo(ew*1.2,-eh*.62);g.stroke();
+  g.globalAlpha=.5;g.lineWidth=1.3;g.beginPath();g.moveTo(ew,-eh*.2);g.bezierCurveTo(ew*.5,eh*.95,-ew*.4,eh*.95,-ew,eh*.3);g.stroke();
+  g.globalAlpha=.45;g.strokeStyle=p.schF;g.lineWidth=1.8;g.beginPath();g.moveTo(-ew*.85,-eh*.75);g.bezierCurveTo(-ew*.4,-eh*1.95,ew*.4,-eh*2.0,ew*1.02,-eh*.9);g.stroke();
+  const by=-44-(p.augeG-1)*16+(p.braueY||0),bt=p.braueT||0;g.globalAlpha=.93;g.fillStyle=p.braueF;g.beginPath();{const bd=(p.braueD||1)-1;g.moveTo(-ew*1.05,by+5+bt);g.quadraticCurveTo(ew*.25,by-9-bd*3,ew*1.42,by+1-bt);g.quadraticCurveTo(ew*.3,by-2.5+bd*6,-ew*1.0,by+12+bt+bd*7);g.closePath();g.fill();}
+  g.globalAlpha=.35;g.strokeStyle=shade(p.braueF,-30);g.lineWidth=1;for(let i=0;i<9;i++){const t=i/8,bx=-ew+t*ew*2.2;g.beginPath();g.moveTo(bx,by+8-t*8+bt*(1-2*t));g.lineTo(bx+5,by-1-t*5+bt*(1-2*t));g.stroke();}
+  g.globalAlpha=1;g.restore();}
+ if(p.bart||p.stoppel){g.save();g.globalAlpha=p.bart?1:p.stoppel;const hc=shade2(p.haar,-18),B=[[-.152,.012],[-.118,-.03],[-.07,-.075],[-.04,-.112],[0,-.118],[.04,-.112],[.07,-.075],[.118,-.03],[.152,.012]];let sd=3;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  g.save();g.beginPath();g.moveTo(X(-.152),H);for(const q of B)g.lineTo(X(q[0]),Y(q[1]));g.lineTo(X(.152),H);g.closePath();g.clip();g.fillStyle=hc;g.fillRect(0,0,W,H);
+  for(let i=0;i<2400;i++){const x=X(-.16)+r()*(X(.16)-X(-.16)),y=Y(.02)+r()*(H-Y(.02));g.strokeStyle=r()<.5?rgbaH(shade2(p.haar,34),.5):'rgba(0,0,0,.35)';g.lineWidth=1+r();g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*5,y+5+r()*9);g.stroke();}g.restore();
+  g.strokeStyle=hc;g.lineCap='round';g.lineWidth=13;g.beginPath();g.moveTo(X(-.047),Y(SK.LY+.006));g.quadraticCurveTo(X(0),Y(SK.LY+.034),X(.047),Y(SK.LY+.006));g.stroke();g.restore();}
+ if(p.narbe){for(const[col,w]of[['rgba(110,40,34,.55)',6],['rgba(255,226,212,.85)',2.6]]){g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(X(.04),Y(.082));g.quadraticCurveTo(X(.062),Y(.03),X(.082),Y(-.04));g.stroke();}}
+ // Lippen
+ {g.save();g.translate(X(0),Y(SK.LY));const m=p.mundB*1072,h1=10*p.lipH,h2=13*p.lipH;
+  g.fillStyle=p.lipO;g.beginPath();g.moveTo(-m,0);g.bezierCurveTo(-m*.55,-h1*1.05,-m*.18,-h1*1.3,0,-h1*.8);g.bezierCurveTo(m*.18,-h1*1.3,m*.55,-h1*1.05,m,0);g.quadraticCurveTo(0,h1*.3,-m,0);g.fill();
+  g.fillStyle=p.lipU;g.beginPath();g.moveTo(-m,0);g.quadraticCurveTo(0,h1*.3,m,0);g.bezierCurveTo(m*.62,h2*1.3,-m*.62,h2*1.3,-m,0);g.fill();
+  fleck(0,h2*.62,m*.42,h2*.34,'#ffffff',.3);
+  g.strokeStyle='rgba(60,20,30,.8)';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(-m*1.04,-1);g.quadraticCurveTo(0,h1*.32,m*1.04,-1);g.stroke();g.restore();}
+ if(p.maske){const oben=q=>{q.moveTo(X(-.2),Y(.002));q.quadraticCurveTo(X(0),Y(-.03),X(.2),Y(.002));};g.fillStyle=p.maske;g.beginPath();oben(g);g.lineTo(X(.2),H);g.lineTo(X(-.2),H);g.closePath();g.fill();
+  g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=2.2;g.beginPath();oben(g);g.stroke();for(let i=0;i<8;i++){g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=2;g.beginPath();g.moveTo(X(-.13+i*.037),Y(-.03));g.quadraticCurveTo(X(-.11+i*.033),Y(-.1),X(-.12+i*.035),H);g.stroke();}}
+ // Haaransatz und Hinterkopf in Haarfarbe (liegt unter der Frisur)
+ {const yt=Y(.132),gr=g.createLinearGradient(0,yt-10,0,yt+14);gr.addColorStop(0,haarD);gr.addColorStop(1,rgbaH(p.haar,0));g.fillStyle=haarD;g.fillRect(0,0,W,yt-10);g.fillStyle=gr;g.fillRect(0,yt-10,W,24);
+  for(const s of[-1,1]){const x0=W*.5+s*285,gr2=g.createLinearGradient(x0,0,x0+s*36,0);gr2.addColorStop(0,rgbaH(p.haar,0));gr2.addColorStop(1,haarD);g.fillStyle=gr2;g.fillRect(Math.min(x0,x0+s*36),0,36,H);g.fillStyle=haarD;if(s>0)g.fillRect(x0+36,0,W,H);else g.fillRect(0,0,x0-36,H);}}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return _TEXC[k]=t;}
+function shade2(hex,amt){const n=parseInt(hex.slice(1),16),f=v=>clamp(v+amt,0,255);return'#'+[n>>16,(n>>8)&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('');}
+function stilHautM(p){const k='stilHaut'+p.haut;if(!_TEXC[k]){const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.fillStyle=p.haut;g.fillRect(0,0,8,8);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;_TEXC[k]=t;}
+ return Ms(p.tint||'#ffffff',{map:_TEXC[k],roughness:.62});}
+// ---------- Haare ----------
+function stilHaarTex(col){const k='stilHaar'+col;if(_TEXC[k])return _TEXC[k];const W=256,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let sd=7;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+ const n=parseInt(col.slice(1),16),R=n>>16,Gc=(n>>8)&255,B=n&255,f=(q,a)=>`rgba(${clamp(R*q|0,0,255)},${clamp(Gc*q|0,0,255)},${clamp(B*q|0,0,255)},${a})`;
+ g.fillStyle=f(.72,1);g.fillRect(0,0,W,H);
+ for(let i=0;i<900;i++){const x=r()*W;g.strokeStyle=f(.5+r()*.9,.35+r()*.4);g.lineWidth=.8+r()*2.2;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+(r()-.5)*14,H*.3,x+(r()-.5)*14,H*.65,x+(r()-.5)*18,H);g.stroke();}
+ const gl=g.createLinearGradient(0,H*.1,0,H*.42);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,'rgba(255,255,255,.24)');gl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+ const sh=g.createLinearGradient(0,H*.6,0,H);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.3)');g.fillStyle=sh;g.fillRect(0,0,W,H);
+ const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return _TEXC[k]=t;}
+const STILHL=[[0,.128],[.45,.124],[.8,.086],[1.05,.046],[1.3,.034],[1.55,-.012],[1.8,-.062],[2.2,-.124],[3.15,-.136]];
+function stilHL(a){a=Math.abs(a);if(a>Math.PI)a=TAU-a;let i=0;while(i<STILHL.length-2&&a>STILHL[i+1][0])i++;const A=STILHL[i],B=STILHL[i+1];return A[1]+(B[1]-A[1])*clamp((a-A[0])/(B[0]-A[0]),0,1);}
+function stilHaarKappe(key,p,pony){return geo('stilHK'+key,()=>stilFlaeche(56,14,(u,v)=>{const a=(u-.5)*TAU,hl=stilHL(a)-(pony?.052*gau(a,.8):0),thE=Math.acos(clamp(hl/(SK.RY*1.05),-1,1)),q=p.form==='m'?stilMForm(a,hl+(.205-hl)*Math.cos(v*Math.PI/2),1.05+.025*Math.sin(v*Math.PI),p):stilSchale(a,thE*v,p.kiefer*.5,(p.kappe||1.085)+.03*Math.sin(v*Math.PI));if(p.form!=='m')q[2]*=p.kopfB||1;
+  return[q[0],q[1],q[2],.5+a/TAU*3,1-v];},{dreh:1}));}
+function stilHaarBahn(key,p,a0,a1,yEnd,o){return geo('stilHB'+key,()=>stilFlaeche(o.nu||24,12,(u,v)=>{const a=a0+(a1-a0)*u,thE=Math.acos(clamp((stilHL(a)+.022)/(SK.RY*1.05),-1,1)),s=p.form==='m'?stilMForm(a,stilHL(a)+.022,1.075,p):stilSchale(a,thE,p.kiefer*.5,1.095),
+   yE=typeof yEnd==='function'?yEnd(Math.abs(a)>Math.PI?TAU-Math.abs(a):Math.abs(a)):yEnd,y=s[1]+(yE-s[1])*v,rs=Math.hypot(s[0],s[2]),ca=Math.cos(a),sa=Math.sin(a),rt=(o.r||.2)*(1+(o.bauch||.05)*Math.sin(Math.PI*v))*(1-(o.spitz||.2)*v*v*v),r=rs+(rt-rs)*sst(0,.3,v),rand=o.rand?1-o.rand*Math.pow(Math.abs(u-.5)*2,3)*v:1;
+   return[ca*r*rand*(ca<0?1.05:1)+(o.vor||0)*v+(o.hinten||0)*sst(.2,.65,v)*Math.min(0,ca),y+(o.welle||0)*Math.sin(u*9)*v,sa*r*rand*.92,u*(o.tu||2),1-v];},{dreh:1}));}
+// ---------- Kragen (Kapuze abgelegt) ----------
+// Schulterkragen (Kapuze abgelegt): liegt am Hals an und fällt in Falten über die Schultern, hinten etwas dicker
+function stilPelerineGeo(key,p){return geo('stilPe'+key,()=>{const PR=[[.34,-.012],[.33,.018],[.4,.028],[.52,-.02],[.72,-.066],[1,-.125]];
+  return stilFlaeche(44,10,(u,v)=>{const ph=(u+.5)*TAU,cf=Math.cos(ph),sf=Math.sin(ph),hin=(1-cf)/2,t=v*(PR.length-1),i=Math.min(PR.length-2,Math.floor(t)),f=t-i,ro=PR[i][0]+(PR[i+1][0]-PR[i][0])*f,yy=PR[i][1]+(PR[i+1][1]-PR[i][1])*f,
+    X=(cf>0?.135:.165)*p.schulter,Z=.215*p.schulter,k=ro*(1+.035*Math.sin(9*ph+.7)*v);
+    return[cf*X*k-.012,yy+.05*sf*sf*v*v*v+.03*hin*hin*Math.sin(Math.min(1,v/.6)*Math.PI),sf*Z*k,u,1-v];},{zu:1});});}
+// ---------- Rumpf, Arme, Hände, Rock ----------
+function stilRumpfGeo(key,p,TXs,TZs){return geo('stilRu'+key,()=>{const T=[[.6,.064,.062,.064],[.565,.068,.064,.068],[.51,.118,.07,.082],[.455,.2,.094,.108],[.39,.192,.114,.12],[.3,.176,.124,.12],[.22,.166,.12,.114],[.1,.148,.108,.102],[-.02,.128,.096,.09],[-.1,.15,.108,.105]];
+  const top=p.halsT||.6;return stilFlaeche(40,30,(u,v)=>{const y=top-(top+.1)*v;let i=0;while(i<T.length-2&&y<T[i+1][0])i++;const A=T[i],B=T[i+1],f=clamp((A[0]-y)/(A[0]-B[0]),0,1),sch=1+(p.schulter-1)*sst(.3,.42,y)*(1-sst(.5,.56,y)),tai=1+(p.taille-1)*(1-sst(.1,.22,y)),
+    Wd=(A[1]+(B[1]-A[1])*f)*sch*tai,F=(A[2]+(B[2]-A[2])*f)*tai,Bk=(A[3]+(B[3]-A[3])*f)*tai,ph=u*TAU,s=Math.sin(ph),c=Math.cos(ph);
+    let x=(s>0?F:Bk)*s;const z=Wd*c;if(s>0)x+=p.brust*gau(y-.295,.06)*gau(Math.abs(z)-.07,.056)*Math.pow(s,.6);
+    return[x/TXs,y,z/TZs];},{zu:1});});}
+function stilArmGeos(key,p){const k=p.arm,aer=(u,v)=>{const ph=u*TAU,hin=.5-.5*Math.sin(ph),L=.25+.17*hin,r=(.05+.03*v+.085*Math.pow(v,2.4))*k;return[Math.sin(ph)*r-.03*v*v,.03-L*v-.03*Math.pow(v,3)*hin,Math.cos(ph)*r*.9];};
+ const O=p.m?[[.05,-.33],[.055,-.28],[.068,-.18],[.071,-.11],[.066,-.04],[.062,.01]]:[[.046,-.33],[.05,-.25],[.058,-.13],[.064,-.04],[.058,.01]],U=p.m?[[.03,-.31],[.035,-.26],[.049,-.14],[.052,-.07],[.047,-.01],[.044,.01]]:[[.027,-.31],[.031,-.25],[.04,-.11],[.043,-.03],[.04,.01]];
+ return{ober:geo('stilAO'+key,()=>lathe(O.map(q=>[q[0]*k,q[1]]),14)),
+  unter:geo('stilAU'+key,()=>lathe(U.map(q=>[q[0]*k,q[1]]),12)),
+  aermel:geo('stilAe'+key,()=>stilFlaeche(28,10,aer,{zu:1})),
+  saum:geo('stilAs'+key,()=>{const pts=[];for(let i=0;i<28;i++){const q=aer(i/28,1);pts.push(new THREE.Vector3(q[0],q[1],q[2]));}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),56,.0055,5,true);})};}
+function stilHandGeo(key,p){return geo('stilHa'+key,()=>{const L=[],palm=new THREE.SphereGeometry(.03,12,10);palm.scale(.62,1.3,1.02);palm.translate(0,-.04,0);L.push(palm);
+  for(let i=0;i<4;i++){const f=new THREE.CylinderGeometry(.0078,.0062,.05,6);f.translate(0,-.025,0);f.rotateZ(.35);f.translate(.004,-.072,-.021+i*.014);L.push(f);
+   const t2=new THREE.SphereGeometry(.0064,6,5);t2.translate(.004+Math.sin(.35)*.05,-.072-Math.cos(.35)*.05,-.021+i*.014);L.push(t2);}
+  const th=new THREE.CylinderGeometry(.0085,.007,.042,6);th.translate(0,-.021,0);th.rotateX(-.75);th.rotateZ(.3);th.translate(.006,-.035,.027);L.push(th);
+  const G=stilMerge(L),k=p.hand||(p.arm>1.05?1.1:1);G.scale(k,k,k);return G;});}
+function stilRockGeo(p,TXs,TZs){const K=[[0,.106,.1,.136],[.14,.128,.134,.172*p.huefte],[.45,.225,.255,.262],[1,.32,.39,.345]],top=.12,hem=-1.07;
+ return stilFlaeche(64,16,(u,v)=>{const ph=u*TAU,s=Math.sin(ph),c=Math.cos(ph);let i=0;while(i<K.length-2&&v>K[i+1][0])i++;const A=K[i],B=K[i+1],f=sst(A[0],B[0],v)*.5+clamp((v-A[0])/(B[0]-A[0]),0,1)*.5,
+   Xf=A[1]+(B[1]-A[1])*f,Xb=A[2]+(B[2]-A[2])*f,Z=A[3]+(B[3]-A[3])*f,ff=.55*Math.sin(9*ph+.4)+.3*Math.sin(15*ph+1.7)+.25*Math.sin(5*ph+2.3),k=1+p.falte*Math.pow(sst(.1,1,v),1.3)*(1-.75*gau(ph-Math.PI/2,.34))*ff;
+   return[(s>0?Xf:Xb)*s*k/(TXs+.2),(top+(hem-top)*v+.014*ff*v*v*v)/1.2,Z*c*k/(TZs*.96),u,1-v];});}
+// ---------- Umbau am fertigen Gerüst ----------
+function stilUmbau(R){const{g,neck,head,tor,skirt,arms,legs,chest,C,TXs,TZs,sm,mk}=R,p=C.stilP,key=p.n;g.scale.setScalar(.95*p.gr);
+ const ist=(m,k)=>m.isMesh&&GEO[k]&&m.geometry===GEO[k],weg=(par,ks)=>{for(const m of par.children.slice())if(ks.some(k=>ist(m,k)))par.remove(m);};
+ const haut=mk(stilHautM(p)),ges=mk(Ms(p.tint||'#ffffff',{map:stilGesichtTex(key,p),roughness:.62,side:THREE.DoubleSide})),haarM=mk(Ms(p.tint?'#c9c2dc':'#ffffff',{map:stilHaarTex(p.haar),roughness:.5,side:THREE.DoubleSide}));
+ weg(head,['hHead','hNose','hEyeW','hEye','hPupil','hLash','hBrowF','hBrow','hEar','hLips','hMouth','hBlush','hHairFringe','hBraid','hCowl']);
+ head.position.y=p.hals;sm(stilKopfGeo(key,p),ges,0,0,0,head);
+ for(const s of[-1,1])sm(geo('stilOhr',()=>{const q=new THREE.SphereGeometry(.03,8,6);q.scale(.5,1.15,.4);return q;}),haut,-.012,.004,s*(SK.RZ+.003),head).rotation.y=s*-.25;
+ sm(stilHaarKappe(key,p,p.frisur==='bob'),haarM,0,0,0,head);
+ if(p.frisur==='lang')sm(stilHaarBahn(key+'r',p,1.28,TAU-1.28,a=>-.17-.47*sst(1.3,2.15,a),{nu:40,r:.2,bauch:.07,spitz:.28,tu:5,welle:.01,hinten:.1}),haarM,0,0,0,head);
+ else if(p.frisur==='bob')sm(stilHaarBahn(key+'b',p,1.05,TAU-1.05,-.23,{nu:34,r:.205,bauch:.12,spitz:.5,tu:4,welle:.008}),haarM,0,0,0,head);
+ else for(const s of[-1,1])sm(stilHaarBahn(key+'s'+s,p,s*.8,s*1.25,-.52,{nu:8,r:.168,spitz:.6,vor:.04,tu:1}),haarM,0,0,0,head);
+ if(p.kap==='auf')stilKapuze(head,C,sm,mk);else sm(stilPelerineGeo(key,p),mk(stilM('mantel',1)),0,0,0,neck);
+ if(p.gluehen)for(const z of[-1,1]){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:p.auge,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.set(.085,.055,1);sp.position.set(.168,SK.EY,z*SK.EZ);head.add(sp);}
+ for(const m of neck.children)if(ist(m,'hNeck2')){m.geometry=geo('stilHals',()=>lathe([[.064,-.07],[.057,-.02],[.052,.06],[.053,.14],[.058,.2]],14));m.material=haut;m.position.set(0,0,0);m.scale.set(p.arm,1,p.arm);}
+ weg(tor,['hBust','hBeltS','hBelt','hBuckle']);chest.geometry.dispose();chest.geometry=stilRumpfGeo(key,p,TXs,TZs);
+ sm(geo('stilSchn',()=>{const q=new THREE.OctahedronGeometry(.022,0);q.scale(.5,1.25,1);return q;}),mk(Ms('#b48cff',{emissive:'#7a3cff',emissiveIntensity:1.3,roughness:.2})),(.098*p.taille+.005)/TXs,-.03,0,tor);
+ const A=stilArmGeos(key,p);
+ arms.forEach((a,i)=>{const s=i?1:-1;a.sh.position.z*=p.schulter;
+  for(const m of a.sh.children){if(ist(m,'hPaul2')){m.scale.set(.72,.6,.75);m.position.y=.04;}if(ist(m,'hUpper2')){m.geometry=A.ober;m.material=C.sleeveO;}else if(ist(m,'hShoulder2')){m.material=C.sleeveO;m.scale.setScalar(.92*p.arm);}}
+  weg(a.el,['mSleeve2','mSleeveL','mCuff2']);for(const m of a.el.children)if(ist(m,'hFore2')){m.geometry=A.unter;m.material=haut;}
+  sm(A.aermel,C.sleeveM,0,0,0,a.el);sm(A.saum,C.trimM,0,0,0,a.el);
+  for(const m of a.hand.children)if(ist(m,'hHand2')){m.geometry=stilHandGeo(key,p);m.material=haut;m.position.set(0,0,0);m.scale.set(1,1,s);}});
+ for(const l of legs)for(const m of l.sh.children)if(ist(m,'hBoot2')||ist(m,'hBootTop2'))m.material=C.legs;
+ if(skirt){const G=stilRockGeo(p,TXs,TZs);skirt.geometry.dispose();skirt.geometry=G;skirt.userData.base=Float32Array.from(G.attributes.position.array);skirt.userData.top=.1;skirt.userData.len=.99;}}
+
+// ================= Stil-Probe Teil 3: der neue Stil für alle fünf Klassen =================
+// Farbpaletten für die gemalten Stoffe, Leder- und Plattentextur, Klassen-Fassungen (Gesicht, Körper, Frisur) und der allgemeine Umbau.
+const STILPAL={
+ nacht:{k:'n',g:['#3d3b4c','#2f2d3c','#201f2b'],p:'150,135,210',f1:'150,140,205',f2:'215,205,250',tr:['#c9cfdb','#f4f7fc','#6d7486'],feld:'#15141c',band:'#1e1c2a',gem:'#7a52e0'},
+ licht:{k:'l',g:['#f7f2e6','#ece3ce','#d8cdb0'],p:'255,252,240',f1:'255,250,235',f2:'255,255,250',tr:['#d9b45a','#fff3c0','#8a6a2a'],feld:'#e2d6b8',band:'#cfc19c',gem:'#4f8fdc',hell:1},
+ wald:{k:'w',g:['#2f3d35','#24302a','#171f1b'],p:'120,160,135',f1:'120,160,135',f2:'170,205,180',tr:['#5d695f','#93a094','#2a302c'],feld:'#131a16',band:'#1a221d',gem:'#a02a2a'},
+ leder:{k:'b',g:['#80573a','#68452d','#4c311f'],p:'235,190,140',f1:'200,150,100',f2:'240,200,150',tr:['#b98f4a','#f2d890','#5a4020'],feld:'#4c311f',band:'#3c2618',gem:'#c0392b'},
+ stahl:{k:'s',g:['#b4bcc9','#939cac','#6f7888'],p:'255,255,255',f1:'220,228,240',f2:'255,255,255',tr:['#d4ab52','#fff0b0','#7a5c22'],feld:'#7d8696',band:'#5c6474',gem:'#c0392b'}};
+function stilTex(kind,pal){pal=pal||STILPAL.nacht;const k='stil'+kind+pal.k;if(_TEXC[k])return _TEXC[k];
+ const W=512,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let sd=11;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+ const SI=pal.tr[0],SL=pal.tr[1],SD=pal.tr[2],fx=W*.25,dk=pal.hell?.55:1;
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,pal.g[0]);gr.addColorStop(.45,pal.g[1]);gr.addColorStop(1,pal.g[2]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ for(let i=0;i<7000;i++){g.fillStyle=r()<.5?`rgba(0,0,0,${.1*dk})`:`rgba(${pal.p},.05)`;g.fillRect(r()*W,r()*H,1+r()*1.5,3+r()*14);}
+ const falten=(n,st)=>{let x=0;while(x<W){const w=W/n*(.6+r()*.9),gg=g.createLinearGradient(x,0,x+w,0);gg.addColorStop(0,`rgba(0,0,0,${.34*st*dk})`);gg.addColorStop(.32,`rgba(${pal.f1},${.26*st})`);gg.addColorStop(.5,`rgba(${pal.f2},${.26*st})`);gg.addColorStop(.75,`rgba(40,34,70,${.1*st*dk})`);gg.addColorStop(1,`rgba(0,0,0,${.34*st*dk})`);g.fillStyle=gg;g.fillRect(x,0,w,H);x+=w;}};
+ const zug=(pfad,lw)=>{for(const[col,w,dx,dy,al]of[['#05050a',lw+3,1.5,2,.55*dk],[SD,lw+1.2,0,0,1],[SI,lw,0,0,1],[SL,Math.max(1,lw*.38),-.6,-.8,.9]]){g.save();g.translate(dx,dy);g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();pfad(g);g.stroke();g.restore();}};
+ const raute=(x,y,s)=>{for(const[col,q,dx,dy]of[['#05050a',1.25,1.5,2],[SD,1.1,0,0],[SI,1,0,0]]){g.fillStyle=col;g.beginPath();g.moveTo(x+dx,y-s*q+dy);g.lineTo(x+s*.62*q+dx,y+dy);g.lineTo(x+dx,y+s*q+dy);g.lineTo(x-s*.62*q+dx,y+dy);g.closePath();g.fill();}
+  g.fillStyle=pal.gem;g.beginPath();g.moveTo(x,y-s*.42);g.lineTo(x+s*.26,y);g.lineTo(x,y+s*.42);g.lineTo(x-s*.26,y);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x-s*.08,y-s*.2,s*.1,s*.12);};
+ const ranke=(x,y,s,dir)=>{zug(q=>{q.moveTo(x,y);q.bezierCurveTo(x+dir*s*.5,y-s*.1,x+dir*s*.9,y-s*.55,x+dir*s*.55,y-s*.9);q.bezierCurveTo(x+dir*s*.35,y-s*1.08,x+dir*s*.12,y-s*.9,x+dir*s*.3,y-s*.72);},s*.07);
+  zug(q=>{q.moveTo(x+dir*s*.42,y-s*.16);q.quadraticCurveTo(x+dir*s*.8,y-s*.05,x+dir*s*1.02,y-s*.3);},s*.05);zug(q=>{q.moveTo(x+dir*s*.74,y-s*.46);q.quadraticCurveTo(x+dir*s*1.1,y-s*.5,x+dir*s*1.18,y-s*.8);},s*.045);};
+ const borte=(y,h,dicht)=>{g.fillStyle=`rgba(0,0,0,${.45*dk})`;g.fillRect(0,y-2,W,h+5);g.fillStyle=pal.band;g.fillRect(0,y,W,h);zug(q=>{q.moveTo(0,y+2);q.lineTo(W,y+2);},2.2);zug(q=>{q.moveTo(0,y+h-2);q.lineTo(W,y+h-2);},2.2);
+  const st=h*dicht;for(let x=st/2;x<W;x+=st){zug(q=>{q.moveTo(x-st*.46,y+h*.5);q.bezierCurveTo(x-st*.3,y+h*.12,x-st*.08,y+h*.2,x,y+h*.5);q.bezierCurveTo(x+st*.08,y+h*.8,x+st*.3,y+h*.88,x+st*.46,y+h*.5);},h*.07);raute(x,y+h*.5,h*.15);}};
+ const niete=(x,y,s)=>{g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.arc(x+1,y+1.5,s+1,0,TAU);g.fill();g.fillStyle=SD;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();g.fillStyle=SI;g.beginPath();g.arc(x-.4,y-.5,s*.75,0,TAU);g.fill();g.fillStyle=SL;g.beginPath();g.arc(x-s*.3,y-s*.35,s*.3,0,TAU);g.fill();};
+ const feld=(x0,x1)=>{g.fillStyle=`rgba(0,0,0,${.4*dk})`;g.fillRect(x0-4,0,x1-x0+8,H);g.fillStyle=pal.feld;g.fillRect(x0,0,x1-x0,H);for(let i=0;i<500;i++){g.fillStyle=`rgba(${pal.p},.05)`;g.fillRect(x0+r()*(x1-x0),r()*H,1,4+r()*10);}zug(q=>{q.moveTo(x0,0);q.lineTo(x0,H);},2.5);zug(q=>{q.moveTo(x1,0);q.lineTo(x1,H);},2.5);};
+ if(kind==='skirt'){falten(13,1);feld(fx-40,fx+40);for(let y=118;y<H-70;y+=92){ranke(fx,y,36,1);ranke(fx,y,36,-1);raute(fx,y-44,9);}borte(H-62,54,1.05);borte(8,30,1.3);}
+ else if(kind==='torso'){falten(9,.7);feld(fx-29,fx+29);const cy=H*.27;ranke(fx-4,cy+40,36,-1);ranke(fx+4,cy+40,36,1);zug(q=>{q.arc(fx,cy-18,21,Math.PI*.12,Math.PI*.88);},3.4);zug(q=>{q.moveTo(fx-70,cy+62);q.quadraticCurveTo(fx,cy+96,fx+70,cy+62);},3);raute(fx,cy+14,17);raute(fx,cy+70,8);borte(H-44,36,1.2);}
+ else if(kind==='sleeve'){falten(8,1);borte(H-66,56,1.05);zug(q=>{q.moveTo(0,H-84);q.lineTo(W,H-84);},1.6);}
+ else if(kind==='cape'){falten(10,1.1);borte(H-72,60,1.05);for(let x=64;x<W;x+=128){ranke(x,H-96,30,1);ranke(x,H-96,30,-1);}}
+ else if(kind==='hood'){falten(6,.6);g.fillStyle=`rgba(0,0,0,${.4*dk})`;g.fillRect(0,0,22,H);g.fillRect(W-22,0,22,H);zug(q=>{q.moveTo(15,0);q.lineTo(15,H);},3);zug(q=>{q.moveTo(W-15,0);q.lineTo(W-15,H);},3);zug(q=>{q.moveTo(24,0);q.lineTo(24,H);},1.2);zug(q=>{q.moveTo(W-24,0);q.lineTo(W-24,H);},1.2);}
+ else if(kind==='leder'){
+  // Lederwams: Narbung, Nähte, gekreuzte Riemen mit Nieten, Gürtelband
+  for(let i=0;i<2600;i++){g.strokeStyle=r()<.5?'rgba(0,0,0,.16)':`rgba(${pal.p},.1)`;g.lineWidth=.6+r();const x=r()*W,y=r()*H;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*9,y+(r()-.5)*9);g.stroke();}
+  falten(6,.45);for(const x of[fx,fx+W*.5]){g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2.5;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.strokeStyle=`rgba(${pal.p},.4)`;g.lineWidth=1;g.setLineDash([5,5]);g.beginPath();g.moveTo(x+5,0);g.lineTo(x+5,H);g.moveTo(x-5,0);g.lineTo(x-5,H);g.stroke();g.setLineDash([]);}
+  const riemen=(x0,y0,x1,y1)=>{g.save();g.lineCap='butt';g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=40;g.beginPath();g.moveTo(x0+2,y0+3);g.lineTo(x1+2,y1+3);g.stroke();g.strokeStyle=pal.band;g.lineWidth=34;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+   g.strokeStyle=`rgba(${pal.p},.45)`;g.lineWidth=1.2;g.setLineDash([6,5]);const nx=-(y1-y0),ny=x1-x0,l=Math.hypot(nx,ny);for(const s of[-13,13]){g.beginPath();g.moveTo(x0+nx/l*s,y0+ny/l*s);g.lineTo(x1+nx/l*s,y1+ny/l*s);g.stroke();}g.setLineDash([]);g.restore();
+   for(let t=.12;t<.95;t+=.16)niete(x0+(x1-x0)*t,y0+(y1-y0)*t,4.2);};
+  riemen(fx-92,-10,fx+78,H*.78);riemen(fx+92,-10,fx-78,H*.78);riemen(fx+W*.5-92,-10,fx+W*.5+78,H*.78);riemen(fx+W*.5+92,-10,fx+W*.5-78,H*.78);
+  zug(q=>{q.arc(fx,H*.4,19,0,TAU);},5);niete(fx,H*.4,5);
+  g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,H-66,W,66);g.fillStyle=pal.band;g.fillRect(0,H-62,W,58);for(let x=20;x<W;x+=40)niete(x,H-33,4.5);zug(q=>{q.moveTo(0,H-60);q.lineTo(W,H-60);},1.6);}
+ else if(kind==='platte'){
+  // Brustpanzer: gewölbte Platte mit Mittelgrat, Bauchreifen, Nieten, Goldkanten und Wappenraute
+  for(const x of[fx,fx+W*.5]){const gg=g.createLinearGradient(x-128,0,x+128,0);gg.addColorStop(0,'rgba(0,0,0,.42)');gg.addColorStop(.3,'rgba(255,255,255,.05)');gg.addColorStop(.47,'rgba(255,255,255,.5)');gg.addColorStop(.53,'rgba(255,255,255,.34)');gg.addColorStop(.7,'rgba(0,0,0,.05)');gg.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=gg;g.fillRect(x-128,0,256,H);}
+  for(let i=0;i<900;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.06)';g.fillRect(r()*W,r()*H,8+r()*40,1);}
+  const rille=y=>{g.fillStyle='rgba(10,14,24,.6)';g.fillRect(0,y,W,3.5);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(0,y+3.5,W,1.6);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(0,y-7,W,7);};
+  for(const y of[H*.58,H*.69,H*.8])rille(y);for(const y of[H*.635,H*.745,H*.855])for(let x=22;x<W;x+=64)niete(x,y,3.4);
+  g.strokeStyle='rgba(10,14,24,.5)';g.lineWidth=3;g.beginPath();g.moveTo(fx-120,H*.5);g.quadraticCurveTo(fx-60,H*.56,fx,H*.47);g.quadraticCurveTo(fx+60,H*.56,fx+120,H*.5);g.stroke();
+  zug(q=>{q.moveTo(0,H*.07);q.lineTo(W,H*.07);},4);zug(q=>{q.moveTo(fx-70,H*.07);q.quadraticCurveTo(fx,H*.24,fx+70,H*.07);},3.4);borte(H-40,34,1.3);
+  g.save();g.translate(fx,H*.33);g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.moveTo(2,-31);g.lineTo(26,3);g.lineTo(2,37);g.lineTo(-22,3);g.closePath();g.fill();g.fillStyle=SI;g.beginPath();g.moveTo(0,-34);g.lineTo(24,0);g.lineTo(0,34);g.lineTo(-24,0);g.closePath();g.fill();g.fillStyle=pal.gem;g.beginPath();g.moveTo(0,-26);g.lineTo(18,0);g.lineTo(0,26);g.lineTo(-18,0);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(0,-26);g.lineTo(18,0);g.lineTo(0,0);g.closePath();g.fill();g.restore();}
+ else{falten(7,.6);borte(H-58,46,1.1);}
+ const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return _TEXC[k]={map:t};}
+function stilM(kind,ds,pal){return Ms('#ffffff',Object.assign({map:stilTex(kind,pal).map,roughness:kind==='leder'?.62:.82,bumpMap:weaveBump(),bumpScale:kind==='leder'?.002:.004},ds?{side:THREE.DoubleSide}:{}));}
+// ---------- Klassen-Fassungen im gewählten Stil (Fassung 3) ----------
+const STILK={
+ priesterin:{n:'Priesterin',pal:'licht',haut:'#f6dece',schF:'#b88674',rouge:'#f2a09a',haar:'#f2d584',braueF:'#a98548',auge:'#3f93dc',lipO:'#d47a80',lipU:'#e89aa0',kap:'ab',frisur:'lang',halsT:.572,
+  hk:.9,hals:.18,kiefer:.52,kinn:.01,kinnL:.004,wange:.005,hohl:0,nase:.023,lippe:.0052,braue:.002,augeG:1.45,augeH:1.22,mundB:.038,lipH:1,unten:.82,
+  gr:.93,schulter:.92,taille:.9,brust:.036,huefte:.96,arm:.88,falte:.12},
+ krieger:{n:'Krieger',m:1,haut:'#dba47c',schF:'#8a5440',rouge:'#c9785f',haar:'#6a3a22',braueF:'#3c2012',auge:'#6f8a3a',lipO:'#a9705c',lipU:'#ba8272',kap:'ab',frisur:'wild',bart:1,halsT:.585,
+  form:'m',hk:.88,hals:.2,kiefer:.3,kinn:.02,kinnB:.055,wange:.006,hohl:.006,nase:.05,naseB:1.1,schnauze:.013,lippe:.005,braue:.014,hoehle:.016,augeG:1.16,augeH:.78,mundB:.03,lipH:.62,braueD:2.3,braueY:7,braueT:4,nacken:1.36,narbe:1,
+  gr:1.06,schulter:1.06,taille:1,brust:0,brustM:.024,huefte:1,arm:1.3,bein:1.16,hand:1.3,falte:.1},
+ ritter:{n:'Ritter',m:1,haut:'#e8c3a6',schF:'#94604e',rouge:'#d08a78',haar:'#4e3420',braueF:'#2e1c10',auge:'#4a78b8',lipO:'#b47a68',lipU:'#c48a7c',kap:'ab',frisur:'kurz',halsT:.59,
+  form:'m',hk:.86,hals:.21,kiefer:.28,kinn:.018,kinnB:.052,wange:.005,hohl:.005,nase:.046,naseB:1.08,schnauze:.012,lippe:.005,braue:.012,hoehle:.015,augeG:1.16,augeH:.8,mundB:.03,lipH:.62,braueD:2,braueY:6,braueT:2,nacken:1.3,stoppel:.32,
+  gr:1.05,schulter:1.03,taille:1.02,brust:0,brustM:.022,huefte:1,arm:1.26,bein:1.14,hand:1.24,panzer:1.07,falte:.04},
+ assassine:{n:'Assassine',m:1,pal:'wald',haut:'#dcb896',schF:'#80503e',rouge:'#c07a64',haar:'#1c1c1c',braueF:'#141414',auge:'#b4d23c',lipO:'#a06a58',lipU:'#b47c6c',kap:'auf',frisur:'kurz',maske:'#141b17',halsT:.585,
+  hk:.88,hals:.195,kiefer:.42,kinn:.013,kinnL:.005,wange:.009,hohl:.003,nase:.03,lippe:.005,braue:.006,augeG:1.3,augeH:.95,mundB:.038,lipH:.85,unten:.9,braueD:1.3,braueT:3,
+  gr:1,schulter:.9,taille:.9,brust:0,brustM:.012,huefte:.94,arm:1,bein:.98,hand:1.1,falte:.05}};
+// Klassenmaterialien setzen (nach dem Aussehen aus der Ausrüstung, vor dem Bau): Farben der getragenen Teile bleiben erhalten
+STILK.magier=Object.assign({},STILV[2],{n:'Magier'});
+const hexRgb=h=>{const n=parseInt(h.slice(1),16);return`${n>>16},${(n>>8)&255},${n&255}`;},hexLum=h=>{const n=parseInt(h.slice(1),16);return(n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11;},istHex=h=>typeof h==='string'&&/^#[0-9a-f]{6}$/i.test(h);
+function stilPalAus(base,trim,gem){if(!istHex(base))return null;if(!istHex(trim))trim='#c9cfdb';const hell=hexLum(base)>150;return{k:'c'+base+trim+(istHex(gem)?gem:''),g:[shade2(base,hell?8:22),base,shade2(base,hell?-26:-24)],p:hexRgb(shade2(base,90)),f1:hexRgb(shade2(base,70)),f2:hexRgb(shade2(base,120)),
+  tr:[trim,shade2(trim,70),shade2(trim,-75)],feld:shade2(base,hell?-22:-30),band:shade2(base,hell?-34:-20),gem:istHex(gem)?gem:'#7a52e0',hell:hell?1:0};}
+function stilKlasse(ck,C,col,L){const p=STILK[ck],q=L&&L.ruestung?palOf(L.ruestung[1]):null,U=L&&L.umhang?palOf(L.umhang[1]):null,HQ=L&&L.helm&&L.helm[0]===2?palOf(L.helm[1]):null,stoff=ck==='magier'||ck==='priesterin';
+ C.stilP=p;C.stilUm=true;C.hk=p.hk;C.hair=p.haar;C.stilHood=true;C.noMask=true;
+ const metall=c=>Ms(c,{metalness:.85,roughness:.34,envMap:envTex(),envMapIntensity:1}),grund=STILPAL[p.pal||(stoff?'nacht':ck==='assassine'?'wald':'leder')];
+ if(stoff){const pal=(q&&q.cloth&&stilPalAus(q.cloth[0],q.cloth[1],q.gem))||grund,cp=(U&&U.cloth&&stilPalAus(U.cloth[0],U.cloth[1],U.gem))||pal;C.stilPal=pal;
+  C.torso=stilM('torso',0,pal);C.skirt=stilM('skirt',1,pal);C.sleeveM=stilM('sleeve',1,pal);C.sleeveO=stilM('mantel',0,pal);C.capeM=stilM('cape',1,cp);C.trimM=metall(pal.tr[0]);C.mantle=false;C.sash=null;C.sleeve='flare';C.skirtP='stil';SKIRTS.stil=STILROCK;}
+ else{const kette=!!C.upperM&&C.upperM===C.torso;
+  if(C.plate){const met=q&&istHex(q.met)?q.met:null,sp=Object.assign({},STILPAL.stahl,{k:'s'+col+(met||''),gem:col},met?{g:[shade2(met,28),met,shade2(met,-34)],feld:shade2(met,-14),band:shade2(met,-44)}:{});if(!kette)C.torso=Ms('#ffffff',{map:stilTex('platte',sp).map,metalness:.75,roughness:.34,envMap:envTex(),envMapIntensity:1});C.tabardChest=null;C.stilPal=sp;}
+  else{const lc=q&&istHex(q.lea)?q.lea:null,lp=lc?Object.assign({},grund,{k:'e'+lc,g:[shade2(lc,24),lc,shade2(lc,-26)],band:shade2(lc,-44),feld:shade2(lc,-30)}):grund;if(!kette)C.torso=stilM('leder',0,lp);C.stilPal=lp;}}
+ // Kapuze: beim Assassinen immer, sonst mit einer Kapuze als Kopfbedeckung – Farbe vom getragenen Teil
+ if(ck==='assassine'||HQ){const hp=(HQ&&HQ.cloth&&stilPalAus(HQ.cloth[0],HQ.cloth[1]))||(stoff?C.stilPal:ck==='assassine'?STILPAL.wald:STILPAL.leder);C.hoodM=stilM('hood',1,hp);if(!stoff)C.trimM=Ms(hp.tr[2],{metalness:.7,roughness:.5});}
+ else if(stoff)C.hoodM=stilM('hood',1,C.stilPal);}
+// Masse des Rumpfs in einer Höhe: [halbe Breite, Tiefe vorn, Tiefe hinten]
+const STILRT={w:[[.6,.064,.062,.064],[.565,.068,.064,.068],[.51,.118,.07,.082],[.455,.2,.094,.108],[.39,.192,.114,.12],[.3,.176,.124,.12],[.22,.166,.12,.114],[.1,.148,.108,.102],[-.02,.128,.096,.09],[-.1,.15,.108,.105]],
+ m:[[.6,.082,.078,.082],[.565,.09,.084,.09],[.53,.135,.092,.1],[.5,.19,.1,.112],[.455,.262,.115,.128],[.39,.262,.14,.138],[.3,.235,.146,.132],[.22,.21,.134,.122],[.1,.185,.12,.11],[-.02,.172,.112,.104],[-.1,.18,.116,.11]]};
+function stilRumpfMass(p,y){const T=p.m?STILRT.m:STILRT.w;let i=0;while(i<T.length-2&&y<T[i+1][0])i++;const A=T[i],B=T[i+1],f=clamp((A[0]-y)/(A[0]-B[0]),0,1),sch=1+(p.schulter-1)*sst(.3,.42,y)*(1-sst(.5,.56,y)),tai=1+(p.taille-1)*(1-sst(.1,.22,y)),pz=(1+((p.panzer||1)-1)*(1-sst(.48,.55,y)))*(p.m?1+((p.nacken||1.14)/1.14-1)*sst(.53,.57,y):1);
+ return[(A[1]+(B[1]-A[1])*f)*sch*tai*pz,(A[2]+(B[2]-A[2])*f)*tai*pz,(A[3]+(B[3]-A[3])*f)*tai*pz];}
+function stilRumpfGeo(key,p,TXs,TZs){return geo('stilRu'+key,()=>{const top=p.halsT||.6;return stilFlaeche(40,30,(u,v)=>{const y=top-(top+.1)*v,q=stilRumpfMass(p,y),ph=u*TAU,s=Math.sin(ph),c=Math.cos(ph);let x=(s>0?q[1]:q[2])*s;const z=q[0]*c;
+   if(s>0&&p.brust)x+=p.brust*gau(y-.295,.06)*gau(Math.abs(z)-.07,.056)*Math.pow(s,.6);if(s>0&&p.m)x+=(p.brustM||.014)*gau(y-.345,.07)*gau(Math.abs(z)-.1,.075)*Math.pow(s,.6);
+   return[x/TXs,y,z/TZs];},{zu:1});});}
+// kurzer Rock (Kilt, Wappenrock, Mantelschoss): oben am Rumpf anliegend, unten wie bisher weit, mit Falten
+function stilRockKurz(p,TXs,TZs,prof){const y0=prof[0][1],y1=prof[prof.length-1][1],r1=prof[prof.length-1][0],q=stilRumpfMass(p,y0*1.2-.08),hx=r1*(TXs+.2)*.9,hz=r1*TZs*.96*.92;
+ return stilFlaeche(48,10,(u,v)=>{const ph=u*TAU,s=Math.sin(ph),c=Math.cos(ph),f=.35*sst(0,.3,v)+.65*v,X=((s>0?q[1]:q[2])+.016)*(1-f)+hx*f,Z=(q[0]+.016)*(1-f)+hz*f,k=1+p.falte*sst(.1,1,v)*(.6*Math.sin(12*ph+.4)+.4*Math.sin(7*ph+1.9));
+   return[X*s*k/(TXs+.2),y0+(y1-y0)*v,Z*c*k/(TZs*.96),u,v];});}
+function stilBeinGeos(p){const k=p.bein||1,m=p.m?1:0,O=m?[[.07,-.52],[.08,-.4],[.104,-.2],[.116,-.06],[.108,0]]:[[.062,-.52],[.068,-.4],[.086,-.22],[.098,-.07],[.094,0]],U=m?[[.046,-.5],[.053,-.4],[.078,-.22],[.08,-.1],[.072,0]]:[[.04,-.5],[.045,-.4],[.064,-.2],[.068,-.09],[.064,0]];
+ return{ober:geo('stilBO'+m+k,()=>lathe(O.map(q=>[q[0]*k,q[1]]),14)),unter:geo('stilBU'+m+k,()=>lathe(U.map(q=>[q[0]*k,q[1]]),14))};}
+
+
+// ---------- Männerkopf: ganz eigene Form aus Querschnitten (kantiger Kiefer, flache Wangen, breites Kinn) statt verformter Kugel ----------
+// Zeilen: Höhe, halbe Breite, Tiefe vorn, Tiefe hinten, Kantigkeit (2 = rund, 4 = fast eckig)
+const STILMK=[[.205,0,0,0,2.2],[.195,.07,.072,.095,2.2],[.15,.132,.136,.165,2.3],[.1,.15,.158,.185,2.4],[.06,.155,.166,.188,2.5],[.028,.154,.162,.186,2.6],[-.02,.157,.166,.178,2.8],[-.06,.153,.166,.16,3],[-.092,.148,.164,.135,3.2],[-.13,.139,.158,.1,3.4],[-.165,.108,.148,.06,3],[-.19,.062,.11,.035,2.4],[-.2,.012,.04,.012,2.2]];
+function stilMZeile(y){const T=STILMK;let i=0;while(i<T.length-2&&y<T[i+1][0])i++;const P0=T[Math.max(0,i-1)],P1=T[i],P2=T[i+1],P3=T[Math.min(T.length-1,i+2)],t=clamp((P1[0]-y)/(P1[0]-P2[0]),0,1),r=[];
+ for(let k=1;k<5;k++){const a=P0[k],b=P1[k],c=P2[k],d=P3[k];r.push(Math.max(k<4?0:2,.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)));}return r;}
+function stilMForm(a,y,k,p){const q=stilMZeile(clamp(y,-.2,.205)),ca=Math.cos(a),sa=Math.sin(a),e=2/(ca>0?q[3]:2.2),kb=(p&&p.kopfB)||1;
+ return[Math.sign(ca)*Math.pow(Math.abs(ca),e)*(ca>0?q[1]:q[2])*k,y*k,Math.sign(sa)*Math.pow(Math.abs(sa),e)*q[0]*kb*k];}
+function stilKopfGeoM(key,p){return geo('stilKopfM'+key,()=>stilFlaeche(76,52,(u,v)=>{const a0=(u-.5)*TAU,a=a0-.5*Math.sin(a0),th=Math.PI*v+.2*Math.sin(TAU*v),q=stilMForm(a,.205*Math.cos(th),1,p),ca=Math.cos(a),fr=sst(.1,.7,ca),zp=SK.RZ*Math.sin(a),az=Math.abs(zp),sz=zp<0?-1:1,nb=p.naseB||1,top=SK.EY+.03;let x=q[0],y=q[1],z=q[2];
+  x+=fr*(p.schnauze||.006)*gau(y-SK.LY,.05)*gau(zp,.07);
+  x-=fr*(p.hoehle||.011)*gau(y-SK.EY,.02)*gau(az-SK.EZ,.027);
+  x+=fr*p.braue*gau(y-(SK.EY+.034),.013)*gau(zp,.095);
+  if(y>=SK.NY){const s=clamp((top-y)/(top-SK.NY),0,1);x+=fr*p.nase*(.3+.7*Math.pow(s,1.3))*sst(0,.12,s)*gau(zp,(.0095+.0075*s)*nb);}else x+=fr*p.nase*gau(y-SK.NY,.011)*gau(zp,.017*nb);
+  x+=fr*.006*gau(y-(SK.NY-.002),.008)*gau(az-.016,.008);
+  x+=fr*p.lippe*(gau(y-(SK.LY+.009),.008)*gau(zp,.03)+1.15*gau(y-(SK.LY-.012),.0095)*gau(zp,.026));
+  {const w=fr*gau(y+.166,.028)*gau(zp,p.kinnB||.05);x+=p.kinn*w;}
+  {const w=gau(y-(SK.EY-.036),.028)*gau(az-.098,.034)*sst(-.2,.5,ca);z+=sz*p.wange*w;x+=.004*w*fr;}
+  if(p.hohl){const w=gau(y+.07,.03)*gau(az-.09,.03)*sst(-.1,.5,ca);z-=sz*p.hohl*w;x-=p.hohl*.6*w*fr;}
+  return[x,y,z,.5+a/TAU,(Math.cos(th)+1)/2];},{dreh:1,zu:1}));}
+// ---------- Umbau am fertigen Gerüst, für alle Klassen ----------
+function stilUmbau(R){const{g,neck,head,tor,skirt,arms,legs,chest,C,TXs,TZs,sm,mk,skin}=R,p=C.stilP,key=p.n,pal=C.stilPal||STILPAL[p.pal||'nacht'],rock=C.skirtP==='stil',H=R.L&&R.L.helm,helm=!!(H&&H[0]===0),kapAuf=!helm&&(p.kap==='auf'||!!(H&&H[0]===2)),fris=helm?'':kapAuf&&p.frisur!=='kurz'?'str':p.frisur;g.scale.setScalar((C.female?.95:1)*p.gr);
+ const ist=(m,k)=>m.isMesh&&GEO[k]&&m.geometry===GEO[k],weg=(par,ks)=>{for(const m of par.children.slice())if(ks.some(k=>ist(m,k)))par.remove(m);},neuH=m=>m.material===skin?haut:m.material;
+ const haut=mk(stilHautM(p)),ges=mk(Ms(p.tint||'#ffffff',{map:stilGesichtTex(key,p),roughness:.62,side:THREE.DoubleSide})),haarM=mk(Ms(p.tint?'#c9c2dc':'#ffffff',{map:stilHaarTex(p.haar),roughness:.5,side:THREE.DoubleSide}));
+ // Kopf: alte Teile, Helm und Federbusch weg; neuer Kopf, Ohren, Haare, Kapuze oder Kragen
+ weg(head,['hHead','hNose','hEyeW','hEye','hPupil','hLash','hBrowF','hBrow','hEar','hLips','hMouth','hBlush','hHairFringe','hBraid','hCowl','hBeardS','hStache','hHairTop','hHairSide','hHairBack','hBand','hHairTopF','hHairSideF','hHairLong','hHood','hHoodTail','hMask']);
+ if(!helm)for(const q of head.children.slice())if(q.isGroup){if(q.children.some(m=>ist(m,'hHelm')))head.remove(q);else for(const m of q.children.slice())if(ist(m,'hPlume'))q.remove(m);}
+ head.position.y=p.hals;sm(p.form==='m'?stilKopfGeoM(key,p):stilKopfGeo(key,p),ges,0,0,0,head);
+ for(const s of[-1,1]){const o=sm(geo('stilOhr',()=>{const q=new THREE.SphereGeometry(.03,8,6);q.scale(.5,1.15,.4);return q;}),haut,-.012,.004,s*(p.form==='m'?stilMForm(Math.PI/2,0,1,p)[2]+.002:SK.RZ+.003),head);o.rotation.y=s*-.25;if(p.form==='m')o.scale.setScalar(1.25);}
+ if(!helm)sm(stilHaarKappe(key,p,p.frisur==='bob'),haarM,0,0,0,head);
+ if(fris==='lang')sm(stilHaarBahn(key+'r',p,1.28,TAU-1.28,a=>-.17-.47*sst(1.3,2.15,a),{nu:40,r:.2,bauch:.07,spitz:.28,tu:5,welle:.01,hinten:.1}),haarM,0,0,0,head);
+ else if(fris==='bob')sm(stilHaarBahn(key+'b',p,1.05,TAU-1.05,-.23,{nu:34,r:.205,bauch:.12,spitz:.5,tu:4,welle:.008}),haarM,0,0,0,head);
+ else if(fris==='wild')sm(stilHaarBahn(key+'w',p,1.5,TAU-1.5,-.36,{nu:36,r:.23,bauch:.12,spitz:.35,tu:5,welle:.03,hinten:.05}),haarM,0,0,0,head);
+ else if(fris==='kurz')sm(stilHaarBahn(key+'k',p,1.45,TAU-1.45,p.form==='m'?-.125:-.165,{nu:26,r:p.form==='m'?.168:.185,bauch:.01,spitz:p.form==='m'?.15:.55,tu:4}),haarM,0,0,0,head);
+ else if(fris)for(const s of[-1,1])sm(stilHaarBahn(key+'s'+s,p,s*.8,s*1.25,-.52,{nu:8,r:.168,spitz:.6,vor:.04,tu:1}),haarM,0,0,0,head);
+ if(kapAuf)stilKapuze(head,C,sm,mk);else if(C.sleeve==='flare')sm(stilPelerineGeo(key,p),mk(stilM('mantel',1,pal)),0,0,0,neck);
+ if(p.gluehen)for(const z of[-1,1]){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:p.auge,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.set(.085,.055,1);sp.position.set(.168,SK.EY,z*SK.EZ);head.add(sp);}
+ for(const m of neck.children)if(ist(m,'hNeck2')){const k=p.nacken||(p.m?1.14:p.arm);m.geometry=geo('stilHals',()=>lathe([[.064,-.07],[.057,-.02],[.052,.06],[.053,.14],[.058,.2]],14));m.material=haut;m.position.set(0,0,0);m.scale.set(k,1,k);}
+ // Rumpf
+ weg(tor,['hBust','hMantle','hMantleTrim','hMantleTrimS','hTabC','hFauld0','hFauld1','hFauld2','hPouch','hSash']);chest.geometry.dispose();chest.geometry=stilRumpfGeo(key,p,TXs,TZs);
+ {const q=stilRumpfMass(p,-.04);if(rock){weg(tor,['hBeltS','hBelt','hBuckle']);sm(geo('stilSchn',()=>{const o=new THREE.OctahedronGeometry(.022,0);o.scale(.5,1.25,1);return o;}),mk(Ms(pal.gem,{emissive:pal.gem,emissiveIntensity:1.1,roughness:.2})),(q[1]+.006)/TXs,-.03,0,tor);}
+  else for(const m of tor.children){if(ist(m,'hBelt')){m.scale.set((q[1]+.03)/(.262*TXs),(q[0]+.03)/(.262*TZs),1);}else if(ist(m,'hBeltS'))m.scale.set((q[1]+.03)/(.2*TXs),(q[0]+.03)/(.2*TZs),1);else if(ist(m,'hBuckle'))m.position.x=(q[1]+.05)/TXs;}}
+ for(const m of tor.children){if(ist(m,'hGorget')){m.scale.set(.85,.8,.62);m.position.y=.56;}else if(ist(m,'hFur')){m.scale.z=.62;m.position.y=.47;}}
+ // Arme und Hände
+ const A=stilArmGeos(key,p);
+ arms.forEach((a,i)=>{const s=i?1:-1;a.sh.position.z*=p.schulter;
+  for(const m of a.sh.children){if(ist(m,'hPaul2')&&C.sleeve==='flare'){m.scale.set(.72,.6,.75);m.position.y=.04;}if(ist(m,'hUpper2')){m.geometry=A.ober;m.material=C.sleeveO||neuH(m);}else if(ist(m,'hShoulder2')){m.material=C.sleeveO||neuH(m);m.scale.setScalar(.92*p.arm);}}
+  if(C.sleeve==='flare'){weg(a.el,['mSleeve2','mSleeveL','mCuff2']);sm(A.aermel,C.sleeveM,0,0,0,a.el);sm(A.saum,C.trimM,0,0,0,a.el);}
+  for(const m of a.el.children){if(ist(m,'hFore2')){m.geometry=A.unter;m.material=neuH(m);}else if(ist(m,'hBracer2')||ist(m,'hElbowP2'))m.scale.setScalar(.9*p.arm);}
+  for(const m of a.hand.children)if(ist(m,'hHand2')){m.geometry=stilHandGeo(key,p);m.material=neuH(m);m.position.set(0,0,0);m.scale.set(1,1,s);}});
+ // Beine, Stiefel, Rock
+ if(!rock){const Bn=stilBeinGeos(p);for(const l of legs){if(p.m)l.th.position.z*=1.08;for(const m of l.th.children)if(ist(m,'hThigh2'))m.geometry=Bn.ober;for(const m of l.sh.children){if(ist(m,'hShin2'))m.geometry=Bn.unter;else if(p.m&&(ist(m,'hBoot2')||ist(m,'hBootTop2')||ist(m,'hKnee2')))m.scale.multiplyScalar(1.12*(p.bein||1));}}}
+ if(rock&&!p.pal)for(const l of legs)for(const m of l.sh.children)if(ist(m,'hBoot2')||ist(m,'hBootTop2'))m.material=C.legs;
+ if(skirt){const pr=SKIRTS[C.skirtP],G=rock?stilRockGeo(p,TXs,TZs):stilRockKurz(p,TXs,TZs,pr);skirt.geometry.dispose();skirt.geometry=G;skirt.userData.base=Float32Array.from(G.attributes.position.array);skirt.userData.top=rock?.1:pr[0][1];skirt.userData.len=rock?.99:pr[0][1]-pr[pr.length-1][1];}}
+
 // ================= Händler: von einem Stapel mehrere auf einmal verkaufen =================
 const SELLQ={it:null,n:1,mx:0};
 const sellNum=v=>clamp(Math.round(+v)||1,1,SELLQ.it?SELLQ.it.count:1);
@@ -5161,6 +5567,7 @@ function makeHero0(ck,col,hair,isPlayer,look){
  return{g,b,legL,legR,armL,armR,wp,wp2,mats,ck};
 }
 function makeWings(key){
+ if(STIL.an)return stilFluegel(key);
  const w=WINGS[key]||SHW[key],g=new THREE.Group();g.position.set(-.3,1.22,0);
  const shp=geo('wingShape',()=>{const s=new THREE.Shape();s.moveTo(0,0);s.quadraticCurveTo(.4,.55,1.0,.85);s.quadraticCurveTo(1.45,1.02,1.78,.9);
   s.quadraticCurveTo(1.6,.72,1.64,.56);s.quadraticCurveTo(1.46,.46,1.44,.28);s.quadraticCurveTo(1.27,.2,1.22,0);s.quadraticCurveTo(1.02,-.04,.94,-.26);
@@ -5278,14 +5685,15 @@ function makeHeroRig(ck,col,isPlayer,L){
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
  const env=envTex();
  const sm=(geom,m,x,y,z,p)=>mesh(geom,m,x,y,z,p),mats=[];const mk=m=>{mats.push(m);return m;};
- const skin=mk(Ms('#ffffff',{map:skinTex(),roughness:.6})),gold=mk(Ms('#d4ab52',{metalness:.85,roughness:.3,envMap:env,envMapIntensity:1})),
-  boots=mk(Ms('#ffffff',{map:leatherTex('#3a2618'),roughness:.7})),wood=mk(Ms('#ffffff',{map:woodTex(),roughness:.65})),
+ const skin=mk(Ms(ck==='magier'&&STIL.an?'#d6cce0':'#ffffff',{map:skinTex(),roughness:.6})),gold=mk(Ms(ck==='magier'&&STIL.an?'#dfe4ee':'#d4ab52',{metalness:.85,roughness:ck==='magier'&&STIL.an?.24:.3,envMap:env,envMapIntensity:1})),
+  boots=mk(Ms('#ffffff',{map:leatherTex('#3a2618'),roughness:.7})),wood=mk(Ms(ck==='magier'&&STIL.an?'#4a4458':'#ffffff',{map:woodTex(),roughness:.65})),
   steel=mk(Ms('#ffffff',{map:metalTex(),metalness:.85,roughness:.32,envMap:env,envMapIntensity:1.1})),
   brightSteel=mk(Ms('#f2f4f8',{metalness:.95,roughness:.18,envMap:env,envMapIntensity:1.4}));
  const weave=weaveBump();
  // ---- Materialsatz je Klasse ----
  let C={};
- if(ck==='magier'){const rc='#1b2470',tr='#d4ab52';C={torso:runeM(rc,tr,'torso'),skirt:runeM(rc,tr,'skirt',1),sleeveM:runeM(rc,tr,'sleeve',1),
+ if(ck==='magier'&&STIL.an){C=stilMagier();}
+ else if(ck==='magier'){const rc='#1b2470',tr='#d4ab52';C={torso:runeM(rc,tr,'torso'),skirt:runeM(rc,tr,'skirt',1),sleeveM:runeM(rc,tr,'sleeve',1),
   legs:Ms('#ffffff',{map:leatherTex('#1c1a26'),roughness:.6}),dark:Ms('#1c1a26',{roughness:.8}),capeM:runeM('#221c5e',tr,'cape',1),
   skirtP:'gown',sleeve:'flare',capeL:1.3,mantle:true,mantleM:Ms('#ffffff',{map:clothTex('#24308a',tr,'plain'),roughness:.85}),pauldron:'LR',magePaul:true,
   head:'hood',noMask:true,female:true,pretty:true,hair:'#d8dce4',eye:'#4a8aff',circ:'#4a8aff',hoodM:runeM('#1d2678',tr,'hood',1),
@@ -5359,7 +5767,7 @@ function makeHeroRig(ck,col,isPlayer,L){
    else if(t===3){bare();C.noHat=false;C.hatOn=true;C.santa=!!q.santa;C.hatM=q.cloth?Ms(q.cloth[0],{roughness:.9}):(C.head==='wizard'?C.dark:Ms('#2c2038',{roughness:.9}));}
    else if(t===4){bare();C.crown=true;}
    else{bare();C.circ=q.gem||'#7fd0ff';}}
-  if(C.magePaul&&!paulM)paulM=gold;
+  if(C.magePaul&&!paulM)paulM=C.paulM||gold;
   const SH=L.schultern;if(SH){const q=palOf(SH[1]);C.pauldron='LR';paulM=q.met?metalM(q):brightSteel;C.beast=SH[0]===3;C.spikes=SH[0]===1;C.paulFur=SH[0]===2;}
   const U=L.umhang;if(U){const q=palOf(U[1]);C.capeL=[1.15,1.42,.8][U[0]]||1.15;C.tattered=U[0]===2;if(q.cloth)C.capeM=clothM(q.cloth[0],q.cloth[1],'cape',1);else if(!C.capeM)C.capeM=clothM('#3a2a20','#c9a24e','cape',1);}
   const GL=L.handschuhe;if(GL){const q=palOf(GL[1]);gloveM=CA==='heavy'?(q.met?metalM(q):plateM):leaM(q.lea||'#3a2618');}
@@ -5367,9 +5775,10 @@ function makeHeroRig(ck,col,isPlayer,L){
   const WP=L.waffe;if(WP){const q=palOf(WP[1]);C.wlk=WP[0];if(q.met)wpnM=mk(Ms('#ffffff',q.candy?{map:candyTex(),metalness:.25,roughness:.45,envMap:env,envMapIntensity:.6}:{map:metalTex(q.met),metalness:.95,roughness:.2,envMap:env,envMapIntensity:1.4}));if(WP[2]>=3)wpnGlow=q.gem||col;
    if(C.weapon==='staff'){C.stf=ck==='priesterin'?[1,0,2][WP[0]]||0:Math.max(0,WP[0]);C.sun=C.stf===1;if(q.gem){C.orb=new THREE.Color(q.gem).getHex();C.orbE=q.gem;C.orbC=shade(q.gem,70);}}}
  }
+ if(STIL.an&&STILK[ck])stilKlasse(ck,C,col,L);
  for(const k of['torso','skirt','sleeveM','legs','dark','capeM','mantleM','hoodM','tabardChest','hatM'])if(C[k]&&C[k].isMaterial&&!mats.includes(C[k]))mk(C[k]);
  // ---- Hüfte & Beine ----
- const TZs=C.plate?1.06:C.female?.8:.98,TXs=C.plate?.72:C.female?.6:.64,HK=.8,SHZ=C.plate?.345:C.female?.245:.31;
+ const TZs=C.plate?1.06:C.female?.8:.98,TXs=C.plate?.72:C.female?.6:.64,HK=C.hk||.8,SHZ=C.plate?.345:C.female?.245:.31;
  const hips=new THREE.Group();hips.position.y=1.1;b.add(hips);const legs=[];
  for(const s of[-1,1]){const th=new THREE.Group();th.position.set(0,0,s*(C.plate?.13:C.female?.095:.118));hips.add(th);
   sm(pivotGeo('hThigh2',()=>new THREE.CylinderGeometry(.1,.068,.52,12),.52),C.legs,0,0,0,th);
@@ -5397,7 +5806,7 @@ function makeHeroRig(ck,col,isPlayer,L){
  if(ck==='assassine'){for(const z of[-.16,.12])sm(geo('hPouch',()=>new THREE.BoxGeometry(.08,.1,.1)),boots,.2,-.08,z,tor);}
  let mantle=null;
  if(C.mantle){mantle=sm(geo('hMantle',()=>{const q=new THREE.SphereGeometry(.34,24,12,0,TAU,0,Math.PI*.42);q.scale(1,.75,1.15);return q;}),C.mantleM||C.dark,0,.42,0,tor);
-  sm(geo('hMantleTrim',()=>{const q=new THREE.TorusGeometry(.328,.016,6,32);q.scale(1,1.15,1);return q;}),gold,0,.485,0,tor).rotation.x=Math.PI/2;}
+  sm(geo(C.trimM?'hMantleTrimS':'hMantleTrim',()=>{const q=new THREE.TorusGeometry(.328,C.trimM?.007:.016,6,32);q.scale(1,1.15,1);return q;}),C.trimM||gold,0,.485,0,tor).rotation.x=Math.PI/2;}
  if(C.fur){const f=sm(geo('hFur',()=>{const q=new THREE.TorusGeometry(.27,.1,10,28);q.scale(1,1.22,.75);return q;}),mk(Ms(C.furCol||'#ffffff',{map:C.furCol?null:furTex(),roughness:1,bumpMap:furTex(),bumpScale:.03})),0,.48,0,tor);f.rotation.x=Math.PI/2;}
  if(C.plate){sm(geo('hGorget',()=>new THREE.CylinderGeometry(.13,.2,.12,16)),C.goldTrim?gold:brightSteel,0,.55,0,tor);
   if(C.goldTrim&&!C.tabardChest){const em=sm(geo('kEmblem',()=>new THREE.OctahedronGeometry(.09,0)),gold,.33,.3,0,tor);em.scale.set(.35,1.3,1);for(const z of[-1,1]){const w=sm(geo('kWingE',()=>new THREE.BoxGeometry(.02,.035,.16)),gold,.325,.33,z*.11,tor);w.rotation.x=z*-.35;}sm(geo('kChestLine',()=>new THREE.TorusGeometry(.335,.012,6,28)),gold,0,.14,0,tor).rotation.x=Math.PI/2;sm(geo('kRuby',()=>new THREE.OctahedronGeometry(.03,0)),mk(Ms('#ff3a4a',{emissive:'#c01020',emissiveIntensity:1.3})),.37,.3,0,tor);}
@@ -5407,13 +5816,13 @@ function makeHeroRig(ck,col,isPlayer,L){
  sm(geo('hNeck2',()=>new THREE.CylinderGeometry(.05,.06,.16,10)),skin,0,.03,0,neck);
  const head=new THREE.Group();head.position.y=.2;neck.add(head);
  const hs=(C.female?.93:1)*HK;head.scale.setScalar(hs);if(C.female)g.scale.setScalar(.95);
- sm(geo('hHead',()=>{const q=new THREE.SphereGeometry(.17,24,18);q.scale(1.02,1.12,.95);return q;}),skin,0,0,0,head);
- sm(geo('hNose',()=>{const q=new THREE.ConeGeometry(.026,.08,8);q.rotateZ(-Math.PI/2);return q;}),skin,.18,-.01,0,head);
- const eyeW=basic('#f4f0ea'),eyeM=basic(C.eye||(C.female?'#3a6aa0':'#1a1410'));
- for(const s of[-1,1]){sm(geo('hEyeW',()=>{const q=new THREE.SphereGeometry(.026,10,8);q.scale(.6,.8,1);return q;}),eyeW,.148,.035,s*.06,head);{const e=sm(geo('hEye',()=>new THREE.SphereGeometry(.014,8,6)),eyeM,.162,.035,s*.06,head);if(C.pretty){e.scale.setScalar(1.35);e.position.x=.158;sm(geo('hPupil',()=>new THREE.SphereGeometry(.008,6,5)),basic('#0a0a0a'),.176,.035,s*.06,head);sm(geo('hLash',()=>new THREE.BoxGeometry(.02,.008,.07)),basic('#2a140a'),.165,.058,s*.062,head).rotation.x=s*-.25;const bl=sm(geo('hBlush',()=>new THREE.SphereGeometry(.035,8,6)),basic('#e89a8a',{transparent:true,opacity:.45}),.135,-.03,s*.09,head);bl.scale.set(.5,.7,1);bl.castShadow=false;}}
-  sm(C.pretty?geo('hBrowF',()=>new THREE.BoxGeometry(.02,.008,.065)):geo('hBrow',()=>new THREE.BoxGeometry(.03,.016,.075)),C.beard?mk(Ms(C.beard)):basic(C.hair?shade(C.hair,-60):'#3a2a1a'),.157,C.pretty?.072:.075,s*.06,head).rotation.x=s*(C.pretty?-.12:.18);
-  sm(geo('hEar',()=>{const q=new THREE.SphereGeometry(.035,8,6);q.scale(.6,1.1,.5);return q;}),skin,0,0,s*.165,head);}
- if(C.pretty){const l=sm(geo('hLips',()=>{const q=new THREE.SphereGeometry(.03,10,8);q.scale(.45,.5,1.15);return q;}),basic('#c8424e'),.158,-.078,0,head);l.castShadow=false;}else sm(geo('hMouth',()=>new THREE.BoxGeometry(.01,.012,.06)),basic(C.female?'#a0504a':'#6a3a30'),.168,-.075,0,head);
+ sm(geo('hHead',()=>{const q=new THREE.SphereGeometry(.17,24,18);q.scale(1.02,1.12,.95);return q;}),C.faceM||skin,0,0,0,head);
+ sm(geo('hNose',()=>{const q=new THREE.ConeGeometry(.026,.08,8);q.rotateZ(-Math.PI/2);return q;}),C.faceM||skin,.18,-.01,0,head);
+ const eyeW=basic(C.eyeW||'#f4f0ea'),eyeM=basic(C.eye||(C.female?'#3a6aa0':'#1a1410'));
+ for(const s of[-1,1]){sm(geo('hEyeW',()=>{const q=new THREE.SphereGeometry(.026,10,8);q.scale(.6,.8,1);return q;}),eyeW,.148,.035,s*.06,head);{const e=sm(geo('hEye',()=>new THREE.SphereGeometry(.014,8,6)),eyeM,.162,.035,s*.06,head);if(C.pretty){e.scale.setScalar(1.35);e.position.x=.158;sm(geo('hPupil',()=>new THREE.SphereGeometry(.008,6,5)),basic('#0a0a0a'),.176,.035,s*.06,head);sm(geo('hLash',()=>new THREE.BoxGeometry(.02,.008,.07)),basic(C.brow||'#2a140a'),.165,.058,s*.062,head).rotation.x=s*-.25;const bl=sm(geo('hBlush',()=>new THREE.SphereGeometry(.035,8,6)),basic(C.blush||'#e89a8a',{transparent:true,opacity:.45}),.135,-.03,s*.09,head);bl.scale.set(.5,.7,1);bl.castShadow=false;}}
+  sm(C.pretty?geo('hBrowF',()=>new THREE.BoxGeometry(.02,.008,.065)):geo('hBrow',()=>new THREE.BoxGeometry(.03,.016,.075)),C.beard?mk(Ms(C.beard)):basic(C.brow||(C.hair?shade(C.hair,-60):'#3a2a1a')),.157,C.pretty?.072:.075,s*.06,head).rotation.x=s*(C.pretty?-.12:.18);
+  sm(geo('hEar',()=>{const q=new THREE.SphereGeometry(.035,8,6);q.scale(.6,1.1,.5);return q;}),C.faceM||skin,0,0,s*.165,head);}
+ if(C.pretty){const l=sm(geo('hLips',()=>{const q=new THREE.SphereGeometry(.03,10,8);q.scale(.45,.5,1.15);return q;}),basic(C.lip||'#c8424e'),.158,-.078,0,head);l.castShadow=false;}else sm(geo('hMouth',()=>new THREE.BoxGeometry(.01,.012,.06)),basic(C.female?'#a0504a':'#6a3a30'),.168,-.075,0,head);
  const hat=new THREE.Group();head.add(hat);let hatTilt=0;
  if(C.beard){const bm=mk(Ms('#ffffff',{map:hairTex(C.beard),roughness:.95}));
   if(C.head==='wizard'){sm(geo('hBeardL',()=>{const q=lathe([[.0,-.42],[.05,-.36],[.11,-.24],[.14,-.12],[.13,-.03],[.09,.0]],16);q.scale(.85,1,1.1);q.translate(.07,0,0);return q;}),bm,0,-.04,0,head);
@@ -5468,8 +5877,9 @@ function makeHeroRig(ck,col,isPlayer,L){
   sm(geo('hHelmRim',()=>new THREE.TorusGeometry(.205,.012,6,28)),gold,0,-.2,0,hl).rotation.x=Math.PI/2;
   if(C.plume){hat.position.set(-.02,.24,0);hatTilt=.25;}if(C.plume)sm(geo('hPlume',()=>{const q=new THREE.SphereGeometry(.12,14,10);q.scale(1.6,.7,.35);q.translate(-.14,.02,0);return q;}),mk(Ms('#ffffff',{map:furTex(),color:C.plume,roughness:1})),0,0,0,hat);}
  if(C.head==='hood'){const hm=C.hoodM;
+  if(C.stilHood){}else{
   sm(geo('hHood',()=>{const q=new THREE.SphereGeometry(.215,22,16,Math.PI*1.32,Math.PI*1.36,0,Math.PI*.78);q.scale(1.05,1.12,1.05);return q;}),hm,-.015,.02,0,head);
-  sm(geo('hHoodTail',()=>{const q=new THREE.ConeGeometry(.12,.32,12,1,true);q.rotateZ(Math.PI*.62);q.translate(-.24,.0,0);return q;}),hm,0,0,0,head);
+  sm(geo('hHoodTail',()=>{const q=new THREE.ConeGeometry(.12,.32,12,1,true);q.rotateZ(Math.PI*.62);q.translate(-.24,.0,0);return q;}),hm,0,0,0,head);}
   if(C.noMask&&C.female){const hm3=mk(Ms('#ffffff',{map:hairTex(C.hair),roughness:.85}));sm(geo('hHairFringe',()=>{const q=new THREE.SphereGeometry(.18,18,10,-Math.PI*.42,Math.PI*.84,Math.PI*.12,Math.PI*.3);q.translate(.006,.012,0);return q;}),hm3,0,0,0,head);}
   if(C.noMask){const hm2=mk(Ms('#ffffff',{map:hairTex(C.hair),roughness:.85}));for(const z of[-1,1])sm(geo('hBraid',()=>{const q=new THREE.CylinderGeometry(.035,.02,.42,8);q.translate(0,-.21,0);return q;}),hm2,.09,-.06,z*.15,head).rotation.x=z*.12;}
   else sm(geo('hMask',()=>{const q=new THREE.CylinderGeometry(.168,.15,.12,20,1,true,-Math.PI*.15,Math.PI*1.3);return q;}),mk(Ms('#ffffff',{map:clothTex('#141a18','#000000','plain'),side:THREE.DoubleSide,roughness:.95})),.012,-.075,0,head);
@@ -5608,6 +6018,7 @@ function makeHeroRig(ck,col,isPlayer,L){
  if(C.capeL){const cl=C.capeL,cg=new THREE.PlaneGeometry(.72,cl,8,14);cg.rotateY(Math.PI/2);cg.translate(0,-cl/2,0);
   if(C.tattered){const p=cg.attributes.position;for(let i=0;i<p.count;i++){if(p.getY(i)<-cl*.95)p.setY(i,p.getY(i)+rr(0,.18));}}
   cape=sm(cg,C.capeM,-(.3*TXs+.03),.5,0,spine);cape.scale.z=TZs*.9;cape.userData.base=Float32Array.from(cg.attributes.position.array);}
+ if(C.stilUm)stilUmbau({g,neck,head,tor,skirt,arms,legs,chest,C,TXs,TZs,sm,mk,skin,L});
  return{g,b,legL:legs[0].th,legR:legs[1].th,armL:arms[0].sh,armR:arms[1].sh,wp,wp2,mats,ck,rig:'hero',
   hips,spine,chest,neck,head,hat,hatTilt,legs,arms,skirt,cape,capeLen:C.capeL||1,crys,glow,sparks,ofs,shield,wtype:C.weapon==='hammer'||C.weapon==='forge'?'axe':C.weapon,
   wk:0,at:0,air:0,yaw:null,ph:0,lx:null,ly:null,spd:0,hatV:0,hatA:0};
@@ -7319,7 +7730,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-08 21:20';
+const BUILD='2026-12-08 23:39';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
