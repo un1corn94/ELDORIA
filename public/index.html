@@ -190,7 +190,7 @@ body.mob .gp{display:block;position:absolute;top:5px;left:0;right:0;text-align:c
 .dvg{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.dvg .btn{font-size:12px;padding:5px 8px}
 .dvinfo{font-size:11.5px;color:#bcd;background:#0d1418;border:1px solid #2a3a44;border-radius:4px;padding:6px 8px;line-height:1.5;font-family:ui-monospace,Consolas,monospace}
 #devBtn{display:none!important}body.devOk #devBtn{display:inline-block!important}
-#winDev{left:12px;top:150px;width:430px}#winDev select,#winDev input[type=number]{background:#15120f;border:1px solid #8a6d3b;color:#eee;border-radius:4px;padding:4px;font-family:inherit}#winDev input[type=number]{width:52px}
+#winDev,#winTst{left:12px;top:150px;width:430px}#winDev select,#winDev input[type=number],#winTst select,#winTst input[type=number]{background:#15120f;border:1px solid #8a6d3b;color:#eee;border-radius:4px;padding:4px;font-family:inherit}#winDev input[type=number],#winTst input[type=number]{width:52px}#winDev .row,#winTst .row{flex-wrap:wrap;gap:6px}#tstBtn{display:none!important}body.tstOk #tstBtn{display:inline-block!important}
 #chatBox{position:fixed;left:12px;bottom:178px;width:330px;padding:5px;display:flex;gap:5px;z-index:25}#chatIn{flex:1;min-width:0;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:13px;font-family:inherit}
 @media (max-width:1400px){#chatBox{bottom:266px}}@media (max-width:820px){#chatBox{width:250px;bottom:212px}}
 #fpsBox{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);font:bold 12px ui-monospace,monospace;color:#9fd;text-shadow:0 1px 2px #000;pointer-events:none}
@@ -335,6 +335,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
     <button class="btn" title="Zur Heldenauswahl (speichert vorher)" onclick="toCharSelect()">👥<span class="ml"> Helden</span></button>
     <button class="btn" id="setBtn" title="Einstellungen: Ton, Grafik, Spiel (O)" onclick="toggleWin('winSet')">⚙ Einstellungen</button>
     <button class="btn" id="devBtn" title="Gamedev-Menü (F2)" onclick="toggleWin('winDev')">🛠 Dev</button>
+    <button class="btn" id="tstBtn" title="Tester-Menü" onclick="tstToggle()">🧪<span class="ml"> Tester</span></button>
     <button class="btn hidden" id="fsBtn" title="Vollbild ein- oder ausschalten" onclick="fsToggle()">⛶ Vollbild</button>
     <button class="btn" title="Hilfe (H)" onclick="toggleWin('winHelp')">❔<span class="ml"> Hilfe</span></button>
   </div>
@@ -350,6 +351,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
 <div id="winShop" class="win panel hidden"></div>
 <div id="winProf" class="win panel hidden"></div>
 <div id="winWk" class="win panel hidden"></div>
+<div id="winTst" class="win panel hidden"></div>
 <div id="knBox" class="panel hidden"></div>
 <div id="shTryBar" class="panel hidden"></div>
 <div id="invBox" class="panel hidden"></div>
@@ -1277,6 +1279,7 @@ function itemColor(it){return it.type==='fish'?(it.kind==='boot'?'#aaa':RAR[fish
 function itemIcon(it){if(it.wing)return '🪽';if(it.type==='fish')return fishInfo(it.kind).ic;if(it.type==='mat')return MATS[it.kind].ic;if(it.type==='potion')return it.kind==='hp'?'🧪':'🔷';if(it.type==='stone')return '💎';if(it.type==='scroll')return '📜';return it.slot==='waffe'?(it.lk!=null&&WPNI[it.ck]?WPNI[it.ck][it.lk]:null)||CLASSES[it.ck].wIc:it.slot==='helm'&&it.lk!=null?HELMI[it.lk]||SLOTI.helm:SLOTI[it.slot];}
 function sellVal(it){if(it.type==='fish')return fishInfo(it.kind).v;if(it.type==='mat')return MATS[it.kind].v;if(it.type==='potion')return 6;if(it.type==='stone')return 80;if(it.type==='scroll')return 5;return Math.round(it.lvl*6*(it.rar+1)*(1+it.upg*.5)*(it.ex&&!it.un?1+.15*it.ex.length:1));}
 function addItem(it){
+ if(TST.act&&it&&it.type==='equip')it.tst=1;
  if(it.type==='potion'||it.type==='stone'||it.type==='scroll'||it.type==='mat'||it.type==='fish'){const ex=P.inv.find(x=>x&&x.type===it.type&&x.kind===it.kind);if(ex){ex.count+=it.count;return true;}}
  const i=P.inv.findIndex(x=>!x);if(i<0)return false;P.inv[i]=it;return true;
 }
@@ -1407,7 +1410,7 @@ function weltOpen(){
  clearTimeout(WELT.to);WELT.to=setTimeout(()=>{if(WELT.ws===ws&&WELT.state!=='ok'){WELT.ws=null;try{ws.close();}catch(e){}weltLost(0);}},25000);
  refreshGrp();}
 function weltMsg(data){let m;try{m=JSON.parse(data);}catch(e){return;}if(!m||typeof m!=='object')return;WELT.seen=Date.now();
- if(m.t==='h'){if(typeof m.id!=='string'||!m.id)return;WELT.me=m.id.slice(0,40);WELT.n=m.n|0;if(Array.isArray(m.gaben))admSync(m.gaben);weltUp();}
+ if(m.t==='h'){if(typeof m.id!=='string'||!m.id)return;WELT.me=m.id.slice(0,40);WELT.n=m.n|0;if(Array.isArray(m.gaben)){tstSync(m.gaben);admSync(m.gaben);}weltUp();}
  else if(m.t==='s'){if(WELT.state!=='ok')return;
   if(m.r)WELT.pres.clear();
   if(Array.isArray(m.g))for(const id of m.g)WELT.pres.delete(id);
@@ -3129,7 +3132,7 @@ function wkRender(){const w=$('winWk');if(w.classList.contains('hidden'))return;
  const b=$('wkBtn');if(b)b.classList.toggle('glow',!!(P.wk&&P.wk.last&&wkOn()));}
 function wkTick(dt){evTick();rgTick();if(--WK.n>0)return;WK.n=40;if(P.wk&&wkOn()){wkRoll();if(!WK.hint&&started){WK.hint=1;if(P.wk.last)log('🎁 Deine <b>Wochentruhe</b> wartet noch auf dich – im Fenster 🏆 (Taste L).','#ffd34d');}}const b=$('wkBtn');if(b)b.classList.toggle('glow',!!(P.wk&&P.wk.last&&wkOn()));if(WK.d)wkRender();}
 // ---------- Dev ----------
-function wkDev(a){if(!devOk())return;
+function wkDev(a){if(!devOk()&&!(testOk()&&(a==='z'||a==='a'||a==='w')))return;
  if(a==='z'||a==='a'){for(const g of WKG){const c=P.wk.c[g[0]]|0;if(c<g[3])wkEv(g[0],a==='a'?g[3]:1);}}
  else if(a==='w'){P.wk.w-=1;wkRoll();}
  else if(a==='g'||a==='p'){const k=a==='g'?'goblin':'zug';if(weltOn()){if(WELT.me)admSend(WELT.me,['ereignis',k]);}else{evClear(true);evSet(Math.round(Date.now()/1000),k,EVDUR,7200e3,k,'dev');EV.t=0;}}
@@ -3137,6 +3140,38 @@ function wkDev(a){if(!devOk())return;
  else if(a==='m'){RG.mit=!RG.mit;RG.t=0;RG.sent='';}
  wkRender();renderDev();}
 function wkDevHtml(){return`<div class="dvh">🏆 Woche &amp; Welt</div><div class="dvg"><button class="btn" onclick="wkDev('z')">Wochenziele +1</button><button class="btn" onclick="wkDev('a')">Alle Wochenziele schaffen</button><button class="btn glow" onclick="wkDev('w')">Woche weiterdrehen</button><button class="btn" onclick="wkDev('g')">Ereignis: Schatzgoblin</button><button class="btn" onclick="wkDev('p')">Ereignis: Plünderzug</button><button class="btn" onclick="wkDev('r')">Ranglisten leeren</button><button class="btn${RG.mit?' glow':''}" onclick="wkDev('m')">In den Ranglisten mitmachen: ${RG.mit?'an':'aus'}</button></div><p class="muted" style="margin:2px 0 0">„Woche weiterdrehen“ macht aus den geschafften Zielen sofort eine Truhe. Ereignisse und das Leeren der Ranglisten gelten in der gemeinsamen Welt für alle Spieler. Mit offenem Dev-Werkzeug meldest du deine Werte nur, wenn „mitmachen“ an ist.</p>`;}
+
+// ================= Tester-Menü: Dev-Werkzeuge für den eigenen Helden =================
+// Die Rechte vergibt der Gründer im Dev-Menü (Andere Spieler) – je Held, nicht je Konto: am Konto liegt ein Dev-Geschenk mit dem
+// Schlüssel "dvx" + Prüfwert des Heldennamens (der Server rechnet genauso, siehe tstId in welt.mjs).
+// Das Menü kann nichts, was andere Spieler oder die ganze Welt betrifft, und nichts mit Konten.
+// Gegenstände aus dem Menü tragen tst:1 (nicht handelbar); Helden mit Tester-Rechten handeln nur untereinander (prüft der Server).
+const tstId=n=>{let h=2166136261;const s=String(n||'');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return'dvx'+(h>>>0).toString(36);};
+const TST={set:new Set(),act:false,n:0,was:false};
+const TSTFN=new Set(['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','profDev','profDevMat','wkDev']);
+const testOk=()=>typeof P!=='undefined'&&!!P&&started&&!devOk()&&TST.set.has(tstId(String(P.name).slice(0,16)));
+function tstSync(g){TST.set=new Set(Array.isArray(g)?g.filter(x=>typeof x==='string'&&x.startsWith('dvx')):[]);tstUi();}
+function tstGabe(id,on,who){if(on)TST.set.add(id);else TST.set.delete(id);
+ if(id===tstId(String(P.name).slice(0,16))){if(on){toast('🧪 <b>Tester-Rechte</b>','#9fd');log(`🧪 ${who} gibt diesem Helden <b>Tester-Rechte</b>. Das Tester-Menü öffnest du mit dem Knopf 🧪. Gegenstände daraus sind nicht handelbar, und handeln kannst du mit diesem Helden nur mit anderen Test-Helden.`,'#9fd');}
+  else log('🧪 Die Tester-Rechte dieses Helden wurden wieder genommen.','#9ab');}
+ tstUi();}
+function tstOff(){for(const k of['god','infMp','noCd','fast','oneHit','fps'])DEV[k]=false;DEV.speed=1;}
+function tstUi(){const ok=testOk();TST.was=ok;document.body.classList.toggle('tstOk',ok);const w=$('winTst');if(w){if(!ok)w.classList.add('hidden');else tstRender();}}
+// läuft mit: Knopf zeigen oder verstecken (Heldenwechsel, Rechte genommen) und Cheats abschalten, sobald niemand mehr sie haben darf
+function tstTick(){if(--TST.n>0)return;TST.n=30;const ok=testOk();if(ok!==TST.was)tstUi();
+ if(!ok&&!devOk()&&(DEV.god||DEV.infMp||DEV.noCd||DEV.fast||DEV.oneHit||DEV.speed!==1))tstOff();}
+function tstToggle(){if(!testOk())return;const w=$('winTst');w.classList.toggle('hidden');tip.classList.add('hidden');tstRender();}
+function tstRender(){const w=$('winTst');if(!w||w.classList.contains('hidden'))return;if(!testOk()){w.classList.add('hidden');return;}
+ const inp='padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px;font-family:inherit',pf=($('dvPf')||{}).value||'200';
+ w.innerHTML=`<h3>🧪 Tester-Menü<span class="x" onclick="$('winTst').classList.add('hidden')">✕</span></h3><p class="muted" style="margin-top:0">Gilt nur für <b>${esc(P.name)}</b>. Gegenstände aus diesem Menü sind als 🧪 Test-Gegenstand markiert und nicht handelbar; handeln kannst du mit diesem Helden nur mit anderen Test-Helden.</p>`+devGemein()
+  +`<div class="dvh">⚒️ Berufe</div><div class="dvg" style="align-items:center"><input id="dvPf" type="number" value="${esc(pf)}" min="1" max="200" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:80px;${inp}"><button class="btn" onclick="profDev()">Alle Berufe auf diese Stufe</button><button class="btn" onclick="profDevMat()">Zutaten geben</button></div>`
+  +`<div class="dvh">🏆 Wochentruhe</div><div class="dvg"><button class="btn" onclick="wkDev('z')">Wochenziele +1</button><button class="btn" onclick="wkDev('a')">Alle Wochenziele schaffen</button><button class="btn" onclick="wkDev('w')">Woche weiterdrehen</button></div>`
+  +`<div class="dvh">Spielstand</div><div class="dvg"><button class="btn" onclick="manualSave()">💾 Jetzt speichern</button></div>`;}
+// ---------- Dev-Menü: Rechte vergeben ----------
+function admTstAsk(peer){if(!devOk()||!peer||!weltOn()||WELT.state!=='ok')return;ADM.tst=ADM.tst||{};ADM.tq=ADM.tq||{};const now=Date.now();if(now-(ADM.tq[peer]||0)<700)return;ADM.tq[peer]=now;svbRaw({t:'adm',dev:admPw(),to:peer,q:'tester'});
+ setTimeout(()=>{if(ADM.tst[peer]==null&&!$('winDev').classList.contains('hidden'))renderDev();},2500);}
+function admTstHtml(r){ADM.tst=ADM.tst||{};if(!r)return'';const st=ADM.tst[r.peer];if(st==null)admTstAsk(r.peer);
+ return`<div class="dvg" style="align-items:center"><span>🧪 Tester-Rechte für <b>${esc(r.name)}</b>: <b style="color:${st?'#7dffb0':'#e8dcc0'}">${st==null?'…':st?'ja':'nein'}</b></span><button class="btn${st?'':' glow'}" onclick="admDo('tester',1)">Geben</button><button class="btn" onclick="admDo('tester',0)">Nehmen</button></div><p class="muted" style="margin:2px 0 6px;font-size:11.5px">Gilt nur für diesen einen Helden, nicht für das ganze Konto. Mit den Rechten bekommt er das Tester-Menü (Cheats, Stufe, Gegenstände, Porten – nur für sich selbst).</p>`;}
 
 // ================= Händler: von einem Stapel mehrere auf einmal verkaufen =================
 const SELLQ={it:null,n:1,mx:0};
@@ -3195,7 +3230,8 @@ function admDo(k,arg){if(!devOk())return;const to=($('dvPl')||{}).value||'';ADM.
  else if(k==='her'){if(INDG){admMsg('Aus dem Verlies oder Turm heraus kann ich niemanden holen.');return;}admSend(to,['port',WORLD,Math.round(P.x+30),Math.round(P.y+30)]);}
  else if(k==='stadt')admSend(to,['port',-1,0,0]);
  else if(k==='hin'){if(!weltOn()||WELT.state!=='ok'||!svbRaw({t:'adm',dev:admPw(),to,q:'wo'}))admMsg('Dafür musst du in der gemeinsamen Welt sein.');}
- else if(k==='gabe'){if(ADM.cos)admSend(to,['gabe',ADM.cos,arg?1:0]);}}
+ else if(k==='gabe'){if(ADM.cos)admSend(to,['gabe',ADM.cos,arg?1:0]);}
+ else if(k==='tester')admSend(to,['gabe',tstId(r.name),arg?1:0]);}
 function admCosMe(on){if(!devOk())return;ADM.cos=($('dvCos')||{}).value||ADM.cos;if(!ADM.cos)return;
  if(weltOn()&&WELT.state==='ok'&&WELT.me)admSend(WELT.me,['gabe',ADM.cos,on?1:0]);else admGot({c:['gabe',ADM.cos,on?1:0],von:P.name});}
 function admPort(w,x,y){if(!WORLDS[w]||WORLDS[w].dungeon||!isFinite(x)||!isFinite(y))return false;if(!P.alive)revive();closeAll();
@@ -3203,7 +3239,8 @@ function admPort(w,x,y){if(!WORLDS[w]||WORLDS[w].dungeon||!isFinite(x)||!isFinit
 function admGot(m){if(!m||typeof m!=='object'||!P||!started)return;
  if(m.err){admMsg(m.err==='warte'?`Zu viele Fehlversuche – warte ${m.warte|0} s.`:m.err==='dev'?'Das Dev-Passwort wurde abgelehnt.':m.err==='weg'?'Der Spieler ist nicht mehr da.':'Das hat gerade nicht geklappt.');return;}
  if(Array.isArray(m.wo)){const w=m.wo[1]|0,x=+m.wo[2],y=+m.wo[3];if(m.wo[4]||!WORLDS[w]||WORLDS[w].dungeon){admMsg('Der Spieler ist im Verlies oder Turm – dorthin kann ich dich nicht porten.');return;}if(admPort(w,x+30,y+30))admMsg('Du stehst jetzt beim Spieler.');return;}
- if(m.ok){const r=NET.rem.get(String(m.to||'')),a=Array.isArray(m.c)?m.c:[];admMsg(`Erledigt${r?' für '+r.name:m.to===WELT.me?' für dich':''}: ${({lv:'Stufe '+a[1],gold:'Gold',item:'Gegenstand',gib:'Vorrat',heal:'geheilt',knoten:'Adern und Kräuter sind nachgewachsen',ereignis:'ein Welt-Ereignis beginnt für alle',rangleer:'die Ranglisten sind leer',stern:a[1]+' Sternsplitter',event:'Event '+(a[2]?'eingeschaltet':'ausgeschaltet'),port:'geportet',gabe:(a[2]?'verliehen: ':'genommen: ')+cosName(String(a[1]))})[a[0]]||a[0]}.`);return;}
+ if(Array.isArray(m.tst)){ADM.tst=ADM.tst||{};ADM.tst[String(m.tst[0])]=m.tst[1]?1:0;if(!$('winDev').classList.contains('hidden'))renderDev();return;}
+ if(m.ok){const r=NET.rem.get(String(m.to||'')),a=Array.isArray(m.c)?m.c:[];if(a[0]==='gabe'&&String(a[1]).startsWith('dvx')){ADM.tst=ADM.tst||{};ADM.tst[String(m.to||'')]=a[2]?1:0;if(!$('winDev').classList.contains('hidden'))renderDev();}admMsg(`Erledigt${r?' für '+r.name:m.to===WELT.me?' für dich':''}: ${({lv:'Stufe '+a[1],gold:'Gold',item:'Gegenstand',gib:'Vorrat',heal:'geheilt',knoten:'Adern und Kräuter sind nachgewachsen',ereignis:'ein Welt-Ereignis beginnt für alle',rangleer:'die Ranglisten sind leer',stern:a[1]+' Sternsplitter',event:'Event '+(a[2]?'eingeschaltet':'ausgeschaltet'),port:'geportet',gabe:(a[2]?'verliehen: ':'genommen: ')+(String(a[1]).startsWith('dvx')?'Tester-Rechte':cosName(String(a[1])))})[a[0]]||a[0]}.`);return;}
  const a=m.c;if(!Array.isArray(a))return;const who=esc(String(m.von||'Der Gründer').slice(0,16));
  const give=it=>{if(!addItem(it))LOOT.push({x:P.x+10,y:P.y+10,it,t:600});refreshInv();};
  switch(a[0]){
@@ -3213,13 +3250,13 @@ function admGot(m){if(!m||typeof m!=='object'||!P||!started)return;
   case'gib':{const k=a[1],it=k==='stone'?{type:'stone',count:10}:k==='scroll'?{type:'scroll',count:20}:k==='hp'||k==='mp'?{type:'potion',kind:k,count:20}:null;if(!it)return;give(it);log(`🛠 ${who} gibt dir: ${esc(itemName(it))} ×${it.count}.`,'#9fd');break;}
   case'heal':{if(!P.alive)revive();P.hp=P.maxHp;P.mp=P.maxMp;burst(P.x,P.y,'#7fe07f',20,1.2);log(`🛠 ${who} hat dich geheilt.`,'#9fd');break;}
   case'port':{let w=a[1]|0,x=+a[2],y=+a[3];if(w<0){w=INDG?(P.dgFrom||0):WORLD;x=C;y=C+60;}if(!admPort(w,x,y))return;log(`🛠 ${who} hat dich geportet.`,'#9fd');break;}
-  case'gabe':{const id=String(a[1]||''),on=!!a[2],ti=!!DVT[id];if(!ti&&!DVA[id])return;const L=ti?P.titles:P.auras;
+  case'gabe':{const id=String(a[1]||''),on=!!a[2],ti=!!DVT[id];if(id.startsWith('dvx')){tstGabe(id,on,who);break;}if(!ti&&!DVA[id])return;const L=ti?P.titles:P.auras;
    if(on){if(!L.includes(id))L.push(id);if(ti)P.title=id;else P.aura=id;toast(`${ti?'🏷️':'✨'} <b>${cosName(id)}</b>`,'#ffd34d');log(`${ti?'🏷️':'✨'} ${who} verleiht dir ${ti?'den Titel':'den Lichtschein'} <b class="rbt">${cosName(id)}</b>. An- und ablegen kannst du ihn in der Chronik.`,'#ffd34d');}
    else{const i=L.indexOf(id);if(i>=0)L.splice(i,1);if(ti&&P.title===id)P.title='';if(!ti&&P.aura===id)P.aura='';log(`${ti?'🏷️':'✨'} ${ti?'Der Titel':'Der Lichtschein'} <b>${cosName(id)}</b> wurde dir wieder genommen.`,'#9ab');}
    NET.t=0;if(!$('winStory').classList.contains('hidden'))refreshStory();break;}
   default:return;}
  save();if(!$('winDev').classList.contains('hidden'))renderDev();}
-function admPick(v){ADM.sel=v;const r=NET.rem.get(v),e=$('dvPlLv');if(r&&e)e.value=r.lv;}
+function admPick(v){ADM.sel=v;const r=NET.rem.get(v),e=$('dvPlLv');if(r&&e)e.value=r.lv;if(r){ADM.tst=ADM.tst||{};delete ADM.tst[r.peer];renderDev();}}
 function admSync(g){if(!P||!started||!Array.isArray(g))return;const set=new Set(g.filter(x=>typeof x==='string'));let ch=false;
  for(const[L,D,cur]of[[P.titles,DVT,'title'],[P.auras,DVA,'aura']]){for(let i=L.length-1;i>=0;i--)if(D[L[i]]&&!set.has(L[i])){if(P[cur]===L[i])P[cur]='';L.splice(i,1);ch=true;}
   for(const k in D)if(set.has(k)&&!L.includes(k)){L.push(k);ch=true;}}
@@ -3232,7 +3269,7 @@ function admHtml(){const all=weltOn()?[...NET.rem.values()]:[];if(!NET.rem.has(A
   <div class="dvg" style="align-items:center"><input id="dvPlLv" type="number" min="1" max="${MAXLV}" value="${r?r.lv:1}" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:70px;${inp}"><button class="btn" onclick="admDo('lv')">Stufe setzen</button>
   <input id="dvPlG" type="number" min="0" value="100" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:90px;${inp}"><button class="btn" onclick="admDo('gold')">Gold geben</button></div>
   <div class="dvg"><button class="btn" onclick="admDo('item')">🎁 Gegenstand geben (Auswahl oben)</button><button class="btn" onclick="admDo('stone')">💎 10 Steine</button><button class="btn" onclick="admDo('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="admDo('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="admDo('mp')">🔷 20 Manatränke</button><button class="btn" onclick="admDo('heal')">Voll heilen</button></div>
-  <div class="dvg"><button class="btn" onclick="admDo('her')">🌀 Zu mir holen</button><button class="btn" onclick="admDo('hin')">🌀 Zu ihm porten</button><button class="btn" onclick="admDo('stadt')">🏠 In die Stadt schicken</button></div>`;}
+  <div class="dvg"><button class="btn" onclick="admDo('her')">🌀 Zu mir holen</button><button class="btn" onclick="admDo('hin')">🌀 Zu ihm porten</button><button class="btn" onclick="admDo('stadt')">🏠 In die Stadt schicken</button></div>`+admTstHtml(r);}
  h+=`<div class="dvh">🏷️ Dev-Titel und Lichtscheine</div><div class="dvg" style="align-items:center"><select id="dvCos" onchange="ADM.cos=this.value">${Object.keys(DVT).map(k=>`<option value="${k}" ${k===ADM.cos?'selected':''}>Titel: ${DVT[k].n}${P.titles.includes(k)?' ✔':''}</option>`).join('')}${Object.keys(DVA).map(k=>`<option value="${k}" ${k===ADM.cos?'selected':''}>Lichtschein: ${DVA[k][0]}${P.auras.includes(k)?' ✔':''}</option>`).join('')}</select>
   <button class="btn glow" onclick="admCosMe(1)">Mir geben</button><button class="btn" onclick="admCosMe(0)">Mir nehmen</button>${all.length?`<button class="btn" onclick="admDo('gabe',1)">Dem Spieler geben</button><button class="btn" onclick="admDo('gabe',0)">Dem Spieler nehmen</button>`:''}</div>
   <p id="dvAm" style="color:#9fd;font-size:12.5px;min-height:16px;margin:6px 0 0">${esc(ADM.msg)}</p>`;
@@ -3259,6 +3296,7 @@ function itemClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;c
  if(typeof o.wing==='string'&&WINGS[o.wing])it.wing=o.wing;
  it.name=(typeof o.name==='string'?o.name:'').replace(/[<>&"'`\\]/g,'').slice(0,80)||'Gegenstand';
  if(Array.isArray(o.ex)){it.ex=[];for(const e of o.ex.slice(0,10))if(Array.isArray(e)&&typeof e[0]==='string'&&XST[e[0]]&&Number.isFinite(+e[1]))it.ex.push([e[0],clamp(+e[1],0,1e6)]);}
+ if(o.tst)it.tst=1;
  if(Array.isArray(o.vz)&&typeof o.vz[0]==='string'&&XST[o.vz[0]]&&Number.isFinite(+o.vz[1]))it.vz=[o.vz[0],clamp(+o.vz[1],0,vzVal(o.vz[0],8)*1.01)];
  if(o.un)it.un=1;if(typeof o.set==='string'&&SETS[o.set])it.set=o.set;return it;}
 function trAsk(peer){const r=NET.rem.get(peer);if(!r||!P.alive)return;if(TRD.st==='asked'&&TRD.mit===peer){trAnswer(true);return;}if(TRD.st){log('Du handelst gerade schon.','#ff7b6b');return;}
@@ -3278,7 +3316,7 @@ function trBack(){const e=TRD.esc;if(!e)return;TRD.esc=null;
 function trReset(){trBack();const sv=TRD.sv;TRD.st='';TRD.mit='';TRD.id='';TRD.v=0;TRD.my={g:0,it:[]};TRD.his={g:0,it:[]};TRD.okMe=TRD.okHim=TRD.froz=false;TRD.sig='';TRD.sv=0;trBox(false);$('winTrade').classList.add('hidden');document.body.classList.remove('tradeOpen');tip.classList.add('hidden');refreshInv();if(sv)save();if(!$('winGrp').classList.contains('hidden'))refreshGrp();}
 function trCancel(){if(!TRD.st)return;if(TRD.froz){log('⇄ Der Tausch läuft gerade – einen Augenblick.','#9ab');return;}svbRaw({t:'hd',a:'ab'});const was=TRD.st;trReset();if(was==='open'||was==='wait')log(was==='wait'?'⇄ Handelsanfrage zurückgezogen.':'⇄ Handel abgebrochen.','#9ab');}
 function trSend(){TRD.okMe=TRD.okHim=false;TRD.sig=trSig();svbRaw({t:'hd',a:'bot',g:TRD.my.g,it:TRD.my.it.map(trCopy)});trRender();refreshInv();}
-function trToggle(i){const it=P.inv[i];if(!it||TRD.st!=='open'||TRD.froz)return;const k=TRD.my.it.indexOf(it);
+function trToggle(i){const it=P.inv[i];if(!it||TRD.st!=='open'||TRD.froz)return;if(it.tst){log('🧪 Test-Gegenstände lassen sich nicht handeln.','#ff9b6b');return;}const k=TRD.my.it.indexOf(it);
  if(k>=0)TRD.my.it.splice(k,1);
  else{if(it.type==='mat'){log('Materialien lassen sich nicht handeln.','#ff7b6b');return;}if(TRD.my.it.length>=TRMAX){log(`Höchstens ${TRMAX} Gegenstände je Handel.`,'#ff7b6b');return;}
   if(JSON.stringify(trCopy(it)).length>880||JSON.stringify(TRD.my.it.concat(it).map(trCopy)).length>5300){log('Das passt nicht mehr in dieses Angebot.','#ff7b6b');return;}TRD.my.it.push(it);}
@@ -3295,7 +3333,7 @@ function trDo(m){const e=TRD.esc||{it:[],g:0},nimm=m.nimm||{},get=[];TRD.esc=nul
  const g=clamp(nimm.g|0,0,1e9);P.gold+=g;const nm=esc(trName()),gave=e.it.length,mg=e.g|0;TRD.sv=1;trReset();snd('coin');
  log(`⇄ Handel mit ${nm} abgeschlossen. Du gibst: ${gave?gave+' Gegenstand'+(gave>1?'e':''):'nichts'}${mg?' und '+mny(mg):''}. Du bekommst: ${get.length?get.map(it=>`<span style="color:${itemColor(it)}">${esc(itemName(it))}${it.count>1?' ×'+it.count:''}</span>`).join(', '):'nichts'}${g?' und '+mny(g):''}.`,'#8fd8ff');
  toast('⇄ <b>Handel abgeschlossen</b>','#8fd8ff');}
-const TRWHY={nein:n=>`${n} hat den Handel abgelehnt.`,ab:n=>`${n} hat den Handel abgebrochen.`,fern:()=>'Handel abgebrochen – ihr steht zu weit auseinander.',belegt:n=>`${n} handelt gerade schon.`,weg:n=>`Handel abgebrochen – ${n} ist nicht mehr da.`,zeit:()=>'Handel abgebrochen – das hat zu lange gedauert.',voll:()=>'Gerade wird zu viel gehandelt – versuch es gleich noch einmal.'};
+const TRWHY={nein:n=>`${n} hat den Handel abgelehnt.`,ab:n=>`${n} hat den Handel abgebrochen.`,fern:()=>'Handel abgebrochen – ihr steht zu weit auseinander.',belegt:n=>`${n} handelt gerade schon.`,weg:n=>`Handel abgebrochen – ${n} ist nicht mehr da.`,zeit:()=>'Handel abgebrochen – das hat zu lange gedauert.',voll:()=>'Gerade wird zu viel gehandelt – versuch es gleich noch einmal.',tester:()=>'Handel nicht möglich – Helden mit Tester-Rechten können nur untereinander handeln.'};
 function trMsg(m){if(!m||typeof m!=='object'||!P||!started)return;const e=m.e;
  if(e==='ask'){if(TRD.st==='wait'&&TRD.mit===String(m.von))return;if(TRD.st||!NET.rem.has(String(m.von))||!P.alive){svbRaw({t:'hd',a:'nein'});return;}TRD.st='asked';TRD.mit=String(m.von);trBox(true);snd('quest');return;}
  if(e==='wait'||!TRD.st)return;
@@ -4704,7 +4742,7 @@ function update(dt){
  MTICK=(MTICK+1)&7;const mv=CINE||P;
  GIM=GI.role==='h';const gone=monsTick(dt,mv);GIM=false;
  if(gone)MONS=MONS.filter(m=>!m.gone);
- checkPortals();netTick(dt);svbTick(dt);shTick(dt);profTick(dt);wkTick(dt);nmTick(dt);giTick(dt);campTick();dgTick(dt);dqTick();achTick();towerTick(dt);
+ checkPortals();netTick(dt);svbTick(dt);shTick(dt);profTick(dt);wkTick(dt);tstTick();nmTick(dt);giTick(dt);campTick();dgTick(dt);dqTick();achTick();towerTick(dt);
  for(const b of BOTS)updateBot(b,dt);
  for(let i=PROJ.length-1;i>=0;i--){
   const pr=PROJ[i],t=pr.tgt;if(!t.alive){PROJ.splice(i,1);continue;}
@@ -6762,6 +6800,7 @@ function itemTip(it,equipped){
  if(it.atk)s+=`Angriff +${iv(it,'atk')}<br>`;if(it.def)s+=`Verteidigung +${iv(it,'def')}<br>`;if(it.hp)s+=`Lebenspunkte +${iv(it,'hp')}<br>`;if(it.mp)s+=`Mana +${iv(it,'mp')}<br>`;if(it.spd)s+=`Lauftempo +${Math.round(it.spd*100)}%<br>`;if(it.wing)s+=`<span style="color:${WINGS[it.wing].tc}">🪽 Verleiht dir ${WINGS[it.wing].n} (${WINGS[it.wing].lbl})</span><br><span class="muted">Tipp: Leertaste gedrückt halten zum Gleiten</span><br>`;if(it.crit)s+=`Kritische Trefferchance +${+(it.crit*100).toFixed(1)}%<br>`;
  if(it.ex&&it.ex.length){if(it.un)s+=`<span style="color:#c9a0ff">❓ Verborgene Zusatzwerte</span><br><span class="muted">${scrollN()?'Aufdecken: 📜 Schriftrolle anklicken, dann dieses Teil':'Aufdecken mit einer 📜 Schriftrolle der Erkenntnis (Händlerin Mira, Beute)'}</span><br>`;
   else{const n=it.ex.length;s+=`<b style="color:${XCOL[n]}">✦ ${n} Zusatzwert${n===1?'':'e'}</b><br>`;for(const q of it.ex)s+=`<span style="color:#9fd8ff">${xfmt(q[0],q[1])}</span><br>`;}}
+ if(it.tst)s+=`<span style="color:#9fd">🧪 Test-Gegenstand · nicht handelbar</span><br>`;
  if(it.vz)s+=`<span style="color:#ffd9a0">✨ Verzaubert: ${xfmt(it.vz[0],it.vz[1])}</span><br>`;
  if(it.pal!=null){const ln=lookNames(it.slot,it.ck);s+=`<span style="color:#d8c090">👁 Aussehen: ${ln&&it.lk!=null?ln[it.lk]:SLOTN[it.slot]}${it.pal?` · <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${PALS[it.pal].sw};border:1px solid #000;vertical-align:-1px"></span> ${PALS[it.pal].n}`:''}</span><br>`;}
  if(it.set&&SETS[it.set]){const S=SETS[it.set],n=it.ck===P.ck?setCount(P,it.set):0;s+=`<span style="color:${SETC}">◈ ${S.n} (${n}/6 getragen)</span><br>`;for(let i=0;i<3;i++)s+=`<span style="color:${n>=(i+1)*2?SETC:'#777'}">(${(i+1)*2}) ${setTxt(S.b[i])}</span><br>`;}
@@ -6865,7 +6904,7 @@ function updateHud(){
 let zoneTO=null;
 function showZone(z){const b=$('zoneBanner');b.querySelector('.z1').textContent=ZONES[z].name;b.querySelector('.z2').textContent=ZONES[z].sub;b.style.opacity=1;clearTimeout(zoneTO);zoneTO=setTimeout(()=>b.style.opacity=0,2600);}
 function toggleWin(id){const w=$(id);if(id==='winInv')IDM=false;w.classList.toggle('hidden');tip.classList.add('hidden');if(!w.classList.contains('hidden')){if(id==='winInv')refreshInv();if(id==='winChar')refreshChar();if(id==='winTal')refreshTal();if(id==='winSkill')refreshSkill();if(id==='winGrp')refreshGrp();if(id==='winStory')refreshStory();if(id==='winMap')refreshMap();if(id==='winDev')renderDev();if(id==='winSet')renderSet();}if(id==='winSkill'){if(w.classList.contains('hidden'))SKSEL=null;skState();}}
-function closeAll(){TRY=null;sellClose();shTryEnd(false);SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=TRD.st==='open'&&!TRD.froz;if(any)trCancel();for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winDg','winHelp','winDev','winSet','winShop','winProf','winWk'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
+function closeAll(){TRY=null;sellClose();shTryEnd(false);SKSEL=null;toggleMenu(false);document.body.classList.remove('shopOpen','skOpen','skPick');let any=TRD.st==='open'&&!TRD.froz;if(any)trCancel();for(const id of['winInv','winChar','winTal','winSkill','winGrp','winStory','winMap','winNpc','winDg','winHelp','winDev','winSet','winShop','winProf','winWk','winTst'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');any=true;}openNpcId=null;tip.classList.add('hidden');return any;}
 function closeNpc(){TRY=null;document.body.classList.remove('shopOpen');$('winNpc').classList.add('hidden');openNpcId=null;tip.classList.add('hidden');if(P)for(const it of P.inv)if(it&&it.nb)delete it.nb;refreshInv();}
 function cellHtml(it,cls){
  const bg=it.type==='potion'?(it.kind==='hp'?'background:#3a1515;':'background:#15203a;'):'';
@@ -7239,15 +7278,11 @@ function devTry(pw){if(devOk())return true;const w=DEVKEY.wait();if(w){devMsg(`Z
  devMsg('Falsches Passwort.');return false;}
 function devLock(){DEVKEY.lock();for(const k of['god','infMp','noCd','fast','oneHit','fps'])DEV[k]=false;DEV.speed=1;$('winDev').classList.add('hidden');devSync();log('🔒 Dev-Modus auf diesem Gerät gesperrt.','#9ab');}
 function devAuto(){if(!devOk()){let pw=null;try{pw=localStorage.getItem('eldoria_dev');}catch(e){}if(pw&&!DEVKEY.try(pw,true))try{localStorage.removeItem('eldoria_dev');}catch(e){}}devSync();}
-for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','devDelete','admDo','admCosMe','admSend','shDev','shDevEv','profDev','profDevMat','profDevKn','wkDev']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);};}
-function renderDev(){
- const w=$('winDev');if(w.classList.contains('hidden'))return;
- if(!devOk()){w.innerHTML=`<h3>🛠 Gamedev-Menü<span class="x" onclick="toggleWin('winDev')">✕</span></h3><p class="muted" style="margin-top:0">🔒 Dieses Menü ist gesperrt. Gib das Dev-Passwort ein:</p><div style="display:flex;gap:6px"><input id="dvPw" type="password" autocomplete="off" placeholder="Passwort" style="flex:1;min-width:0;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:13px;font-family:inherit"><button class="btn glow" onclick="devTry($('dvPw').value)">Freischalten</button></div><p id="dvMsg" style="color:#ffb08a;font-size:12.5px;min-height:16px;margin:6px 0 0"></p>`;
-  const i=$('dvPw');i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')devTry(i.value);else if(e.key==='Escape')toggleWin('winDev');});i.addEventListener('keyup',e=>e.stopPropagation());if(!document.body.classList.contains('touch'))i.focus();return;}
+for(const n of['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','devDelete','admDo','admCosMe','admSend','shDev','shDevEv','profDev','profDevMat','profDevKn','wkDev']){const f=window[n];if(typeof f==='function')window[n]=function(){if(devOk())return f.apply(this,arguments);if(TSTFN.has(n)&&testOk()){TST.act=true;try{return f.apply(this,arguments);}finally{TST.act=false;}}};}
+function devGemein(){
  const tg=k=>`<button class="btn ${DEV[k]?'glow':''}" onclick="devToggle('${k}')">${DEV[k]?'✅':'⬜'} ${DEVLBL[k]}</button>`;
  const sec=t=>`<div class="dvh">${t}</div>`;
- let h=`<h3>🛠 Gamedev-Menü<span class="x" onclick="toggleWin('winDev')">✕</span></h3>`;
- h+=`<div id="devInfo" class="dvinfo"></div>`;
+ let h='';
  h+=sec('Cheats')+`<div class="dvg">${['god','infMp','noCd','fast','oneHit','fps'].map(tg).join('')}</div>`;
  h+=`<div class="row"><span>Spielgeschwindigkeit</span><span><input type="range" min="0.25" max="3" step="0.25" value="${DEV.speed}" oninput="devSpeed(this.value)"> <b id="dvSpdV">${DEV.speed.toFixed(2)}×</b></span></div>`;
  h+=sec('Spieler')+`<div class="dvg"><button class="btn" onclick="devLevel(P.lvl+1)">Stufe +1</button><button class="btn" onclick="devLevel(P.lvl+5)">Stufe +5</button><button class="btn" onclick="devLevel(MAXLV)">Max. Stufe</button><button class="btn" onclick="devLevel(1)">Stufe 1</button>
@@ -7260,6 +7295,16 @@ function renderDev(){
   <div class="dvg"><button class="btn" onclick="devGive('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="devIdAll()">❓ Alles aufdecken</button><button class="btn" onclick="devRollTest()">🎲 100.000 Würfe</button><button class="btn" onclick="devGive('stone')">💎 10 Steine</button><button class="btn" onclick="devGive('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="devGive('mp')">🔷 20 Manatränke</button><button class="btn" onclick="devUpgradeAll()">🔨 Ausrüstung +5</button><button class="btn" onclick="devMats()">🍖 Je 5 Materialien</button></div>`;
  h+=sec('Welt')+`<div class="dvg">${ZONES.map((z,i)=>i>lastZ(ZONES)?'':`<button class="btn" onclick="devTeleZone(${i})">🌀 ${z.name}</button>`).join('')}<button class="btn" onclick="devTeleZone(99)">🐉 Zum Boss</button>${WORLDS.map((W,i)=>W.dungeon||i===WORLD?'':`<button class="btn" onclick="P.w2=P.w3=P.w4=true;travel(${i});renderDev()">⛵ ${W.name}</button>`).join('')}</div>
   <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button><button class="btn" onclick="devCamp()">🗺️ Kampagnen-Quests erfüllen</button><button class="btn" onclick="devDg()">🏆 Verlies-Stufen bis 20 freischalten</button><button class="btn" onclick="devHero()">☠ Wochenbeute zurücksetzen</button><button class="btn" onclick="devMarks()">🎖️ +50 Ehrenmarken</button><button class="btn" onclick="devDaily()">📅 Tagesaufträge neu</button></div>`;
+ return h;}
+function renderDev(){
+ tstRender();
+ const w=$('winDev');if(w.classList.contains('hidden'))return;
+ if(!devOk()){w.innerHTML=`<h3>🛠 Gamedev-Menü<span class="x" onclick="toggleWin('winDev')">✕</span></h3><p class="muted" style="margin-top:0">🔒 Dieses Menü ist gesperrt. Gib das Dev-Passwort ein:</p><div style="display:flex;gap:6px"><input id="dvPw" type="password" autocomplete="off" placeholder="Passwort" style="flex:1;min-width:0;background:#15120f;border:1px solid #8a6d3b;color:#fff;padding:6px 8px;border-radius:3px;font-size:13px;font-family:inherit"><button class="btn glow" onclick="devTry($('dvPw').value)">Freischalten</button></div><p id="dvMsg" style="color:#ffb08a;font-size:12.5px;min-height:16px;margin:6px 0 0"></p>`;
+  const i=$('dvPw');i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')devTry(i.value);else if(e.key==='Escape')toggleWin('winDev');});i.addEventListener('keyup',e=>e.stopPropagation());if(!document.body.classList.contains('touch'))i.focus();return;}
+ const sec=t=>`<div class="dvh">${t}</div>`;
+ let h=`<h3>🛠 Gamedev-Menü<span class="x" onclick="toggleWin('winDev')">✕</span></h3>`;
+ h+=`<div id="devInfo" class="dvinfo"></div>`;
+ h+=devGemein();
  h+=sec('Spielstand')+`<div class="dvg"><button class="btn" onclick="manualSave()">💾 Jetzt speichern</button><button class="btn" onclick="devLock()">🔒 Dev-Modus sperren</button><button class="btn" style="${DEV.delArm?'background:#8a2a1a':''}" onclick="devDelete()">🗑 ${DEV.delArm?'Wirklich löschen? Nochmal klicken':'Spielstand löschen (Platz '+(CUR_SLOT+1)+')'}</button></div>`;
  if(kontoOK())h+=sec('Konten')+`<div class="dvg" style="align-items:center"><input id="dvKn" placeholder="Kontoname" maxlength="16" autocomplete="off" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:150px;padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px"><input id="dvKp" placeholder="Neues Passwort (mind. 6)" maxlength="72" autocomplete="off" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:190px;padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px"><button class="btn" onclick="devKontoReset()">🔑 Passwort neu setzen</button></div><div id="dvKm" style="color:#ffd76a;font-size:12px;min-height:14px;margin-bottom:4px"></div><div class="muted" style="font-size:11px;margin-bottom:6px">Für Spieler, die ihr Passwort vergessen haben: Du setzt ein neues und gibst es ihnen weiter. Danach können sie es in der Heldenauswahl selbst ändern.</div>`;
  h+=admHtml()+shDevHtml()+profDevHtml()+wkDevHtml();
@@ -7274,7 +7319,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-08 19:32';
+const BUILD='2026-12-08 21:20';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};

@@ -74,6 +74,9 @@ function clean(k, v) {
 const same = (a, b) => a === b || (typeof a === "object" && typeof b === "object" && a !== null && b !== null && JSON.stringify(a) === JSON.stringify(b));
 const visible = (d) => typeof d.n === "string" && d.n.length > 0 && typeof d.ck === "string" && typeof d.w === "number";
 const party = (a, b) => !!a.d.pt && a.d.pt === b.d.pt;
+// Tester-Rechte gelten je Held: ein Dev-Geschenk am Konto mit dem Schlüssel "dvx" + Prüfwert des Heldennamens (das Spiel rechnet genauso)
+export const tstId = (n) => { let h = 2166136261; const s = String(n || ""); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return "dvx" + (h >>> 0).toString(36); };
+const istTester = (c) => !!c && !!c.gaben && c.gaben.has(tstId(c.d && c.d.n));
 // "dieselbe Welt": im Verlies und im Turm (in = 1) sieht man nur die eigene Gruppe
 // in: 0 = draussen, 1 = Verlies, 2 = Turm. Drinnen sieht man nur die eigene Gruppe am selben Ort.
 const together = (a, b) => a.d.w === b.d.w && (!(a.d.in || b.d.in) || (party(a, b) && a.d.in === b.d.in));
@@ -236,6 +239,7 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
     }
     const z = typeof m.to === "string" ? P.get(m.to) : null;
     if (!z || !z.vis || z.dead) { send(c, { t: "adm", err: "weg" }); return; }
+    if (m.q === "tester") { send(c, { t: "adm", tst: [m.to, istTester(z) ? 1 : 0] }); return; }
     if (m.q === "wo") { send(c, { t: "adm", wo: [m.to, z.d.w | 0, z.d.x | 0, z.d.y | 0, z.d.in | 0] }); return; }
     const a = m.c;
     if (!Array.isArray(a) || !a.length || a.length > 8 || typeof a[0] !== "string" || a[0].length > 12) return;
@@ -364,7 +368,7 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
   bosses = createBosses({ players: P, send, respawn: bossRespawn, onKill: (ids) => shop.boss(ids) });
   mobs = createMobs({ players: P, send, onKill: (ids) => shop.kill(ids) });
   groups = createGroups({ players: P, send });
-  trades = createTrades({ players: P, send, together });
+  trades = createTrades({ players: P, send, together, tester: istTester });
   knoten = createNodes({ players: P, send, store, respawn: knotenRespawn });
   rang = createRanks({ players: P, send, store });
   takt = createEvents({ players: P, send, takt: ereignisTakt, dauer: ereignisDauer });

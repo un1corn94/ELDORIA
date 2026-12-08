@@ -10,7 +10,7 @@ const MAXIT = 6; // Gegenstände je Seite
 const MAXLEN = 900; // Zeichen je Gegenstand
 const ASKT = 30000, PREPT = 6000, IDLE = 300000, FINT = 180000;
 
-export function createTrades({ players, send, together, now = Date.now }) {
+export function createTrades({ players, send, together, tester = () => false, now = Date.now }) {
   const T = new Map();
   const fin = new Map(); // gerade abgeschlossene Tausche: Kennung -> { t, m: { Spieler: Nachricht } }
   const start = now().toString(36);
@@ -42,7 +42,7 @@ export function createTrades({ players, send, together, now = Date.now }) {
     if (m.it != null) {
       if (!Array.isArray(m.it) || m.it.length > MAXIT) return null;
       for (const o of m.it) {
-        if (!o || typeof o !== "object" || Array.isArray(o) || typeof o.type !== "string" || o.type === "mat") return null;
+        if (!o || typeof o !== "object" || Array.isArray(o) || typeof o.type !== "string" || o.type === "mat" || o.tst) return null; // keine Materialien, keine Test-Gegenstände
         let s;
         try { s = JSON.stringify(o); } catch { return null; }
         if (s.length > MAXLEN) return null;
@@ -67,6 +67,8 @@ export function createTrades({ players, send, together, now = Date.now }) {
         c.trade = ""; if (x0) end(x0, "neu", c);
       }
       if (!z || z === c || !near(c, z)) { send(c, { t: "hd", e: "ab", why: "fern" }); return; }
+      // Helden mit Tester-Rechten handeln nur untereinander: Gold und Erspieltes aus dem Tester-Menü sollen nicht zu den anderen wandern
+      if (!!tester(c) !== !!tester(z)) { send(c, { t: "hd", e: "ab", why: "tester" }); return; }
       if (z.trade && T.has(z.trade)) { send(c, { t: "hd", e: "ab", why: "belegt" }); return; }
       if (T.size >= 500) { send(c, { t: "hd", e: "ab", why: "voll" }); return; }
       const x = { id: "h" + start + "-" + (++seq), a: c.id, b: z.id, st: "ask", v: 0, o: { [c.id]: { g: 0, it: [] }, [z.id]: { g: 0, it: [] } }, ok: {}, rdy: {}, t: now() };
