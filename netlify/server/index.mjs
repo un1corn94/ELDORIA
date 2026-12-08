@@ -17,7 +17,7 @@ const store = {
 };
 
 const konten = createAccounts(store);
-const welt = createWorld({ auth: (marke) => konten.auth(marke), dev: (pw, ip) => konten.dev(pw, ip), gabe: (k, id, an) => konten.gabe(k, id, an), mit: (k, fn) => konten.mit(k, fn), store, bossRespawn: Number(process.env.ELDORIA_BOSS_RESPAWN) || 120, knotenRespawn: Number(process.env.ELDORIA_KNOTEN_RESPAWN) || 3600 });
+const welt = createWorld({ auth: (marke) => konten.auth(marke), dev: (pw, ip) => konten.dev(pw, ip), gabe: (k, id, an) => konten.gabe(k, id, an), mit: (k, fn) => konten.mit(k, fn), store, bossRespawn: Number(process.env.ELDORIA_BOSS_RESPAWN) || 120, knotenRespawn: Number(process.env.ELDORIA_KNOTEN_RESPAWN) || 3600, ereignisTakt: Number(process.env.ELDORIA_EREIGNIS_TAKT) || 7200, ereignisDauer: Number(process.env.ELDORIA_EREIGNIS_DAUER) || 600 });
 
 const antwort = (status, daten) => Response.json(daten, { status, headers: { "cache-control": "no-store" } });
 

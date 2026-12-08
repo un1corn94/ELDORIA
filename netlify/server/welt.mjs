@@ -11,6 +11,8 @@ import { createGroups } from "./gruppe.mjs";
 import { createTrades } from "./handel.mjs";
 import { createShop } from "./shop.mjs";
 import { createNodes } from "./knoten.mjs";
+import { createRanks } from "./rang.mjs";
+import { createEvents } from "./takt.mjs";
 
 export const PROTO = 2;
 
@@ -79,7 +81,7 @@ const near = (a, b) => !(Math.abs((a.d.x || 0) - (b.d.x || 0)) > NEAR || Math.ab
 
 // auth (wahlweise): Funktion, die zu einer Anmelde-Marke das Konto liefert { key, names } oder null.
 // Ist sie gesetzt, kommt nur in die Welt, wer angemeldet ist, und nur mit einem Heldennamen seines Kontos.
-export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, shopMinute, knotenRespawn = 3600 } = {}) {
+export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, shopMinute, knotenRespawn = 3600, ereignisTakt = 7200, ereignisDauer = 600 } = {}) {
   const P = new Map(); // Kennung -> Spieler
   const waiting = new Set(); // verbunden, aber noch ohne Begrüßung
   const started = Date.now();
@@ -87,7 +89,7 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
   let timer = null, round = 0;
 
   const count = () => { let n = 0; for (const c of P.values()) if (c.vis && !c.dead) n++; return n; };
-  let bosses = null, mobs = null, groups = null, trades = null, shop = null, knoten = null, lastTick = Date.now();
+  let bosses = null, mobs = null, groups = null, trades = null, shop = null, knoten = null, rang = null, takt = null, lastTick = Date.now();
 
   function send(c, obj) {
     if (c.dead || c.closed) return;
@@ -172,6 +174,7 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
     P.set(id, c);
     stat.joins++;
     send(c, c.acct ? { t: "h", id, n: count(), v: PROTO, gaben: [...c.gaben] } : { t: "h", id, n: count(), v: PROTO });
+    takt.hello(c);
     if (c.acct && mit) shop.enter(c, u.shop, old);
   }
 
@@ -244,6 +247,8 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
       return;
     }
     if (a[0] === "knoten") { knoten.reset(); send(c, { t: "adm", ok: 1, to: m.to, c: a }); return; }
+    if (a[0] === "ereignis") { takt.force(a[1]); send(c, { t: "adm", ok: 1, to: m.to, c: a }); return; }
+    if (a[0] === "rangleer") { rang.reset(); send(c, { t: "adm", ok: 1, to: m.to, c: a }); return; }
     if (a[0] === "event") { send(c, shop.event(String(a[1]), !!a[2]) ? { t: "adm", ok: 1, to: m.to, c: a } : { t: "adm", err: "form" }); return; }
     const fwd = (ziel) => { send(ziel, { t: "adm", c: a, von }); send(c, { t: "adm", ok: 1, to: m.to, c: a }); };
     if (a[0] !== "gabe") { fwd(z); return; }
@@ -275,6 +280,8 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
     else if (m.t === "mj" || m.t === "ma") { if (m.t === "ma") shop.aktiv(c); mobs.msg(c, m); }
     else if (m.t === "ij" || m.t === "ig" || m.t === "il") groups.msg(c, m);
     else if (m.t === "kj" || m.t === "kn") { if (knoten.msg(c, m) === true) shop.aktiv(c); }
+    else if (m.t === "rg") rang.msg(c, m);
+    else if (m.t === "ev") takt.msg(c);
     else if (m.t === "hd") trades.msg(c, m);
     else if (m.t === "sh") shop.msg(c, m);
     else if (m.t === "adm") admin(c, m);
@@ -299,7 +306,7 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
       for (const c of [...P.values()]) { if (c.dead && t - c.dead > GRACE) drop(c); c.bad = Math.max(0, c.bad - 3); }
       if (!P.size && !waiting.size) { clearInterval(timer); timer = null; return; }
     }
-    { const dt = Math.min(0.5, (t - lastTick) / 1000); lastTick = t; bosses.tick(dt); mobs.tick(dt); groups.tick(); trades.tick(); shop.tick(); }
+    { const dt = Math.min(0.5, (t - lastTick) / 1000); lastTick = t; bosses.tick(dt); mobs.tick(dt); groups.tick(); trades.tick(); shop.tick(); takt.tick(); }
     // 1. Was hat sich bei wem geändert?
     const changed = [];
     for (const c of P.values()) {
@@ -359,6 +366,8 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
   groups = createGroups({ players: P, send });
   trades = createTrades({ players: P, send, together });
   knoten = createNodes({ players: P, send, store, respawn: knotenRespawn });
+  rang = createRanks({ players: P, send, store });
+  takt = createEvents({ players: P, send, takt: ereignisTakt, dauer: ereignisDauer });
 
   function join(sock, info = {}) {
     if (waiting.size >= 300) { try { sock.close(1013, "voll"); } catch { /* schon zu */ } return { message() {}, close() {} }; }
@@ -378,11 +387,11 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
     for (const c of P.values()) if (c.vis && !c.dead) w[c.d.w] = (w[c.d.w] || 0) + 1;
     return {
       ok: true, welt: "eldoria", v: PROTO, spieler: count(), verbindungen: P.size + waiting.size, welten: w,
-      bosse: bosses.count(), monster: mobs.count(), verliese: groups.count(), handel: trades.done(), ereignisse: shop.events(), knoten: knoten.count(), seit: new Date(started).toISOString(), gesendetKB: Math.round(stat.out / 1024), nachrichten: stat.msgs, beitritte: stat.joins,
+      bosse: bosses.count(), monster: mobs.count(), verliese: groups.count(), handel: trades.done(), ereignisse: shop.events(), knoten: knoten.count(), rang: rang.count(), takt: (() => { const e = takt.state(); return { id: e.id, art: e.r > 0 ? e.k : null, rest: Math.round(e.r / 1000), naechstes: Math.round(e.n / 1000) }; })(), seit: new Date(started).toISOString(), gesendetKB: Math.round(stat.out / 1024), nachrichten: stat.msgs, beitritte: stat.joins,
     };
   }
 
-  function stop() { if (timer) { clearInterval(timer); timer = null; } knoten.flush(); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } knoten.flush(); rang.flush(); }
 
   return { join, status, stop, tick };
 }
