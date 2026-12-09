@@ -777,7 +777,7 @@ function lookNames(sl,ck){return sl==='helm'?HELMS:sl==='ruestung'?BODYS[CLASSES
 const LOOKSL=['waffe','ruestung','helm','schultern','umhang','handschuhe','stiefel'];
 let TRY=null;   // Vorschau beim Händler: {Platz:[Form,Farbsatz,Seltenheit]}
 function lookStr(eq,sk){let s='';for(const sl of LOOKSL){const t=TRY&&TRY[sl],it=eq[sl],k=t?null:shSkin(sl,sk);s+=(t?t.join('.'):k?`${sl==='helm'&&k.helm!=null?k.helm:it&&it.lk!=null?it.lk:lookNames(sl,P.ck)?0:-1}.${k.pal}.${Math.max(it?it.rar|0:1,k.rar|0)}`:it&&it.pal!=null?`${it.lk==null?-1:it.lk}.${it.pal}.${it.rar}`:'')+'|';}return s;}
-function parseLook(s){const L={};if(typeof s!=='string')return L;s.split('|').slice(0,LOOKSL.length).forEach((q,i)=>{if(!q)return;const a=q.split('.').map(v=>parseInt(v,10));if(a.length===3&&a.every(Number.isFinite))L[LOOKSL[i]]=[clamp(a[0],-1,9),palIdx(a[1]),clamp(a[2],0,4)];});return L;}
+function parseLook(s){const L={};if(typeof s!=='string')return L;s.split('|').slice(0,LOOKSL.length).forEach((q,i)=>{if(!q)return;const a=q.split('.').map(v=>parseInt(v,10));if(a.length===3&&a.every(Number.isFinite))L[LOOKSL[i]]=[clamp(a[0],-1,9),palIdx(a[1]),clamp(a[2],0,4)];});const ks=/~([12])$/.exec(s);if(ks)L.stil=+ks[1];return L;}
 
 const CLASSES={
  krieger:{name:'Krieger',icon:'🪓',col:'#c94b3b',tag:'Nahkampf · Fläche',desc:'Robuster Nahkämpfer mit verheerenden Flächenangriffen.',hp:150,hpL:17,mp:40,mpL:4,atk:12,def:6,range:50,aspd:.9,spd:150,main:'str',ranged:false,armor:'heavy',stats:{str:8,dex:4,int:2,con:7},weapon:'Zweihandaxt',wIc:'🪓',
@@ -1553,8 +1553,8 @@ function refreshGrp(){
 function renderFriends(dt){
  for(const r of NET.rem.values()){
   if(!seeR(r)){if(r.h3){scene.remove(r.h3.g);r.h3=null;}continue;}
-  if(r.h3&&r.h3.lookS!==(r.lo||'')&&r.h3.g.parent===scene){scene.remove(r.h3.g);freeHero(r.h3);r.h3=makeHero(r.ck,CLASSES[r.ck].col,undefined,false,r.lo||'');r.h3.lookS=r.lo||'';scene.add(r.h3.g);}
-  if(!r.h3||r.h3.g.parent!==scene){r.h3=makeHero(r.ck,CLASSES[r.ck].col,undefined,false,r.lo||'');r.h3.lookS=r.lo||'';scene.add(r.h3.g);r.x=r.tx;r.y=r.ty;r.face=r.tf;}
+  if(r.h3&&r.h3.lookS!==(r.lo||'')+stilAnh(r.ck,r.sp)&&r.h3.g.parent===scene){scene.remove(r.h3.g);freeHero(r.h3);r.h3=makeHero(r.ck,CLASSES[r.ck].col,undefined,false,(r.lo||'')+stilAnh(r.ck,r.sp));r.h3.lookS=(r.lo||'')+stilAnh(r.ck,r.sp);scene.add(r.h3.g);}
+  if(!r.h3||r.h3.g.parent!==scene){r.h3=makeHero(r.ck,CLASSES[r.ck].col,undefined,false,(r.lo||'')+stilAnh(r.ck,r.sp));r.h3.lookS=(r.lo||'')+stilAnh(r.ck,r.sp);scene.add(r.h3.g);r.x=r.tx;r.y=r.ty;r.face=r.tf;}
   if(hyp(r.tx-r.x,r.ty-r.y)>400){r.x=r.tx;r.y=r.ty;}
   const k=Math.min(1,dt*9);r.x+=(r.tx-r.x)*k;r.y+=(r.ty-r.y)*k;r.jz+=(r.tj-r.jz)*Math.min(1,dt*14);if(r.jz<.02)r.jz=0;if(r.lunge>0)r.lunge-=dt;
   r.face=angLerp(r.face||0,r.tf,Math.min(1,dt*12));r.alive=r.al;
@@ -3509,7 +3509,9 @@ function stilKlasse(ck,C,col,L){const p=STILK[ck],q=L&&L.ruestung?palOf(L.ruestu
   else{const lc=q&&istHex(q.lea)?q.lea:null,lp=lc?Object.assign({},grund,{k:'e'+lc,g:[shade2(lc,24),lc,shade2(lc,-26)],band:shade2(lc,-44),feld:shade2(lc,-30)}):grund;if(!kette)C.torso=stilM('leder',0,lp);C.stilPal=lp;}}
  // Kapuze: beim Assassinen immer, sonst mit einer Kapuze als Kopfbedeckung – Farbe vom getragenen Teil
  if(ck==='assassine'||HQ){const hp=(HQ&&HQ.cloth&&stilPalAus(HQ.cloth[0],HQ.cloth[1]))||(stoff?C.stilPal:ck==='assassine'?STILPAL.wald:STILPAL.leder);C.hoodM=stilM('hood',1,hp);if(!stoff)C.trimM=Ms(hp.tr[2],{metalness:.7,roughness:.5});}
- else if(stoff)C.hoodM=stilM('hood',1,C.stilPal);}
+ else if(stoff)C.hoodM=stilM('hood',1,C.stilPal);
+ if(KSTIL[ck]&&L&&L.stil){if(ck==='krieger'&&C.weapon==='axe'){C.weapon='sword';C.wlk=[2,1,0][C.wlk|0]||0;}
+  if(L.stil===2){if(!C.shield)C.shield=shade2(col,-10);}else{C.shield=null;C.dualW=true;}}}
 // Masse des Rumpfs in einer Höhe: [halbe Breite, Tiefe vorn, Tiefe hinten]
 const STILRT={w:[[.6,.064,.062,.064],[.565,.068,.064,.068],[.51,.118,.07,.082],[.455,.2,.094,.108],[.39,.192,.114,.12],[.3,.176,.124,.12],[.22,.166,.12,.114],[.1,.148,.108,.102],[-.02,.128,.096,.09],[-.1,.15,.108,.105]],
  m:[[.6,.082,.078,.082],[.565,.09,.084,.09],[.53,.135,.092,.1],[.5,.19,.1,.112],[.455,.262,.115,.128],[.39,.262,.14,.138],[.3,.235,.146,.132],[.22,.21,.134,.122],[.1,.185,.12,.11],[-.02,.172,.112,.104],[-.1,.18,.116,.11]]};
@@ -3597,6 +3599,28 @@ function zuckerWaffe(R){const{wp,wp2,crys,C,sm,mk,mat}=R;if(!mat)return;const t=
  else if(C.weapon==='sword')bau(wp,'W',-.13,.74,.13,.032,ZUCKER.dreh);
  else if(C.weapon==='dual'){bau(wp,'D',-.08,.4,.075,.022,ZUCKER.dreh);if(wp2)bau(wp2,'D',-.08,.4,.075,.022,ZUCKER.dreh);}}
 const ZUCKER={dreh:0};
+
+// ================= Kampfstil nach Spezialisierung, und die Waffe liegt richtig in der Hand =================
+// Die Spezialisierung (Talentfenster) bestimmt bei Ritter und Krieger, womit gekämpft wird:
+//   Ritter:  Vergelter = zwei Schwerter, Beschützer = Schwert und Schild (wie ohne Spezialisierung)
+//   Krieger: Berserker = Zweihandwaffe (wie ohne Spezialisierung), Wächter = Axt und Schild
+// Je Spezialisierung: 0 = wie bisher, 1 = zwei Waffen, 2 = Einhandwaffe und Schild. Der Stil hängt als „~1“/„~2“ nur am Bau-Schlüssel des Helden
+// (nicht am gesendeten Aussehen) – andere Spieler leiten ihn aus der mitgesendeten Spezialisierung ab.
+const KSTIL={ritter:[1,2],krieger:[0,2]};
+const stilAnh=(ck,sp)=>{const k=KSTIL[ck],n=k&&(sp===0||sp===1)?k[sp]:0;return n?'~'+n:'';};
+const lookVoll=()=>(P.lookS||'')+stilAnh(P.ck,P.lvl>=SPEC_LV?P.spec:null);
+// Faust um den Griff: vier Finger als Bögen um die Griffachse, Handrücken, Daumen
+function stilFaustGeo(){return geo('stilFaust',()=>{const L=[];for(let i=0;i<4;i++){const f=new THREE.TorusGeometry(.036,.0115,6,12,4.3);f.rotateX(Math.PI/2);f.rotateY(2.15);f.translate(0,-.033+i*.022,0);L.push(f);}
+  const r=new THREE.SphereGeometry(.036,10,8);r.scale(.6,1.28,.98);r.translate(-.03,0,0);L.push(r);
+  const d=new THREE.TorusGeometry(.035,.012,6,10,2.3);d.rotateX(Math.PI/2);d.rotateY(.2);d.translate(0,.054,0);L.push(d);return stilMerge(L);});}
+function stilFaust(R){const{wp,wp2,arms,shield,C}=R,p=C.stilP,hk=p.hand||(p.arm>1.05?1.1:1),hg=GEO['stilHa'+p.n],rr=(C.candy?{staff:.034,axe:.04,sword:.032,dual:.022}:{staff:.027,axe:.029,sword:.025,dual:.022})[C.weapon];
+ if(!hg||!rr)return;const offen=h=>h.children.find(m=>m.isMesh&&m.geometry===hg);
+ const setz=(w,hand)=>{const hm=offen(hand);if(!w||!hm||!w.children.length)return;hand.remove(hm);const f=new THREE.Mesh(stilFaustGeo(),hm.material),s=hk*Math.max(1,rr/.027);f.castShadow=true;f.scale.set(s,hk,s);w.add(f);};
+ setz(wp,arms[1].hand);if(wp2)setz(wp2,arms[0].hand);
+ if(C.dualW){const hm=offen(arms[0].hand);if(hm)arms[0].hand.remove(hm);}
+ else if(shield){const hm=offen(arms[0].hand);if(hm){hm.geometry=stilFaustGeo();hm.scale.set(hk,hk,hk);hm.rotation.set(0,0,Math.PI/2);hm.position.set(0,-.035,0);}}}
+// zweite Waffe: Abbild der ersten in der anderen Hand
+function stilZweit(wp,hand){const g=new THREE.Group();for(const c of wp.children)if(!c.isLight)g.add(c.clone());hand.add(g);return g;}
 
 // ================= Händler: von einem Stapel mehrere auf einmal verkaufen =================
 const SELLQ={it:null,n:1,mx:0};
@@ -4077,11 +4101,11 @@ const TALENTS={
 const SPEC_LV=10;
 const SPECS={
  krieger:[
-  {n:'Berserker',ic:'🔥',role:'Schaden',T:{atk:.12,aspd:.15,ls:.04},d:['+12 % Angriff und +15 % Angriffstempo','4 % Lebensraub – jeder Treffer heilt dich ein wenig','Neue Fähigkeit: <b>🧛 Blutgier</b>']},
-  {n:'Wächter',ic:'🛡️',role:'Tank',tank:1,T:{hp:.25,def:.3,red:.08,atk:-.08},d:['+25 % Leben, +30 % Verteidigung, 8 % weniger erlittener Schaden','<b>Schutzaura:</b> Gruppenmitglieder in deiner Nähe erleiden 15 % weniger Schaden','−8 % Angriff','Neue Fähigkeit: <b>🗯️ Trotzschrei</b>']}],
+  {n:'Berserker',ic:'🔥',role:'Schaden',T:{atk:.12,aspd:.15,ls:.04},d:['Kämpft mit der <b>Zweihandwaffe</b>','+12 % Angriff und +15 % Angriffstempo','4 % Lebensraub – jeder Treffer heilt dich ein wenig','Neue Fähigkeit: <b>🧛 Blutgier</b>']},
+  {n:'Wächter',ic:'🛡️',role:'Tank',tank:1,T:{hp:.25,def:.3,red:.08,atk:-.08},d:['Kämpft mit <b>Axt und Schild</b>','+25 % Leben, +30 % Verteidigung, 8 % weniger erlittener Schaden','<b>Schutzaura:</b> Gruppenmitglieder in deiner Nähe erleiden 15 % weniger Schaden','−8 % Angriff','Neue Fähigkeit: <b>🗯️ Trotzschrei</b>']}],
  ritter:[
-  {n:'Vergelter',ic:'⚔️',role:'Schaden',T:{atk:.15,aspd:.1,crit:.05},d:['+15 % Angriff und +10 % Angriffstempo','+5 % kritische Trefferchance','Neue Fähigkeit: <b>⚜️ Klingen des Lichts</b>']},
-  {n:'Beschützer',ic:'🏰',role:'Tank',tank:1,T:{hp:.25,def:.35,red:.1,atk:-.08},d:['+25 % Leben, +35 % Verteidigung, 10 % weniger erlittener Schaden','<b>Schutzaura:</b> Gruppenmitglieder in deiner Nähe erleiden 15 % weniger Schaden','−8 % Angriff','Neue Fähigkeit: <b>🦁 Letztes Gefecht</b>']}],
+  {n:'Vergelter',ic:'⚔️',role:'Schaden',T:{atk:.15,aspd:.1,crit:.05},d:['Kämpft mit <b>zwei Schwertern</b>','+15 % Angriff und +10 % Angriffstempo','+5 % kritische Trefferchance','Neue Fähigkeit: <b>⚜️ Klingen des Lichts</b>']},
+  {n:'Beschützer',ic:'🏰',role:'Tank',tank:1,T:{hp:.25,def:.35,red:.1,atk:-.08},d:['Kämpft mit <b>Schwert und Schild</b>','+25 % Leben, +35 % Verteidigung, 10 % weniger erlittener Schaden','<b>Schutzaura:</b> Gruppenmitglieder in deiner Nähe erleiden 15 % weniger Schaden','−8 % Angriff','Neue Fähigkeit: <b>🦁 Letztes Gefecht</b>']}],
  priesterin:[
   {n:'Licht',ic:'☀️',role:'Schaden',T:{skill:.18,crit:.05,mpreg:.2},d:['+18 % Fertigkeitsschaden','+5 % kritische Trefferchance, +20 % Manaregeneration','Neue Fähigkeit: <b>✴️ Kettenlicht</b>']},
   {n:'Segen',ic:'💚',role:'Heilung',gheal:1,T:{heal:.4,hp:.1,def:.1,atk:-.1},d:['+40 % stärkere Heilung, +10 % Leben und Verteidigung','<b>Gruppenheilung:</b> deine Heilzauber heilen auch Gruppenmitglieder in der Nähe; Segen und Schutzschild wirken auch auf sie','−10 % Angriff','Neue Fähigkeit: <b>💞 Kreis der Heilung</b>']}],
@@ -6039,6 +6063,7 @@ function makeHeroRig(ck,col,isPlayer,L){
   cape=sm(cg,C.capeM,-(.3*TXs+.03),.5,0,spine);cape.scale.z=TZs*.9;cape.userData.base=Float32Array.from(cg.attributes.position.array);}
  if(C.stilUm)stilUmbau({g,neck,head,tor,skirt,arms,legs,chest,C,TXs,TZs,sm,mk,skin,L});
  if(C.candy)zuckerWaffe({wp,wp2,crys,C,sm,mk,mat:wpnM});
+ if(C.stilUm){stilFaust({wp,wp2,arms,shield,C});if(C.dualW){wp2=stilZweit(wp,arms[0].hand);C.weapon='dual';}}
  return{g,b,legL:legs[0].th,legR:legs[1].th,armL:arms[0].sh,armR:arms[1].sh,wp,wp2,mats,ck,rig:'hero',
   hips,spine,chest,neck,head,hat,hatTilt,legs,arms,skirt,cape,capeLen:C.capeL||1,crys,glow,sparks,ofs,shield,wtype:C.weapon==='hammer'||C.weapon==='forge'?'axe':C.weapon,
   wk:0,at:0,air:0,yaw:null,ph:0,lx:null,ly:null,spd:0,hatV:0,hatA:0};
@@ -6935,7 +6960,7 @@ function render3D(dt){
  const near=u=>Math.abs(u.x-V.x)<1900&&Math.abs(u.y-V.y)<1900;
  for(const c of DCH.values()){const v=c.x0<VB.x1+140&&c.x0+DCS>VB.x0-140&&c.y0<VB.y1+140&&c.y0+DCS>VB.y0-140;if(v!==c.v){c.v=v;for(const o of c.ms)o.visible=v;}}
  for(const c of STAT){const v=inVB(c.x,c.y,c.r);if(v!==c.v){c.v=v;cullSet(c.o,v);}}
- if(P.h3.lookS!==P.lookS){const old=P.h3;scene.remove(old.g);freeHero(old);P.h3=makeHero(P.ck,CLS.col,undefined,true,P.lookS);P.h3.lookS=P.lookS;P.h3.yaw=old.yaw;scene.add(P.h3.g);}
+ if(P.h3.lookS!==lookVoll()){const old=P.h3;scene.remove(old.g);freeHero(old);P.h3=makeHero(P.ck,CLS.col,undefined,true,lookVoll());P.h3.lookS=lookVoll();P.h3.yaw=old.yaw;scene.add(P.h3.g);}
  {const wk=shEffWing();if(wk!==(P.h3.wingKey||null))setWings(P.h3,wk);}
  P.h3.g.visible=P.alive;if(P.alive)animHero(P.h3,P,P.moving,P.anim,P.chan?.085:P.lunge,P.face);
  renderFriends(dt);renderFishing();if(SEASH)SEASH.uniforms.uT.value=time;animHarbors();
@@ -7064,7 +7089,7 @@ function build3DWorld(){
  buildRings();
  for(const n of NPCS){const sp=n.id==='teleport',fa=n.harbor?Math.atan2(-n.harbor.dy,-n.harbor.dx):Math.atan2(C+60-n.y,C-n.x);n.h3=n.rig==='truhe'?makeChest3():makeHero(n.rig,n.col);n.face=fa;n.h3.g.rotation.y=-fa;n.h3.wp.visible=sp||n.h3.rig==='hero';if(n.id==='schmied'){n.h3.g.scale.setScalar(1.14);n.fT=null;n.fS=0;}scene.add(n.h3.g);}
  for(const b of BOTS){b.h3=makeHero(b.ck,b.c.col);scene.add(b.h3.g);}
- P.lookS=lookStr(P.equip,shEffSkin());P.h3=makeHero(P.ck,CLS.col,undefined,true,P.lookS);P.h3.lookS=P.lookS;scene.add(P.h3.g);
+ P.lookS=lookStr(P.equip,shEffSkin());P.h3=makeHero(P.ck,CLS.col,undefined,true,lookVoll());P.h3.lookS=lookVoll();scene.add(P.h3.g);
  if(INDG){const back=P.dgFrom||0;makePortal(C-110,C+60,back,'Zurück nach '+WORLDS[back].zones[0].name,0x4ad0ff);return;}
  const g=WORLDS[WORLD].gate;if(g)makePortal(C+g[0],C+g[1],1,'Portal in die Schattenlande',0x9a4aff);
  if(!NOTOWN)makePortal(C-277,C+267,2,'Verlies der Vier',0xff4a2a,'⚔️');
@@ -7405,8 +7430,8 @@ function pvTick(){
  const ba=$('pvBox'),bb=$('pvShop'),bx=ba&&ba.offsetWidth?ba:bb&&bb.offsetWidth?bb:null;if(!bx)return;
  if(!PV)pvEnsure();if(PV.cv.parentNode!==bx)bx.appendChild(PV.cv);
  if(PV.n++&1)return;
- const wk=shEffWing(),key=P.name+'#'+P.ck+'#'+P.lookS;
- if(PV.key!==key){if(PV.h){PV.sc.remove(PV.h.g);freeHero(PV.h);}PV.h=makeHero(P.ck,CLS.col,undefined,false,P.lookS);PV.h.mats.forEach(m=>{if(m.envMap){m.envMap=PV.env;m.needsUpdate=true;}});PV.sc.add(PV.h.g);PV.key=key;}
+ const wk=shEffWing(),key=P.name+'#'+P.ck+'#'+lookVoll();
+ if(PV.key!==key){if(PV.h){PV.sc.remove(PV.h.g);freeHero(PV.h);}PV.h=makeHero(P.ck,CLS.col,undefined,false,lookVoll());PV.h.mats.forEach(m=>{if(m.envMap){m.envMap=PV.env;m.needsUpdate=true;}});PV.sc.add(PV.h.g);PV.key=key;}
  if((PV.h.wingKey||null)!==wk)setWings(PV.h,wk);
  const bw=bx.clientWidth,bh=bx.clientHeight;if(bw<4||bh<4)return;
  if(PV.w!==bw||PV.hh!==bh){PV.w=bw;PV.hh=bh;PV.r.setSize(bw,bh,false);PV.cam.aspect=bw/bh;PV.cam.updateProjectionMatrix();}
@@ -7750,7 +7775,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-09 10:44';
+const BUILD='2026-12-09 19:48';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
