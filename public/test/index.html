@@ -3629,7 +3629,7 @@ function stilZweit(wp,hand){const g=new THREE.Group();for(const c of wp.children
 // Einstellungen abgeschaltet ist – bleibt die gebaute Figur (das Modell ist nicht schwerer als sie: zwei Netze statt vieler Einzelteile). Die gebaute Figur läuft unsichtbar weiter
 // (Lage, Blickrichtung, Tempo, Flügel); das Modell hängt daneben und spielt seine Bewegungen passend zum Spielzustand.
 const MODELL_ORT='/modell/';
-const MODELL={d:{},wartet:new Set(),lebt:0,MAX:10,HOCH:1.9,
+const MODELL={d:{},wartet:new Set(),lebt:0,MAX:10,HOCH:2.2,BASIS:1.9,
  TRAGE:{ober:[-.3,-1,.1],unter:[-.08,-.12,1],k:[0,-1,0]}};   // Tragehaltung des Stab-Arms im Raum der Figur (rechts = -x, vorn = +z): Oberarm, Unterarm/Hand, Knöchelachse
 MODELL.will=function(ck,look,mod){if(!MODELL_ORT||ck!=='magier'||(look===undefined&&!mod)||location.protocol==='file:'||OPT.modell===false||MODELL.d.kaputt)return false;
  const L=typeof look==='string'?parseLook(look):look||{},sp=MODELL._sp||(MODELL._sp=new Set(Object.values(SKINS).map(s=>palIdx(s.pal))));
@@ -3670,9 +3670,12 @@ MODELL.neu=function(){const D=MODELL.d,G=D.griff,o=new THREE.Group(),kn=D.kn.map
  const mixer=new THREE.AnimationMixer(o),akt={};for(const nm in D.clips){const a=akt[nm]=mixer.clipAction(D.clips[nm]);if(nm==='hit'||nm==='tot'||nm==='treffer'){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}}
  return {o,sk,mixer,akt,jetzt:null,hitBis:0,lz:0,lt:0,w:null,tw:{},totSeit:null,arm:kn[G.arm],unter:kn[G.unter],hand:kn[G.hand],
   f:new THREE.Vector3().fromArray(G.f),k:new THREE.Vector3().fromArray(G.k)};};
+// HOCH ist die Höhe der Figur im Helden-Maß (alle Helden stehen im Spiel noch einmal mit 0.855 verkleinert da). Gebaute Figuren zum Vergleich:
+// Magier 1.80, Priesterin 2.02, Assassine 2.21, Ritter 2.26, Krieger 2.28. Die Flügel saßen bei BASIS 1.9 richtig und wachsen und wandern mit.
+MODELL.fluegel=function(h){const w=h&&h.wings;if(!w)return;const k=h.modell?MODELL.HOCH/MODELL.BASIS:1;w.scale.setScalar(k);if(h.rig==='hero')w.position.set(-.2*k,1.52*k,0);};
 MODELL.haenge=function(h){const D=MODELL.d;if(h.modell)return;if(!D.fertig){if(!D.kaputt){MODELL.wartet.add(h);MODELL.lade();}return;}if(MODELL.lebt>=MODELL.MAX)return;
- const m=MODELL.neu();h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);};
-MODELL.ab=function(h){MODELL.wartet.delete(h);const m=h.modell;if(!m)return;h.modell=null;MODELL.lebt--;m.mixer.stopAllAction();h.g.remove(m.o);m.sk.dispose();h.b.visible=true;if(h.wings)h.b.add(h.wings);};
+ const m=MODELL.neu();h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);MODELL.fluegel(h);};
+MODELL.ab=function(h){MODELL.wartet.delete(h);const m=h.modell;if(!m)return;h.modell=null;MODELL.lebt--;m.mixer.stopAllAction();h.g.remove(m.o);m.sk.dispose();h.b.visible=true;if(h.wings)h.b.add(h.wings);MODELL.fluegel(h);};
 // Einstellung umgeschaltet: eigene Figur und Vorschau neu bauen lassen
 MODELL.neuBauen=function(){if(typeof P!=='undefined'&&P&&P.h3)P.h3.lookS=null;if(typeof PV!=='undefined'&&PV)PV.key=null;};
 // Der eigene Held ist gefallen: die Figur bleibt für die Sterbe-Bewegung noch kurz sichtbar
@@ -5699,7 +5702,7 @@ function makeWings(key){
  for(const p of[R,L]){mesh(shp,m1,0,0,0,p);mesh(inner,m2,-.025,.08,.05,p);}
  g.add(R,L);g.userData={R,L,mats:[m1,m2]};return g;
 }
-function setWings(h,key){if(h.wings){h.wings.parent&&h.wings.parent.remove(h.wings);h.wings.userData.mats.forEach(m=>m.dispose());h.wings=null;}if(key&&(WINGS[key]||SHW[key])){h.wings=makeWings(key);(h.modell?h.g:h.b).add(h.wings);if(h.rig==='hero')h.wings.position.set(-.2,1.52,0);}h.wingKey=key||null;}
+function setWings(h,key){if(h.wings){h.wings.parent&&h.wings.parent.remove(h.wings);h.wings.userData.mats.forEach(m=>m.dispose());h.wings=null;}if(key&&(WINGS[key]||SHW[key])){h.wings=makeWings(key);(h.modell?h.g:h.b).add(h.wings);if(h.rig==='hero')h.wings.position.set(-.2,1.52,0);MODELL.fluegel(h);}h.wingKey=key||null;}
 // ================= Helden: detaillierte Modelle mit Gelenken =================
 let ADT=1/60;
 function Ms(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.02},o||{}));}
@@ -7853,7 +7856,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-10 18:18';
+const BUILD='2026-12-10 20:07';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
