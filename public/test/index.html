@@ -3701,6 +3701,47 @@ MODELL.trage=function(m,k,dt){const Q=()=>new THREE.Quaternion(),V=()=>new THREE
  setze(m.hand,'h',()=>{const W=m.hand.getWorldQuaternion(Q()),f=m.f.clone().applyQuaternion(W).normalize(),kk=m.k.clone().applyQuaternion(W).normalize(),ft=welt(T.unter),q1=Q().setFromUnitVectors(f,ft),k1=kk.applyQuaternion(q1),kt=welt(T.k);
   kt.addScaledVector(ft,-kt.dot(ft)).normalize();return Q().setFromAxisAngle(ft,Math.atan2(V().crossVectors(k1,kt).dot(ft),k1.dot(kt))).multiply(q1);});};
 
+// ================= Probe: Häuser, Laubbäume und Steppenwölfe als fertige 3D-Modelle =================
+// Die Modelle stammen aus Meshy (Bild → 3D, dort auf 30 000 bzw. 10 000 Dreiecke verkleinert) und liegen als kleine Netzdatei (.ew3)
+// plus Farbbild (.jpg) im Ordner WELT3D_ORT. Aktiv nur, wenn WELT3D_ORT gesetzt ist (die Testfassung setzt '/welt3d/'), alles geladen ist
+// und der Schalter in den Einstellungen an ist. Sonst baut das Spiel Häuser, Bäume und Wölfe wie bisher aus einfachen Formen.
+const WELT3D_ORT='/welt3d/';
+const WELT3D={d:{},hg:[],fertig:false,kaputt:false,laedt:false,
+ T:{haus:{hoch:4.3,hell:1.15},baum:{hoch:4.5,hell:1.7},wolf:{lang:2.75,hell:1.35}}};
+WELT3D.an=()=>!!WELT3D_ORT&&WELT3D.fertig&&OPT.welt3d!==false;
+// Netzdatei: Kopf (48 Bytes: 'EW3D', Fassung, Ecken, Indizes, Kasten), dann Orte (16 Bit über den Kasten verteilt), Richtungen (8 Bit),
+// Bildkoordinaten (16 Bit) und Dreiecke (16 Bit) – jeder Abschnitt auf 4 Bytes aufgefüllt
+WELT3D.lies=function(buf){const v=new DataView(buf);if(buf.byteLength<48||v.getUint32(0,true)!==0x44335745||v.getUint32(4,true)!==1)throw new Error('keine EW3D-Datei');
+ const n=v.getUint32(8,true),ni=v.getUint32(12,true),mn=[v.getFloat32(16,true),v.getFloat32(20,true),v.getFloat32(24,true)],mx=[v.getFloat32(28,true),v.getFloat32(32,true),v.getFloat32(36,true)];
+ const r4=x=>(x+3)&~3;let o=48;if(o+r4(n*6)+r4(n*3)+r4(n*4)+r4(ni*2)>buf.byteLength)throw new Error('EW3D-Datei unvollständig');
+ const q=new Uint16Array(buf,o,n*3);o+=r4(n*6);const nq=new Int8Array(buf,o,n*3);o+=r4(n*3);const uq=new Uint16Array(buf,o,n*2);o+=r4(n*4);const ix=new Uint16Array(buf,o,ni);
+ const Pn=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);
+ for(let i=0;i<n*3;i++){const k=i%3;Pn[i]=mn[k]+q[i]/65535*(mx[k]-mn[k]);N[i]=nq[i]/127;}
+ for(let i=0;i<n*2;i++)U[i]=uq[i]/65535;
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Pn,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
+ g.setIndex(new THREE.BufferAttribute(ix.slice(),1));g.computeBoundingBox();g.computeBoundingSphere();return{geo:g,bx:[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]]};};
+WELT3D.lade=function(){if(WELT3D.laedt||WELT3D.fertig||WELT3D.kaputt||!WELT3D_ORT||typeof THREE==='undefined'||location.protocol==='file:')return;WELT3D.laedt=true;
+ const tl=new THREE.TextureLoader(),eins=n=>Promise.all([fetch(WELT3D_ORT+n+'.ew3').then(r=>{if(!r.ok)throw new Error(n+'.ew3: '+r.status);return r.arrayBuffer();}),
+   new Promise((ok,no)=>tl.load(WELT3D_ORT+n+'.jpg',ok,undefined,()=>no(new Error(n+'.jpg'))))]).then(([b,t])=>{const D=WELT3D.lies(b);t.anisotropy=8;
+   D.mat=new THREE.MeshStandardMaterial({map:t,roughness:.86,metalness:0});D.mat.color.setScalar(WELT3D.T[n].hell);WELT3D.d[n]=D;});   // aufgehellt: im Dämmerlicht des Spiels wirken die Bilder sonst zu dunkel
+ Promise.all(['haus','baum','wolf'].map(eins)).then(()=>{WELT3D.fertig=true;WELT3D.laedt=false;if(OPT.welt3d!==false)WELT3D.neuBauen();})
+  .catch(e=>{WELT3D.kaputt=true;WELT3D.laedt=false;console.warn('Welt-Modelle nicht geladen:',e&&e.message||e);});};
+// Die Welt einmal neu aufbauen: wenn die Modelle erst nach dem Weltbau fertig geladen sind und nach dem Umschalten in den Einstellungen.
+// Im Verlies gibt es nichts zu tauschen; während des Vorspanns wird gewartet.
+WELT3D.neuBauen=function(){if(!started||INDG||!scene)return;if(CINE){setTimeout(WELT3D.neuBauen,1500);return;}newScene();build3DWorld();regStatics();};
+// Haus: steht in der Gruppe des gebauten Hauses (Tür zur Stadtmitte) und bleibt ein eigenes Stück, damit es nach Sichtfeld ausgeblendet werden kann
+WELT3D.haus=function(g){const D=WELT3D.d.haus,m=new THREE.Mesh(D.geo,D.mat);m.scale.setScalar(WELT3D.T.haus.hoch/D.bx[1]);m.rotation.y=Math.PI/2;m.castShadow=m.receiveShadow=true;g.add(m);WELT3D.hg.push(g);};
+WELT3D.hr=()=>WELT3D.an()?54:46;   // das neue Haus ist etwas breiter als das gebaute
+// Laubbaum: Maß und leichte Einfärbung je Landschaft
+WELT3D.baumMass=()=>WELT3D.T.baum.hoch/WELT3D.d.baum.bx[1];
+WELT3D.baumFarbe=(d,c)=>d.bio==='herbst'?c.setRGB(1.35,.62,.3):d.bio==='dschungel'?c.setRGB(.6,.8,.6):d.bio==='steppe'?c.setRGB(1.05,.95,.6):c.setRGB(1,1,1);
+// Steppenwolf: die gebauten Teile bleiben (unsichtbar) für Trefferblitz und Ablauf, sichtbar ist das Modell; beim Laufen wippt es, beim Biss stößt es vor
+WELT3D.wolf=function(o){const D=WELT3D.d.wolf,inn=o.inner;inn.children.forEach(c=>c.visible=false);
+ const h=new THREE.Group(),mat=D.mat.clone();mat.userData.e=0;o.mats.push(mat);
+ const w=new THREE.Mesh(D.geo,mat);w.scale.setScalar(WELT3D.T.wolf.lang/D.bx[2]);w.rotation.y=Math.PI/2;w.castShadow=w.receiveShadow=true;h.add(w);inn.add(h);o.w3=h;
+ const a0=o.anim;o.anim=(t,m)=>{a0(t,m);const s=m.moving?Math.sin(t*12):0;h.position.y=Math.abs(s)*.09;h.rotation.z=m.lunge>0?-.25:s*.04;h.rotation.x=m.moving?Math.sin(t*6)*.03:0;};};
+if(WELT3D_ORT)WELT3D.lade();
+
 // ================= Händler: von einem Stapel mehrere auf einmal verkaufen =================
 const SELLQ={it:null,n:1,mx:0};
 const sellNum=v=>clamp(Math.round(+v)||1,1,SELLQ.it?SELLQ.it.count:1);
@@ -4663,7 +4704,7 @@ function renderSet(){
  ${chk(OPT.autoRes,"optSet('autoRes',this.checked)",'Auflösung automatisch senken, wenn es ruckelt')}
  ${chk(OPT.shake,"optSet('shake',this.checked)",'Bildschirm wackelt bei schweren Treffern')}
  ${chk(OPT.fps,"optSet('fps',this.checked)",'Bilder pro Sekunde (FPS) anzeigen')}
-  ${MODELL_ORT&&P&&P.ck==='magier'?chk(OPT.modell!==false,"optSet('modell',this.checked);MODELL.neuBauen()",'Magier als neue 3D-Figur zeigen'):''}
+  ${MODELL_ORT&&P&&P.ck==='magier'?chk(OPT.modell!==false,"optSet('modell',this.checked);MODELL.neuBauen()",'Magier als neue 3D-Figur zeigen'):''}${WELT3D_ORT?chk(OPT.welt3d!==false,"optSet('welt3d',this.checked);WELT3D.neuBauen()",'Neue Häuser, Bäume und Wölfe zeigen (Probe)'):''}
  ${fsOK()?`<div class="srow"><span>Vollbild</span><div class="sseg"><button class="btn${fsEl()?' glow':''}" onclick="fsToggle()">${fsEl()?'✔ an – ausschalten':'Einschalten'}</button></div></div>`:(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone?'<div class="muted" style="font-size:12px;line-height:1.4">Vollbild am iPhone: Seite über „Teilen“ → „Zum Home-Bildschirm“ ablegen und von dort starten. Dort hat das Spiel einen eigenen Speicher – nimm deine Helden vorher mit 📤 als Code mit.</div>':'')}
  <div class="ssec">🎮 Spiel</div>
  ${chk(OPT.dmg,"optSet('dmg',this.checked)",'Schadenszahlen anzeigen')}
@@ -5042,7 +5083,7 @@ function collide(u){
  u.x=clamp(u.x,WCX-WORLD_R+25,WCX+WORLD_R-25);u.y=clamp(u.y,WCY-WORLD_R+25,WCY+WORLD_R-25);
  if(coastPush(u)&&u===P&&P.moveTo&&landAt(P.moveTo.x,P.moveTo.y)<COAST)P.moveTo=null;   // Ziel liegt im Meer: am Ufer stehen bleiben
  if(!NOTOWN&&hyp(u.x-C,u.y-C)<40){const a=Math.atan2(u.y-C,u.x-C)||0;u.x=C+Math.cos(a)*40;u.y=C+Math.sin(a)*40;}
- for(const h of HOUSES){const dx=u.x-h.x,dy=u.y-h.y,d=hyp(dx,dy);if(d<46&&d>0){u.x=h.x+dx/d*46;u.y=h.y+dy/d*46;}}
+ {const hr=WELT3D.hr();for(const h of HOUSES){const dx=u.x-h.x,dy=u.y-h.y,d=hyp(dx,dy);if(d<hr&&d>0){u.x=h.x+dx/d*hr;u.y=h.y+dy/d*hr;}}}
  for(const l of LAKES){const dx=u.x-l.x,dy=u.y-l.y,d=hyp(dx,dy);if(d<l.r+6&&d>0){u.x=l.x+dx/d*(l.r+6);u.y=l.y+dy/d*(l.r+6);}}
  if(u===P&&!NOTOWN){const d=hyp(u.x-C,u.y-C),inside=d<WALL_R,a=Math.atan2(u.y-C,u.x-C),q=((a%(Math.PI/2))+Math.PI/2)%(Math.PI/2),off=Math.min(q,Math.PI/2-q);
   if(u.wside==null)u.wside=inside;
@@ -5538,9 +5579,9 @@ function buildDeco(){
    let c=DCH.get(tk);if(!c)DCH.set(tk,c={x0:WCX-WORLD_R+(tk%64)*DCS,y0:WCY-WORLD_R+Math.floor(tk/64)*DCS,v:true,ms:[]});c.ms.push(im);}}
  const L=(c)=>new THREE.MeshLambertMaterial({color:c});
  const trunk=geo('trunk',()=>{const q=new THREE.CylinderGeometry(.16,.26,1.7,6);q.translate(0,.85,0);return q;});
- inst(trunk,L('#5a3d22'),grp.tree,null,true);
- inst(geo('crown',()=>{const q=new THREE.IcosahedronGeometry(1.3,0);q.translate(0,2.4,0);return q;}),L('#ffffff'),grp.tree,null,true,(d,c)=>crownCol(d,c,0));
- inst(geo('crown2',()=>{const q=new THREE.IcosahedronGeometry(.85,0);q.translate(.5,3.2,.3);return q;}),L('#ffffff'),grp.tree,null,true,(d,c)=>crownCol(d,c,1));
+ const w3b=WELT3D.an();if(w3b){const k=WELT3D.baumMass();inst(WELT3D.d.baum.geo,WELT3D.d.baum.mat,grp.tree,(d,o)=>{o.position.y=-.04;o.scale.multiplyScalar(k*(.88+srnd()*.26));},true,WELT3D.baumFarbe);}else inst(trunk,L('#5a3d22'),grp.tree,null,true);
+ if(!w3b)inst(geo('crown',()=>{const q=new THREE.IcosahedronGeometry(1.3,0);q.translate(0,2.4,0);return q;}),L('#ffffff'),grp.tree,null,true,(d,c)=>crownCol(d,c,0));
+ if(!w3b)inst(geo('crown2',()=>{const q=new THREE.IcosahedronGeometry(.85,0);q.translate(.5,3.2,.3);return q;}),L('#ffffff'),grp.tree,null,true,(d,c)=>crownCol(d,c,1));
  inst(geo('ptrunk',()=>{const q=new THREE.CylinderGeometry(.13,.2,1.2,6);q.translate(0,.6,0);return q;}),L('#4a321c'),grp.pine,null,true);
  inst(geo('pc1',()=>{const q=new THREE.ConeGeometry(1.25,2.2,7);q.translate(0,1.9,0);return q;}),L('#ffffff'),grp.pine,(d,o)=>o.scale.multiplyScalar(1.15),true,(d,c)=>d.bio==='eis'?c.setHSL(.55,.15,.7+srnd()*.1):d.bio==='sumpf'?c.setHSL(.28,.3,.1+srnd()*.04):d.bio==='rabenmark'?c.setHSL(.62,.28,.1+srnd()*.04):c.setHSL(.36,.4,.17+srnd()*.06));
  inst(geo('pc2',()=>{const q=new THREE.ConeGeometry(.9,1.8,7);q.translate(0,3.0,0);return q;}),L('#ffffff'),grp.pine,(d,o)=>o.scale.multiplyScalar(1.15),true,(d,c)=>d.bio==='eis'?c.setHSL(.55,.2,.85+srnd()*.08):d.bio==='sumpf'?c.setHSL(.28,.3,.13+srnd()*.04):d.bio==='rabenmark'?c.setHSL(.62,.3,.14+srnd()*.04):c.setHSL(.36,.4,.22+srnd()*.06));
@@ -5582,10 +5623,10 @@ function buildRings(){
  tRing=ring(0xff3a2a,.9);hRing=ring(0xffffff,.5);cMark=ring(0x8cff8c,.9);
 }
 function buildTown(){
- const bi0=scene.children.length;
+ const bi0=scene.children.length;WELT3D.hg=[];
  const stone=M('#d8d2c8',{map:stoneTex(),flatShading:false}),dstone=M('#b0a898',{map:stoneTex(),flatShading:false}),wood=M('#ffffff',{map:woodTex()}),plaster=M('#ffffff',{map:plasterTex()});
  for(const h of HOUSES){
-  const g=new THREE.Group();g.position.set(TX(h.x),0,TZ(h.y));g.rotation.y=-Math.atan2(C-h.y,C-h.x);scene.add(g);
+  const g=new THREE.Group();g.position.set(TX(h.x),0,TZ(h.y));g.rotation.y=-Math.atan2(C-h.y,C-h.x);scene.add(g);if(WELT3D.an()){WELT3D.haus(g);continue;}
   mesh(new THREE.BoxGeometry(2.6,2.3,3.4),plaster,0,1.15,0,g);
   mesh(new THREE.BoxGeometry(2.7,.25,3.5),wood,0,.12,0,g);
   const roof=mesh(new THREE.ConeGeometry(2.6,1.7,4),M('#ffffff',{map:roofTex(h.roof)}),0,3.15,0,g);roof.rotation.y=Math.PI/4;roof.scale.set(.8,1,1.05);
@@ -5639,7 +5680,7 @@ function buildTown(){
  mesh(new THREE.TorusGeometry(1.3,.16,8,28),M('#2a1838',{emissive:'#3a0a6a'}),0,0,0,portal);
  const pd=mesh(new THREE.CircleGeometry(1.2,28),new THREE.MeshBasicMaterial({color:0x7a2aff,transparent:true,opacity:.45,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}),0,0,0,portal);pd.castShadow=false;
  portal.userData.spin=pd;window._portal=portal;}
- batchStatic(scene.children.slice(bi0),new Set([FORGE&&FORGE.ing,window._portal].filter(Boolean)));
+ batchStatic(scene.children.slice(bi0),new Set([FORGE&&FORGE.ing,window._portal,...WELT3D.hg].filter(Boolean)));
 }
 
 // ---------- Figuren ----------
@@ -6221,7 +6262,7 @@ function animHero(h,u,moving,anim,lunge,face){
  const air=u.jz>0;h.g.position.y=u.jz||0;h.armL.rotation.x=air?.9:.15;h.armR.rotation.x=air?-.9:-.15;if(air){h.legL.rotation.z=.55;h.legR.rotation.z=-.35;}
  if(h.wp2){h.wp2.rotation.z=h.ck==='ritter'?0:(lunge>0?-1.3:-.45);h.wp2.rotation.x=h.ck==='ritter'?0:-.15;}
 }
-function makeMonModel(m){const o=makeMonModel0(m);trimShadows(o.g);return o;}
+function makeMonModel(m){const o=makeMonModel0(m);trimShadows(o.g);if(m.type==='wolf'&&WELT3D.an())WELT3D.wolf(o);return o;}
 // Monsterfiguren werden wiederverwendet statt jedes Mal neu gebaut: verlässt ein Monster die Umgebung (oder stirbt und kehrt als neues zurück),
 // wandert seine Figur in den Vorrat seiner Art und dient dem nächsten Monster derselben Art. Bosse sind Einzelstücke und bleiben draußen.
 function takeMonModel(m){const a=m.b.boss||m.elite?null:MPOOL.get(m.type);if(a&&a.length){const o=a.pop();o.g.scale.setScalar(1);return o;}return makeMonModel(m);}
@@ -7856,7 +7897,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-10 20:07';
+const BUILD='2026-12-10 21:18';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
