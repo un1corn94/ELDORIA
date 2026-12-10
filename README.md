@@ -3,6 +3,8 @@
 Ein Fantasy-Rollenspiel in 3D, das direkt im Browser läuft.
 
 - `public/index.html` – das komplette Spiel (eine einzige Datei)
+- `public/test/` – **Testfassung** des Spiels (Adresse `/test/`): gleiche Konten, gleiche Welt und gleiche Spielstände wie die normale Seite, aber der Magier erscheint als fertige 3D-Figur. Die normale Seite bleibt davon unberührt.
+- `public/modell/` – die Dateien der Magier-Figur (Netz, Bewegungen, zwei Bilder), bisher nur von der Testfassung benutzt
 - `netlify/server/` – der Server des Spiels (Netlify Server):
   - `index.mjs` – Anbindung an Netlify: WebSocket unter `/api/welt` (gemeinsame Welt), Konten unter `/api/konto`, Zustandsbericht bei normalem Aufruf von `/api/welt`
   - `welt.mjs` – die **gemeinsame Welt**: wer sieht wen, was wird wie oft weitergegeben. In die Welt kommt nur, wer mit einem Konto angemeldet ist, und nur mit einem Heldennamen aus diesem Konto.
