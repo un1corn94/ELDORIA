@@ -1612,9 +1612,24 @@ function buildMapBg(){
  const vg=g.createRadialGradient(N/2,N/2,N*.35,N/2,N/2,N*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(40,22,8,.6)');g.fillStyle=vg;g.fillRect(0,0,N,N);
  return c;
 }
+// Koordinaten auf der Karte wie in WoW: 0–100 von links nach rechts und von oben nach unten (eine Nachkommastelle).
+// Feines Gitter alle 10 mit Zahlen am Rand, oben die eigene Lage, unter der Maus die Lage des Zeigers.
+let MAPM=null,MAPMR=0;
+const mapK=(v,N)=>(clamp(v/N*100,0,100)).toFixed(1);
+function mapMaus(e){const cv=$('mapC');if(!e||!cv){MAPM=null;}else{const r=cv.getBoundingClientRect();MAPM={x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};}
+ if(!MAPMR)MAPMR=requestAnimationFrame(()=>{MAPMR=0;refreshMap();});}
+function mapKoord(g,N,px,py){g.save();g.lineWidth=1;g.strokeStyle='rgba(60,35,15,.18)';g.beginPath();
+ for(let i=1;i<10;i++){const v=Math.round(N*i/10)+.5;g.moveTo(v,0);g.lineTo(v,N);g.moveTo(0,v);g.lineTo(N,v);}g.stroke();
+ g.font='10px system-ui,sans-serif';g.fillStyle='rgba(58,36,16,.75)';g.textBaseline='top';g.textAlign='center';
+ for(let i=1;i<10;i++){const v=N*i/10;g.fillText(i*10,v,3);g.textAlign='left';g.fillText(i*10,3,v+2);g.textAlign='center';}
+ const box=(t,x,y,al)=>{g.font='bold 13px system-ui,sans-serif';const w=g.measureText(t).width+14;let x0=al==='r'?x-w:al==='m'?x-w/2:x;x0=clamp(x0,4,N-w-4);const y0=clamp(y,4,N-26);
+  g.fillStyle='rgba(30,18,8,.78)';g.strokeStyle='rgba(240,210,138,.8)';g.lineWidth=1;g.beginPath();g.rect(x0,y0,w,22);g.fill();g.stroke();g.fillStyle='#f0d28a';g.textAlign='left';g.textBaseline='middle';g.fillText(t,x0+7,y0+11);};
+ box(`✖ Du: ${mapK(px,N)} / ${mapK(py,N)}`,N/2,16,'m');
+ if(MAPM){const{x,y}=MAPM;g.strokeStyle='rgba(30,18,8,.55)';g.lineWidth=1;g.beginPath();g.moveTo(x-7,y);g.lineTo(x+7,y);g.moveTo(x,y-7);g.lineTo(x,y+7);g.stroke();box(`${mapK(x,N)} / ${mapK(y,N)}`,x+12,y+10);}
+ g.restore();}
 function refreshMap(){
  const w=$('winMap');if(w.classList.contains('hidden'))return;
- if(!$('mapC'))w.innerHTML=`<h3><span>🗺️ Karte · <span id="mapT"></span></span><span><button class="btn" id="mapSw" style="font-size:12px;padding:3px 9px;margin-right:10px" onclick="MAPW=!MAPW;refreshMap()"></button><span class="x" onclick="toggleWin('winMap')">✕</span></span></h3><canvas id="mapC" width="720" height="720"></canvas><div class="muted" style="margin-top:6px">✖ = du · ☠ = Boss · ⚓ = Hafen · 🌀 = Portal · ⚔️ = Verlies der Vier · Kampagne: ◆ Ort, gelber Punkt Fundstück, ★ Elite · heller Streifen = Grenzland ohne Monster. Die Wege führen von den Stadttoren in die Gebiete und zum Hafen. Der Knopf oben wechselt zur Seekarte der ganzen Welt.</div>`;
+ if(!$('mapC'))w.innerHTML=`<h3><span>🗺️ Karte · <span id="mapT"></span></span><span><button class="btn" id="mapSw" style="font-size:12px;padding:3px 9px;margin-right:10px" onclick="MAPW=!MAPW;refreshMap()"></button><span class="x" onclick="toggleWin('winMap')">✕</span></span></h3><canvas id="mapC" width="720" height="720" onmousemove="mapMaus(event)" onmouseleave="mapMaus(null)"></canvas><div class="muted" style="margin-top:6px">Koordinaten wie in WoW: 0–100 von links nach rechts und von oben nach unten – fahr mit der Maus über die Karte. ✖ = du · ☠ = Boss · ⚓ = Hafen · 🌀 = Portal · ⚔️ = Verlies der Vier · Kampagne: ◆ Ort, gelber Punkt Fundstück, ★ Elite · heller Streifen = Grenzland ohne Monster. Die Wege führen von den Stadttoren in die Gebiete und zum Hafen. Der Knopf oben wechselt zur Seekarte der ganzen Welt.</div>`;
  $('mapT').textContent=MAPW&&!INDG?'Seekarte der Welt':WORLDS[WORLD].name;$('mapSw').textContent=MAPW?'🗺️ Dieses Land':'🌍 Seekarte';$('mapSw').style.display=INDG?'none':'';
  if(MAPW&&!INDG){const cv=$('mapC'),g=cv.getContext('2d');if(!CHARTC)CHARTC=buildChart();g.fillStyle='#16324f';g.fillRect(0,0,720,720);g.save();g.translate(0,Math.round((720-CHARTC.height)/2));drawChart({width:720,height:CHARTC.height,getContext:()=>g},null);g.restore();g.fillStyle='#dff2ff';g.font='14px system-ui,sans-serif';g.textAlign='center';g.fillText('Gestrichelt: Schiffsrouten · ⚓ Häfen · ✖ du',360,694);return;}
  if(!MAPBG)MAPBG=buildMapBg();
@@ -1624,6 +1639,7 @@ function refreshMap(){
  for(const q of PORTALS){g.font='20px serif';g.fillText(q.ic||'🌀',X(q.x)+(q.to===1?26:0),Y(q.y)+6);}
  for(const r of friendsHere()){g.fillStyle=inParty(r)?'#1a6ad0':'#1a8a3a';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(X(r.x),Y(r.y),5,0,TAU);g.fill();g.stroke();}
  campMini(g,X,Y,true,N);
+ mapKoord(g,N,X(P.x),Y(P.y));
  const px=X(P.x),py=Y(P.y),sz=9+Math.sin(time*4)*1.5;g.lineCap='round';g.strokeStyle='rgba(60,0,0,.7)';g.lineWidth=7;g.beginPath();g.moveTo(px-sz,py-sz);g.lineTo(px+sz,py+sz);g.moveTo(px+sz,py-sz);g.lineTo(px-sz,py+sz);g.stroke();
  g.strokeStyle='#e01818';g.lineWidth=4;g.beginPath();g.moveTo(px-sz,py-sz);g.lineTo(px+sz,py+sz);g.moveTo(px+sz,py-sz);g.lineTo(px-sz,py+sz);g.stroke();
 }
@@ -8000,7 +8016,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-11 21:45';
+const BUILD='2026-12-11 21:55';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
