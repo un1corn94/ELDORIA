@@ -8,6 +8,7 @@ Ein Fantasy-Rollenspiel in 3D, das direkt im Browser läuft.
 - `public/welt3d/` – Probe für eine neue Weltgrafik, nur in der Testfassung: Haus, Laubbaum und Steppenwolf als fertige 3D-Modelle (je eine Netzdatei `.ew3` und ein Farbbild `.jpg`). In den Einstellungen der Testfassung lässt sich zur bisherigen Darstellung zurückschalten.
   Dazu die Monster der Smaragdebene als bewegte Modelle: `wolf.glb` und `eber.glb` (mit Vierbeiner-Skelett und den Bewegungen Stehen, Rennen, Sprung-Angriff, Sterben) und `schleim.glb` (ohne Skelett, wabbelt im Spiel). Erzeugt mit Meshy und mit `werkzeuge/glbtool.py` fürs Spiel verkleinert (Farbbild als JPG in der Datei, nur die gebrauchten Bewegungen).
   Dunkelwald: `goblin.glb` und `ork.glb` (Menschen-Skelett, Bewegungen aus Meshy, der Axthieb zugeschnitten), `spinne.glb` (Skelett aus Meshys intelligentem Rig, Bewegungen berechnet mit `werkzeuge/spinne_beweg.py`), dazu `tanne.glb` und `busch.glb` – sie ersetzen Tannen und Büsche in passenden Landschaften (Wald, Sumpf, Rabenmark bzw. auch Wiese, Dschungel, Strand, Moor) und werden dort leicht eingefärbt.
+  Aschewüste: `skelett.glb` und `golem.glb` (Menschen-Skelett, der Bodenschlag zugeschnitten), `skorpion.glb` (intelligentes Rig, Bewegungen mit `werkzeuge/skorpion_beweg.py` berechnet), dazu `kaktus.glb` (alle Kakteen) und `stein.glb` (Sandstein für Wüste, Strand, Steppe und Salzebene).
 - `netlify/server/` – der Server des Spiels (Netlify Server):
   - `index.mjs` – Anbindung an Netlify: WebSocket unter `/api/welt` (gemeinsame Welt), Konten unter `/api/konto`, Zustandsbericht bei normalem Aufruf von `/api/welt`
   - `welt.mjs` – die **gemeinsame Welt**: wer sieht wen, was wird wie oft weitergegeben. In die Welt kommt nur, wer mit einem Konto angemeldet ist, und nur mit einem Heldennamen aus diesem Konto.
@@ -16,6 +17,7 @@ Ein Fantasy-Rollenspiel in 3D, das direkt im Browser läuft.
   - `konto.mjs` – die **Konten**: Name und Passwort (gespeichert wird nur ein Prüfwert des Passworts), bis zu acht Helden je Konto, jeder Heldenname gehört genau einem Konto. Die Daten liegen in Netlify Blobs (Speicher `eldoria-konten`, Frankfurt) und bleiben bei neuen Fassungen erhalten.
 - `werkzeuge/glbtool.py` – verkleinert eine Meshy-GLB fürs Spiel: `python3 glbtool.py EIN.glb AUS.glb 1024 meshyname=spielname[@von-bis] …` (mit `@von-bis` wird eine Bewegung zugeschnitten)
 - `werkzeuge/spinne_beweg.py` – berechnet Stehen, Rennen und Angriff für Meshy-Spinnen ohne Bewegungen
+- `werkzeuge/skorpion_beweg.py` – dasselbe für den Skorpion (Wechselschritt, pendelnder Schwanz, Stich über den Kopf)
 - `netlify.toml` – sagt Netlify, dass der Ordner `public` veröffentlicht wird und Node 24 benutzt werden soll
 - `package.json` – Abhängigkeiten: `@netlify/server` und `@netlify/blobs`
 
