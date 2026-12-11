@@ -3759,7 +3759,66 @@ WELT3D.wolf=function(o){const D=WELT3D.d.wolf,inn=o.inner;inn.children.forEach(c
  const h=new THREE.Group(),mat=D.mat.clone();mat.userData.e=0;o.mats.push(mat);
  const w=new THREE.Mesh(D.geo,mat);w.scale.setScalar(WELT3D.T.wolf.lang/D.bx[2]);w.rotation.y=Math.PI/2;w.castShadow=w.receiveShadow=true;h.add(w);inn.add(h);o.w3=h;
  const a0=o.anim;o.anim=(t,m)=>{a0(t,m);const s=m.moving?Math.sin(t*12):0;h.position.y=Math.abs(s)*.09;h.rotation.z=m.lunge>0?-.25:s*.04;h.rotation.x=m.moving?Math.sin(t*6)*.03:0;};};
-if(WELT3D_ORT)WELT3D.lade();
+// ================= Monster als bewegte 3D-Modelle: Steppenwolf, Wildeber (mit Skelett und Bewegungen) und Grünschleim =================
+// Die Modelle stammen aus Meshy (Bild → 3D, auf 10 000 bzw. 3 000 Dreiecke verkleinert; Wolf und Eber dort mit Vierbeiner-Skelett und
+// Bewegungen versehen) und liegen als kleine GLB-Dateien im Ordner WELT3D_ORT. Gelesen werden sie von MOB3D.lies – das versteht genau das,
+// was unser Umwandler (glbtool.py) schreibt: Netz, Farbbild, Knochen, Bewegungen. Aktiv nur zusammen mit der neuen Weltgrafik
+// (Schalter in den Einstellungen); fehlt eine Datei, bleibt das gebaute Monster bzw. beim Wolf das unbewegte Modell aus der Probe.
+// Bewegungen je Modell: idle (stehen), run (rennen), hit (Sprung-Angriff), tot (sterben – noch ungenutzt, tote Monster verschwinden sofort).
+const MOB3D={d:{},laedt:false,
+ T:{wolf:{lang:2.75,hell:1.35,tempo:1.1},eber:{lang:2.55,hell:1.3,tempo:1.25},schleim:{breit:2.05,hell:1.25}}};
+MOB3D.an=t=>WELT3D.an()&&!!MOB3D.d[t];
+MOB3D.lies=function(buf){
+ const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('keine GLB-Datei');
+ const jl=dv.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),bo=20+jl+8;
+ const TA={5126:Float32Array,5123:Uint16Array,5125:Uint32Array,5121:Uint8Array},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+ const acc=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],T=TA[a.componentType],o=bo+(v.byteOffset||0)+(a.byteOffset||0);return new T(buf.slice(o,o+a.count*NC[a.type]*T.BYTES_PER_ELEMENT));};
+ const pr=j.meshes[0].primitives[0],at=pr.attributes,g=new THREE.BufferGeometry(),A=(a,n,nm)=>new THREE.BufferAttribute(a,n,!!nm);
+ g.setAttribute('position',A(acc(at.POSITION),3));g.setAttribute('normal',A(acc(at.NORMAL),3));g.setAttribute('uv',A(acc(at.TEXCOORD_0),2));
+ if(at.JOINTS_0!=null){g.setAttribute('skinIndex',A(acc(at.JOINTS_0),4));g.setAttribute('skinWeight',A(acc(at.WEIGHTS_0),4,true));}
+ g.setIndex(A(acc(pr.indices),1));g.computeBoundingBox();g.computeBoundingSphere();
+ const im=j.images[0],iv=j.bufferViews[im.bufferView],bild=new Blob([new Uint8Array(buf,bo+(iv.byteOffset||0),iv.byteLength)],{type:im.mimeType});
+ const D={geo:g,j,bx:g.boundingBox,skin:j.skins?j.skins[0]:null,clips:{}};
+ if(D.skin){const m=acc(D.skin.inverseBindMatrices);D.inv=D.skin.joints.map((_,k)=>new THREE.Matrix4().fromArray(m,k*16));}
+ // Bewegungen: Spuren tragen die Knotennummer im Namen (n<Nummer>), damit jede Figur ihre eigenen Knochen findet
+ for(const an of j.animations||[]){const tr=[];let d=0;
+  for(const c of an.channels){const s=an.samplers[c.sampler],t=acc(s.input),v=acc(s.output),nm='n'+c.target.node,p=c.target.path;d=Math.max(d,t[t.length-1]);
+   tr.push(p==='rotation'?new THREE.QuaternionKeyframeTrack(nm+'.quaternion',t,v):new THREE.VectorKeyframeTrack(nm+(p==='scale'?'.scale':'.position'),t,v));}
+  D.clips[an.name]=new THREE.AnimationClip(an.name,d,tr);}
+ return new Promise((ok,no)=>{const u=URL.createObjectURL(bild),img=new Image();img.onload=()=>{URL.revokeObjectURL(u);const tx=new THREE.Texture(img);tx.flipY=false;tx.anisotropy=8;tx.needsUpdate=true;D.tx=tx;ok(D);};img.onerror=()=>no(new Error('Bild'));img.src=u;});};
+MOB3D.lade=function(){if(MOB3D.laedt||!WELT3D_ORT||typeof THREE==='undefined'||location.protocol==='file:')return;MOB3D.laedt=true;
+ const eins=n=>fetch(WELT3D_ORT+n+'.glb').then(r=>{if(!r.ok)throw new Error(n+'.glb: '+r.status);return r.arrayBuffer();}).then(MOB3D.lies)
+  .then(D=>{const T=MOB3D.T[n];D.mat=new THREE.MeshStandardMaterial({map:D.tx,roughness:n==='schleim'?.35:.88,metalness:0,skinning:!!D.skin});D.mat.color.setScalar(T.hell);D.mat.userData.e=0;MOB3D.d[n]=D;})
+  .catch(e=>console.warn('Monster-Modell „'+n+'“ nicht geladen – es bleibt das bisherige.',e&&e.message||e));
+ // alle fertig: Welt einmal neu aufbauen, damit die Monster ihr neues Modell bekommen (falls die Weltgrafik schon steht; sonst baut WELT3D sie ohnehin)
+ Promise.all(Object.keys(MOB3D.T).map(eins)).then(()=>{if(WELT3D.an())WELT3D.neuBauen();});};
+// Eine Figur: eigene Knoten (Knochen) aus der Datei, Netz geteilt, Material je Figur (für den Trefferblitz)
+MOB3D.neu=function(n){const D=MOB3D.d[n],j=D.j,J=new Set(D.skin?D.skin.joints:[]),wurzel=new THREE.Group();
+ const kn=j.nodes.map((nd,i)=>{const o=J.has(i)?new THREE.Bone():new THREE.Group();o.name='n'+i;if(nd.translation)o.position.fromArray(nd.translation);if(nd.rotation)o.quaternion.fromArray(nd.rotation);if(nd.scale)o.scale.fromArray(nd.scale);return o;});
+ j.nodes.forEach((nd,i)=>{for(const c of nd.children||[])kn[i].add(kn[c]);});
+ for(const i of j.scenes[0].nodes)wurzel.add(kn[i]);
+ const mat=D.mat.clone();mat.userData.e=0;let netz;
+ j.nodes.forEach((nd,i)=>{if(nd.mesh==null)return;netz=D.skin?new THREE.SkinnedMesh(D.geo,mat):new THREE.Mesh(D.geo,mat);kn[i].add(netz);});
+ wurzel.updateMatrixWorld(true);
+ if(D.skin){netz.bind(new THREE.Skeleton(D.skin.joints.map(i=>kn[i]),D.inv),netz.matrixWorld);netz.frustumCulled=false;}
+ netz.castShadow=netz.receiveShadow=true;
+ const mixer=D.skin?new THREE.AnimationMixer(wurzel):null,akt={};
+ if(mixer)for(const k in D.clips){const a=akt[k]=mixer.clipAction(D.clips[k]);if(k==='hit'||k==='tot'){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}}
+ return {o:wurzel,mat,mixer,akt,jetzt:null,lz:0,hitBis:0};};
+MOB3D.spiele=function(f,k,weich){const a=f.akt[k];if(!a)return;const alt=f.akt[f.jetzt];a.reset();a.enabled=true;a.setEffectiveWeight(1);a.setEffectiveTimeScale(1);a.play();if(alt&&alt!==a)a.crossFadeFrom(alt,weich,false);f.jetzt=k;};
+// An ein gebautes Monster hängen: die gebauten Teile bleiben (unsichtbar) für Ablauf und Treffer, sichtbar ist das Modell
+MOB3D.haenge=function(o,n){const D=MOB3D.d[n],T=MOB3D.T[n],inn=o.inner;inn.children.forEach(c=>c.visible=false);
+ const f=MOB3D.neu(n),h=new THREE.Group(),bx=D.bx;o.mats.push(f.mat);h.add(f.o);inn.add(h);o.m3d=f;
+ if(n==='schleim'){const k=T.breit/(bx.max.x-bx.min.x);f.o.scale.setScalar(k);f.o.position.y=-bx.min.y*k;f.o.rotation.y=Math.PI/2;
+  const a0=o.anim;o.anim=(t,m)=>{a0(t,m);const w=Math.sin(t*(m.moving?9:5))*(m.moving?.09:.06),l=m.lunge>0?.18:0;h.scale.set(1+w+l,1-w-l*.6,1+w);h.position.x=l*.25;};return;}
+ f.o.scale.setScalar(T.lang/(bx.max.z-bx.min.z));f.o.rotation.y=Math.PI/2;
+ const a0=o.anim;o.anim=(t,m)=>{a0(t,m);const dt=Math.min(ADT,.05);let k='idle';
+  if(m.lunge>0&&!(f.lz>0)){f.hitBis=time+D.clips.hit.duration/T.tempo;if(f.jetzt==='hit')f.jetzt=null;}f.lz=m.lunge;
+  if(time<f.hitBis)k='hit';else if(m.moving)k='run';
+  if(f.jetzt!==k){MOB3D.spiele(f,k,k==='hit'?.06:.18);if(k==='hit')f.akt.hit.setEffectiveTimeScale(T.tempo);}
+  if(k==='run')f.akt.run.setEffectiveTimeScale(clamp((m.b&&m.b.spd||95)/95,.75,1.5));
+  f.mixer.update(dt);};};
+if(WELT3D_ORT){WELT3D.lade();MOB3D.lade();}
 
 // ================= Reiter „Skins“ im Charakterfenster =================
 // Zeigt die Figur-Skins der eigenen Klasse (ganze 3D-Figuren, siehe MODELL.K[…].skin – getragen wird einer in P.skin.g) und die Skins aus dem Shop,
@@ -6303,7 +6362,9 @@ function animHero(h,u,moving,anim,lunge,face){
  const air=u.jz>0;h.g.position.y=u.jz||0;h.armL.rotation.x=air?.9:.15;h.armR.rotation.x=air?-.9:-.15;if(air){h.legL.rotation.z=.55;h.legR.rotation.z=-.35;}
  if(h.wp2){h.wp2.rotation.z=h.ck==='ritter'?0:(lunge>0?-1.3:-.45);h.wp2.rotation.x=h.ck==='ritter'?0:-.15;}
 }
-function makeMonModel(m){const o=makeMonModel0(m);trimShadows(o.g);if(m.type==='wolf'&&WELT3D.an())WELT3D.wolf(o);return o;}
+function makeMonModel(m){const o=makeMonModel0(m);trimShadows(o.g);const t=m.type;
+ if(MOB3D.T[t]&&MOB3D.an(t))MOB3D.haenge(o,t);else if(t==='wolf'&&WELT3D.an())WELT3D.wolf(o);   // bewegtes Modell, sonst die unbewegte Probe
+ return o;}
 // Monsterfiguren werden wiederverwendet statt jedes Mal neu gebaut: verlässt ein Monster die Umgebung (oder stirbt und kehrt als neues zurück),
 // wandert seine Figur in den Vorrat seiner Art und dient dem nächsten Monster derselben Art. Bosse sind Einzelstücke und bleiben draußen.
 function takeMonModel(m){const a=m.b.boss||m.elite?null:MPOOL.get(m.type);if(a&&a.length){const o=a.pop();o.g.scale.setScalar(1);return o;}return makeMonModel(m);}
@@ -7939,7 +8000,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-11 19:31';
+const BUILD='2026-12-11 21:45';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
