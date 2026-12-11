@@ -3623,32 +3623,44 @@ function stilFaust(R){const{wp,wp2,arms,shield,C}=R,p=C.stilP,hk=p.hand||(p.arm>
 // zweite Waffe: Abbild der ersten in der anderen Hand
 function stilZweit(wp,hand){const g=new THREE.Group();for(const c of wp.children)if(!c.isLight)g.add(c.clone());hand.add(g);return g;}
 
-// ================= Magier als fertige 3D-Figur =================
-// Netz, Skelett, Bewegungen und Stab stammen aus modell/magier.json (mit Meshy erzeugt und fürs Spiel verkleinert) und werden erst geladen,
-// wenn ein Magier zu sehen ist. Solange nichts geladen ist – oder wenn das Laden scheitert, ein Skin getragen wird oder die Figur in den
-// Einstellungen abgeschaltet ist – bleibt die gebaute Figur (das Modell ist nicht schwerer als sie: zwei Netze statt vieler Einzelteile). Die gebaute Figur läuft unsichtbar weiter
+// ================= Helden als fertige 3D-Figuren (Magier, Priesterin, Ritter, Assassine) =================
+// Netz, Skelett, Bewegungen und Waffe stammen aus modell/<klasse>.json (mit Meshy erzeugt und fürs Spiel verkleinert) und werden erst geladen,
+// wenn ein Held dieser Klasse zu sehen ist. Solange nichts geladen ist – oder wenn das Laden scheitert, ein Skin getragen wird oder die Figur in den
+// Einstellungen abgeschaltet ist – bleibt die gebaute Figur (das Modell ist nicht schwerer als sie: wenige Netze statt vieler Einzelteile). Die gebaute Figur läuft unsichtbar weiter
 // (Lage, Blickrichtung, Tempo, Flügel); das Modell hängt daneben und spielt seine Bewegungen passend zum Spielzustand.
 const MODELL_ORT='/modell/';
-const MODELL={d:{},wartet:new Set(),lebt:0,MAX:10,HOCH:2.2,BASIS:1.9,
- TRAGE:{ober:[-.3,-1,.1],unter:[-.08,-.12,1],k:[0,-1,0]}};   // Tragehaltung des Stab-Arms im Raum der Figur (rechts = -x, vorn = +z): Oberarm, Unterarm/Hand, Knöchelachse
-MODELL.will=function(ck,look,mod){if(!MODELL_ORT||ck!=='magier'||(look===undefined&&!mod)||location.protocol==='file:'||OPT.modell===false||MODELL.d.kaputt)return false;
+// Je Klasse: Höhe im Helden-Maß (alle Helden stehen im Spiel noch einmal mit 0.855 verkleinert da; gebaute Figuren zum Vergleich: Magier 1.80, Priesterin 2.02,
+// Assassine 2.21, Ritter 2.26, Krieger 2.28), Bild der Waffe, Tempo der Schlag-Bewegung, Aufhellung dunkler Texturen (hell), Bewegungen ohne Tragehaltung (frei) und die Tragehaltung je Griff
+// im Raum der Figur (rechts = -x, vorn = +z): Richtung des Oberarms, des Unterarms samt Hand und der Waffenspitze; „zauber“ ist die Haltung während Schlag und langem Zauber.
+const MODELL={kl:{},wartet:new Set(),lebt:0,MAX:10,HOCH:2.2,BASIS:1.9,
+ K:{magier:{hoch:2.2,waffe:'stab',tempo:1.2,frei:{tot:1,treffer:1},trage:[{ober:[-.3,-1,.1],unter:[-.08,-.12,1],spitze:[0,1,0]}]},
+  priesterin:{hoch:2.15,waffe:'sonnenstab',tempo:1.4,frei:{tot:1,treffer:1},trage:[{ober:[-.3,-1,.1],unter:[-.08,-.12,1],spitze:[0,1,0],zauber:{ober:[-.3,-.42,.8],unter:[-.05,-.58,.8],spitze:[0,.72,.6]}}]},
+  ritter:{hoch:2.35,waffe:'schwert',tempo:1.4,rau:.7,metall:.15,frei:{tot:1,treffer:1,hit:1,hit2:1,gross:1},
+   trage:[{ober:[-.32,-1,.02],unter:[-.12,-.5,.85],spitze:[-.12,.85,.5]},{ober:[.32,-1,.02],unter:[.12,-.5,.85],spitze:[.12,.85,.5]}]},
+  assassine:{hoch:2.2,waffe:'dolch',tempo:1.5,hell:1.3,frei:{tot:1,treffer:1,hit:1,hit2:1,gross:1},
+   trage:[{ober:[-.3,-1,-.05],unter:[-.1,-.35,.93],spitze:[-.2,.9,.4]},{ober:[.3,-1,-.05],unter:[.1,-.35,.93],spitze:[.2,.9,.4]}]}}};
+for(const k in MODELL.K)MODELL.kl[k]={};
+MODELL.d=MODELL.kl.magier;
+MODELL.will=function(ck,look,mod){const D=MODELL.kl[ck];if(!MODELL_ORT||!D||(look===undefined&&!mod)||location.protocol==='file:'||OPT.modell===false||D.kaputt)return false;
  const L=typeof look==='string'?parseLook(look):look||{},sp=MODELL._sp||(MODELL._sp=new Set(Object.values(SKINS).map(s=>palIdx(s.pal))));
  for(const k in L)if(Array.isArray(L[k])&&sp.has(L[k][1]))return false;return true;};
-MODELL.lade=function(){const D=MODELL.d;if(D.laedt||D.fertig||D.kaputt)return;D.laedt=true;
- const bild=u=>new Promise((ok,no)=>new THREE.TextureLoader().load(u,ok,undefined,()=>no(new Error(u))));
- Promise.all([fetch(MODELL_ORT+'magier.json').then(r=>{if(!r.ok)throw new Error('magier.json '+r.status);return r.json();}),bild(MODELL_ORT+'magier.jpg'),bild(MODELL_ORT+'stab.jpg')])
-  .then(([j,tx,sx])=>{MODELL.baue(j,tx,sx);D.fertig=true;const w=[...MODELL.wartet];MODELL.wartet.clear();for(const h of w)if(h.g.parent&&!h.modell)MODELL.haenge(h);})
-  .catch(e=>{D.kaputt=true;MODELL.wartet.clear();console.warn('Magier-Figur nicht geladen – es bleibt die gebaute Figur.',e&&e.message||e);});};
-// Geladene Datensätze (ein Feld, je Zeile einer: Kopf, Knochen, Ecken, Dreiecke, Bewegungen mit ihren Bildern, Stab) in Netz, Stab und Bewegungen verwandeln –
-// einmal; alle Figuren teilen sich das. Die Zahlen sind ganzzahlig abgelegt: Lagen in Zehntelmillimetern, Normalen in 1/127, Texturlage in 1/4095, Gewichte in 1/255, Drehungen in 1/10000.
-MODELL.baue=function(j,tx,sx){const D=MODELL.d,A=(a,n)=>new THREE.BufferAttribute(a,n),zahl=t=>j.reduce((s,r)=>s+(r[0]===t?1:0),0);
+MODELL.lade=function(ck){const D=MODELL.kl[ck],K=MODELL.K[ck];if(D.laedt||D.fertig||D.kaputt)return;D.laedt=true;
+ const bild=u=>new Promise((ok,no)=>new THREE.TextureLoader().load(u,ok,undefined,()=>no(new Error(u)))),die=()=>[...MODELL.wartet].filter(h=>h.mk===ck);
+ Promise.all([fetch(MODELL_ORT+ck+'.json').then(r=>{if(!r.ok)throw new Error(ck+'.json '+r.status);return r.json();}),bild(MODELL_ORT+ck+'.jpg'),bild(MODELL_ORT+K.waffe+'.jpg')])
+  .then(([j,tx,sx])=>{MODELL.baue(D,K,j,tx,sx);D.fertig=true;for(const h of die()){MODELL.wartet.delete(h);if(h.g.parent&&!h.modell)MODELL.haenge(h,ck);}})
+  .catch(e=>{D.kaputt=true;for(const h of die())MODELL.wartet.delete(h);console.warn('Figur „'+ck+'“ nicht geladen – es bleibt die gebaute Figur.',e&&e.message||e);});};
+// Geladene Datensätze (ein Feld, je Zeile einer: Kopf, Knochen, Ecken, Dreiecke, Bewegungen mit ihren Bildern, Waffe) in Netz, Waffe und Bewegungen verwandeln –
+// einmal je Klasse; alle Figuren der Klasse teilen sich das. Die Zahlen sind ganzzahlig abgelegt: Lagen in Zehntelmillimetern, Normalen in 1/127, Texturlage in 1/4095, Gewichte in 1/255, Drehungen in 1/10000.
+MODELL.baue=function(D,K,j,tx,sx){const A=(a,n)=>new THREE.BufferAttribute(a,n),zahl=t=>j.reduce((s,r)=>s+(r[0]===t?1:0),0);
  const nE=zahl('ecke'),p=new Float32Array(nE*3),n=new Float32Array(nE*3),u=new Float32Array(nE*2),si=new Uint16Array(nE*4),sw=new Float32Array(nE*4),ix=[],
   nS=zahl('stabecke'),sp=new Float32Array(nS*3),su=new Float32Array(nS*2),six=[];let e=0,s=0,clip=null;D.kn=[];D.clips={};
  const fertig=()=>{if(!clip)return;const t=new Float32Array(clip.t),tr=[];for(const b in clip.fest)tr.push(new THREE.QuaternionKeyframeTrack(b+'.quaternion',[0],clip.fest[b].map(x=>x*1e-4)));
   clip.spuren.forEach((b,i)=>tr.push(new THREE.QuaternionKeyframeTrack(b+'.quaternion',t,new Float32Array(clip.q[i]))));tr.push(new THREE.VectorKeyframeTrack(D.kn[0].n+'.position',t,new Float32Array(clip.hp)));
   D.clips[clip.n]=new THREE.AnimationClip(clip.n,clip.d,tr);clip=null;};
+ // Griffe: Lage und Drehung der Waffe im Raum des Handknochens, dazu Finger- und Spitzenrichtung. Die erste Fassung der Datei (Magier) kennt nur einen Griff mit der Knöchelachse k: Spitze = -k.
+ const alt=G=>({hand:G.hand,unter:G.unter,arm:G.arm,m:G.m,f:G.f,t:G.k.map(x=>-x),q:new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3().fromArray(G.k).negate()).toArray()});
  for(const r of j)switch(r[0]){
-  case 'kopf':D.hoehe=r[1].hoehe;D.griff=r[1].griff;break;
+  case 'kopf':D.hoehe=r[1].hoehe;D.griffe=r[1].griffe||[alt(r[1].griff)];D.finger=r[1].finger||[];break;
   case 'knochen':D.kn.push({n:r[1],e:r[2],p:r.slice(3,6),q:r.slice(6,10)});break;
   case 'ecke':p[e*3]=r[1]*1e-4;p[e*3+1]=r[2]*1e-4;p[e*3+2]=r[3]*1e-4;n[e*3]=r[4]/127;n[e*3+1]=r[5]/127;n[e*3+2]=r[6]/127;u[e*2]=r[7]/4095;u[e*2+1]=r[8]/4095;for(let c=0;c<4;c++){si[e*4+c]=r[9+c];sw[e*4+c]=r[13+c]/255;}e++;break;
   case 'dreieck':ix.push(r[1],r[2],r[3]);break;
@@ -3659,48 +3671,50 @@ MODELL.baue=function(j,tx,sx){const D=MODELL.d,A=(a,n)=>new THREE.BufferAttribut
  fertig();
  const g=new THREE.BufferGeometry();g.setAttribute('position',A(p,3));g.setAttribute('normal',A(n,3));g.setAttribute('uv',A(u,2));g.setAttribute('skinIndex',A(si,4));g.setAttribute('skinWeight',A(sw,4));g.setIndex(ix);g.computeBoundingSphere();
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',A(sp,3));sg.setAttribute('uv',A(su,2));sg.setIndex(six);sg.computeVertexNormals();D.geo=g;D.stabGeo=sg;
- D.mat=new THREE.MeshStandardMaterial({map:tx,roughness:.85,metalness:.03,skinning:true});D.stabMat=new THREE.MeshStandardMaterial({map:sx,roughness:.6,metalness:.1,side:THREE.DoubleSide});};
-// Eine Figur: eigene Knochen und eigener Mischer, Netz und Material geteilt
-MODELL.neu=function(){const D=MODELL.d,G=D.griff,o=new THREE.Group(),kn=D.kn.map(k=>{const b=new THREE.Bone();b.name=k.n;b.position.fromArray(k.p);b.quaternion.fromArray(k.q);return b;});
+ D.mat=new THREE.MeshStandardMaterial({map:tx,roughness:K.rau||.85,metalness:K.metall||.03,skinning:true});if(K.hell)D.mat.color.setScalar(K.hell);D.stabMat=new THREE.MeshStandardMaterial({map:sx,roughness:.6,metalness:.1,side:THREE.DoubleSide});};
+// Eine Figur: eigene Knochen und eigener Mischer, Netz und Material geteilt. Die Faust (Fingerknochen der Waffenhände) wird erst nach dem Binden gedreht, damit sie das Netz verformt.
+MODELL.neu=function(ck){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE.Group(),kn=D.kn.map(k=>{const b=new THREE.Bone();b.name=k.n;b.position.fromArray(k.p);b.quaternion.fromArray(k.q);return b;});
  D.kn.forEach((k,i)=>{(k.e>=0?kn[k.e]:o).add(kn[i]);});o.updateMatrixWorld(true);
  const sk=new THREE.Skeleton(kn),netz=new THREE.SkinnedMesh(D.geo,D.mat);o.add(netz);netz.bind(sk);netz.frustumCulled=false;netz.castShadow=true;
- const stab=new THREE.Mesh(D.stabGeo,D.stabMat),halt=new THREE.Group();stab.castShadow=true;stab.frustumCulled=false;halt.add(stab);
- halt.position.fromArray(G.m);halt.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3().fromArray(G.k).negate());kn[G.hand].add(halt);   // Stab fest in der Hand: Achse = Knöchelachse
- o.scale.setScalar(MODELL.HOCH/D.hoehe);o.rotation.y=Math.PI/2;
- const mixer=new THREE.AnimationMixer(o),akt={};for(const nm in D.clips){const a=akt[nm]=mixer.clipAction(D.clips[nm]);if(nm==='hit'||nm==='tot'||nm==='treffer'){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}}
- return {o,sk,mixer,akt,jetzt:null,hitBis:0,lz:0,lt:0,w:null,tw:{},totSeit:null,arm:kn[G.arm],unter:kn[G.unter],hand:kn[G.hand],
-  f:new THREE.Vector3().fromArray(G.f),k:new THREE.Vector3().fromArray(G.k)};};
-// HOCH ist die Höhe der Figur im Helden-Maß (alle Helden stehen im Spiel noch einmal mit 0.855 verkleinert da). Gebaute Figuren zum Vergleich:
-// Magier 1.80, Priesterin 2.02, Assassine 2.21, Ritter 2.26, Krieger 2.28. Die Flügel saßen bei BASIS 1.9 richtig und wachsen und wandern mit.
-MODELL.fluegel=function(h){const w=h&&h.wings;if(!w)return;const k=h.modell?MODELL.HOCH/MODELL.BASIS:1;w.scale.setScalar(k);if(h.rig==='hero')w.position.set(-.2*k,1.52*k,0);};
-MODELL.haenge=function(h){const D=MODELL.d;if(h.modell)return;if(!D.fertig){if(!D.kaputt){MODELL.wartet.add(h);MODELL.lade();}return;}if(MODELL.lebt>=MODELL.MAX)return;
- const m=MODELL.neu();h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);MODELL.fluegel(h);};
+ for(const f of D.finger)kn[f[0]].quaternion.fromArray(f,1);
+ const arme=D.griffe.map((G,i)=>{const waffe=new THREE.Mesh(D.stabGeo,D.stabMat),halt=new THREE.Group();waffe.castShadow=true;waffe.frustumCulled=false;halt.add(waffe);
+  halt.position.fromArray(G.m);halt.quaternion.fromArray(G.q);kn[G.hand].add(halt);   // Waffe fest in der Hand
+  return {arm:kn[G.arm],unter:kn[G.unter],hand:kn[G.hand],halt,f:new THREE.Vector3().fromArray(G.f),t:new THREE.Vector3().fromArray(G.t),T:K.trage[i]};});
+ o.scale.setScalar(K.hoch/D.hoehe);o.rotation.y=Math.PI/2;
+ const mixer=new THREE.AnimationMixer(o),akt={};for(const nm in D.clips){const a=akt[nm]=mixer.clipAction(D.clips[nm]);if(nm==='hit'||nm==='hit2'||nm==='tot'||nm==='treffer'){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}}
+ return {ck,K,o,sk,mixer,akt,jetzt:null,hitBis:0,hk:'hit',hn:0,lz:0,lt:0,w:null,tw:{},totSeit:null,arme,hoch:K.hoch,arm:arme[0].arm,unter:arme[0].unter,hand:arme[0].hand};};
+// Die Flügel saßen bei einer 1.9 hohen Figur (BASIS) richtig und wachsen und wandern mit der Höhe der Figur.
+MODELL.fluegel=function(h){const w=h&&h.wings;if(!w)return;const k=h.modell?h.modell.hoch/MODELL.BASIS:1;w.scale.setScalar(k);if(h.rig==='hero')w.position.set(-.2*k,1.52*k,0);};
+MODELL.haenge=function(h,ck){ck=ck||h.mk;const D=MODELL.kl[ck];if(h.modell||!D)return;h.mk=ck;if(!D.fertig){if(!D.kaputt){MODELL.wartet.add(h);MODELL.lade(ck);}return;}if(MODELL.lebt>=MODELL.MAX)return;
+ const m=MODELL.neu(ck);h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);MODELL.fluegel(h);};
 MODELL.ab=function(h){MODELL.wartet.delete(h);const m=h.modell;if(!m)return;h.modell=null;MODELL.lebt--;m.mixer.stopAllAction();h.g.remove(m.o);m.sk.dispose();h.b.visible=true;if(h.wings)h.b.add(h.wings);MODELL.fluegel(h);};
 // Einstellung umgeschaltet: eigene Figur und Vorschau neu bauen lassen
 MODELL.neuBauen=function(){if(typeof P!=='undefined'&&P&&P.h3)P.h3.lookS=null;if(typeof PV!=='undefined'&&PV)PV.key=null;};
 // Der eigene Held ist gefallen: die Figur bleibt für die Sterbe-Bewegung noch kurz sichtbar
 MODELL.stirbt=function(h){const m=h&&h.modell;if(!m)return false;if(m.totSeit==null)m.totSeit=time;return time-m.totSeit<4.5;};
-MODELL.spiele=function(m,k,weich){const a=m.akt[k],alt=m.akt[m.jetzt];a.reset();a.enabled=true;a.setEffectiveTimeScale(k==='hit'?1.2:1);a.setEffectiveWeight(1);a.play();if(alt&&alt!==a)a.crossFadeFrom(alt,weich,false);m.jetzt=k;};
-// Je Bild: Bewegung nach Spielzustand wählen (stehen, rennen, zaubern, langer Zauber, sterben), weiterspielen und den Stab-Arm in die Tragehaltung bringen
+MODELL.spiele=function(m,k,weich){const a=m.akt[k],alt=m.akt[m.jetzt];a.reset();a.enabled=true;a.setEffectiveTimeScale(k==='hit'||k==='hit2'?m.K.tempo:1);a.setEffectiveWeight(1);a.play();if(alt&&alt!==a)a.crossFadeFrom(alt,weich,false);m.jetzt=k;};
+// Je Bild: Bewegung nach Spielzustand wählen (stehen, rennen, zuschlagen oder zaubern – wer zwei Schlag-Bewegungen hat, wechselt sie ab –, langer Zauber, sterben),
+// weiterspielen und die Waffenarme in die Tragehaltung bringen
 MODELL.takt=function(h,u,lunge){const m=h.modell,dt=Math.min(ADT,.05);let k='idle';
  if(u.alive===false)k='tot';
- else{m.totSeit=null;if(lunge>0&&!(m.lz>0)){m.hitBis=time+m.akt.hit.getClip().duration/1.2*.92;if(m.jetzt==='hit')m.jetzt=null;}
-  m.lt=lunge>0?m.lt+dt:0;if(m.lt>.45)k='gross';else if(time<m.hitBis)k='hit';else if(h.spd>15)k='run';}
- m.lz=lunge;if(m.jetzt!==k)MODELL.spiele(m,k,k==='hit'?.06:.16);
+ else{m.totSeit=null;if(lunge>0&&!(m.lz>0)){m.hk=m.akt.hit2&&m.hn++%2?'hit2':'hit';m.hitBis=time+m.akt[m.hk].getClip().duration/m.K.tempo*.92;if(m.jetzt===m.hk)m.jetzt=null;}
+  m.lt=lunge>0?m.lt+dt:0;if(m.lt>.45&&m.akt.gross)k='gross';else if(time<m.hitBis)k=m.hk;else if(h.spd>15)k='run';}
+ m.lz=lunge;if(m.jetzt!==k)MODELL.spiele(m,k,k===m.hk?.07:.16);
  if(k==='run')m.akt.run.setEffectiveTimeScale(.95*clamp(h.spd/200,.5,1.5));
  m.mixer.update(dt);MODELL.trage(m,k,dt);};
-// Tragehaltung: Oberarm, Unterarm und Hand des Stab-Arms auf feste Richtungen drehen (ausser im Fallen), damit der Stab aufrecht in der Faust steht
-MODELL.trage=function(m,k,dt){const Q=()=>new THREE.Quaternion(),V=()=>new THREE.Vector3(),ziel=k==='tot'||k==='treffer'?0:1,T=MODELL.TRAGE;
- m.w=m.w==null?ziel:m.w+(ziel-m.w)*Math.min(1,dt*7);const ow=m.o.getWorldQuaternion(Q()),welt=a=>V().fromArray(a).normalize().applyQuaternion(ow);
+// Tragehaltung: Oberarm, Unterarm und Hand jedes Waffenarms auf feste Richtungen drehen (ausser im Fallen und – je nach Klasse – im Schlag), damit die Waffe ruhig und richtig herum in der Faust liegt
+MODELL.trage=function(m,k,dt){const Q=()=>new THREE.Quaternion(),V=()=>new THREE.Vector3(),ziel=m.K.frei[k]?0:1;
+ m.w=m.w==null?ziel:m.w+(ziel-m.w)*Math.min(1,dt*(ziel<m.w?16:7));const ow=m.o.getWorldQuaternion(Q()),welt=a=>V().fromArray(a).normalize().applyQuaternion(ow);
  // Der Mischer schreibt einen Knochen nur neu, wenn sich sein Wert ändert – deshalb den eigenen Zusatz vorher wieder herausnehmen
  const setze=(kn,key,fn)=>{const st=m.tw[key]||(m.tw[key]={base:Q(),out:Q(),ok:false});if(st.ok&&kn.quaternion.equals(st.out))kn.quaternion.copy(st.base);st.ok=false;st.base.copy(kn.quaternion);if(m.w<.002)return;
   kn.parent.updateWorldMatrix(true,false);kn.updateWorldMatrix(false,true);const P=kn.parent.getWorldQuaternion(Q()),neu=P.clone().invert().multiply(fn()).multiply(P).multiply(st.base);
   kn.quaternion.copy(st.base).slerp(neu,m.w);st.out.copy(kn.quaternion);st.ok=true;kn.updateWorldMatrix(false,true);};
  const richt=(kn,kind,zr)=>()=>Q().setFromUnitVectors(kind.getWorldPosition(V()).sub(kn.getWorldPosition(V())).normalize(),zr);
- setze(m.arm,'a',richt(m.arm,m.unter,welt(T.ober)));setze(m.unter,'u',richt(m.unter,m.hand,welt(T.unter)));
- setze(m.hand,'h',()=>{const W=m.hand.getWorldQuaternion(Q()),f=m.f.clone().applyQuaternion(W).normalize(),kk=m.k.clone().applyQuaternion(W).normalize(),ft=welt(T.unter),q1=Q().setFromUnitVectors(f,ft),k1=kk.applyQuaternion(q1),kt=welt(T.k);
-  kt.addScaledVector(ft,-kt.dot(ft)).normalize();return Q().setFromAxisAngle(ft,Math.atan2(V().crossVectors(k1,kt).dot(ft),k1.dot(kt))).multiply(q1);});};
-
+ m.arme.forEach((a,i)=>{if(!a.T)return;const Z=(k==='hit'||k==='hit2'||k==='gross')&&a.T.zauber||a.T,r=Math.min(1,dt*9);
+  if(!a.z)a.z={ober:Z.ober.slice(),unter:Z.unter.slice(),spitze:Z.spitze.slice()};else for(const n of ['ober','unter','spitze'])for(let c=0;c<3;c++)a.z[n][c]+=(Z[n][c]-a.z[n][c])*r;
+  const T=a.z;setze(a.arm,'a'+i,richt(a.arm,a.unter,welt(T.ober)));setze(a.unter,'u'+i,richt(a.unter,a.hand,welt(T.unter)));
+  setze(a.hand,'h'+i,()=>{const W=a.hand.getWorldQuaternion(Q()),f=a.f.clone().applyQuaternion(W).normalize(),tt=a.t.clone().applyQuaternion(W).normalize(),ft=welt(T.unter),q1=Q().setFromUnitVectors(f,ft),t1=tt.applyQuaternion(q1),tz=welt(T.spitze);
+   tz.addScaledVector(ft,-tz.dot(ft)).normalize();return Q().setFromAxisAngle(ft,Math.atan2(V().crossVectors(t1,tz).dot(ft),t1.dot(tz))).multiply(q1);});});};
 // ================= Probe: Häuser, Laubbäume und Steppenwölfe als fertige 3D-Modelle =================
 // Die Modelle stammen aus Meshy (Bild → 3D, dort auf 30 000 bzw. 10 000 Dreiecke verkleinert) und liegen als kleine Netzdatei (.ew3)
 // plus Farbbild (.jpg) im Ordner WELT3D_ORT. Aktiv nur, wenn WELT3D_ORT gesetzt ist (die Testfassung setzt '/welt3d/'), alles geladen ist
@@ -4704,7 +4718,7 @@ function renderSet(){
  ${chk(OPT.autoRes,"optSet('autoRes',this.checked)",'Auflösung automatisch senken, wenn es ruckelt')}
  ${chk(OPT.shake,"optSet('shake',this.checked)",'Bildschirm wackelt bei schweren Treffern')}
  ${chk(OPT.fps,"optSet('fps',this.checked)",'Bilder pro Sekunde (FPS) anzeigen')}
-  ${MODELL_ORT&&P&&P.ck==='magier'?chk(OPT.modell!==false,"optSet('modell',this.checked);MODELL.neuBauen()",'Magier als neue 3D-Figur zeigen'):''}${WELT3D_ORT?chk(OPT.welt3d!==false,"optSet('welt3d',this.checked);WELT3D.neuBauen()",'Neue Häuser, Bäume und Wölfe zeigen (Probe)'):''}
+  ${MODELL_ORT&&P&&MODELL.K[P.ck]?chk(OPT.modell!==false,"optSet('modell',this.checked);MODELL.neuBauen()",'Helden als neue 3D-Figuren zeigen'):''}${WELT3D_ORT?chk(OPT.welt3d!==false,"optSet('welt3d',this.checked);WELT3D.neuBauen()",'Neue Häuser, Bäume und Wölfe zeigen (Probe)'):''}
  ${fsOK()?`<div class="srow"><span>Vollbild</span><div class="sseg"><button class="btn${fsEl()?' glow':''}" onclick="fsToggle()">${fsEl()?'✔ an – ausschalten':'Einschalten'}</button></div></div>`:(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone?'<div class="muted" style="font-size:12px;line-height:1.4">Vollbild am iPhone: Seite über „Teilen“ → „Zum Home-Bildschirm“ ablegen und von dort starten. Dort hat das Spiel einen eigenen Speicher – nimm deine Helden vorher mit 📤 als Code mit.</div>':'')}
  <div class="ssec">🎮 Spiel</div>
  ${chk(OPT.dmg,"optSet('dmg',this.checked)",'Schadenszahlen anzeigen')}
@@ -5685,7 +5699,7 @@ function buildTown(){
 
 // ---------- Figuren ----------
 function freeHero(h){MODELL.ab(h);const keep=new Set(Object.values(GEO));h.g.traverse(o=>{if(o.geometry&&!keep.has(o.geometry)&&!o.isSprite)o.geometry.dispose();});h.mats.forEach(m=>m.dispose());}
-function makeHero(ck,col,hair,isPlayer,look,mod){const h=makeHero0(ck,col,hair,isPlayer,look);trimShadows(h.g);if(MODELL.will(ck,look,mod))MODELL.haenge(h);return h;}
+function makeHero(ck,col,hair,isPlayer,look,mod){const h=makeHero0(ck,col,hair,isPlayer,look);trimShadows(h.g);if(MODELL.will(ck,look,mod))MODELL.haenge(h,ck);return h;}
 function makeHero0(ck,col,hair,isPlayer,look){
  if(CLASSES[ck]||['waldlaeuferin','koenig','haendlerin','schmied','schatten','ruestmeister','waffenh','juwelier','seherin'].includes(ck))return makeHeroRig(ck,col,isPlayer,typeof look==='string'?parseLook(look):look);
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
@@ -7897,7 +7911,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-10 21:18';
+const BUILD='2026-12-11 18:07';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -7910,7 +7924,7 @@ function updLater(){UPD.hideUntil=Date.now()+10*60000;$('updBar').classList.add(
 setInterval(updCheck,90000);setTimeout(updCheck,12000);addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck();});
 function updResume(){let r=null;try{r=sessionStorage.getItem('eldoria_resume');sessionStorage.removeItem('eldoria_resume');}catch(e){}if(r!=null&&/^\d$/.test(r)&&loadSlot(+r)&&typeof THREE!=='undefined'){playSlot(+r);log('✅ Update geladen – du bist auf dem neuesten Stand ('+fmtBuild(BUILD)+').','#7fe07f');}}
 function buildStart(){
- {const b=$('buildInfo');if(b)b.textContent='Stand: '+fmtBuild(BUILD)+' · Testfassung: neuer Magier';}
+ {const b=$('buildInfo');if(b)b.textContent='Stand: '+fmtBuild(BUILD)+' · Testfassung: neue Figuren';}
  if(typeof THREE==='undefined'){$('slots').innerHTML='<div class="panel" style="padding:14px">Die 3D-Grafik (Three.js) konnte nicht geladen werden. Bitte prüfe deine Internetverbindung und lade die Seite neu.</div>';return;}
  migrateOld();kontoBar();
  if(KONTO.t&&KONTO.pulling){$('slots').innerHTML='<div class="panel" style="padding:14px;grid-column:1/-1;text-align:center">☁️ Lade deine Helden aus dem Konto …</div>';$('slotHint').textContent='';return;}

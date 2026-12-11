@@ -3,8 +3,8 @@
 Ein Fantasy-Rollenspiel in 3D, das direkt im Browser läuft.
 
 - `public/index.html` – das komplette Spiel (eine einzige Datei)
-- `public/test/` – **Testfassung** des Spiels (Adresse `/test/`): gleiche Konten, gleiche Welt und gleiche Spielstände wie die normale Seite, aber der Magier erscheint als fertige 3D-Figur. Die normale Seite bleibt davon unberührt.
-- `public/modell/` – die Dateien der Magier-Figur (Netz, Bewegungen, zwei Bilder), bisher nur von der Testfassung benutzt
+- `public/test/` – **Testfassung** des Spiels (Adresse `/test/`): gleiche Konten, gleiche Welt und gleiche Spielstände wie die normale Seite, aber Magier, Priesterin, Ritter und Assassine erscheinen als fertige 3D-Figuren mit ihren Waffen (Stab, Sonnenstab, zwei Schwerter, zwei Dolche). Die normale Seite bleibt davon unberührt.
+- `public/modell/` – die Dateien der 3D-Figuren (je Klasse `<klasse>.json` mit Netz, Skelett, Bewegungen und Waffe, dazu ein Bild der Figur und eines der Waffe), bisher nur von der Testfassung benutzt
 - `public/welt3d/` – Probe für eine neue Weltgrafik, nur in der Testfassung: Haus, Laubbaum und Steppenwolf als fertige 3D-Modelle (je eine Netzdatei `.ew3` und ein Farbbild `.jpg`). In den Einstellungen der Testfassung lässt sich zur bisherigen Darstellung zurückschalten.
 - `netlify/server/` – der Server des Spiels (Netlify Server):
   - `index.mjs` – Anbindung an Netlify: WebSocket unter `/api/welt` (gemeinsame Welt), Konten unter `/api/konto`, Zustandsbericht bei normalem Aufruf von `/api/welt`
