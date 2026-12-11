@@ -3,7 +3,7 @@
 Ein Fantasy-Rollenspiel in 3D, das direkt im Browser läuft.
 
 - `public/index.html` – das komplette Spiel (eine einzige Datei)
-- `public/test/` – **Testfassung** des Spiels (Adresse `/test/`): gleiche Konten, gleiche Welt und gleiche Spielstände wie die normale Seite, aber Magier, Priesterin, Ritter und Assassine erscheinen als fertige 3D-Figuren mit ihren Waffen (Stab, Sonnenstab, zwei Schwerter, zwei Dolche). Die normale Seite bleibt davon unberührt.
+- `public/test/` – **Testfassung** des Spiels (Adresse `/test/`): gleiche Konten, gleiche Welt und gleiche Spielstände wie die normale Seite, aber Magier, Priesterin, Ritter und Assassine erscheinen als fertige 3D-Figuren mit ihren Waffen (Stab, Sonnenstab, zwei Schwerter, zwei Dolche). Dazu der Reiter „Skins“ im Charakterfenster mit dem ersten Figur-Skin (Weihnachtsrüstung des Ritters). Die normale Seite bleibt davon unberührt.
 - `public/modell/` – die Dateien der 3D-Figuren (je Klasse `<klasse>.json` mit Netz, Skelett, Bewegungen und Waffe, dazu ein Bild der Figur und eines der Waffe), bisher nur von der Testfassung benutzt
 - `public/welt3d/` – Probe für eine neue Weltgrafik, nur in der Testfassung: Haus, Laubbaum und Steppenwolf als fertige 3D-Modelle (je eine Netzdatei `.ew3` und ein Farbbild `.jpg`). In den Einstellungen der Testfassung lässt sich zur bisherigen Darstellung zurückschalten.
 - `netlify/server/` – der Server des Spiels (Netlify Server):

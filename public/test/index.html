@@ -777,8 +777,8 @@ const hasPal=sl=>sl!=='ring'&&sl!=='amulett';
 function lookNames(sl,ck){return sl==='helm'?HELMS:sl==='ruestung'?BODYS[CLASSES[ck].armor]:sl==='schultern'?SHLDS:sl==='umhang'?CAPES:sl==='waffe'?WPNS[ck]:null;}
 const LOOKSL=['waffe','ruestung','helm','schultern','umhang','handschuhe','stiefel'];
 let TRY=null;   // Vorschau beim Händler: {Platz:[Form,Farbsatz,Seltenheit]}
-function lookStr(eq,sk){let s='';for(const sl of LOOKSL){const t=TRY&&TRY[sl],it=eq[sl],k=t?null:shSkin(sl,sk);s+=(t?t.join('.'):k?`${sl==='helm'&&k.helm!=null?k.helm:it&&it.lk!=null?it.lk:lookNames(sl,P.ck)?0:-1}.${k.pal}.${Math.max(it?it.rar|0:1,k.rar|0)}`:it&&it.pal!=null?`${it.lk==null?-1:it.lk}.${it.pal}.${it.rar}`:'')+'|';}return s;}
-function parseLook(s){const L={};if(typeof s!=='string')return L;s.split('|').slice(0,LOOKSL.length).forEach((q,i)=>{if(!q)return;const a=q.split('.').map(v=>parseInt(v,10));if(a.length===3&&a.every(Number.isFinite))L[LOOKSL[i]]=[clamp(a[0],-1,9),palIdx(a[1]),clamp(a[2],0,4)];});const ks=/~([12])$/.exec(s);if(ks)L.stil=+ks[1];return L;}
+function lookStr(eq,sk){let s='';for(const sl of LOOKSL){const t=TRY&&TRY[sl],it=eq[sl],k=t?null:shSkin(sl,sk);s+=(t?t.join('.'):k?`${sl==='helm'&&k.helm!=null?k.helm:it&&it.lk!=null?it.lk:lookNames(sl,P.ck)?0:-1}.${k.pal}.${Math.max(it?it.rar|0:1,k.rar|0)}`:it&&it.pal!=null?`${it.lk==null?-1:it.lk}.${it.pal}.${it.rar}`:'')+'|';}return s+(sk&&sk.g&&MODELL.K[sk.g]&&MODELL.K[sk.g].skin?'F'+sk.g:'');}
+function parseLook(s){const L={};if(typeof s!=='string')return L;s.split('|').slice(0,LOOKSL.length).forEach((q,i)=>{if(!q)return;const a=q.split('.').map(v=>parseInt(v,10));if(a.length===3&&a.every(Number.isFinite))L[LOOKSL[i]]=[clamp(a[0],-1,9),palIdx(a[1]),clamp(a[2],0,4)];});const ks=/~([12])$/.exec(s);if(ks)L.stil=+ks[1];const fg=/\|F([a-z0-9]{1,24})(?:~[12])?$/.exec(s);if(fg)L.fig=fg[1];return L;}
 
 const CLASSES={
  krieger:{name:'Krieger',icon:'🪓',col:'#c94b3b',tag:'Nahkampf · Fläche',desc:'Robuster Nahkämpfer mit verheerenden Flächenangriffen.',hp:150,hpL:17,mp:40,mpL:4,atk:12,def:6,range:50,aspd:.9,spd:150,main:'str',ranged:false,armor:'heavy',stats:{str:8,dex:4,int:2,con:7},weapon:'Zweihandaxt',wIc:'🪓',
@@ -2491,7 +2491,7 @@ function shAura(u,k){const R=(c,o)=>PART.push(Object.assign({x:u.x,y:u.y,h:u.jz|
  else{for(let i=0;i<2;i++){const d=rnd(0,24),b=rnd(0,TAU);R(['#ffffff','#e8f4ff','#cfe6ff'],{x:u.x+Math.cos(b)*d,y:u.y+Math.sin(b)*d,h:rnd(2.2,3.2)+(u.jz||0),vx:rnd(-6,2),vy:rnd(-3,3),vh:rnd(-1.6,-.8),life:1.5,max:1.5,sz:rnd(2.6,4.2)});}}}
 // --- Stand des Helden: getragenes Aussehen, laufende Tränke
 function shLoad(){if(!P)return;P.skins=Array.isArray(P.skins)?P.skins.filter(k=>SKALL[k]):[];const s=P.skin&&typeof P.skin==='object'?P.skin:{},has=(k,D)=>typeof k==='string'&&P.skins.includes(k)&&D[k];
- P.skin={r:has(s.r,SKINS)&&!SKINS[s.r].w?s.r:'',w:has(s.w,SKINS)&&SKINS[s.w].w?s.w:'',f:has(s.f,SHW)?s.f:'',p:has(s.p,SHP)?s.p:''};
+ P.skin={r:has(s.r,SKINS)&&!SKINS[s.r].w?s.r:'',w:has(s.w,SKINS)&&SKINS[s.w].w?s.w:'',f:has(s.f,SHW)?s.f:'',p:has(s.p,SHP)?s.p:'',g:typeof s.g==='string'&&MODELL_ORT&&MODELL.K[s.g]&&MODELL.K[s.g].skin&&MODELL.K[s.g].skin.ck===P.ck?s.g:''};
  const b=P.bst&&typeof P.bst==='object'?P.bst:{};P.bst={xp:nNum(b.xp,0,14400,0),bn:nNum(b.bn,0,14400,0)};SH.dirty=1;}
 const shSkin=(sl,sk)=>{const id=sk?(sl==='waffe'?sk.w:SKSL.includes(sl)?sk.r:''):'';return id&&SKINS[id]||null;};
 const shLive=()=>weltOn()&&WELT.state==='ok'&&!!SH.st;
@@ -2499,7 +2499,7 @@ const shLive=()=>weltOn()&&WELT.state==='ok'&&!!SH.st;
 const shTry=D=>SH.tryId&&D[SH.tryId]?SH.tryId:'';
 const shEffTitle=()=>shTry(SHT)||P.title;
 const shEffAura=()=>shTry(SHA)||P.aura;
-function shEffSkin(){const t=shTry(SKINS),k=P.skin||{};if(!t)return k;const o={r:k.r,w:k.w};o[SKINS[t].w?'w':'r']=t;return o;}
+function shEffSkin(){const t=shTry(SKINS),k=P.skin||{};if(!t)return k;const o={r:k.r,w:k.w,g:k.g};o[SKINS[t].w?'w':'r']=t;return o;}
 const shArmWing=()=>(P.equip.ruestung&&P.equip.ruestung.wing)||'';
 const shEffWing=()=>shTry(SHW)||(P.skin&&P.skin.f)||shArmWing()||null;
 const shEffPet=()=>shTry(SHP)||(P.skin&&P.skin.p)||'';
@@ -3639,16 +3639,21 @@ const MODELL={kl:{},wartet:new Set(),lebt:0,MAX:10,HOCH:2.2,BASIS:1.9,
    trage:[{ober:[-.32,-1,.02],unter:[-.12,-.5,.85],spitze:[-.12,.85,.5]},{ober:[.32,-1,.02],unter:[.12,-.5,.85],spitze:[.12,.85,.5]}]},
   assassine:{hoch:2.2,waffe:'dolch',tempo:1.5,hell:1.3,frei:{tot:1,treffer:1,hit:1,hit2:1,gross:1},
    trage:[{ober:[-.3,-1,-.05],unter:[-.1,-.35,.93],spitze:[-.2,.9,.4]},{ober:[.3,-1,-.05],unter:[.1,-.35,.93],spitze:[.2,.9,.4]}]}}};
+// Ganze Figuren als Skin: ein eigener Eintrag mit eigenen Dateien (<schlüssel>.json/.jpg und Waffenbild), an eine Klasse gebunden. Im Aussehen eines Helden steht er als achtes Feld „F<schlüssel>“.
+// Die Höhe ist so gewählt, dass der Körper so gross ist wie bei der normalen Figur der Klasse (Geweih und Federbusch kommen obendrauf).
+MODELL.K.ritterxmas=Object.assign({},MODELL.K.ritter,{hoch:2.59,koerper:2.35,waffe:'xmasschwert',skin:{ck:'ritter',n:'Weihnachtsrüstung',ic:'🎄',d:'Festliche Rüstung mit Geweih-Helm und rotem Federbusch, dazu zwei Zuckerstangen-Schwerter'}});
 for(const k in MODELL.K)MODELL.kl[k]={};
 MODELL.d=MODELL.kl.magier;
+MODELL.wahl=function(ck,look){const L=typeof look==='string'?parseLook(look):look||{},K=L.fig&&MODELL.K[L.fig];return K&&K.skin&&K.skin.ck===ck&&!MODELL.kl[L.fig].kaputt?L.fig:ck;};
 MODELL.will=function(ck,look,mod){const D=MODELL.kl[ck];if(!MODELL_ORT||!D||(look===undefined&&!mod)||location.protocol==='file:'||OPT.modell===false||D.kaputt)return false;
  const L=typeof look==='string'?parseLook(look):look||{},sp=MODELL._sp||(MODELL._sp=new Set(Object.values(SKINS).map(s=>palIdx(s.pal))));
+ if(MODELL.wahl(ck,L)!==ck)return true;   // ein Figur-Skin geht Gewand- und Waffen-Skins vor
  for(const k in L)if(Array.isArray(L[k])&&sp.has(L[k][1]))return false;return true;};
 MODELL.lade=function(ck){const D=MODELL.kl[ck],K=MODELL.K[ck];if(D.laedt||D.fertig||D.kaputt)return;D.laedt=true;
  const bild=u=>new Promise((ok,no)=>new THREE.TextureLoader().load(u,ok,undefined,()=>no(new Error(u)))),die=()=>[...MODELL.wartet].filter(h=>h.mk===ck);
  Promise.all([fetch(MODELL_ORT+ck+'.json').then(r=>{if(!r.ok)throw new Error(ck+'.json '+r.status);return r.json();}),bild(MODELL_ORT+ck+'.jpg'),bild(MODELL_ORT+K.waffe+'.jpg')])
   .then(([j,tx,sx])=>{MODELL.baue(D,K,j,tx,sx);D.fertig=true;for(const h of die()){MODELL.wartet.delete(h);if(h.g.parent&&!h.modell)MODELL.haenge(h,ck);}})
-  .catch(e=>{D.kaputt=true;for(const h of die())MODELL.wartet.delete(h);console.warn('Figur „'+ck+'“ nicht geladen – es bleibt die gebaute Figur.',e&&e.message||e);});};
+  .catch(e=>{D.kaputt=true;for(const h of die()){MODELL.wartet.delete(h);if(K.skin&&h.g.parent&&!h.modell)MODELL.haenge(h,K.skin.ck);}console.warn('Figur „'+ck+'“ nicht geladen – es bleibt die gebaute Figur.',e&&e.message||e);});};
 // Geladene Datensätze (ein Feld, je Zeile einer: Kopf, Knochen, Ecken, Dreiecke, Bewegungen mit ihren Bildern, Waffe) in Netz, Waffe und Bewegungen verwandeln –
 // einmal je Klasse; alle Figuren der Klasse teilen sich das. Die Zahlen sind ganzzahlig abgelegt: Lagen in Zehntelmillimetern, Normalen in 1/127, Texturlage in 1/4095, Gewichte in 1/255, Drehungen in 1/10000.
 MODELL.baue=function(D,K,j,tx,sx){const A=(a,n)=>new THREE.BufferAttribute(a,n),zahl=t=>j.reduce((s,r)=>s+(r[0]===t?1:0),0);
@@ -3684,7 +3689,7 @@ MODELL.neu=function(ck){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE.Group()
  const mixer=new THREE.AnimationMixer(o),akt={};for(const nm in D.clips){const a=akt[nm]=mixer.clipAction(D.clips[nm]);if(nm==='hit'||nm==='hit2'||nm==='tot'||nm==='treffer'){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}}
  return {ck,K,o,sk,mixer,akt,jetzt:null,hitBis:0,hk:'hit',hn:0,lz:0,lt:0,w:null,tw:{},totSeit:null,arme,hoch:K.hoch,arm:arme[0].arm,unter:arme[0].unter,hand:arme[0].hand};};
 // Die Flügel saßen bei einer 1.9 hohen Figur (BASIS) richtig und wachsen und wandern mit der Höhe der Figur.
-MODELL.fluegel=function(h){const w=h&&h.wings;if(!w)return;const k=h.modell?h.modell.hoch/MODELL.BASIS:1;w.scale.setScalar(k);if(h.rig==='hero')w.position.set(-.2*k,1.52*k,0);};
+MODELL.fluegel=function(h){const w=h&&h.wings;if(!w)return;const k=h.modell?(h.modell.K.koerper||h.modell.hoch)/MODELL.BASIS:1;w.scale.setScalar(k);if(h.rig==='hero')w.position.set(-.2*k,1.52*k,0);};
 MODELL.haenge=function(h,ck){ck=ck||h.mk;const D=MODELL.kl[ck];if(h.modell||!D)return;h.mk=ck;if(!D.fertig){if(!D.kaputt){MODELL.wartet.add(h);MODELL.lade(ck);}return;}if(MODELL.lebt>=MODELL.MAX)return;
  const m=MODELL.neu(ck);h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);MODELL.fluegel(h);};
 MODELL.ab=function(h){MODELL.wartet.delete(h);const m=h.modell;if(!m)return;h.modell=null;MODELL.lebt--;m.mixer.stopAllAction();h.g.remove(m.o);m.sk.dispose();h.b.visible=true;if(h.wings)h.b.add(h.wings);MODELL.fluegel(h);};
@@ -3756,6 +3761,28 @@ WELT3D.wolf=function(o){const D=WELT3D.d.wolf,inn=o.inner;inn.children.forEach(c
  const a0=o.anim;o.anim=(t,m)=>{a0(t,m);const s=m.moving?Math.sin(t*12):0;h.position.y=Math.abs(s)*.09;h.rotation.z=m.lunge>0?-.25:s*.04;h.rotation.x=m.moving?Math.sin(t*6)*.03:0;};};
 if(WELT3D_ORT)WELT3D.lade();
 
+// ================= Reiter „Skins“ im Charakterfenster =================
+// Zeigt die Figur-Skins der eigenen Klasse (ganze 3D-Figuren, siehe MODELL.K[…].skin – getragen wird einer in P.skin.g) und die Skins aus dem Shop,
+// die man besitzt (Gewand, Waffe, Flügel, Begleiter). Antippen zieht an oder legt ab; die Figur links im Fenster zeigt es sofort, Mitspieler sehen es über das Aussehen.
+let CHT='aus';
+function chTab(t){CHT=t;refreshChar();}
+function chTabs(){const b=(t,n)=>`<button class="btn" style="padding:4px 14px;font-size:12px;${CHT===t?'background:#5a4320;border-color:#f0d28a;color:#f0d28a':''}" onclick="chTab('${t}')">${n}</button>`;
+ return `<div id="chTabs" style="display:flex;gap:6px;justify-content:center;margin:0 0 8px">${b('aus','🛡 Ausrüstung')}${b('skin','🎭 Skins')}</div>`;}
+const figSkins=()=>MODELL_ORT?Object.keys(MODELL.K).filter(f=>MODELL.K[f].skin&&MODELL.K[f].skin.ck===P.ck):[];
+function chSkins(){const k=P.skin||{},zeile=(an,ic,n,d,js,fest)=>`<div class="ln" style="align-items:center;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)"><span style="text-align:left">${ic} <b style="color:${an?'#7fe07f':'#f0d28a'}">${n}</b>${d?`<br><span class="muted" style="font-size:11px">${d}</span>`:''}</span><button class="btn" style="font-size:11px;padding:3px 9px;white-space:nowrap" ${an&&fest?'disabled':''} onclick="${js}">${an?(fest?'✓ angezogen':'Ablegen'):'Anziehen'}</button></div>`;
+ let h=`<div class="doll" style="grid-template-columns:1fr"><div id="pvBox"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div></div></div><div><div class="dstats" style="display:block;margin-top:0">`;
+ if(MODELL_ORT&&MODELL.K[P.ck]){const fs=figSkins();h+=`<div class="dpn" id="skFig"><div class="ln" style="color:#f0d28a"><span>🧍 Figur</span><span class="muted" style="font-size:11px">Testfassung: für alle freigeschaltet</span></div>`;
+  h+=zeile(!k.g,CLS.icon,'Standard','Die normale Figur deiner Klasse',"figWear('')",true);
+  for(const f of fs){const S=MODELL.K[f].skin;h+=zeile(k.g===f,S.ic,S.n,S.d,`figWear('${f}')`);}
+  if(!fs.length)h+=`<div class="ln"><span class="muted" style="font-size:11px">Für deine Klasse gibt es noch keinen Figur-Skin.</span></div>`;h+=`</div>`;}
+ const eig=(P.skins||[]).filter(id=>SKALL[id]),gr=[['Gewand',id=>SKINS[id]&&!SKINS[id].w,'r'],['Waffe',id=>SKINS[id]&&SKINS[id].w,'w'],['Flügel',id=>SHW[id],'f'],['Begleiter',id=>SHP[id],'p']];let n=0;
+ h+=`<div class="dpn" id="skShop" style="margin-top:8px"><div class="ln" style="color:#f0d28a"><span>✨ Deine Skins aus dem Shop</span></div>`;
+ for(const [tn,test,sl] of gr)for(const id of eig.filter(test)){const S=SKALL[id];n++;h+=zeile(k[sl]===id,S.ic||'✨',S.n,tn+(S.d?' · '+S.d:''),`skWear('${id}')`);}
+ if(!n)h+=`<div class="ln"><span class="muted" style="font-size:11px">Noch keine – Skins gibt es im Shop.</span></div>`;h+=`</div>`;
+ if(k.g&&(k.r||k.w))h+=`<div class="muted" style="font-size:11px;margin-top:6px">Solange ein Figur-Skin angezogen ist, sind Gewand- und Waffen-Skins nicht zu sehen.</div>`;
+ return h+`</div></div></div>`;}
+function figWear(f){if(!P.skin||typeof P.skin!=='object')shLoad();P.skin.g=f&&figSkins().includes(f)?f:'';recalc();refreshChar();NET.t=0;save();}
+function skWear(id){if(!SKALL[id]||!(P.skins||[]).includes(id))return;const k=shSlot(id);P.skin[k]=P.skin[k]===id?'':id;recalc();refreshChar();NET.t=0;save();SH.dirty=1;}
 // ================= Händler: von einem Stapel mehrere auf einmal verkaufen =================
 const SELLQ={it:null,n:1,mx:0};
 const sellNum=v=>clamp(Math.round(+v)||1,1,SELLQ.it?SELLQ.it.count:1);
@@ -5699,7 +5726,7 @@ function buildTown(){
 
 // ---------- Figuren ----------
 function freeHero(h){MODELL.ab(h);const keep=new Set(Object.values(GEO));h.g.traverse(o=>{if(o.geometry&&!keep.has(o.geometry)&&!o.isSprite)o.geometry.dispose();});h.mats.forEach(m=>m.dispose());}
-function makeHero(ck,col,hair,isPlayer,look,mod){const h=makeHero0(ck,col,hair,isPlayer,look);trimShadows(h.g);if(MODELL.will(ck,look,mod))MODELL.haenge(h,ck);return h;}
+function makeHero(ck,col,hair,isPlayer,look,mod){const h=makeHero0(ck,col,hair,isPlayer,look);trimShadows(h.g);if(MODELL.will(ck,look,mod))MODELL.haenge(h,MODELL.wahl(ck,look));return h;}
 function makeHero0(ck,col,hair,isPlayer,look){
  if(CLASSES[ck]||['waldlaeuferin','koenig','haendlerin','schmied','schatten','ruestmeister','waffenh','juwelier','seherin'].includes(ck))return makeHeroRig(ck,col,isPlayer,typeof look==='string'?parseLook(look):look);
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
@@ -7577,7 +7604,8 @@ function dslot(sl){const it=P.equip[sl];return(it?cellHtml(it,'dslot'):`<div cla
 function refreshChar(){
  const w=$('winChar');if(w.classList.contains('hidden'))return;
  const pv=pvEnsure(),s=P.stats,st=[['str','Stärke',CLS.main==='str'?'+1,3 Angriff':'+0,3 Angriff'],['dex','Geschick',(CLS.main==='dex'?'+1,3 Angriff, ':'')+'+0,4% Krit.'],['int','Intelligenz',(CLS.main==='int'?'+1,3 Angriff, ':'')+'+6 MP'],['con','Konstitution','+10 LP, +0,4 Verteidigung']];
- let h=`<h3>👤 ${esc(P.name)}<span class="x" onclick="toggleWin('winChar')">✕</span></h3><div style="text-align:center;color:#f0d28a;font-size:13px;margin:-4px 0 8px">${CLS.icon} ${CLS.name} · Stufe ${P.lvl} <span class="muted">· EP ${P.lvl>=MAXLV?'max':P.xp.toLocaleString('de-DE')+' / '+need(P.lvl).toLocaleString('de-DE')}</span></div><div class="dwrap"><div>`;
+ let h=`<h3>👤 ${esc(P.name)}<span class="x" onclick="toggleWin('winChar')">✕</span></h3><div style="text-align:center;color:#f0d28a;font-size:13px;margin:-4px 0 8px">${CLS.icon} ${CLS.name} · Stufe ${P.lvl} <span class="muted">· EP ${P.lvl>=MAXLV?'max':P.xp.toLocaleString('de-DE')+' / '+need(P.lvl).toLocaleString('de-DE')}</span></div>${chTabs()}<div class="dwrap"><div>`;
+ if(CHT==='skin'){h+=chSkins();w.innerHTML=h;w.classList.toggle('idm',IDM);$('pvBox').appendChild(pv.cv);return;}
  h+=`<div class="doll"><div class="dcol">${['helm','schultern','umhang','ruestung'].map(dslot).join('')}</div><div id="pvBox"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div><div class="dcol">${['handschuhe','stiefel','amulett','ring'].map(dslot).join('')}</div></div>`;
  h+=`<div class="dwp">${dslot('waffe')}<span class="muted" style="max-width:250px;font-size:11px">Klick auf einen Platz legt das Teil ab. Anlegen: im Inventar (I) auf einen Gegenstand klicken. Die Figur kannst du mit der Maus oder dem Finger drehen.</span></div></div><div>`;
  h+=`<div class="dstats"><div class="dpn"><div class="ln" style="color:#f0d28a"><span>Freie Punkte</span><b style="color:#f0d28a">${P.free}</b></div>`;
@@ -7911,7 +7939,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-11 18:07';
+const BUILD='2026-12-11 19:31';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
