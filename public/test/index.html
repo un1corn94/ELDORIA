@@ -1713,7 +1713,73 @@ function updateFishing(dt){
   if(m.time<=0){log('🎣 Zu langsam – der Fisch ist entkommen.','#9ab');endFish();return;}fishMiniDraw();}
 }
 let FISHO=null;
-function buildLakes(){
+// ================= Seen (Angelstellen) in 3D – je nach Landschaft geschmückt =================
+// Nur mit der neuen Weltgrafik (Testfassung). Das Wasser bekommt eine Tiefe (hell am Rand, dunkel in der Mitte), bewegte Wellen
+// (Normalenbild, das langsam wandert) und einen Uferstreifen. Dazu je Landschaft: Wiese – Holzsteg, Seerosen mit Blüten, Schilf;
+// Wald – moosiger Baumstamm im Wasser, dunkle Seerosen, Schilf, Glühwürmchen; Wüste – Oase mit Palmen, Sandsteinen und Schilf.
+// Ab und zu springt ein Fisch: Wellenringe und ein paar Spritzer. Steg, Schilf, Stamm und Palme stammen aus Meshy (PFL).
+const SEE3D={seen:[],welle:null,
+ F:{gras:{tief:'#1f5a6a',flach:'#4fa8a0',ufer:'rgba(96,78,48,',rosen:14,blute:'#ff8ac8'},wald:{tief:'#10303a',flach:'#2f6a5a',ufer:'rgba(52,40,26,',rosen:10,blute:'#e8e0ff'},
+  wueste:{tief:'#127a8a',flach:'#5fd8d0',ufer:'rgba(214,190,140,',rosen:0}}};
+SEE3D.an=()=>WELT3D.an();
+// Wellen: kachelbares Normalenbild aus ein paar überlagerten Sinuswellen
+SEE3D.wellenBild=function(){if(SEE3D.welle)return SEE3D.welle;const N=128,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N),h=(x,y)=>{const t=TAU/N;
+  return Math.sin(x*t*2+Math.sin(y*t*3))*.5+Math.sin(y*t*4+x*t)*.35+Math.sin((x+y)*t*5)*.2+Math.sin((x-2*y)*t*3)*.25;};
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=h(x+1,y)-h(x-1,y),dy=h(x,y+1)-h(x,y-1),i=(y*N+x)*4;im.data[i]=128+dx*60;im.data[i+1]=128+dy*60;im.data[i+2]=255;im.data[i+3]=255;}
+ g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return SEE3D.welle=t;};
+SEE3D.tiefenBild=function(f){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,6,64,64,64);
+ r.addColorStop(0,f.tief);r.addColorStop(.62,f.tief);r.addColorStop(.92,f.flach);r.addColorStop(1,f.flach);g.fillStyle=r;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;};
+SEE3D.uferBild=function(f){const c=document.createElement('canvas');c.width=256;c.height=8;const g=c.getContext('2d'),r=g.createLinearGradient(0,0,256,0);
+ r.addColorStop(0,f.ufer+'.95)');r.addColorStop(.35,f.ufer+'.8)');r.addColorStop(1,f.ufer+'0)');g.fillStyle=r;g.fillRect(0,0,256,8);return new THREE.CanvasTexture(c);};
+// ein Modell aus PFL an eine Stelle setzen (Masse nach Länge oder Höhe)
+SEE3D.setze=function(n,x,y,z,rot,k,farbe){const D=PFL.d[n],T=PFL.T[n];if(!D)return null;const b=D.bx,o=new THREE.Mesh(D.geo,farbe?D.mat.clone():D.mat);
+ const s=T.hoch?T.hoch/(b.max.y-b.min.y):T.lang/Math.max(b.max.x-b.min.x,b.max.z-b.min.z);o.scale.setScalar(s*(k||1));o.position.set(x,y,z);o.rotation.y=rot||0;
+ if(farbe)o.material.color.multiply(new THREE.Color(farbe));o.castShadow=o.receiveShadow=true;scene.add(o);return o;};
+SEE3D.schmuecke=function(l,m){const f=SEE3D.F[l.bio];if(!f)return;const R=l.r/S,cx=TX(l.x),cz=TZ(l.y),S0=SEE3D.seen.length;seed=Math.abs(Math.round(l.x*13+l.y*7))%2147483000+1;
+ // Wasser: Tiefe und Wellen
+ m.material.map=SEE3D.tiefenBild(f);m.material.color.set('#ffffff');m.material.normalMap=SEE3D.wellenBild();m.material.normalScale.set(.35,.35);m.material.roughness=.15;m.material.metalness=.3;m.material.opacity=.94;m.material.needsUpdate=true;
+ // Uferstreifen
+ const ug=new THREE.RingGeometry(R-.15,R+1.6,64,1),uv=ug.attributes.uv,pos=ug.attributes.position;for(let i=0;i<pos.count;i++){const d=Math.hypot(pos.getX(i),pos.getY(i));uv.setXY(i,(d-(R-.15))/1.75,.5);}
+ const ufer=new THREE.Mesh(ug,new THREE.MeshLambertMaterial({map:SEE3D.uferBild(f),transparent:true,depthWrite:false}));ufer.rotation.x=-Math.PI/2;ufer.position.set(cx,.05,cz);ufer.renderOrder=-1;scene.add(ufer);
+ const am=(a,d)=>[cx+Math.cos(a)*d,cz+Math.sin(a)*d];
+ // Schilf rund ums Ufer (in Gruppen, Lücken zum Angeln)
+ const nS=l.bio==='wueste'?7:9;for(let i=0;i<nS;i++){const a=i/nS*TAU+srnd()*.4,[x,z]=am(a,R+.15+srnd()*.5);SEE3D.setze('schilf',x,0,z,srnd()*TAU,.75+srnd()*.5,l.bio==='wueste'?'#e8e0a0':l.bio==='wald'?'#a0b090':null);}
+ // Seerosen (flache Blätter mit Kerbe, einige mit Blüte)
+ if(f.rosen){const bg=new THREE.CircleGeometry(.42,10,.35,TAU-.7);bg.rotateX(-Math.PI/2);const bm=new THREE.MeshLambertMaterial({color:l.bio==='wald'?'#2f5a2a':'#4f9a3a',side:THREE.DoubleSide}),
+   blg=new THREE.ConeGeometry(.16,.2,6,1,true),blm=new THREE.MeshLambertMaterial({color:f.blute,emissive:f.blute,emissiveIntensity:.15,side:THREE.DoubleSide});
+  const im=new THREE.InstancedMesh(bg,bm,f.rosen),dm=new THREE.Object3D(),bl=[];for(let i=0;i<f.rosen;i++){const a=srnd()*TAU,[x,z]=am(a,R*(.45+srnd()*.45)),k=.7+srnd()*.7;dm.position.set(x,.1,z);dm.rotation.set(0,srnd()*TAU,0);dm.scale.setScalar(k);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);if(srnd()<.4)bl.push([x,z,k]);}
+  im.receiveShadow=true;scene.add(im);if(bl.length){const ib=new THREE.InstancedMesh(blg,blm,bl.length);bl.forEach(([x,z,k],i)=>{dm.position.set(x,.2,z);dm.rotation.set(Math.PI,0,0);dm.scale.setScalar(k);dm.updateMatrix();ib.setMatrixAt(i,dm.matrix);});scene.add(ib);}}
+ // je Landschaft das Besondere
+ const zuStadt=Math.atan2(TZ(C)-cz,TX(C)-cx);   // Seite zur Stadt: dort steht der Steg bzw. liegt der Stamm
+ if(l.bio==='gras')SEE3D.steg(...am(zuStadt,R+.8),zuStadt+Math.PI);
+ if(l.bio==='wald'){const[x,z]=am(zuStadt+.5,R-.6);const st=SEE3D.setze('stamm',x,-.05,z,-(zuStadt+.5)+.2);if(st)st.rotation.z=.06;
+  // Glühwürmchen
+  const n=40,g=new THREE.BufferGeometry(),p=new Float32Array(n*3),ph=[];for(let i=0;i<n;i++){const a=srnd()*TAU,d=R*(.2+srnd()*1.1);p[i*3]=cx+Math.cos(a)*d;p[i*3+1]=.4+srnd()*1.6;p[i*3+2]=cz+Math.sin(a)*d;ph.push(srnd()*TAU);}
+  g.setAttribute('position',new THREE.BufferAttribute(p,3));const pm=new THREE.PointsMaterial({color:'#d8ff6a',size:.16,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});const pt=new THREE.Points(g,pm);scene.add(pt);
+  SEE3D.gluehen={pt,p0:p.slice(),ph,pm};}
+ if(l.bio==='wueste'){for(let i=0;i<4;i++){const a=zuStadt+Math.PI*.35+i*1.2+srnd()*.4,[x,z]=am(a,R+.9+srnd()*1.2);const pa=SEE3D.setze('palme',x,0,z,srnd()*TAU,.85+srnd()*.3);if(pa)pa.rotation.z=(srnd()-.5)*.12;}
+  for(let i=0;i<3;i++){const a=zuStadt-.8+i*1.9+srnd(),[x,z]=am(a,R+1.4);SEE3D.setze('stein',x,-.1,z,srnd()*TAU,.5+srnd()*.3);}}
+ // Wellenringe für springende Fische
+ const rg=new THREE.RingGeometry(.3,.42,24);rg.rotateX(-Math.PI/2);const ringe=[];for(let i=0;i<3;i++){const r=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:'#e8fbff',transparent:true,opacity:0,depthWrite:false}));r.position.set(cx,.1,cz);r.visible=false;scene.add(r);ringe.push({o:r,t:9});}
+ SEE3D.seen.push({l,R,cx,cz,ringe,naechst:time+2+Math.random()*5});};
+// Holzsteg (im Code gebaut): vom Ufer bei (x,z) in Richtung a aufs Wasser, Bretter auf Pfosten, am Ende eine Laterne mit warmem Licht und ein Eimer
+SEE3D.steg=function(x,z,a){const g=new THREE.Group(),holz=new THREE.MeshStandardMaterial({color:'#8a6238',roughness:.9}),dunkel=new THREE.MeshStandardMaterial({color:'#5a3d22',roughness:.95}),L=4.6,B=1.3,H=.42;
+ for(let i=0;i<12;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.36,.07,B*(.94+Math.random()*.08)),i%3?holz:dunkel);b.position.set(i*.39+.2,H,(Math.random()-.5)*.04);b.rotation.y=(Math.random()-.5)*.04;b.castShadow=b.receiveShadow=true;g.add(b);}
+ for(const zz of[-1,1])for(let i=0;i<4;i++){const po=new THREE.Mesh(new THREE.CylinderGeometry(.08,.09,H+.5,6),dunkel);po.position.set(.25+i*(L-.5)/3,(H+.5)/2-.45,zz*(B/2-.05));po.castShadow=true;g.add(po);}
+ for(const zz of[-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(L,.06,.08),dunkel);r.position.set(L/2,H-.06,zz*(B/2-.05));g.add(r);}
+ const pf=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,1.7,6),dunkel);pf.position.set(L-.2,H+.85,B/2-.1);g.add(pf);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.45,.05,.05),dunkel);arm.position.set(L-.2,H+1.68,B/2-.32);arm.rotation.y=Math.PI/2;g.add(arm);
+ const lat=new THREE.Mesh(new THREE.BoxGeometry(.18,.24,.18),new THREE.MeshStandardMaterial({color:'#ffd88a',emissive:'#ffb04a',emissiveIntensity:1.2}));lat.position.set(L-.2,H+1.48,B/2-.52);g.add(lat);
+ const li=new THREE.PointLight('#ffbf6a',.9,7,2);li.position.copy(lat.position);g.add(li);
+ const ei=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,.26,8,1,true),holz);ei.material=ei.material.clone();ei.material.side=THREE.DoubleSide;ei.position.set(L-.8,H+.16,-.3);g.add(ei);
+ g.position.set(x,0,z);g.rotation.y=-a;scene.add(g);return g;};
+// Je Bild: Wellen wandern, Glühwürmchen schweben, ab und zu springt ein Fisch
+SEE3D.takt=function(){if(!SEE3D.seen.length)return;const dt=Math.min(ADT,.05);if(SEE3D.welle){SEE3D.welle.offset.x=(time*.012)%1;SEE3D.welle.offset.y=(time*.008)%1;}
+ const G=SEE3D.gluehen;if(G){const p=G.pt.geometry.attributes.position;for(let i=0;i<G.ph.length;i++){const q=G.ph[i]+time*.7;p.array[i*3]=G.p0[i*3]+Math.sin(q)*.5;p.array[i*3+1]=G.p0[i*3+1]+Math.sin(q*1.7)*.25;p.array[i*3+2]=G.p0[i*3+2]+Math.cos(q*.8)*.5;}p.needsUpdate=true;G.pm.opacity=.6+Math.sin(time*3)*.3;}
+ for(const s of SEE3D.seen){if(time>s.naechst&&Math.abs(s.l.x-P.x)<900&&Math.abs(s.l.y-P.y)<900){s.naechst=time+3+Math.random()*7;const a=Math.random()*TAU,d=s.R*Math.random()*.75,x=s.cx+Math.cos(a)*d,z=s.cz+Math.sin(a)*d;
+   s.ringe.forEach((r,i)=>{r.t=-i*.25;r.o.position.set(x,.1,z);});burst(s.l.x+Math.cos(a)*d*S,s.l.y+Math.sin(a)*d*S,'#dff6ff',8,.3);}
+  for(const r of s.ringe){r.t+=dt;const v=r.t>=0&&r.t<1.6;r.o.visible=v;if(v){r.o.scale.setScalar(1+r.t*3.2);r.o.material.opacity=.55*(1-r.t/1.6);}}}};
+function buildLakes(){SEE3D.seen=[];SEE3D.gluehen=null;
  for(const l of LAKES){const bi0=scene.children.length,hot=['hoelle','asche','kristall','leere','stern'].includes(l.bio);
   const m=new THREE.Mesh(new THREE.CircleGeometry(l.r/S,56),new THREE.MeshStandardMaterial({color:WCOL[l.bio],roughness:.1,metalness:.4,envMap:envTex(),envMapIntensity:.9,transparent:true,opacity:l.bio==='eis'?.8:.93,emissive:hot?WCOL[l.bio]:0,emissiveIntensity:hot?.55:0}));
   m.rotation.x=-Math.PI/2;m.position.set(TX(l.x),.07,TZ(l.y));m.receiveShadow=true;scene.add(m);l.o=m;
@@ -1724,9 +1790,11 @@ function buildLakes(){
    if(i%4===0){const st=mesh(geo('lrock',()=>new THREE.DodecahedronGeometry(.3,0)),M('#6a665e'),TX(l.x)+Math.cos(a+.3)*(d+.2),.08,TZ(l.y)+Math.sin(a+.3)*(d+.2),scene);st.scale.set(1+srnd(),.6,1+srnd());}}
   else for(let i=0;i<8;i++){const a=srnd()*TAU,d=(l.r+rnd(4,16))/S;const st=mesh(geo('lrock',()=>new THREE.DodecahedronGeometry(.3,0)),M(l.bio==='eis'?'#cfe4f0':'#2a2428'),TX(l.x)+Math.cos(a)*d,.1,TZ(l.y)+Math.sin(a)*d,scene);st.scale.set(1+srnd(),.7,1+srnd());}
   batchStatic(scene.children.slice(bi0),new Set([m,rim]));
+  if(SEE3D.an())SEE3D.schmuecke(l,m);
  }
 }
 function renderFishing(){
+ SEE3D.takt();
  for(const l of LAKES)if(l.o){l.o.position.y=.07+Math.sin(time*1.4+l.x)*.012;l.rim.material.opacity=.2+Math.sin(time*2+l.y)*.1;}
  const f=P.fishing;
  if(!f){if(FISHO){FISHO.visible=false;FISHO.userData.ln.visible=FISHO.userData.rod.visible=false;}return;}
@@ -3798,15 +3866,17 @@ MOB3D.lies=function(buf){
  const pr=j.meshes[0].primitives[0],at=pr.attributes,g=new THREE.BufferGeometry(),A=(a,n,nm)=>new THREE.BufferAttribute(a,n,!!nm);
  g.setAttribute('position',A(acc(at.POSITION),3));g.setAttribute('normal',A(acc(at.NORMAL),3));g.setAttribute('uv',A(acc(at.TEXCOORD_0),2));
  if(at.JOINTS_0!=null){g.setAttribute('skinIndex',A(acc(at.JOINTS_0),4));g.setAttribute('skinWeight',A(acc(at.WEIGHTS_0),4,true));}
+ if(at.COLOR_0!=null)g.setAttribute('color',A(acc(at.COLOR_0),4,true));   // Eckenfarben (Modell ohne Farbbild)
  g.setIndex(A(acc(pr.indices),1));g.computeBoundingBox();g.computeBoundingSphere();
- const im=j.images[0],iv=j.bufferViews[im.bufferView],bild=new Blob([new Uint8Array(buf,bo+(iv.byteOffset||0),iv.byteLength)],{type:im.mimeType});
- const D={geo:g,j,bx:g.boundingBox,skin:j.skins?j.skins[0]:null,clips:{}};
+ const D={geo:g,j,bx:g.boundingBox,skin:j.skins?j.skins[0]:null,clips:{},farbig:at.COLOR_0!=null};
  if(D.skin){const m=acc(D.skin.inverseBindMatrices);D.inv=D.skin.joints.map((_,k)=>new THREE.Matrix4().fromArray(m,k*16));}
  // Bewegungen: Spuren tragen die Knotennummer im Namen (n<Nummer>), damit jede Figur ihre eigenen Knochen findet
  for(const an of j.animations||[]){const tr=[];let d=0;
   for(const c of an.channels){const s=an.samplers[c.sampler],t=acc(s.input),v=acc(s.output),nm='n'+c.target.node,p=c.target.path;d=Math.max(d,t[t.length-1]);
    tr.push(p==='rotation'?new THREE.QuaternionKeyframeTrack(nm+'.quaternion',t,v):new THREE.VectorKeyframeTrack(nm+(p==='scale'?'.scale':'.position'),t,v));}
   D.clips[an.name]=new THREE.AnimationClip(an.name,d,tr);}
+ if(!j.images||!j.images.length)return Promise.resolve(D);   // kein Farbbild: Eckenfarben
+ const im=j.images[0],iv=j.bufferViews[im.bufferView],bild=new Blob([new Uint8Array(buf,bo+(iv.byteOffset||0),iv.byteLength)],{type:im.mimeType});
  return new Promise((ok,no)=>{const u=URL.createObjectURL(bild),img=new Image();img.onload=()=>{URL.revokeObjectURL(u);const tx=new THREE.Texture(img);tx.flipY=false;tx.anisotropy=8;tx.needsUpdate=true;D.tx=tx;ok(D);};img.onerror=()=>no(new Error('Bild'));img.src=u;});};
 MOB3D.lade=function(){if(MOB3D.laedt||!WELT3D_ORT||typeof THREE==='undefined'||location.protocol==='file:')return;MOB3D.laedt=true;
  const eins=n=>fetch(WELT3D_ORT+n+'.glb').then(r=>{if(!r.ok)throw new Error(n+'.glb: '+r.status);return r.arrayBuffer();}).then(MOB3D.lies)
@@ -3845,7 +3915,8 @@ MOB3D.haenge=function(o,n){const D=MOB3D.d[n],T=MOB3D.T[n],inn=o.inner;inn.child
 // Kakteen gibt es nur in der Wüste; der Sandstein ersetzt die Steine in Wüste, Strand, Steppe und Salzebene (Vulkan, Eis, Kristall … behalten ihre).
 // Sie ersetzen die gebauten Tannen und Büsche nur in Landschaften, zu denen ein grüner Nadel- bzw. Laubbusch passt; dort werden sie
 // je Landschaft leicht eingefärbt. Überall sonst (Schnee, Herbst, Pilze …) bleibt die bisherige Form. Aktiv zusammen mit der neuen Weltgrafik.
-const PFL={d:{},laedt:false,T:{tanne:{hoch:4.7,hell:1.25},busch:{breit:1.5,hell:1.2},kaktus:{hoch:2.7,hell:1.2},stein:{breit:2.3,hell:1.15}},
+const PFL={d:{},laedt:false,T:{tanne:{hoch:4.7,hell:1.25},busch:{breit:1.5,hell:1.2},kaktus:{hoch:2.7,hell:1.2},stein:{breit:2.3,hell:1.15},
+  schilf:{hoch:1.7,hell:1.2},stamm:{lang:4.2,hell:1.2},palme:{hoch:5.6,hell:1.2}},   // die letzten drei nur an den Seen (SEE3D)
  RB:{wueste:[1,1,1],strand:[1.05,1,.95],steppe:[.95,.9,.8],salz:[1.25,1.2,1.15]},   // Sandstein: Wüste, Strand, Steppe, Salzebene
  TB:{wald:[1,1,1],sumpf:[.6,.7,.55],rabenmark:[.5,.56,.75]},
  BB:{wald:[.85,.92,.85],gras:[1.12,1.18,1],dschungel:[.92,1.12,.82],strand:[1.1,1.1,.92],moor:[.58,.64,.48],sumpf:[.58,.64,.48],rabenmark:[.5,.56,.75]}};
@@ -3854,7 +3925,7 @@ PFL.farbe=(tab)=>(d,c)=>{const q=tab[d.bio]||[1,1,1],v=.88+srnd()*.24;c.setRGB(q
 PFL.lade=function(){if(PFL.laedt||!WELT3D_ORT||typeof THREE==='undefined'||location.protocol==='file:')return;PFL.laedt=true;
  const eins=n=>fetch(WELT3D_ORT+n+'.glb').then(r=>{if(!r.ok)throw new Error(n+'.glb: '+r.status);return r.arrayBuffer();}).then(MOB3D.lies)
   .then(D=>{const b=D.bx;D.geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);D.geo.computeBoundingBox();D.geo.computeBoundingSphere();D.bx=D.geo.boundingBox;   // Fuss auf den Boden, Mitte auf die Achse
-   D.mat=new THREE.MeshStandardMaterial({map:D.tx,roughness:.9,metalness:0});D.mat.color.setScalar(PFL.T[n].hell);PFL.d[n]=D;})
+   D.mat=new THREE.MeshStandardMaterial({map:D.tx||null,vertexColors:!!D.farbig,roughness:.9,metalness:0});D.mat.color.setScalar(PFL.T[n].hell);PFL.d[n]=D;})
   .catch(e=>console.warn('Pflanzen-Modell „'+n+'“ nicht geladen – es bleibt das bisherige.',e&&e.message||e));
  Promise.all(Object.keys(PFL.T).map(eins)).then(()=>{if(WELT3D.an()&&Object.keys(PFL.d).length)WELT3D.neuBauen();});};
 if(WELT3D_ORT){WELT3D.lade();MOB3D.lade();PFL.lade();}
@@ -8047,7 +8118,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-11 22:35';
+const BUILD='2026-12-11 23:00';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};

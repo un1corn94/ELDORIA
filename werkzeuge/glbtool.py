@@ -109,8 +109,22 @@ def main():
         attrs['WEIGHTS_0'] = B.acc(np.clip(w8, 0, 255).astype(np.uint8), 'VEC4', 34962, normalized=True)
     ind = B.acc(idx, 'SCALAR', 34963)
 
-    # Farbbild verkleinern
+    # Farbbild verkleinern – oder, wenn Meshy keines geliefert hat (z. B. Credits leer), Eckenfarben setzen:
+    # nach oben zeigende Flächen moosgrün, der Rest rindenbraun, leicht gesprenkelt
     mat0 = j['materials'][prim.get('material', 0)]
+    if 'baseColorTexture' not in mat0.get('pbrMetallicRoughness', {}):
+        rng = np.random.default_rng(7)
+        nn = nor / np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-6)
+        moos = np.clip((nn[:, 1] - .25) / .5, 0, 1)[:, None]
+        rinde = np.array([92, 64, 40]) * (.8 + .4 * rng.random((len(nn), 1)))
+        gruen = np.array([78, 112, 44]) * (.85 + .3 * rng.random((len(nn), 1)))
+        col = np.clip(rinde * (1 - moos) + gruen * moos, 0, 255).astype(np.uint8)
+        col = np.concatenate([col, np.full((len(col), 1), 255, np.uint8)], 1)
+        attrs['COLOR_0'] = B.acc(col, 'VEC4', 34962, normalized=True)
+        mat_out = {'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .9}, 'doubleSided': False}
+        out = {'asset': {'version': '2.0', 'generator': 'eldoria-glbtool'}, 'scene': 0, 'scenes': j['scenes'], 'nodes': j['nodes'],
+               'meshes': [{'primitives': [{'attributes': attrs, 'indices': ind, 'material': 0}]}], 'materials': [mat_out]}
+        return schreibe(out, B, dst, pos, idx)
     ti = mat0['pbrMetallicRoughness']['baseColorTexture']['index']
     im = j['images'][j['textures'][ti]['source']]
     v = j['bufferViews'][im['bufferView']]
@@ -160,6 +174,10 @@ def main():
             anims.append({'name': keep[a['name']], 'channels': ch2, 'samplers': sa2})
             print('Bewegung', a['name'], '->', keep[a['name']], len(ch2), 'Spuren')
         out['animations'] = anims
+    schreibe(out, B, dst, pos, idx)
+
+
+def schreibe(out, B, dst, pos, idx):
     out['bufferViews'] = B.views
     out['accessors'] = B.accs
     out['buffers'] = [{'byteLength': len(B.buf)}]
