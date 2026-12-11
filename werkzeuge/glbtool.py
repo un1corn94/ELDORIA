@@ -4,7 +4,8 @@ Behält Netz (Lage, Normale, Bildkoordinaten, ggf. Knochen und Gewichte), Skelet
 Bewegungen. Wirft Tangenten, Normal- und Metall-Texturen weg und speichert das Farbbild als kleines JPG
 in der GLB-Datei. Konstante Bewegungsspuren (gleich der Ruhelage) fallen weg.
 
-Aufruf: python3 -I glbtool.py EIN.glb AUS.glb BILDGROESSE [meshyname=spielname ...]
+Aufruf: python3 -I glbtool.py EIN.glb AUS.glb BILDGROESSE [meshyname=spielname[@von-bis] ...]
+  @von-bis schneidet eine Bewegung zu (Sekunden), z. B. Charged_Axe_Chop=hit@3.4-4.9
 """
 import io
 import json
@@ -75,7 +76,13 @@ class Bau:
 
 def main():
     src, dst, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
-    keep = dict(x.split('=', 1) for x in sys.argv[4:])
+    keep, cut = {}, {}
+    for x in sys.argv[4:]:
+        k, v = x.split('=', 1)
+        if '@' in v:
+            v, r = v.split('@', 1)
+            cut[k] = tuple(float(z) for z in r.split('-'))
+        keep[k] = v
     j, b = lies(src)
     B = Bau()
     prim = j['meshes'][0]['primitives'][0]
@@ -137,6 +144,10 @@ def main():
                 s = a['samplers'][c['sampler']]
                 t = accessor(j, b, s['input']).astype(np.float32)
                 val = accessor(j, b, s['output']).astype(np.float32)
+                if a['name'] in cut:
+                    t0, t1 = cut[a['name']]
+                    m = (t >= t0 - 1e-4) & (t <= t1 + 1e-4)
+                    t, val = t[m] - t[m][0], val[m]
                 node = j['nodes'][c['target']['node']]
                 path = c['target']['path']
                 rest = np.array(node.get(path, {'translation': [0, 0, 0], 'rotation': [0, 0, 0, 1], 'scale': [1, 1, 1]}[path]), np.float32)

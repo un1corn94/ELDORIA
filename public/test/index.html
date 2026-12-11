@@ -3780,9 +3780,12 @@ WELT3D.wolf=function(o){const D=WELT3D.d.wolf,inn=o.inner;inn.children.forEach(c
 // Bewegungen versehen) und liegen als kleine GLB-Dateien im Ordner WELT3D_ORT. Gelesen werden sie von MOB3D.lies – das versteht genau das,
 // was unser Umwandler (glbtool.py) schreibt: Netz, Farbbild, Knochen, Bewegungen. Aktiv nur zusammen mit der neuen Weltgrafik
 // (Schalter in den Einstellungen); fehlt eine Datei, bleibt das gebaute Monster bzw. beim Wolf das unbewegte Modell aus der Probe.
-// Bewegungen je Modell: idle (stehen), run (rennen), hit (Sprung-Angriff), tot (sterben – noch ungenutzt, tote Monster verschwinden sofort).
+// Bewegungen je Modell: idle (stehen), run (rennen), hit (Angriff), tot (sterben – noch ungenutzt, tote Monster verschwinden sofort).
+// Dunkelwald: Waldgoblin und Orkkrieger mit Menschen-Skelett (Bewegungen aus Meshys Bibliothek, der Axthieb des Orks zugeschnitten),
+// die Nachtspinne mit Meshys „intelligentem“ Skelett – ihre Bewegungen (Wechselschritt der acht Beine, Aufbäumen) sind berechnet (werkzeuge/spinne_beweg.py).
 const MOB3D={d:{},laedt:false,
- T:{wolf:{lang:2.75,hell:1.35,tempo:1.1},eber:{lang:2.55,hell:1.3,tempo:1.25},schleim:{breit:2.05,hell:1.25}}};
+ T:{wolf:{lang:2.75,hell:1.35,tempo:1.1},eber:{lang:2.55,hell:1.3,tempo:1.25},schleim:{breit:2.05,hell:1.25},
+  goblin:{hoch:1.85,hell:1.3,tempo:1.1},ork:{hoch:1.95,hell:1.3,tempo:1.5},spinne:{lang:2.7,hell:1.45,tempo:1.1}}};   // hoch: Zweibeiner nach Höhe, lang: Vierbeiner/Spinne nach Länge
 MOB3D.an=t=>WELT3D.an()&&!!MOB3D.d[t];
 MOB3D.lies=function(buf){
  const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('keine GLB-Datei');
@@ -3827,14 +3830,29 @@ MOB3D.haenge=function(o,n){const D=MOB3D.d[n],T=MOB3D.T[n],inn=o.inner;inn.child
  const f=MOB3D.neu(n),h=new THREE.Group(),bx=D.bx;o.mats.push(f.mat);h.add(f.o);inn.add(h);o.m3d=f;
  if(n==='schleim'){const k=T.breit/(bx.max.x-bx.min.x);f.o.scale.setScalar(k);f.o.position.y=-bx.min.y*k;f.o.rotation.y=Math.PI/2;
   const a0=o.anim;o.anim=(t,m)=>{a0(t,m);const w=Math.sin(t*(m.moving?9:5))*(m.moving?.09:.06),l=m.lunge>0?.18:0;h.scale.set(1+w+l,1-w-l*.6,1+w);h.position.x=l*.25;};return;}
- f.o.scale.setScalar(T.lang/(bx.max.z-bx.min.z));f.o.rotation.y=Math.PI/2;
+ f.o.scale.setScalar(T.hoch?T.hoch/(bx.max.y-bx.min.y):T.lang/(bx.max.z-bx.min.z));f.o.rotation.y=Math.PI/2;
  const a0=o.anim;o.anim=(t,m)=>{a0(t,m);const dt=Math.min(ADT,.05);let k='idle';
   if(m.lunge>0&&!(f.lz>0)){f.hitBis=time+D.clips.hit.duration/T.tempo;if(f.jetzt==='hit')f.jetzt=null;}f.lz=m.lunge;
   if(time<f.hitBis)k='hit';else if(m.moving)k='run';
   if(f.jetzt!==k){MOB3D.spiele(f,k,k==='hit'?.06:.18);if(k==='hit')f.akt.hit.setEffectiveTimeScale(T.tempo);}
   if(k==='run')f.akt.run.setEffectiveTimeScale(clamp((m.b&&m.b.spd||95)/95,.75,1.5));
   f.mixer.update(dt);};};
-if(WELT3D_ORT){WELT3D.lade();MOB3D.lade();}
+// ================= Tannen und Büsche als fertige 3D-Modelle (Dunkelwald) =================
+// Aus Meshy (Bild → 3D, stark verkleinert, weil sie tausendfach stehen), Dateien tanne.glb und busch.glb im Ordner WELT3D_ORT.
+// Sie ersetzen die gebauten Tannen und Büsche nur in Landschaften, zu denen ein grüner Nadel- bzw. Laubbusch passt; dort werden sie
+// je Landschaft leicht eingefärbt. Überall sonst (Schnee, Herbst, Pilze …) bleibt die bisherige Form. Aktiv zusammen mit der neuen Weltgrafik.
+const PFL={d:{},laedt:false,T:{tanne:{hoch:4.7,hell:1.25},busch:{breit:1.5,hell:1.2}},
+ TB:{wald:[1,1,1],sumpf:[.6,.7,.55],rabenmark:[.5,.56,.75]},
+ BB:{wald:[.85,.92,.85],gras:[1.12,1.18,1],dschungel:[.92,1.12,.82],strand:[1.1,1.1,.92],moor:[.58,.64,.48],sumpf:[.58,.64,.48],rabenmark:[.5,.56,.75]}};
+PFL.an=t=>WELT3D.an()&&!!PFL.d[t];
+PFL.farbe=(tab)=>(d,c)=>{const q=tab[d.bio]||[1,1,1],v=.88+srnd()*.24;c.setRGB(q[0]*v,q[1]*v,q[2]*v);};
+PFL.lade=function(){if(PFL.laedt||!WELT3D_ORT||typeof THREE==='undefined'||location.protocol==='file:')return;PFL.laedt=true;
+ const eins=n=>fetch(WELT3D_ORT+n+'.glb').then(r=>{if(!r.ok)throw new Error(n+'.glb: '+r.status);return r.arrayBuffer();}).then(MOB3D.lies)
+  .then(D=>{const b=D.bx;D.geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);D.geo.computeBoundingBox();D.geo.computeBoundingSphere();D.bx=D.geo.boundingBox;   // Fuss auf den Boden, Mitte auf die Achse
+   D.mat=new THREE.MeshStandardMaterial({map:D.tx,roughness:.9,metalness:0});D.mat.color.setScalar(PFL.T[n].hell);PFL.d[n]=D;})
+  .catch(e=>console.warn('Pflanzen-Modell „'+n+'“ nicht geladen – es bleibt das bisherige.',e&&e.message||e));
+ Promise.all(['tanne','busch'].map(eins)).then(()=>{if(WELT3D.an()&&(PFL.d.tanne||PFL.d.busch))WELT3D.neuBauen();});};
+if(WELT3D_ORT){WELT3D.lade();MOB3D.lade();PFL.lade();}
 
 // ================= Reiter „Skins“ im Charakterfenster =================
 // Zeigt die Figur-Skins der eigenen Klasse (ganze 3D-Figuren, siehe MODELL.K[…].skin – getragen wird einer in P.skin.g) und die Skins aus dem Shop,
@@ -5698,15 +5716,19 @@ function buildDeco(){
  const w3b=WELT3D.an();if(w3b){const k=WELT3D.baumMass();inst(WELT3D.d.baum.geo,WELT3D.d.baum.mat,grp.tree,(d,o)=>{o.position.y=-.04;o.scale.multiplyScalar(k*(.88+srnd()*.26));},true,WELT3D.baumFarbe);}else inst(trunk,L('#5a3d22'),grp.tree,null,true);
  if(!w3b)inst(geo('crown',()=>{const q=new THREE.IcosahedronGeometry(1.3,0);q.translate(0,2.4,0);return q;}),L('#ffffff'),grp.tree,null,true,(d,c)=>crownCol(d,c,0));
  if(!w3b)inst(geo('crown2',()=>{const q=new THREE.IcosahedronGeometry(.85,0);q.translate(.5,3.2,.3);return q;}),L('#ffffff'),grp.tree,null,true,(d,c)=>crownCol(d,c,1));
- inst(geo('ptrunk',()=>{const q=new THREE.CylinderGeometry(.13,.2,1.2,6);q.translate(0,.6,0);return q;}),L('#4a321c'),grp.pine,null,true);
- inst(geo('pc1',()=>{const q=new THREE.ConeGeometry(1.25,2.2,7);q.translate(0,1.9,0);return q;}),L('#ffffff'),grp.pine,(d,o)=>o.scale.multiplyScalar(1.15),true,(d,c)=>d.bio==='eis'?c.setHSL(.55,.15,.7+srnd()*.1):d.bio==='sumpf'?c.setHSL(.28,.3,.1+srnd()*.04):d.bio==='rabenmark'?c.setHSL(.62,.28,.1+srnd()*.04):c.setHSL(.36,.4,.17+srnd()*.06));
- inst(geo('pc2',()=>{const q=new THREE.ConeGeometry(.9,1.8,7);q.translate(0,3.0,0);return q;}),L('#ffffff'),grp.pine,(d,o)=>o.scale.multiplyScalar(1.15),true,(d,c)=>d.bio==='eis'?c.setHSL(.55,.2,.85+srnd()*.08):d.bio==='sumpf'?c.setHSL(.28,.3,.13+srnd()*.04):d.bio==='rabenmark'?c.setHSL(.62,.3,.14+srnd()*.04):c.setHSL(.36,.4,.22+srnd()*.06));
+ const t3=PFL.an('tanne'),pineN=t3?grp.pine.filter(d=>PFL.TB[d.bio]):[],pineA=t3?grp.pine.filter(d=>!PFL.TB[d.bio]):grp.pine;
+ if(pineN.length){const D=PFL.d.tanne,k=PFL.T.tanne.hoch/(D.bx.max.y-D.bx.min.y);inst(D.geo,D.mat,pineN,(d,o)=>o.scale.multiplyScalar(k*(.85+srnd()*.3)),true,PFL.farbe(PFL.TB));}
+ inst(geo('ptrunk',()=>{const q=new THREE.CylinderGeometry(.13,.2,1.2,6);q.translate(0,.6,0);return q;}),L('#4a321c'),pineA,null,true);
+ inst(geo('pc1',()=>{const q=new THREE.ConeGeometry(1.25,2.2,7);q.translate(0,1.9,0);return q;}),L('#ffffff'),pineA,(d,o)=>o.scale.multiplyScalar(1.15),true,(d,c)=>d.bio==='eis'?c.setHSL(.55,.15,.7+srnd()*.1):d.bio==='sumpf'?c.setHSL(.28,.3,.1+srnd()*.04):d.bio==='rabenmark'?c.setHSL(.62,.28,.1+srnd()*.04):c.setHSL(.36,.4,.17+srnd()*.06));
+ inst(geo('pc2',()=>{const q=new THREE.ConeGeometry(.9,1.8,7);q.translate(0,3.0,0);return q;}),L('#ffffff'),pineA,(d,o)=>o.scale.multiplyScalar(1.15),true,(d,c)=>d.bio==='eis'?c.setHSL(.55,.2,.85+srnd()*.08):d.bio==='sumpf'?c.setHSL(.28,.3,.13+srnd()*.04):d.bio==='rabenmark'?c.setHSL(.62,.3,.14+srnd()*.04):c.setHSL(.36,.4,.22+srnd()*.06));
  const cm=L('#4f8a3a');
  inst(geo('cac',()=>{const q=new THREE.CylinderGeometry(.24,.28,2.1,7);q.translate(0,1.05,0);return q;}),cm,grp.cactus,null,true);
  inst(geo('cac2',()=>{const q=new THREE.CylinderGeometry(.14,.14,.9,6);q.translate(.5,1.5,0);return q;}),cm,grp.cactus,null,true);
  inst(geo('cac3',()=>{const q=new THREE.CylinderGeometry(.12,.12,.5,6);q.rotateZ(Math.PI/2);q.translate(.28,1.1,0);return q;}),cm,grp.cactus,null,true);
  inst(geo('rock',()=>{const q=new THREE.DodecahedronGeometry(1,0);q.translate(0,.35,0);return q;}),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),grp.rock,(d,o)=>{o.scale.set(d.s*1.2,d.s*.75,d.s);o.rotation.x=srnd()*.4;},true,(d,c)=>d.bio==='eis'?c.setHSL(.57,.15,.6+srnd()*.1):(d.bio==='wueste')?c.setHSL(.09,.12,.42+srnd()*.1):d.bio==='kristall'?c.setHSL(.55,.2,.2+srnd()*.06):d.bio==='leere'?c.setHSL(.75,.25,.14+srnd()*.05):d.bio==='salz'?c.setHSL(.03,.14,.74+srnd()*.1):d.bio==='wolke'?c.setHSL(.58,.12,.72+srnd()*.1):d.bio==='stern'?c.setHSL(.66,.3,.13+srnd()*.05):d.bio==='eisen'?c.setHSL(.6,.06,.2+srnd()*.07):c.setHSL(.02,.12,.18+srnd()*.06));
- inst(geo('bush',()=>{const q=new THREE.IcosahedronGeometry(.7,0);q.translate(0,.45,0);return q;}),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),grp.bush,(d,o)=>o.scale.set(d.s*.95,d.s*.7,d.s*.9),true,(d,c)=>d.bio==='rabenmark'?c.setHSL(.62,.25,.12+srnd()*.04):d.bio==='herbst'?c.setHSL(.07,.6,.26+srnd()*.06):d.bio==='steppe'?c.setHSL(.14,.42,.3+srnd()*.06):d.bio==='pilz'?c.setHSL(.82,.4,.22+srnd()*.06):(d.bio==='moor'||d.bio==='sumpf')?c.setHSL(.24,.3,.09+srnd()*.04):c.setHSL(.29,.45,d.bio==='wald'?.16:.24+srnd()*.06));
+ const b3=PFL.an('busch'),bushN=b3?grp.bush.filter(d=>PFL.BB[d.bio]):[],bushA=b3?grp.bush.filter(d=>!PFL.BB[d.bio]):grp.bush;
+ if(bushN.length){const D=PFL.d.busch,k=PFL.T.busch.breit/Math.max(D.bx.max.x-D.bx.min.x,D.bx.max.z-D.bx.min.z);inst(D.geo,D.mat,bushN,(d,o)=>o.scale.multiplyScalar(k*(.8+srnd()*.4)),true,PFL.farbe(PFL.BB));}
+ inst(geo('bush',()=>{const q=new THREE.IcosahedronGeometry(.7,0);q.translate(0,.45,0);return q;}),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),bushA,(d,o)=>o.scale.set(d.s*.95,d.s*.7,d.s*.9),true,(d,c)=>d.bio==='rabenmark'?c.setHSL(.62,.25,.12+srnd()*.04):d.bio==='herbst'?c.setHSL(.07,.6,.26+srnd()*.06):d.bio==='steppe'?c.setHSL(.14,.42,.3+srnd()*.06):d.bio==='pilz'?c.setHSL(.82,.4,.22+srnd()*.06):(d.bio==='moor'||d.bio==='sumpf')?c.setHSL(.24,.3,.09+srnd()*.04):c.setHSL(.29,.45,d.bio==='wald'?.16:.24+srnd()*.06));
  const CRC={eis:[.55,.6,.72],kristall:[.52,.8,.6],leere:[.76,.8,.55],pilz:[.86,.75,.6],salz:[.02,.45,.84],wolke:[.55,.7,.8],stern:[.13,.9,.62]};
  inst(geo('crys',()=>{const q=new THREE.OctahedronGeometry(.5,0);q.scale(1,2.6,1);q.translate(0,1.0,0);return q;}),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.82}),grp.crystal,(d,o)=>{o.rotation.z=(srnd()-.5)*.6;o.rotation.x=(srnd()-.5)*.6;o.scale.setScalar(d.s*(.6+srnd()*.9));},true,(d,c)=>{const q=CRC[d.bio]||CRC.eis;c.setHSL(q[0]+srnd()*.05,q[1],q[2]*(.7+srnd()*.4));});
  inst(geo('crys2',()=>{const q=new THREE.OctahedronGeometry(.3,0);q.scale(1,2.2,1);q.rotateZ(.5);q.translate(.5,.5,.2);return q;}),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.82}),grp.crystal,(d,o)=>o.scale.setScalar(d.s),false,(d,c)=>{const q=CRC[d.bio]||CRC.eis;c.setHSL(q[0],q[1],q[2]*.8);});
@@ -8016,7 +8038,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-11 21:55';
+const BUILD='2026-12-11 22:10';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
