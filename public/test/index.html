@@ -788,7 +788,7 @@ const ELD_ST={
 const ELD_LM=[{k:'markt',a:-67,f:.505,fr:340},{k:'bank',a:-22,f:.82,fr:270},{k:'taverne',a:22,f:.505,fr:240},{k:'hafen',a:24,f:.83,fr:320},
  {k:'schmiede',a:112,f:.505,fr:270},{k:'arena',a:157,f:.82,fr:350},{k:'kathedrale',a:-112,f:.505,fr:340},{k:'magier',a:-157,f:.82,fr:300}];
 for(const l of ELD_LM){const a=l.a*Math.PI/180;l.dx=Math.cos(a)*l.f*ELD_R;l.dy=Math.sin(a)*l.f*ELD_R;}
-let ELD_HIND=[];   // Hindernisse der Wahrzeichen: {x,y,r}
+let ELD_HIND=[];const ELD_SCH={dx:0,dy:-730};   // Schloss   // Hindernisse der Wahrzeichen: {x,y,r}
 const inTown=u=>hyp(u.x-C,u.y-C)<ZONES[0].r1;
 
 const RAR=[{n:'Gewöhnlich',c:'#e6e6e6'},{n:'Magisch',c:'#5aa0ff'},{n:'Selten',c:'#ffd34d'},{n:'Episch',c:'#c77dff'},{n:'Legendär',c:'#ff8c1a'}];
@@ -1183,6 +1183,7 @@ function genWorld(){
    if(q.r<420||q.r>TOWN_R-120||q.b<ELD_SW+52||z1<.1)continue;
    if(NPCS_ALL.some(n=>hyp(C+dx-n.x,C+dy-n.y)<110))continue;
    if(ELD_LM.some(l=>hyp(dx-l.dx,dy-l.dy)<l.fr))continue;
+   if(Math.abs(dx)<330&&dy>ELD_SCH.dy-420&&dy<ELD_SCH.dy+300)continue;
    const v=eldViertel(dx,dy),st=ELD_ST[ELD_V[v].st],L=(a,t)=>a[0]+(a[1]-a[0])*t,tu=st.tu&&z6<st.tu;
    const h={x:C+dx,y:C+dy,a:q.f,v,tu,b:L(st.b,z2),d:L(st.d,z3),ht:L(st.h,z4)*(tu?2.1:1),wc:st.w[Math.floor(z5*st.w.length)],rc:st.r[Math.floor(z6*97)%st.r.length],ch:srnd()<st.ch,m:st.m};
    h.b=Math.min(h.b,(q.b-ELD_SW-10)*2/S);h.r=Math.max(h.b,h.d)*S*.5;HOUSES.push(h);}}
@@ -5078,7 +5079,7 @@ function forgeTick(n){const F=FORGE,near=Math.abs(n.x-P.x)<800&&Math.abs(n.y-P.y
  return lg;}
 // ================= Erste Schritte: kleine Einstiegsaufgaben, die sich von selbst abschließen =================
 const QUESTS0=[
- {n:'Willkommen in Eldoria',t:'talk',npc:'hauptmann',xp:40,gear:['ruestung',1],txt:'Sprich mit Hauptmann Andrew – er steht nördlich vom Brunnen.',done:'Andrew mustert dich: „So gehst du mir nicht vor die Mauern.“ Er gibt dir eine Rüstung mit.'},
+ {n:'Willkommen in Eldoria',t:'talk',npc:'hauptmann',xp:40,gear:['ruestung',1],txt:'Sprich mit Hauptmann Andrew – er steht im Schloss nördlich vom Brunnen.',done:'Andrew mustert dich: „So gehst du mir nicht vor die Mauern.“ Er gibt dir eine Rüstung mit.'},
  {n:'Hinein in die Rüstung',t:'equip',slot:'ruestung',xp:50,gold:20,txt:'Öffne das Inventar (Taste I oder Menü) und klick die Rüstung an, um sie anzulegen.',done:'Sitzt! Im Charakterfenster (C) siehst du, was du trägst.'},
  {n:'Proviant fassen',t:'talk',npc:'haendler',xp:40,pot:[5,3],txt:'Sprich mit Händlerin Mira westlich vom Brunnen.',done:'Mira packt dir Tränke ein: „Aufs Haus – dieses eine Mal.“ Heiltrank: Taste Q, Manatrank: Taste E.'},
  {n:'Gut behütet',t:'talk',npc:'ruest',xp:50,gear:['helm',1,1],txt:'Sprich mit Rüstmeister Garrick im Südwesten der Stadt.',done:'Garrick setzt dir einen Helm auf. Bei ihm kaufst du später Rüstung in der Form und Farbe, die dir gefällt.'},
@@ -5674,7 +5675,7 @@ function travel(w,at,how){
 function loadWorld(){
  WORLD=P.world||0;const W=WORLDS[WORLD];INDG=!!W.dungeon;NOTOWN=INDG||!!W.camp;ZONES=W.zones;SITES=W.sites;ROADS=W.roads;TOWN_R=!WORLD?ELD_R:480;WALL_R=TOWN_R;GATE_A=28.8/TOWN_R;TR=NOTOWN&&!INDG?ZONES[0].r1:TOWN_R;hover=null;clickMark=null;
  if(INDG){WORLD_R=6000;WCX=WCY=C;}else{const b=worldBox(W);WORLD_R=b.R;WCX=b.cx;WCY=b.cy;ZSEAI=ZONES.length-1;ZFARI=ZONES.length-2;if(!W.camp){if(!P.seen)P.seen={};P.seen[WORLD]=1;}}
- NPCS=INDG?[]:(W.camp?CAMPNPC:NPCS_ALL).concat(W.npcs||[]);
+ NPCS=INDG?[]:(W.camp?CAMPNPC:NPCS_ALL).concat(W.npcs||[]);{const a=NPCS_ALL.find(n=>n.id==='hauptmann');a.x=C;a.y=!WORLD&&TOWN_R>1000?C+ELD_SCH.dy-108:C-200;}
  genWorld();campGen();if(!INDG&&landAt(P.x,P.y)<COAST){P.x=C;P.y=C+60;}spawnAll();knGen();spawnBots();newScene();build3DWorld();regStatics();RSA.t0=performance.now();
  LOOT=[];PROJ=[];FX=[];TXT=[];PART=[];GZ=[];curZone=-1;camS.cx=TX(P.x);camS.cz=TZ(P.y);lastQuestHtml='';applyQual();prewarm();   // erst die Qualität (Schatten, Lichter), dann vorwärmen – sonst werden die Shader doppelt übersetzt
 }
@@ -5810,6 +5811,7 @@ function buildGround(){
    for(const l of ELD_LM){const x=cx+l.dx*k,y=cx+l.dy*k;if(l.k==='markt'||l.k==='kathedrale'||l.k==='bank'){g.fillStyle=l.k==='kathedrale'?'#b4ae9e':'#a49b86';g.beginPath();g.arc(x,y,(l.fr-30)*k,0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=Math.max(1,2.4*k);for(let r=40;r<l.fr-30;r+=26){g.beginPath();g.arc(x,y,r*k,0,TAU);g.stroke();}}
     else if(l.k==='arena'){g.fillStyle='#b8a47c';g.beginPath();g.arc(x,y,(l.fr-40)*k,0,TAU);g.fill();}
     else if(l.k==='hafen'){g.fillStyle='#6a5a44';g.beginPath();g.arc(x,y,(l.fr-20)*k,0,TAU);g.fill();}}}
+  if(TOWN_R>1000){const y=cx+ELD_SCH.dy*k;g.fillStyle='#b4ae9e';g.fillRect(cx-230*k,y-230*k,460*k,520*k);g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=Math.max(1,2*k);for(let i=-230;i<=230;i+=30){g.beginPath();g.moveTo(cx+i*k,y-230*k);g.lineTo(cx+i*k,y+290*k);g.stroke();}}
   g.fillStyle=TOWN_R>1000?'#a49b86':'#8a8272';const sw=TOWN_R>1000?ELD_SW:34;g.fillRect(cx-sw*k,cx-TOWN_R*k,sw*2*k,TOWN_R*2*k);g.fillRect(cx-TOWN_R*k,cx-sw*k,TOWN_R*2*k,sw*2*k);
   if(TOWN_R>1000){g.strokeStyle='#a49b86';g.lineWidth=ELD_SW*2*k;g.lineCap='butt';for(const R of ELD_RINGE){g.beginPath();g.arc(cx,cx,R*k,0,TAU);g.stroke();}
    for(let q=0;q<4;q++){const a=Math.PI/4+q*Math.PI/2;g.beginPath();g.moveTo(cx+Math.cos(a)*ELD_RINGE[0]*k,cx+Math.sin(a)*ELD_RINGE[0]*k);g.lineTo(cx+Math.cos(a)*TOWN_R*k,cx+Math.sin(a)*TOWN_R*k);g.stroke();}
@@ -5971,6 +5973,42 @@ function eldWahrzeichen(stone,dstone,wood,plaster){
    for(const z of[-3,0,3]){Z(holz,11.6,0,z,.12,1.7);K(holz,11.6,1.3,z,.12,.14,1.2);mesh(geo('ekopf',()=>new THREE.SphereGeometry(.28,8,6)),M('#c8a060'),11.6,1.95,z,g);H(11.6,z,.5);}
    for(let a=.45;a<TAU-.4;a+=.2)H(Math.cos(a)*9.15,Math.sin(a)*9.15,.95);}
  }}
+// Schloss in der Altstadt nördlich vom Brunnen: Thronsaal mit offenem Tor nach Süden, Hauptmann Andrew steht vor dem Thron.
+// Das Dach (ELD_DACH) verschwindet, solange der Held im Saal steht. Masse in Einheiten, Mitte bei ELD_SCH (Schritte relativ zur Stadtmitte).
+let ELD_DACH=[];
+function eldSchloss(){ELD_DACH=[];const g=new THREE.Group(),cz=ELD_SCH.dy/S;g.position.set(0,0,cz);scene.add(g);
+ const sM=(c,k)=>{const m=M('#ffffff',{map:stoneTex(),flatShading:false});m.color.set(c).multiplyScalar(k);return m;};
+ const weiss=sM('#fbf7ee',1.75),boden=sM('#d8d0c0',1.3),blau=M('#ffffff',{map:roofTex('#3a5aaa')}),gold=M('#d4ab52',{metalness:.8,roughness:.3}),eisen=M('#4a4a50',{metalness:.6,roughness:.4}),
+  rot=M('#8a1a22'),samt=M('#7a1a2a'),glas=basic('#ffd27a'),glut=basic('#ff8a2a'),holz=M('#ffffff',{map:woodTex()});holz.color.setScalar(.7);
+ const K=(m,x,y,z,sx,sy,sz)=>{const o=mesh(geo('ebox'),m,x,y,z,g);o.scale.set(sx,sy,sz);return o;},
+  D=(m,x,y,z,w,h,d)=>{const o=mesh(geo('edach'),m,x,y,z,g);o.scale.set(w,h,d);return o;},
+  Z=(m,x,y,z,r,h)=>{const o=mesh(geo('ezyl'),m,x,y,z,g);o.scale.set(r*2,h,r*2);return o;},
+  Kg=(m,x,y,z,r,h)=>{const o=mesh(geo('ekegel'),m,x,y,z,g);o.scale.set(r*2,h,r*2);return o;},
+  H=(x,z,r)=>ELD_HIND.push({x:C+x*S,y:C+ELD_SCH.dy+z*S,r:r*S}),
+  wand=(x0,z0,x1,z1)=>{const l=hyp(x1-x0,z1-z0),n=Math.ceil(l/1.15);for(let i=0;i<=n;i++)H(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n,.85);};
+ const HW=8,HD=9,WH=9;
+ // Saal
+ K(boden,0,0,0,HW*2,.06,HD*2);K(weiss,0,0,-HD,HW*2+1,WH,1);for(const s of[-1,1])K(weiss,s*HW,0,0,1,WH,HD*2+1);
+ for(const s of[-1,1])K(weiss,s*5.1,0,HD,5.8,WH,1);K(weiss,0,6.4,HD,4.4,WH-6.4,1);
+ ELD_DACH.push(D(blau,0,WH,0,HW*2+1.6,5.2,HD*2+1.8));
+ for(const z of[-6,-2,2,6])for(const s of[-1,1]){K(glas,s*(HW+.52),5.2,z,.06,1.6,.8).castShadow=false;}
+ // Türme: Ecken, Tor, Bergfried
+ for(const[x,z,r,h]of[[-HW,-HD,1.7,13],[HW,-HD,1.7,13],[-HW,HD,1.7,13],[HW,HD,1.7,13],[-3,HD+.6,1.3,11.5],[3,HD+.6,1.3,11.5]]){Z(weiss,x,0,z,r,h);Kg(blau,x,h,z,r*1.25,r*3.2);H(x,z,r+.2);}
+ Z(weiss,0,0,-HD-3.6,3.1,21);Z(sM('#c8c0b0',1.5),0,14,-HD-3.6,3.5,.6);Kg(blau,0,21,-HD-3.6,3.8,9);mesh(geo('ekugel',()=>new THREE.SphereGeometry(.3,8,6)),gold,0,30.2,-HD-3.6,g);H(0,-HD-3.6,3.2);
+ for(const s of[-1,1]){const f=K(M('#ffffff',{map:clothTex('#2a4a9a','#f0d080','plain')}),s*1.5,9.5,-HD-3.6+3.15,.9,3.2,.06);f.castShadow=false;}
+ // Innen: Teppich, Podest, Thron, Säulen, Banner, Feuerschalen
+ K(rot,0,.07,1.2,2.4,.03,HD*2-3.6).castShadow=false;K(weiss,0,0,-6.8,6.4,.5,3);K(weiss,0,0,-5,3,.25,1);
+ K(gold,0,.5,-7.5,1.7,3.2,.5);K(samt,0,.5,-7,1.5,.85,1.3);for(const s of[-1,1])K(gold,s*.8,.5,-7,.18,1.4,1.3);mesh(geo('ekugel'),gold,0,3.85,-7.5,g);
+ for(const z of[-4,0,4])for(const s of[-1,1]){Z(weiss,s*4.6,0,z,.55,WH);H(s*4.6,z,.65);}
+ for(const z of[-5,1,6])for(const s of[-1,1]){const b=K(M('#ffffff',{map:clothTex(z===1?'#8a1a22':'#2a4a9a','#f0d080','plain')}),s*(HW-.55),3.4,z,.06,3.6,1.5);b.castShadow=false;}
+ for(const s of[-1,1]){Z(eisen,s*3,0,-5.4,.25,1.3);Z(eisen,s*3,1.3,-5.4,.6,.3);K(glut,s*3,1.6,-5.4,.8,.25,.8).castShadow=false;const L=lightSrc(0xffa050,1.8,14,1.3);L.position.set(s*3,2.6,-5.4);g.add(L);}
+ H(0,-7,1.6);
+ wand(-HW,-HD,HW,-HD);for(const s of[-1,1]){wand(s*HW,-HD,s*HW,HD);wand(s*HW,HD,s*2.4,HD);}
+ // Vorplatz: Statuen und Fackeln
+ for(const s of[-1,1]){K(weiss,s*4.4,0,HD+4,1.4,1.2,1.4);Z(sM('#a8a49c',1.5),s*4.4,1.2,HD+4,.45,2.2);mesh(geo('ekopf2',()=>new THREE.SphereGeometry(.42,10,8)),sM('#a8a49c',1.5),s*4.4,3.7,HD+4,g);H(s*4.4,HD+4,1);
+  Z(eisen,s*2.6,0,HD+1.6,.1,2.4);K(glut,s*2.6,2.4,HD+1.6,.35,.35,.35).castShadow=false;}
+ return g;}
+function eldSchlossTakt(){if(!ELD_DACH.length||!P)return;const x=(P.x-C)/S,z=(P.y-C-ELD_SCH.dy)/S,inn=Math.abs(x)<8.6&&z>-9.6&&z<9.8;for(const o of ELD_DACH)o.visible=!inn;}
 function buildTown(){
  const bi0=scene.children.length;WELT3D.hg=[];
  const stone=M('#d8d2c8',{map:stoneTex(),flatShading:false}),dstone=M('#b0a898',{map:stoneTex(),flatShading:false}),wood=M('#ffffff',{map:woodTex()}),plaster=M('#ffffff',{map:plasterTex()});
@@ -6000,7 +6038,7 @@ function buildTown(){
     lm.compose(v0.set(t[0],t[1],t[2]),q0.identity(),s0.set(t[3],t[4],t[5]));hm.multiplyMatrices(dm.matrix,lm);im.setMatrixAt(i,hm);if(cf){cf(h);im.setColorAt(i,col);}});
    im.castShadow=nm!=='fenster'&&nm!=='turmfenster'&&nm!=='tuer';im.receiveShadow=true;im.frustumCulled=false;im.matrixAutoUpdate=false;scene.add(im);HIM.push(im);
    let c=DCH.get(tk);if(!c)DCH.set(tk,c={x0:WCX-WORLD_R+(tk%64)*DCS,y0:WCY-WORLD_R+Math.floor(tk/64)*DCS,v:true,ms:[]});c.ms.push(im);}
-  eldWahrzeichen(stone,dstone,wood,plaster);}
+  eldWahrzeichen(stone,dstone,wood,plaster);HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)));}
  else for(const h of HOUSES){
   const g=new THREE.Group();g.position.set(TX(h.x),0,TZ(h.y));g.rotation.y=-Math.atan2(C-h.y,C-h.x);scene.add(g);if(WELT3D.an()){WELT3D.haus(g);continue;}
   mesh(new THREE.BoxGeometry(2.6,2.3,3.4),plaster,0,1.15,0,g);
@@ -7548,7 +7586,7 @@ function buildCamp(){const bi0=scene.children.length,g=new THREE.Group();scene.a
  mesh(new THREE.CylinderGeometry(.07,.09,4.2,6),dark,-1.9,2.1,3.7,g);mesh(new THREE.BoxGeometry(.06,1.5,.9),M('#b83a2a'),-1.9,3.3,4.2,g);
  mesh(new THREE.BoxGeometry(.9,.9,.9),dark,3.2,.45,2.6,g).rotation.y=.5;mesh(new THREE.BoxGeometry(.7,.7,.7),dark,4.0,.35,3.3,g);
  batchStatic(scene.children.slice(bi0),new Set([CAMPF]));}
-function animHarbors(){for(const s of HSHIPS){s.g.position.y=Math.sin(time*1.1+s.ph)*.07;s.g.rotation.x=Math.sin(time*.8+s.ph)*.035;s.g.rotation.z=Math.sin(time*.6+s.ph*2)*.02;}
+function animHarbors(){eldSchlossTakt();for(const s of HSHIPS){s.g.position.y=Math.sin(time*1.1+s.ph)*.07;s.g.rotation.x=Math.sin(time*.8+s.ph)*.035;s.g.rotation.z=Math.sin(time*.6+s.ph*2)*.02;}
  if(CAMPF){const k=1+Math.sin(time*11)*.09+Math.sin(time*17.3)*.06;CAMPF.scale.set(k,k*1.06,k);}}
 // ---------- Seekarte der ganzen Welt (Fährmann, Karte M) ----------
 const CHART={x0:-1500,y0:-1500,x1:41200,y1:30200};let CHARTC=null,MAPW=false;
@@ -8289,7 +8327,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 11:40';
+const BUILD='2026-12-12 12:05';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -8373,7 +8411,7 @@ function startGame(p,fresh){
  started=true;$('start').classList.add('hidden');$('hud').classList.remove('hidden');fitDock();
  $('nameIn').blur();
  log(`Willkommen in Eldoria, ${esc(P.name)}! (Speicherplatz ${CUR_SLOT+1})`,'#ffd34d');
- STQ=[];if(fresh){P.st=0;log('🧭 <b>Erste Schritte:</b> Sprich mit Hauptmann Andrew nördlich vom Brunnen. Der goldene Pfeil zeigt dir den Weg.','#8fd8ff');(OPT.intro?cineStart:f=>f(true))(sk=>{$('winHelp').classList.remove('hidden');if(sk)showStory({k:'Prolog',t:'Chroniken von Eldoria',x:STORY.pro});storyChapter(0);});}
+ STQ=[];if(fresh){P.st=0;log('🧭 <b>Erste Schritte:</b> Sprich mit Hauptmann Andrew im Schloss nördlich vom Brunnen. Der goldene Pfeil zeigt dir den Weg.','#8fd8ff');(OPT.intro?cineStart:f=>f(true))(sk=>{$('winHelp').classList.remove('hidden');if(sk)showStory({k:'Prolog',t:'Chroniken von Eldoria',x:STORY.pro});storyChapter(0);});}
  else if(P.st==null)P.st=chOf(P.q);
  else log('Willkommen zurück! Dein Abenteuer geht weiter.');
  if(!fresh&&QUESTS0[P.q0])log(`🧭 Erste Schritte (${P.q0+1}/${QUESTS0.length}): <b>${QUESTS0[P.q0].n}</b> – ${QUESTS0[P.q0].txt}`,'#8fd8ff');
