@@ -5986,7 +5986,22 @@ function eldWahrzeichen(stone,dstone,wood,plaster){
   // H rechnet lokale Einheiten in die Welt um: lokales +x zeigt in Richtung ph, lokales +z ist +x um 90° gedreht (wie rotation.y = -ph)
   if(l.npc){const hw=6,hd=5.5,wh=5,tur=3,dm=l.k==='teemla'?grauS:l.k==='lilou'?sM('#c8b088',1.35):sM('#4a3a5a',1.5),dd=l.k==='teemla'?schiefer:l.k==='lilou'?rM('#4a7a3a'):rM('#3a2a4a'),roofs=[];
    const hm=STADT3D.d['h_'+l.k],aus=[],n1=g.children.length,sam=()=>{aus.push(...g.children.slice(n1));};
-   K(sM('#9a9284',1.2),0,0,0,hw*2,.06,hd*2);const n2=g.children.length;K(dm,-hw,0,0,1,wh,hd*2+1);for(const z of[-1,1])K(dm,0,0,z*hd,hw*2+1,wh,1);for(const z of[-1,1])K(dm,hw,0,z*(tur/2+(hd-tur/2)/2),1,wh,hd-tur/2);K(dm,hw,3.4,0,1,wh-3.4,tur);
+   const tx=(n,gr,c)=>{const m=TEXE.mat(n,gr);if(m)m.color.set(c);return m;},ik=l.k==='teemla'?0:l.k==='lilou'?1:2,
+    wi=(hm&&[tx('stein2',2.4,'#9a8470'),tx('fachwerk',3.4,'#f2dcb4'),tx('stein2',2.2,'#5e4c82')][ik])||dm,
+    bo=(hm&&[tx('platz',3,'#7a7068'),tx('holz',1.6,'#a87448'),tx('stein',2.4,'#3c3250')][ik])||sM('#9a9284',1.2);
+   K(bo,0,0,0,hw*2,.06,hd*2);const n2=g.children.length;K(wi,-hw,0,0,1,wh,hd*2+1);for(const z of[-1,1])K(wi,0,0,z*hd,hw*2+1,wh,1);for(const z of[-1,1])K(wi,hw,0,z*(tur/2+(hd-tur/2)/2),1,wh,hd-tur/2);K(wi,hw,3.4,0,1,wh-3.4,tur);
+   if(hm){const e=.5,sg=[[-hw+e,-hd+e,-hw+e,hd-e],[-hw+e,-hd+e,hw-e,-hd+e],[-hw+e,hd-e,hw-e,hd-e],[hw-e,-hd+e,hw-e,-tur/2],[hw-e,tur/2,hw-e,hd-e]],
+     L=(m,y,h,t)=>{for(const[x0,z0,x1,z1]of sg){if(x0===x1)K(m,x0-Math.sign(x0)*t/2,y,(z0+z1)/2,t,h,Math.abs(z1-z0));else K(m,(x0+x1)/2,y,z0-Math.sign(z0)*t/2,Math.abs(x1-x0),h,t);}},
+     P=(m,t,h)=>{for(const[x0,z0,x1,z1]of sg){const n=Math.max(1,Math.round(hyp(x1-x0,z1-z0)/2.3));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;K(m,x-Math.sign(x)*t/2*(x0===x1),0,z-Math.sign(z)*t/2*(z0===z1),t,h,t);}}},
+     bal=tx('holz',1.4,'#5a3a22')||dunkel,bal2=tx('holz',1.4,'#9a6a40')||holz;
+    if(ik===0){P(bal,.32,wh);L(bal,wh-.45,.4,.34);L(tx('stein',1.6,'#4a4440')||dstone,0,1.1,.2);L(eisen,1.1,.08,.24);
+     for(const z of[-hd+e,hd-e])for(const x of[-2,2]){K(eisen,x,2.6,z-Math.sign(z)*.25,.12,.5,.35);K(glut,x,3.15,z-Math.sign(z)*.3,.26,.26,.26).castShadow=false;}
+     K(tx('stein',1.6,'#2a2624')||dstone,-.5,.07,0,7,.02,5).castShadow=false;}
+    else if(ik===1){P(bal,.28,wh);L(bal,wh-.4,.36,.3);L(bal,2.2,.18,.26);L(bal2,0,1.3,.16);
+     const tp=Z(M('#ffffff',{map:clothTex('#3a7a4a','#e8d8a0','plain')}),1.6,.07,0,2.3,.03);tp.castShadow=false;
+     for(const[x,z]of[[-hw+e,-1.2],[-hw+e,2.2]]){K(bal2,x+.3,3,z,.5,.08,.9);mesh(geo('ekugel',()=>new THREE.SphereGeometry(.3,8,6)),basic('#8aff9a'),x+.4,3.45,z,g).scale.setScalar(.5);}}
+    else{const ru=basic('#9a5aff');L(ru,1.15,.1,.08);L(ru,3.7,.1,.08);L(tx('stein',1.8,'#2a2236')||dm,0,1.1,.18);P(tx('stein2',1.8,'#3a2e4e')||dm,.45,wh);L(tx('stein2',1.8,'#3a2e4e')||dm,wh-.5,.5,.4);
+     for(const[x0,z0,x1,z1]of sg.slice(0,3)){const x=(x0+x1)/2,z=(z0+z1)/2;const c=mesh(geo('ekris',()=>new THREE.OctahedronGeometry(.7,0)),basic('#c89aff'),x-Math.sign(x)*.35*(x0===x1),2.6,z-Math.sign(z)*.35*(z0===z1),g);c.scale.set(.35,.6,.35);c.castShadow=false;}}}
    roofs.push(D(dd,0,wh,0,hw*2+1.8,3.6,hd*2+1.8));for(const z of[-3.6,3.6])K(glas,hw+.52,2.6,z,.06,1.1,1).castShadow=false;aus.push(...g.children.slice(n2).filter(o=>!roofs.includes(o)));
    const W=(x0,z0,x1,z1)=>{const n=Math.ceil(hyp(x1-x0,z1-z0)/1.15);for(let i=0;i<=n;i++)H(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n,.85);};
    W(-hw,-hd,-hw,hd);for(const z of[-1,1]){W(-hw,z*hd,hw,z*hd);W(hw,z*hd,hw,z*tur/2);}
@@ -6077,17 +6092,24 @@ function eldSchloss(){ELD_DACH=[];ELD_SCHI=[];ELD_SCHM=null;const g=new THREE.Gr
   wand=(x0,z0,x1,z1)=>{const l=hyp(x1-x0,z1-z0),n=Math.ceil(l/1.15);for(let i=0;i<=n;i++)H(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n,.85);};
  const HW=8,HD=9,WH=9,S3=STADT3D,hm=S3.d.h_schloss;
  // Saal
- K(boden,0,0,0,HW*2,.06,HD*2);const a0=g.children.length;K(weiss,0,0,-HD,HW*2+1,WH,1);for(const s of[-1,1])K(weiss,s*HW,0,0,1,WH,HD*2+1);
+ K(hm?M('#ffffff',{map:fliesenTex(HW,HD),roughness:.35}):boden,0,0,0,HW*2,hm?.11:.06,HD*2);const a0=g.children.length;K(weiss,0,0,-HD,HW*2+1,WH,1);for(const s of[-1,1])K(weiss,s*HW,0,0,1,WH,HD*2+1);
  for(const s of[-1,1])K(weiss,s*5.1,0,HD,5.8,WH,1);K(weiss,0,6.4,HD,4.4,WH-6.4,1);
  {const d=D(blau,0,WH,0,HW*2+1.6,5.2,HD*2+1.8);if(hm)d.visible=false;else ELD_DACH.push(d);}
  for(const z of[-6,-2,2,6])for(const s of[-1,1]){K(glas,s*(HW+.52),5.2,z,.06,1.6,.8).castShadow=false;}
+ if(hm){const tx=(n,gr,c)=>{const m=TEXE.mat(n,gr);if(m)m.color.set(c);return m;},e=.5,
+   sg=[[-HW+e,-HD+e,HW-e,-HD+e],[-HW+e,-HD+e,-HW+e,HD-e],[HW-e,-HD+e,HW-e,HD-e],[-HW+e,HD-e,-2.2,HD-e],[2.2,HD-e,HW-e,HD-e]],
+   L=(m,y,h,t)=>{for(const[x0,z0,x1,z1]of sg){if(x0===x1)K(m,x0-Math.sign(x0)*t/2,y,(z0+z1)/2,t,h,Math.abs(z1-z0));else K(m,(x0+x1)/2,y,z0-Math.sign(z0)*t/2,Math.abs(x1-x0),h,t);}};
+  L(tx('stein2',1.6,'#d8ccb8')||weiss,0,1.8,.2);L(gold,1.8,.14,.26);L(gold,WH-.6,.16,.26);L(M('#ffffff',{map:clothTex('#2a4a9a','#f0d080','plain')}),WH-1.6,.9,.16);
+  const gl=M('#ffffff',{map:fensterTex(),emissive:'#ffffff',emissiveMap:fensterTex(),emissiveIntensity:.55});
+  for(const z of[-7.3,-2.2,3.6])for(const s of[-1,1]){K(gl,s*(HW-e-.03),2.6,z,.04,4,1.3).castShadow=false;K(gold,s*(HW-e-.05),6.6,z,.08,.14,1.6);}
+  for(const x of[-5,5])K(gl,x,2.6,-HD+e+.03,1.3,4,.04).castShadow=false;}
  // Türme: Ecken, Tor, Bergfried
  for(const[x,z,r,h]of[[-HW,-HD,1.7,13],[HW,-HD,1.7,13],[-HW,HD,1.7,13],[HW,HD,1.7,13],[-3,HD+.6,1.3,11.5],[3,HD+.6,1.3,11.5]]){Z(weiss,x,0,z,r,h);Kg(blau,x,h,z,r*1.25,r*3.2);H(x,z,r+.2);}
  Z(weiss,0,0,-HD-3.6,3.1,21);Z(sM('#c8c0b0',1.5),0,14,-HD-3.6,3.5,.6);Kg(blau,0,21,-HD-3.6,3.8,9);mesh(geo('ekugel',()=>new THREE.SphereGeometry(.3,8,6)),gold,0,30.2,-HD-3.6,g);H(0,-HD-3.6,3.2);
  for(const s of[-1,1]){const f=K(M('#ffffff',{map:clothTex('#2a4a9a','#f0d080','plain')}),s*1.5,9.5,-HD-3.6+3.15,.9,3.2,.06);f.castShadow=false;}
  if(hm){for(const o of g.children.slice(a0))if(o.visible)ELD_SCHI.push(o);ELD_SCHM=S3.stueck('h_schloss',g,0,-1.6,0);ELD_DACH.push(ELD_SCHM);}
  // Innen: Teppich, Podest, Thron, Säulen, Banner, Feuerschalen
- K(rot,0,.07,1.2,2.4,.03,HD*2-3.6).castShadow=false;K(weiss,0,0,-6.8,6.4,.5,3);K(weiss,0,0,-5,3,.25,1);
+ K(rot,0,.12,1.2,2.4,.03,HD*2-3.6).castShadow=false;K(weiss,0,0,-6.8,6.4,.5,3);K(weiss,0,0,-5,3,.25,1);
  if(STADT3D.d.m_thron){STADT3D.stueck('m_thron',g,0,-7.2,-Math.PI/2).position.y=.5;}else{K(gold,0,.5,-7.5,1.7,3.2,.5);K(samt,0,.5,-7,1.5,.85,1.3);for(const s of[-1,1])K(gold,s*.8,.5,-7,.18,1.4,1.3);mesh(geo('ekugel'),gold,0,3.85,-7.5,g);}
  if(STADT3D.d.m_ruestung)for(const z of[-2,2.2])for(const s of[-1,1]){STADT3D.stueck('m_ruestung',g,s*3.2,z,s<0?0:Math.PI);H(s*3.2,z,.6);}
  for(const z of[-4,0,4])for(const s of[-1,1]){if(S3.d.m_saeule)S3.stueck('m_saeule',g,s*4.6,z,0).scale.y*=WH/5.5;else Z(weiss,s*4.6,0,z,.55,WH);H(s*4.6,z,.65);}
@@ -6325,6 +6347,14 @@ function setWings(h,key){if(h.wings){h.wings.parent&&h.wings.parent.remove(h.win
 let ADT=1/60;
 function Ms(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.02},o||{}));}
 const _TEXC={};
+function fliesenTex(w,h){const k='fl'+w+h;if(_TEXC[k])return _TEXC[k];const c=document.createElement('canvas');c.width=w*32;c.height=h*32;const x=c.getContext('2d');
+ for(let i=0;i<w;i++)for(let j=0;j<h;j++){const a=(i+j)%2;x.fillStyle=a?'#e8e2d6':'#3a4a6a';x.fillRect(i*32,j*32,32,32);x.globalAlpha=.18;for(let q=0;q<4;q++){x.strokeStyle=a?'#a8a090':'#8a9ac0';x.beginPath();x.moveTo(i*32+Math.random()*32,j*32);x.bezierCurveTo(i*32+Math.random()*32,j*32+10,i*32+Math.random()*32,j*32+22,i*32+Math.random()*32,j*32+32);x.stroke();}x.globalAlpha=1;x.strokeStyle='#c8a860';x.lineWidth=1.2;x.strokeRect(i*32+.5,j*32+.5,31,31);}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=8;if('colorSpace'in t)t.colorSpace=THREE.SRGBColorSpace;return _TEXC[k]=t;}
+function fensterTex(){if(_TEXC.fen)return _TEXC.fen;const c=document.createElement('canvas');c.width=64;c.height=192;const x=c.getContext('2d');
+ x.fillStyle='#2a2a30';x.fillRect(0,0,64,192);const f=['#3a6ad8','#d8b04a','#c83a3a','#5ab0e8','#e8d890','#2a4aa8'];
+ for(let j=0;j<12;j++)for(let i=0;i<4;i++){x.fillStyle=f[(i*3+j*5)%6];x.fillRect(4+i*14,32+j*13,12,11);}
+ x.fillStyle='#e8d890';x.beginPath();x.arc(32,32,26,Math.PI,0);x.fill();x.fillStyle='#3a6ad8';x.beginPath();x.arc(32,32,16,Math.PI,0);x.fill();
+ const t=new THREE.CanvasTexture(c);if('colorSpace'in t)t.colorSpace=THREE.SRGBColorSpace;return _TEXC.fen=t;}
 function clothTex(col,trim,kind){const k=col+trim+kind;if(_TEXC[k])return _TEXC[k];
  const W=256,H=256,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,shade(col,-38));gr.addColorStop(.35,col);gr.addColorStop(1,shade(col,-10));g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -8490,7 +8520,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 17:40';
+const BUILD='2026-12-12 18:10';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
