@@ -7587,6 +7587,16 @@ function tele(zi){
 // ================= Speichern =================
 const WVER=3;   // Fassung der Weltkarte (2 = vierfache Fläche, 3 = Länder im Meer)
 const SKEY='eldoria_save_v1',NSLOTS=8;let CUR_SLOT=0;
+// Kennung dieses Browsers fürs Speichern im Konto: Der Server erkennt daran, dass ein neuerer Stand im Konto
+// von diesem Gerät selbst stammt (z. B. Speichern beim Neuladen der Seite) und nicht von einem anderen Gerät.
+const GERAET=(()=>{let s='';try{s=localStorage.getItem('eldoria_geraet')||'';}catch(e){}if(!/^[A-Za-z0-9]{20}$/.test(s)){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',r=new Uint8Array(20);try{crypto.getRandomValues(r);}catch(e){for(let i=0;i<20;i++)r[i]=Math.random()*256|0;}s='';for(let i=0;i<20;i++)s+=a[r[i]%62];try{localStorage.setItem('eldoria_geraet',s);}catch(e){}}return s;})();
+// Derselbe Held in zwei Tabs dieses Browsers: Der zuletzt geöffnete Tab spielt weiter, der ältere hört sofort auf.
+const TAB={id:Math.random().toString(36).slice(2),key:'',since:0,lost:false,bc:null};
+function heldWeg(titel,text){if(TAB.lost)return;TAB.lost=true;KONTO.stop=true;try{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(8,6,14,.88);display:flex;align-items:center;justify-content:center;font-family:inherit';
+ d.innerHTML=`<div class="panel" style="max-width:440px;padding:22px;text-align:center;background:#1a1424;border:1px solid #ff6b5b;border-radius:10px;color:#eee"><div style="font-size:20px;color:#ff8a7a;margin-bottom:10px">⚠️ ${titel}</div><div style="margin-bottom:16px;line-height:1.45">${text}</div><button class="btn glow" onclick="location.reload()">Neu laden</button></div>`;
+ ['keydown','keyup','pointerdown','mousedown','wheel','touchstart'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()));addEventListener('keydown',e=>{if(TAB.lost){e.stopImmediatePropagation();e.preventDefault();}},true);document.body.appendChild(d);}catch(e){}}
+try{TAB.bc=new BroadcastChannel('eldoria_tabs');TAB.bc.onmessage=e=>{const m=e.data;if(!m||m.id===TAB.id||!TAB.key||m.key!==TAB.key||TAB.lost)return;if(m.since>TAB.since||(m.since===TAB.since&&m.id>TAB.id))heldWeg('Held in einem anderen Tab geöffnet','Dieser Held wird gerade in einem anderen Tab oder Fenster gespielt. Damit kein Fortschritt verloren geht, spielst du dort weiter – hier wird nichts mehr gespeichert.');};}catch(e){}
+setInterval(()=>{if(!TAB.bc||TAB.lost)return;const k=started&&P?slotKey(CUR_SLOT):'';if(k!==TAB.key){TAB.key=k;TAB.since=Date.now();}if(k)try{TAB.bc.postMessage({id:TAB.id,key:k,since:TAB.since});}catch(e){}},1000);
 // ================= Konten: Helden liegen auf dem Server (nur eigenständige Seite) =================
 const kontoOK=()=>weltOK();
 const kKey=()=>'eldoria_k_'+KONTO.key+'_';
@@ -7624,17 +7634,17 @@ async function kontoPull(){if(!KONTO.t||!kontoOK()||started){KONTO.pulling=false
 async function kontoPush(i){
  if(!KONTO.t||KONTO.stop)return false;if(KONTO.busy){KONTO.again=i;return false;}
  let d=null;try{d=localStorage.getItem(slotKey(i));}catch(e){}if(!d)return false;
- KONTO.busy=true;KONTO.tried=Date.now();const tk=KONTO.t,r=await kontoApi({a:'sp',t:tk,i,rev:KONTO.revs[i]|0,d});KONTO.busy=false;if(KONTO.t!==tk)return false;
+ KONTO.busy=true;KONTO.tried=Date.now();const tk=KONTO.t,r=await kontoApi({a:'sp',t:tk,i,rev:KONTO.revs[i]|0,d,w:GERAET});KONTO.busy=false;if(KONTO.t!==tk)return false;
  if(r.ok){KONTO.revs[i]=r.rev;let cur=null;try{cur=localStorage.getItem(slotKey(i));}catch(e){}if(cur===d)KONTO.dirty[i]=0;kontoMetaSave();KONTO.fail=0;
   if(KONTO.warned){KONTO.warned=false;if(started)log('☁️ Dein Held ist wieder im Konto gesichert.','#7fe07f');}}
- else if(r.err==='alt'){if(started){KONTO.stop=true;log('⚠️ Dieser Held wurde inzwischen auf einem anderen Gerät gespielt. Was du hier weiterspielst, wird nicht im Konto gespeichert – geh zur Heldenauswahl, um den neuesten Stand zu holen.','#ff6b5b');toast('⚠️ <b>Held wurde woanders gespielt</b><br><span class="muted">Bitte zur Heldenauswahl gehen</span>','#ff6b5b');}else{KONTO.dirty[i]=0;kontoMetaSave();kontoPull();}}
+ else if(r.err==='alt'){if(started){heldWeg('Held woanders gespielt','Dieser Held wurde inzwischen auf einem anderen Gerät gespielt und dort gespeichert. Lade die Seite neu, um mit dem neuesten Stand weiterzuspielen.');}else{KONTO.dirty[i]=0;kontoMetaSave();kontoPull();}}
  else if(r.err==='token'||r.err==='kein'||r.err==='name'){KONTO.stop=true;if(started)log(r.err==='token'?'⚠️ Deine Anmeldung ist abgelaufen. Dein Fortschritt bleibt auf diesem Gerät – melde dich in der Heldenauswahl neu an.':'⚠️ Dieser Held ist im Konto nicht mehr vorhanden. Er wird nicht mehr im Konto gespeichert.','#ff6b5b');}
  else{KONTO.fail=(KONTO.fail|0)+1;if(KONTO.fail>=3&&started&&!KONTO.warned){KONTO.warned=true;log('☁️ Das Konto ist gerade nicht erreichbar. Dein Fortschritt bleibt auf diesem Gerät und wird hochgeladen, sobald es wieder geht.','#ffb08a');}}
  if(KONTO.again!=null){const j=KONTO.again;KONTO.again=null;if(j!==i||KONTO.dirty[j])kontoPush(j);}
  return!!r.ok;}
 setInterval(()=>{if(!started||!KONTO.t||KONTO.stop||KONTO.busy||!KONTO.dirty[CUR_SLOT]||DEV.noSave)return;const w=KONTO.fail?Math.min(180,20*Math.pow(2,KONTO.fail)):45;if(Date.now()-(KONTO.tried||0)>=w*1000)kontoPush(CUR_SLOT);},5000);
-addEventListener('pagehide',()=>{if(!started||!KONTO.t||KONTO.stop||DEV.noSave)return;save();if(!KONTO.dirty[CUR_SLOT])return;let d=null;try{d=localStorage.getItem(slotKey(CUR_SLOT));}catch(e){}
- if(d&&navigator.sendBeacon)try{navigator.sendBeacon('/api/konto',JSON.stringify({a:'sp',t:KONTO.t,i:CUR_SLOT,rev:KONTO.revs[CUR_SLOT]|0,d}));}catch(e){}});
+addEventListener('pagehide',()=>{if(!started||!KONTO.t||KONTO.stop||DEV.noSave||TAB.lost)return;save();if(!KONTO.dirty[CUR_SLOT])return;let d=null;try{d=localStorage.getItem(slotKey(CUR_SLOT));}catch(e){}
+ if(d&&navigator.sendBeacon)try{navigator.sendBeacon('/api/konto',JSON.stringify({a:'sp',t:KONTO.t,i:CUR_SLOT,rev:KONTO.revs[CUR_SLOT]|0,d,w:GERAET}));}catch(e){}});
 // Startseite: Leiste mit Anmeldung, Fenster zum Anmelden, Helden ohne Konto
 function kontoBar(){const el=$('kontoBar');if(!el)return;if(!kontoOK()){el.innerHTML='';return;}
  const box='display:flex;gap:10px 14px;justify-content:space-between;align-items:center;flex-wrap:wrap;max-width:760px;margin:0 auto 10px;padding:9px 14px;border:1px solid #6b5530;border-radius:6px;background:rgba(20,16,12,.78);text-align:left;font-size:13.5px';let h;
@@ -7685,7 +7695,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}if(KON
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){if(KONTO.t)return;try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;if(TRD.esc){TRD.sv=1;return false;}try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',skins:P.skins||[],skin:P.skin||{},bst:P.bst||{},wk:P.wk||null,prof:P.prof||{},rez:P.rez||[],mahl:profMahlSave(),vb:profVbSave(),kn:P.kn||{},profi:P.profi|0,rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave||TAB.lost)return false;if(TRD.esc){TRD.sv=1;return false;}try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',skins:P.skins||[],skin:P.skin||{},bst:P.bst||{},wk:P.wk||null,prof:P.prof||{},rez:P.rez||[],mahl:profMahlSave(),vb:profVbSave(),kn:P.kn||{},profi:P.profi|0,rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);if(KONTO.t)kontoPush(CUR_SLOT).then(v=>{if(v)log('☁️ Im Konto gesichert.','#7fe07f');});}
@@ -7791,7 +7801,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-11 21:55';
+const BUILD='2026-12-12 09:00';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};

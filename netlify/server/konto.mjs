@@ -171,7 +171,15 @@ export function createAccounts(store) {
       const s = rec.slots[b.i];
       if (!s) return no(404, "kein");
       if (norm(sv.name) !== s.name) return no(400, "name");
-      if (b.rev !== s.rev) return no(409, "alt", { rev: s.rev });
+      // w: Kennung des Geräts (Browsers), das speichert. Ist der Stand im Konto neuer, weil dasselbe Gerät
+      // schon gespeichert hat und die Antwort nicht ankam (Zeitüberschreitung, Speichern beim Schließen oder
+      // Neuladen der Seite), ist das kein Spiel auf einem anderen Gerät: dann gilt der Stand dieses Geräts.
+      const w = typeof b.w === "string" && /^[A-Za-z0-9]{16,32}$/.test(b.w) ? b.w : "";
+      const sa = Number.isFinite(sv.savedAt) ? sv.savedAt : 0;
+      if (b.rev !== s.rev) {
+        if (!(w && s.w === w && b.rev < s.rev)) return no(409, "alt", { rev: s.rev });
+        if (sa && s.sa && sa < s.sa) return ok({ rev: s.rev }); // ein älterer Stand desselben Geräts kommt zu spät: nichts überschreiben
+      }
       let text = b.d;
       // Ältere Fassungen des Spiels kennen Taschen und Lagertruhe nicht und lassen sie beim Speichern weg:
       // dann bleibt erhalten, was dazu schon im Konto liegt.
@@ -186,7 +194,7 @@ export function createAccounts(store) {
         } catch { /* nichts zu übernehmen */ }
       }
       await store.setText("s/" + u.key + "/" + b.i, text);
-      s.rev++; s.lv = Math.min(99, Math.max(1, Math.floor(sv.lvl))); s.ck = sv.ck.slice(0, 16); s.t = Date.now();
+      s.rev++; s.w = w || undefined; s.sa = sa || undefined; s.lv = Math.min(99, Math.max(1, Math.floor(sv.lvl))); s.ck = sv.ck.slice(0, 16); s.t = Date.now();
       await store.setJSON("k/" + u.key, rec);
       stat.gespeichert++;
       return ok({ rev: s.rev });

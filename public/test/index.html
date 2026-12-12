@@ -1331,10 +1331,10 @@ function p2pTick(){if(P2P.state!=='ok')return;
 function p2pKill(dl){clearTimeout(P2P.to);clearTimeout(P2P.rt);const pr=P2P.peer;P2P.peer=null;P2P.hc=null;P2P.conns.clear();P2P.pres.clear();P2P.me='';if(pr){const k=()=>{try{pr.destroy();}catch(e){}};if(dl)setTimeout(k,dl);else k();}}
 function p2pNetOff(){if(NET.room&&NET.room.p2p){NET.room=null;NET.on=false;NET.ok=false;NET.pt='';NET.iv=null;NET.last='';}for(const r of NET.rem.values())if(r.h3&&scene)scene.remove(r.h3.g);NET.rem.clear();NET.sig='';}
 function p2pUp(){P2P.tries=0;P2P.keep=true;P2P.err='';NET.room=p2pRoom();NET.dead=false;NET.ok=true;NET.on=true;NET.why='';NET.last='';NET.t=0;
- try{localStorage.setItem('eldoria_room',JSON.stringify({c:P2P.code,h:P2P.host,t:Date.now()}));}catch(e){}
+ try{localStorage.setItem('eldoria_test_room',JSON.stringify({c:P2P.code,h:P2P.host,t:Date.now()}));}catch(e){}
  if(!P2P.iv)P2P.iv=setInterval(p2pTick,100);
  if(started)log(P2P.host?`🟢 Raum <b>${esc(P2P.code)}</b> ist offen. Gib den Code deinen Freunden (Gruppenfenster, Taste G).`:`🟢 Du bist im Raum <b>${esc(P2P.code)}</b>.`,'#7dffb0');refreshGrp();}
-function p2pEnd(msg,dl){p2pKill(dl);p2pNetOff();P2P.state='';P2P.keep=false;P2P.tries=0;P2P.err=msg||'';try{localStorage.removeItem('eldoria_room');}catch(e){}if(msg&&started)log('⚠️ '+esc(msg),'#ffb08a');weltAuto();refreshGrp();}
+function p2pEnd(msg,dl){p2pKill(dl);p2pNetOff();P2P.state='';P2P.keep=false;P2P.tries=0;P2P.err=msg||'';try{localStorage.removeItem('eldoria_test_room');}catch(e){}if(msg&&started)log('⚠️ '+esc(msg),'#ffb08a');weltAuto();refreshGrp();}
 function p2pLeave(){const was=P2P.state==='ok';let dl=0;if(was&&P2P.host)for(const c of P2P.conns.values())if(c.open)try{c.send({t:'bye'});dl=400;}catch(e){}p2pEnd('',dl);if(was&&started)log('⚪ Du hast den Raum verlassen.','#9ab');}
 function p2pLost(msg){const code=P2P.code,host=P2P.host;
  if(!P2P.keep||P2P.tries>=15){p2pEnd(P2P.keep?(host?'Der Raum konnte nicht wieder geöffnet werden.':'Der Raum ist nicht mehr erreichbar – der Ersteller hat das Spiel wohl verlassen.'):msg);return;}
@@ -1370,7 +1370,7 @@ function p2pStart(code,host,re){code=codeFix(code);if(code.length<4){P2P.err='Ei
 function p2pCreate(){P2P.fresh=true;p2pStart(codeGen(),true,false);}
 function p2pJoin(c){P2P.fresh=false;p2pStart(c,false,false);}
 function p2pAuto(){if(!p2pOK()||P2P.state)return;let c=null,host=false,st=null;
- try{st=JSON.parse(localStorage.getItem('eldoria_room')||'null');}catch(e){}
+ try{st=JSON.parse(localStorage.getItem('eldoria_test_room')||'null');}catch(e){}
  const m=/^#raum-([A-Za-z0-9]{4,8})$/.exec(location.hash||'');
  if(m){c=codeFix(m[1]);host=!!(st&&st.c===c&&st.h);try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
  else if(st&&typeof st.c==='string'&&Date.now()-st.t<6*3600e3){c=codeFix(st.c);host=!!st.h;}
@@ -1384,11 +1384,11 @@ try{WELT.off=localStorage.getItem('eldoria_welt')==='0';}catch(e){}
 const weltOK=()=>p2pOK()&&/^https?:$/.test(location.protocol)&&typeof WebSocket==='function';
 const weltOn=()=>!!(NET.room&&NET.room.welt);
 const KONTO={t:'',name:'',key:'',revs:{},dirty:{},pulling:false,offl:false,busy:false,stop:false,wait:false,fail:0,tried:0,again:null,warned:false,msg:'',dlg:'',arg:null};
-try{if(weltOK()){const o=JSON.parse(localStorage.getItem('eldoria_konto')||'null');if(o&&typeof o.t==='string'&&o.t&&typeof o.name==='string'&&typeof o.key==='string'){KONTO.t=o.t;KONTO.name=o.name;KONTO.key=o.key;KONTO.pulling=true;}}}catch(e){}
+try{if(weltOK()){const o=JSON.parse(localStorage.getItem('eldoria_test_konto')||'null');if(o&&typeof o.t==='string'&&o.t&&typeof o.name==='string'&&typeof o.key==='string'){KONTO.t=o.t;KONTO.name=o.name;KONTO.key=o.key;KONTO.pulling=true;}}}catch(e){}
 function weltSid(){
  if(WELT.sid&&!WELT.newSid)return WELT.sid;let s='';
- if(!WELT.newSid)try{s=sessionStorage.getItem('eldoria_welt_sid')||'';}catch(e){}
- if(!/^[A-Za-z0-9]{24}$/.test(s)){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',r=new Uint8Array(24);s='';try{crypto.getRandomValues(r);}catch(e){for(let i=0;i<24;i++)r[i]=Math.random()*256|0;}for(let i=0;i<24;i++)s+=a[r[i]%a.length];try{sessionStorage.setItem('eldoria_welt_sid',s);}catch(e){}}
+ if(!WELT.newSid)try{s=sessionStorage.getItem('eldoria_test_welt_sid')||'';}catch(e){}
+ if(!/^[A-Za-z0-9]{24}$/.test(s)){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',r=new Uint8Array(24);s='';try{crypto.getRandomValues(r);}catch(e){for(let i=0;i<24;i++)r[i]=Math.random()*256|0;}for(let i=0;i<24;i++)s+=a[r[i]%a.length];try{sessionStorage.setItem('eldoria_test_welt_sid',s);}catch(e){}}
  WELT.newSid=false;WELT.sid=s;return s;}
 function weltPeers(){const out=[{peer:WELT.me,isMe:true,sameTab:true,kind:'viewer',presence:WELT.my||{}}];for(const[id,d]of WELT.pres)out.push({peer:id,isMe:false,kind:'viewer',presence:d});return out;}
 function weltEmit(){if(weltOn())try{NET.apply(weltPeers());}catch(e){}}
@@ -1402,7 +1402,7 @@ function weltNetOff(){WELT.pres.clear();if(!weltOn())return;NET.room=null;NET.on
 function weltOpen(){
  if(!weltOK()||!KONTO.t||WELT.off||P2P.state||WELT.ws||WELT.state==='alt'||WELT.state==='pause'||WELT.state==='konto'||WELT.state==='doppelt')return;
  clearTimeout(WELT.rt);WELT.rt=null;if(WELT.state!=='retry')WELT.state='conn';
- let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/welt');}catch(e){weltLost(0);return;}
+ let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/test/welt');}catch(e){weltLost(0);return;}
  WELT.ws=ws;WELT.why='';
  ws.onopen=()=>{if(WELT.ws===ws)try{ws.send(JSON.stringify({t:'hi',v:2,s:weltSid(),k:KONTO.t}));}catch(e){}};
  ws.onmessage=ev=>{if(WELT.ws===ws&&typeof ev.data==='string')weltMsg(ev.data);};
@@ -1515,10 +1515,10 @@ function answerInvite(yes){$('invBox').classList.add('hidden');clearTimeout(NET.
 var PMAX=5;
 function invite(peer){const r=NET.rem.get(peer);if(!r||!NET.me||!NET.on)return;if(partyList().length>=PMAX-1){log(`Die Gruppe ist voll (höchstens ${PMAX} Mitglieder).`,'#ff7b6b');return;}if(!NET.pt)NET.pt='g'+NET.me;NET.iv=[peer,Date.now()];NET.t=0;log(`🤝 Einladung an ${esc(r.name)} gesendet.`,'#8fd8ff');refreshGrp();}
 function leaveParty(){if(!NET.pt)return;NET.pt='';NET.iv=null;NET.t=0;log('Du hast die Gruppe verlassen.','#9ab');refreshGrp();}
-let FRIENDS=[];try{const f=JSON.parse(localStorage.getItem('eldoria_friends')||'[]');if(Array.isArray(f))FRIENDS=f.filter(x=>typeof x==='string').map(x=>x.slice(0,16)).slice(0,50);}catch(e){}
+let FRIENDS=[];try{const f=JSON.parse(localStorage.getItem('eldoria_test_friends')||'[]');if(Array.isArray(f))FRIENDS=f.filter(x=>typeof x==='string').map(x=>x.slice(0,16)).slice(0,50);}catch(e){}
 const fKey=n=>String(n).trim().toLowerCase();
 const isFriend=n=>FRIENDS.some(f=>fKey(f)===fKey(n));
-function saveFriends(){try{localStorage.setItem('eldoria_friends',JSON.stringify(FRIENDS));}catch(e){}}
+function saveFriends(){try{localStorage.setItem('eldoria_test_friends',JSON.stringify(FRIENDS));}catch(e){}}
 function addFriend(n){n=String(n||'').trim().slice(0,16);if(!n)return;if(fKey(n)===fKey(P.name)){log('Das bist du selbst.','#9ab');return;}if(isFriend(n)){log(`${esc(n)} steht schon auf deiner Freundesliste.`,'#9ab');return;}if(FRIENDS.length>=50){log('Die Freundesliste ist voll (50).','#ff7b6b');return;}
  FRIENDS.push(n);saveFriends();const on=[...NET.rem.values()].some(r=>fKey(r.name)===fKey(n));log(`⭐ ${esc(n)} zur Freundesliste hinzugefügt${on?' – ist gerade online!':'.'}`,'#7dffb0');const i=$('frIn');if(i)i.value='';refreshGrp();}
 function addFriendIdx(k){const r=[...NET.rem.values()][k];if(r)addFriend(r.name);}
@@ -7913,23 +7913,33 @@ function tele(zi){
 
 // ================= Speichern =================
 const WVER=3;   // Fassung der Weltkarte (2 = vierfache Fläche, 3 = Länder im Meer)
-const SKEY='eldoria_save_v1',NSLOTS=8;let CUR_SLOT=0;
+const SKEY='eldoria_test_save_v1',NSLOTS=8;let CUR_SLOT=0;
+// Kennung dieses Browsers fürs Speichern im Konto: Der Server erkennt daran, dass ein neuerer Stand im Konto
+// von diesem Gerät selbst stammt (z. B. Speichern beim Neuladen der Seite) und nicht von einem anderen Gerät.
+const GERAET=(()=>{let s='';try{s=localStorage.getItem('eldoria_test_geraet')||'';}catch(e){}if(!/^[A-Za-z0-9]{20}$/.test(s)){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',r=new Uint8Array(20);try{crypto.getRandomValues(r);}catch(e){for(let i=0;i<20;i++)r[i]=Math.random()*256|0;}s='';for(let i=0;i<20;i++)s+=a[r[i]%62];try{localStorage.setItem('eldoria_test_geraet',s);}catch(e){}}return s;})();
+// Derselbe Held in zwei Tabs dieses Browsers: Der zuletzt geöffnete Tab spielt weiter, der ältere hört sofort auf.
+const TAB={id:Math.random().toString(36).slice(2),key:'',since:0,lost:false,bc:null};
+function heldWeg(titel,text){if(TAB.lost)return;TAB.lost=true;KONTO.stop=true;try{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(8,6,14,.88);display:flex;align-items:center;justify-content:center;font-family:inherit';
+ d.innerHTML=`<div class="panel" style="max-width:440px;padding:22px;text-align:center;background:#1a1424;border:1px solid #ff6b5b;border-radius:10px;color:#eee"><div style="font-size:20px;color:#ff8a7a;margin-bottom:10px">⚠️ ${titel}</div><div style="margin-bottom:16px;line-height:1.45">${text}</div><button class="btn glow" onclick="location.reload()">Neu laden</button></div>`;
+ ['keydown','keyup','pointerdown','mousedown','wheel','touchstart'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()));addEventListener('keydown',e=>{if(TAB.lost){e.stopImmediatePropagation();e.preventDefault();}},true);document.body.appendChild(d);}catch(e){}}
+try{TAB.bc=new BroadcastChannel('eldoria_test_tabs');TAB.bc.onmessage=e=>{const m=e.data;if(!m||m.id===TAB.id||!TAB.key||m.key!==TAB.key||TAB.lost)return;if(m.since>TAB.since||(m.since===TAB.since&&m.id>TAB.id))heldWeg('Held in einem anderen Tab geöffnet','Dieser Held wird gerade in einem anderen Tab oder Fenster gespielt. Damit kein Fortschritt verloren geht, spielst du dort weiter – hier wird nichts mehr gespeichert.');};}catch(e){}
+setInterval(()=>{if(!TAB.bc||TAB.lost)return;const k=started&&P?slotKey(CUR_SLOT):'';if(k!==TAB.key){TAB.key=k;TAB.since=Date.now();}if(k)try{TAB.bc.postMessage({id:TAB.id,key:k,since:TAB.since});}catch(e){}},1000);
 // ================= Konten: Helden liegen auf dem Server (nur eigenständige Seite) =================
 const kontoOK=()=>weltOK();
-const kKey=()=>'eldoria_k_'+KONTO.key+'_';
-const slotKey=i=>(KONTO.t?kKey()+'slot_':'eldoria_slot_')+i;
+const kKey=()=>'eldoria_test_k_'+KONTO.key+'_';
+const slotKey=i=>(KONTO.t?kKey()+'slot_':'eldoria_test_slot_')+i;
 const KERR={netz:'Der Server ist gerade nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal.',speicher:'Der Konto-Speicher antwortet gerade nicht. Versuch es gleich noch einmal.',falsch:'Name oder Passwort stimmt nicht.',vergeben:'Diesen Kontonamen gibt es schon.',name_form:'Der Name braucht 3 bis 16 Zeichen: Buchstaben, Zahlen, Leerzeichen, Punkt oder Bindestrich.',pw_form:'Das Passwort braucht mindestens 6 Zeichen.',oft:'Von deinem Anschluss wurden gerade zu viele Konten angelegt. Versuch es in einer Stunde noch einmal.',token:'Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.',name:'Diesen Heldennamen gibt es schon. Bitte wähle einen anderen.',belegt:'Dieser Platz ist im Konto schon belegt.',dev:'Das Dev-Passwort stimmt nicht.',kein:'Dieses Konto gibt es nicht.',gross:'Der Spielstand ist zu groß.',form:'Das hat nicht geklappt.'};
 const kErr=(r,held)=>r.err==='gesperrt'?`Zu viele Fehlversuche. Bitte warte ${r.warte|0} Sekunden.`:held&&r.err==='name_form'?'Der Heldenname braucht 2 bis 16 Zeichen: Buchstaben, Zahlen, Leerzeichen, Punkt oder Bindestrich.':KERR[r.err]||KERR.form;
 if(KONTO.t)kontoMeta();
 async function kontoApi(b,ms){const c=typeof AbortController==='function'?new AbortController():null,to=setTimeout(()=>{if(c)c.abort();},ms||25000);
- try{const r=await fetch('/api/konto',{method:'POST',body:JSON.stringify(b),headers:{'content-type':'application/json'},signal:c?c.signal:undefined});let j=null;try{j=await r.json();}catch(e){}return j&&typeof j==='object'?j:{ok:false,err:'netz'};}
+ try{const r=await fetch('/api/test/konto',{method:'POST',body:JSON.stringify(b),headers:{'content-type':'application/json'},signal:c?c.signal:undefined});let j=null;try{j=await r.json();}catch(e){}return j&&typeof j==='object'?j:{ok:false,err:'netz'};}
  catch(e){return{ok:false,err:'netz'};}finally{clearTimeout(to);}}
 function kontoMeta(){KONTO.revs={};KONTO.dirty={};try{const m=JSON.parse(localStorage.getItem(kKey()+'meta')||'null');if(m&&typeof m==='object'){KONTO.revs=m.revs||{};KONTO.dirty=m.dirty||{};}}catch(e){}}
 function kontoMetaSave(){try{localStorage.setItem(kKey()+'meta',JSON.stringify({revs:KONTO.revs,dirty:KONTO.dirty}));}catch(e){}}
-function kontoSet(t,name){KONTO.t=t;KONTO.name=name;KONTO.key=encodeURIComponent(name.normalize('NFKC').toLowerCase());try{localStorage.setItem('eldoria_konto',JSON.stringify({t,name,key:KONTO.key}));}catch(e){}kontoMeta();}
+function kontoSet(t,name){KONTO.t=t;KONTO.name=name;KONTO.key=encodeURIComponent(name.normalize('NFKC').toLowerCase());try{localStorage.setItem('eldoria_test_konto',JSON.stringify({t,name,key:KONTO.key}));}catch(e){}kontoMeta();}
 function kontoOut(msg){
  if(KONTO.t&&!Object.values(KONTO.dirty).some(Boolean))try{for(let i=0;i<NSLOTS;i++)localStorage.removeItem(slotKey(i));localStorage.removeItem(kKey()+'meta');}catch(e){}
- KONTO.t='';KONTO.name='';KONTO.key='';KONTO.revs={};KONTO.dirty={};KONTO.pulling=false;KONTO.offl=false;try{localStorage.removeItem('eldoria_konto');}catch(e){}
+ KONTO.t='';KONTO.name='';KONTO.key='';KONTO.revs={};KONTO.dirty={};KONTO.pulling=false;KONTO.offl=false;try{localStorage.removeItem('eldoria_test_konto');}catch(e){}
  KONTO.msg=msg||'';kontoDlgClose();if(!started)buildStart();}
 // Stand vom Server in den Zwischenspeicher dieses Geräts übernehmen
 function kontoApply(slots){const push=[];
@@ -7951,22 +7961,22 @@ async function kontoPull(){if(!KONTO.t||!kontoOK()||started){KONTO.pulling=false
 async function kontoPush(i){
  if(!KONTO.t||KONTO.stop)return false;if(KONTO.busy){KONTO.again=i;return false;}
  let d=null;try{d=localStorage.getItem(slotKey(i));}catch(e){}if(!d)return false;
- KONTO.busy=true;KONTO.tried=Date.now();const tk=KONTO.t,r=await kontoApi({a:'sp',t:tk,i,rev:KONTO.revs[i]|0,d});KONTO.busy=false;if(KONTO.t!==tk)return false;
+ KONTO.busy=true;KONTO.tried=Date.now();const tk=KONTO.t,r=await kontoApi({a:'sp',t:tk,i,rev:KONTO.revs[i]|0,d,w:GERAET});KONTO.busy=false;if(KONTO.t!==tk)return false;
  if(r.ok){KONTO.revs[i]=r.rev;let cur=null;try{cur=localStorage.getItem(slotKey(i));}catch(e){}if(cur===d)KONTO.dirty[i]=0;kontoMetaSave();KONTO.fail=0;
   if(KONTO.warned){KONTO.warned=false;if(started)log('☁️ Dein Held ist wieder im Konto gesichert.','#7fe07f');}}
- else if(r.err==='alt'){if(started){KONTO.stop=true;log('⚠️ Dieser Held wurde inzwischen auf einem anderen Gerät gespielt. Was du hier weiterspielst, wird nicht im Konto gespeichert – geh zur Heldenauswahl, um den neuesten Stand zu holen.','#ff6b5b');toast('⚠️ <b>Held wurde woanders gespielt</b><br><span class="muted">Bitte zur Heldenauswahl gehen</span>','#ff6b5b');}else{KONTO.dirty[i]=0;kontoMetaSave();kontoPull();}}
+ else if(r.err==='alt'){if(started){heldWeg('Held woanders gespielt','Dieser Held wurde inzwischen auf einem anderen Gerät gespielt und dort gespeichert. Lade die Seite neu, um mit dem neuesten Stand weiterzuspielen.');}else{KONTO.dirty[i]=0;kontoMetaSave();kontoPull();}}
  else if(r.err==='token'||r.err==='kein'||r.err==='name'){KONTO.stop=true;if(started)log(r.err==='token'?'⚠️ Deine Anmeldung ist abgelaufen. Dein Fortschritt bleibt auf diesem Gerät – melde dich in der Heldenauswahl neu an.':'⚠️ Dieser Held ist im Konto nicht mehr vorhanden. Er wird nicht mehr im Konto gespeichert.','#ff6b5b');}
  else{KONTO.fail=(KONTO.fail|0)+1;if(KONTO.fail>=3&&started&&!KONTO.warned){KONTO.warned=true;log('☁️ Das Konto ist gerade nicht erreichbar. Dein Fortschritt bleibt auf diesem Gerät und wird hochgeladen, sobald es wieder geht.','#ffb08a');}}
  if(KONTO.again!=null){const j=KONTO.again;KONTO.again=null;if(j!==i||KONTO.dirty[j])kontoPush(j);}
  return!!r.ok;}
 setInterval(()=>{if(!started||!KONTO.t||KONTO.stop||KONTO.busy||!KONTO.dirty[CUR_SLOT]||DEV.noSave)return;const w=KONTO.fail?Math.min(180,20*Math.pow(2,KONTO.fail)):45;if(Date.now()-(KONTO.tried||0)>=w*1000)kontoPush(CUR_SLOT);},5000);
-addEventListener('pagehide',()=>{if(!started||!KONTO.t||KONTO.stop||DEV.noSave)return;save();if(!KONTO.dirty[CUR_SLOT])return;let d=null;try{d=localStorage.getItem(slotKey(CUR_SLOT));}catch(e){}
- if(d&&navigator.sendBeacon)try{navigator.sendBeacon('/api/konto',JSON.stringify({a:'sp',t:KONTO.t,i:CUR_SLOT,rev:KONTO.revs[CUR_SLOT]|0,d}));}catch(e){}});
+addEventListener('pagehide',()=>{if(!started||!KONTO.t||KONTO.stop||DEV.noSave||TAB.lost)return;save();if(!KONTO.dirty[CUR_SLOT])return;let d=null;try{d=localStorage.getItem(slotKey(CUR_SLOT));}catch(e){}
+ if(d&&navigator.sendBeacon)try{navigator.sendBeacon('/api/test/konto',JSON.stringify({a:'sp',t:KONTO.t,i:CUR_SLOT,rev:KONTO.revs[CUR_SLOT]|0,d,w:GERAET}));}catch(e){}});
 // Startseite: Leiste mit Anmeldung, Fenster zum Anmelden, Helden ohne Konto
 function kontoBar(){const el=$('kontoBar');if(!el)return;if(!kontoOK()){el.innerHTML='';return;}
  const box='display:flex;gap:10px 14px;justify-content:space-between;align-items:center;flex-wrap:wrap;max-width:760px;margin:0 auto 10px;padding:9px 14px;border:1px solid #6b5530;border-radius:6px;background:rgba(20,16,12,.78);text-align:left;font-size:13.5px';let h;
  if(KONTO.t){h=`<div style="${box}"><span>👤 Angemeldet als <b style="color:#ffd76a">${esc(KONTO.name)}</b><br><span class="muted">${KONTO.pulling?'Lade deine Helden …':KONTO.offl?'⚠️ Der Server ist nicht erreichbar – du siehst den Stand von diesem Gerät.':'Deine Helden liegen im Konto und sind auf jedem Gerät da.'}</span></span><span>${KONTO.offl&&!KONTO.pulling?'<button class="btn glow" onclick="kontoPull()">Neu versuchen</button> ':''}<button class="btn" onclick="kontoDlg('pw')">Passwort ändern</button> <button class="btn" onclick="kontoOut('Du bist abgemeldet.')">Abmelden</button></span></div>`;
-  const loc=[];for(let i=0;i<NSLOTS;i++){let d=null;try{d=JSON.parse(localStorage.getItem('eldoria_slot_'+i)||'null');}catch(e){}if(d&&CLASSES[d.ck])loc.push([i,d]);}
+  const loc=[];for(let i=0;i<NSLOTS;i++){let d=null;try{d=JSON.parse(localStorage.getItem('eldoria_test_slot_'+i)||'null');}catch(e){}if(d&&CLASSES[d.ck])loc.push([i,d]);}
   if(loc.length&&!KONTO.pulling)h+=`<div style="${box};display:block"><div class="muted" style="margin-bottom:4px">Auf diesem Gerät liegen noch Helden ohne Konto. Im Konto sind sie auf jedem Gerät da und dürfen in die gemeinsame Welt:</div>${loc.map(([i,d])=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0"><span>${CLASSES[d.ck].icon} <b>${esc(String(d.name))}</b> · Stufe ${d.lvl|0} ${CLASSES[d.ck].name}</span><button class="btn" onclick="kontoAdopt(${i})">Ins Konto verschieben</button></div>`).join('')}</div>`;}
  else h=`<div style="${box}"><span>👤 <b>Ohne Konto</b><br><span class="muted">Helden liegen nur auf diesem Gerät, und die gemeinsame Welt bleibt zu.</span></span><span><button class="btn glow" onclick="kontoDlg('an')">Anmelden</button> <button class="btn" onclick="kontoDlg('neu')">Konto erstellen</button></span></div>`;
  if(KONTO.msg)h+=`<div style="max-width:760px;margin:0 auto 10px;color:#ffd76a;font-size:13.5px">${esc(KONTO.msg)}</div>`;
@@ -7994,14 +8004,14 @@ async function kontoGo(){const m=KONTO.dlg,v=id=>{const x=$(id);return x?x.value
  else{kontoSet(r.t,r.name);KONTO.offl=false;kontoApply(r.slots);kontoDlgClose();KONTO.msg=m==='neu'?'✔ Dein Konto ist erstellt. Neue Helden liegen jetzt im Konto.':'';}
  buildStart();}
 // Einen Helden von diesem Gerät ins Konto verschieben
-async function kontoAdopt(li,neu){if(KONTO.wait||!KONTO.t)return;let d=null;try{d=JSON.parse(localStorage.getItem('eldoria_slot_'+li)||'null');}catch(e){}if(!d||!CLASSES[d.ck])return;
+async function kontoAdopt(li,neu){if(KONTO.wait||!KONTO.t)return;let d=null;try{d=JSON.parse(localStorage.getItem('eldoria_test_slot_'+li)||'null');}catch(e){}if(!d||!CLASSES[d.ck])return;
  let j=0;while(j<NSLOTS&&(localStorage.getItem(slotKey(j))||KONTO.revs[j]!=null))j++;
  if(j>=NSLOTS){KONTO.msg='Im Konto sind alle Plätze belegt. Lösche dort zuerst einen Helden.';buildStart();return;}
  const old=String(d.name||''),name=(neu!=null?String(neu):old).trim();
  KONTO.wait=true;KONTO.msg='Einen Moment …';kontoBar();const r=await kontoApi({a:'held',t:KONTO.t,i:j,name});KONTO.wait=false;KONTO.msg='';
  if(!r.ok){if(r.err==='name'||r.err==='name_form'){kontoBar();kontoDlg('name',{li,old,neu:name,why:r.err==='name'?`Den Heldennamen „${name}“ gibt es schon bei einem anderen Spieler. Gib deinem Helden einen neuen Namen:`:'Im Konto braucht ein Heldenname 2 bis 16 Zeichen: Buchstaben, Zahlen, Leerzeichen, Punkt oder Bindestrich. Gib deinem Helden einen neuen Namen:'});}
   else if(r.err==='token')kontoOut(KERR.token);else{KONTO.msg=kErr(r,true);buildStart();}return;}
- d.name=r.name;try{localStorage.setItem(slotKey(j),JSON.stringify(d));localStorage.removeItem('eldoria_slot_'+li);}catch(e){}
+ d.name=r.name;try{localStorage.setItem(slotKey(j),JSON.stringify(d));localStorage.removeItem('eldoria_test_slot_'+li);}catch(e){}
  KONTO.revs[j]=0;KONTO.dirty[j]=1;kontoMetaSave();const up=await kontoPush(j);
  KONTO.msg=up?`✔ ${r.name} liegt jetzt im Konto.`:`${r.name} ist im Konto angelegt und wird hochgeladen, sobald der Server erreichbar ist.`;buildStart();}
 async function devKontoReset(){const n=($('dvKn')||{}).value||'',p=($('dvKp')||{}).value||'',say=t=>{const e=$('dvKm');if(e)e.textContent=t;else log('🛠 '+t,'#ff9b6b');};let dv='';try{dv=localStorage.getItem('eldoria_dev')||'';}catch(e){}
@@ -8012,7 +8022,7 @@ function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}if(KON
 function storageOk(){try{localStorage.setItem('eldoria_t','1');localStorage.removeItem('eldoria_t');return true;}catch(e){return false;}}
 function migrateOld(){if(KONTO.t)return;try{const s=localStorage.getItem(SKEY);if(!s)return;let i=0;while(i<NSLOTS&&localStorage.getItem(slotKey(i)))i++;if(i<NSLOTS)localStorage.setItem(slotKey(i),s);localStorage.removeItem(SKEY);}catch(e){}}
 let lastSave=null,toastTO=null;
-function save(){if(!P||!started||DEV.noSave)return false;if(TRD.esc){TRD.sv=1;return false;}try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',skins:P.skins||[],skin:P.skin||{},bst:P.bst||{},wk:P.wk||null,prof:P.prof||{},rez:P.rez||[],mahl:profMahlSave(),vb:profVbSave(),kn:P.kn||{},profi:P.profi|0,rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
+function save(){if(!P||!started||DEV.noSave||TAB.lost)return false;if(TRD.esc){TRD.sv=1;return false;}try{localStorage.setItem(slotKey(CUR_SLOT),JSON.stringify({savedAt:Date.now(),wver:WVER,mver:2,sver:1,name:P.name,ck:P.ck,lvl:P.lvl,xp:P.xp,gold:P.gold,stats:P.stats,free:P.free,inv:P.inv,equip:P.equip,...(P.cHold?null:{bags:P.bags|0,chest:P.chest||[],chestUp:P.chestUp|0}),q2:P.q2||0,buffs:P.buffs.filter(b=>b.shop).map(b=>({n:b.n,t:Math.round(b.t)})),st:P.st||0,fishN:P.fishN||0,fishDex:P.fishDex||{},tal:P.tal,spec:P.spec,bar:P.bar,q0:P.q0,q0k:P.q0k||0,world:INDG?(P.dgFrom||0):(P.world||0),dgN:P.dgN||0,w2:!!P.w2,w3:!!P.w3,w4:!!P.w4,w5:!!P.w5,seen:P.seen||{},cq:P.cq||{},cqi:P.cqi||0,dgBest:P.dgBest|0,dgRec:P.dgRec||{},dgi:P.dgi||0,hk:P.hk||{},dq:P.dq||null,marks:P.marks|0,titles:P.titles||[],title:P.title||'',auras:P.auras||[],aura:P.aura||'',skins:P.skins||[],skin:P.skin||{},bst:P.bst||{},wk:P.wk||null,prof:P.prof||{},rez:P.rez||[],mahl:profMahlSave(),vb:profVbSave(),kn:P.kn||{},profi:P.profi|0,rec:P.rec,ach:P.ach||{},achi:P.achi||0,x:P.alive&&!INDG?P.x:C,y:P.alive&&!INDG?P.y:C+60,q:P.q,qk:P.qk,qDone:P.qDone}));if(KONTO.t&&!KONTO.dirty[CUR_SLOT]){KONTO.dirty[CUR_SLOT]=1;kontoMetaSave();}lastSave=new Date();return true;}catch(e){return false;}}
 function toast(html,col){const t=$('toast');t.innerHTML=html;t.style.borderColor=col||'#6b5530';t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),2200);}
 function manualSave(){if(!started)return;DEV.noSave=false;const ok=save();const tm=lastSave?lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  if(ok){toast(`💾 <b>Spiel gespeichert</b><br><span class="muted">${tm} Uhr · Platz ${CUR_SLOT+1} · Stufe ${P.lvl} ${CLS.name}</span>`,'#7fe07f');log(`💾 Spiel gespeichert (${tm} Uhr).`,'#7fe07f');burst(P.x,P.y,'#7fe07f',14,1.4);if(KONTO.t)kontoPush(CUR_SLOT).then(v=>{if(v)log('☁️ Im Konto gesichert.','#7fe07f');});}
@@ -8118,7 +8128,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-11 23:00';
+const BUILD='2026-12-12 09:00';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -8126,12 +8136,12 @@ function updCheck(){if((window.claude&&claude.use)||!/^https?:$/.test(location.p
  fetch('/test/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const b=d&&typeof d.build==='string'?d.build:'';if(/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(b)&&b>BUILD)updShow(b);}).catch(()=>{});}
 function updShow(b){if(UPD.seen!==b){UPD.seen=b;UPD.hideUntil=0;if(started)log('🔔 <b>Ein neues Update ist da.</b> Klick oben auf „Neu laden“ – dein Spielstand wird vorher gespeichert, und du landest wieder im Spiel.','#ffd34d');}
  if(Date.now()<UPD.hideUntil)return;const el=$('updBar');el.querySelector('span').textContent='(Stand '+fmtBuild(b)+')';el.classList.remove('hidden');}
-function updReload(){try{if(started){save();sessionStorage.setItem('eldoria_resume',String(CUR_SLOT));}}catch(e){}location.reload();}
+function updReload(){try{if(started){save();sessionStorage.setItem('eldoria_test_resume',String(CUR_SLOT));}}catch(e){}location.reload();}
 function updLater(){UPD.hideUntil=Date.now()+10*60000;$('updBar').classList.add('hidden');}
 setInterval(updCheck,90000);setTimeout(updCheck,12000);addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck();});
-function updResume(){let r=null;try{r=sessionStorage.getItem('eldoria_resume');sessionStorage.removeItem('eldoria_resume');}catch(e){}if(r!=null&&/^\d$/.test(r)&&loadSlot(+r)&&typeof THREE!=='undefined'){playSlot(+r);log('✅ Update geladen – du bist auf dem neuesten Stand ('+fmtBuild(BUILD)+').','#7fe07f');}}
+function updResume(){let r=null;try{r=sessionStorage.getItem('eldoria_test_resume');sessionStorage.removeItem('eldoria_test_resume');}catch(e){}if(r!=null&&/^\d$/.test(r)&&loadSlot(+r)&&typeof THREE!=='undefined'){playSlot(+r);log('✅ Update geladen – du bist auf dem neuesten Stand ('+fmtBuild(BUILD)+').','#7fe07f');}}
 function buildStart(){
- {const b=$('buildInfo');if(b)b.textContent='Stand: '+fmtBuild(BUILD)+' · Testfassung: neue Figuren';}
+ {const b=$('buildInfo');if(b)b.textContent='Stand: '+fmtBuild(BUILD)+' · Testserver (eigene Konten)';}
  if(typeof THREE==='undefined'){$('slots').innerHTML='<div class="panel" style="padding:14px">Die 3D-Grafik (Three.js) konnte nicht geladen werden. Bitte prüfe deine Internetverbindung und lade die Seite neu.</div>';return;}
  migrateOld();kontoBar();
  if(KONTO.t&&KONTO.pulling){$('slots').innerHTML='<div class="panel" style="padding:14px;grid-column:1/-1;text-align:center">☁️ Lade deine Helden aus dem Konto …</div>';$('slotHint').textContent='';return;}
@@ -8156,7 +8166,7 @@ function xferExport(i){let t=null;try{t=localStorage.getItem(slotKey(i));}catch(
 function xferOpen(){xferShow('📥 Helden-Code einfügen','',false,'Füge hier den Code ein, den du auf der anderen Seite mit 📤 kopiert hast.','Übernehmen',xferImport).focus();}
 function xferImport(){const say=m=>{$('xferMsg').textContent=m;};
  try{const t=$('xferTa').value.replace(/\s+/g,'');if(!t.startsWith('ELD1:'))throw 0;const d=JSON.parse(b64d(t.slice(5)));if(!d||typeof d!=='object'||!CLASSES[d.ck]||typeof d.name!=='string'||!(d.lvl>=1))throw 0;
-  d.name=d.name.slice(0,16)||'Held';d.lvl=clamp(d.lvl|0,1,MAXLV);const kf=KONTO.t?(q=>'eldoria_slot_'+q):slotKey;let i=0;while(i<NSLOTS&&localStorage.getItem(kf(i)))i++;
+  d.name=d.name.slice(0,16)||'Held';d.lvl=clamp(d.lvl|0,1,MAXLV);const kf=KONTO.t?(q=>'eldoria_test_slot_'+q):slotKey;let i=0;while(i<NSLOTS&&localStorage.getItem(kf(i)))i++;
   if(i>=NSLOTS){say('Alle Plätze sind belegt – lösche zuerst einen Helden.');return;}
   localStorage.setItem(kf(i),JSON.stringify(d));$('xfer').classList.add('hidden');buildStart();$('slotHint').textContent=KONTO.t?`✔ ${d.name} (Stufe ${d.lvl}) liegt jetzt auf diesem Gerät – verschiebe ihn oben ins Konto.`:`✔ ${d.name} (Stufe ${d.lvl}) wurde auf Platz ${i+1} übernommen.`;}
  catch(e){say('Das ist kein gültiger Helden-Code. Kopiere ihn bitte noch einmal vollständig.');}}
@@ -8225,6 +8235,7 @@ function loop(now){
 buildStart();sndLabel();fsLabel();requestAnimationFrame(loop);setTimeout(updResume,0);setTimeout(()=>{if(KONTO.t&&!started)kontoPull();else KONTO.pulling=false;},0);
 
 </script>
+<div id="testBadge" style="position:fixed;top:6px;left:6px;z-index:99999;pointer-events:none;background:rgba(160,40,40,.85);color:#fff;font:bold 12px/1.6 sans-serif;letter-spacing:2px;padding:0 10px;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.5)">TESTSERVER</div>
 </body>
 </html>
 

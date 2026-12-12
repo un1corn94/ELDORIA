@@ -1,28 +1,43 @@
 // Chroniken von Eldoria – Server (Netlify Server).
 // /api/welt  als WebSocket: die gemeinsame Welt. Als normale Anfrage: kurzer Zustandsbericht.
 // /api/konto als POST: Konten (anmelden, Helden laden und speichern).
+// Dieselben Adressen mit /api/test/… gehören zum getrennten Testserver.
 import { upgradeWebSocket, getWebSockets, onShutdown } from "@netlify/server";
 import { getStore } from "@netlify/blobs";
 import { createWorld } from "./welt.mjs";
 import { createAccounts } from "./konto.mjs";
 
+// Zwei getrennte Server: die normale Seite (/) und die Testfassung (/test/).
+// Jeder hat eigene Konten, Helden, Welt, Ranglisten und Shop-Ereignisse in einem eigenen Speicher.
 // Der Speicher bleibt über neue Fassungen hinweg erhalten und liegt wie der Server in Frankfurt.
-const lager = () => getStore({ name: "eldoria-konten", consistency: "strong", region: "eu-central-1" });
-const store = {
-  get: (k) => lager().get(k, { type: "json" }),
-  getText: (k) => lager().get(k, { type: "text" }),
-  setJSON: async (k, v, o) => (await lager().setJSON(k, v, o && o.onlyIfNew ? { onlyIfNew: true } : undefined)).modified !== false,
-  setText: async (k, v) => { await lager().set(k, v); },
-  del: (k) => lager().delete(k),
-};
+function speicher(name) {
+  const lager = () => getStore({ name, consistency: "strong", region: "eu-central-1" });
+  return {
+    get: (k) => lager().get(k, { type: "json" }),
+    getText: (k) => lager().get(k, { type: "text" }),
+    setJSON: async (k, v, o) => (await lager().setJSON(k, v, o && o.onlyIfNew ? { onlyIfNew: true } : undefined)).modified !== false,
+    setText: async (k, v) => { await lager().set(k, v); },
+    del: (k) => lager().delete(k),
+  };
+}
 
-const konten = createAccounts(store);
-const welt = createWorld({ auth: (marke) => konten.auth(marke), dev: (pw, ip) => konten.dev(pw, ip), gabe: (k, id, an) => konten.gabe(k, id, an), mit: (k, fn) => konten.mit(k, fn), store, bossRespawn: Number(process.env.ELDORIA_BOSS_RESPAWN) || 120, knotenRespawn: Number(process.env.ELDORIA_KNOTEN_RESPAWN) || 3600, ereignisTakt: Number(process.env.ELDORIA_EREIGNIS_TAKT) || 7200, ereignisDauer: Number(process.env.ELDORIA_EREIGNIS_DAUER) || 600 });
+function reich(name) {
+  const store = speicher(name);
+  const konten = createAccounts(store);
+  const welt = createWorld({ auth: (marke) => konten.auth(marke), dev: (pw, ip) => konten.dev(pw, ip), gabe: (k, id, an) => konten.gabe(k, id, an), mit: (k, fn) => konten.mit(k, fn), store, bossRespawn: Number(process.env.ELDORIA_BOSS_RESPAWN) || 120, knotenRespawn: Number(process.env.ELDORIA_KNOTEN_RESPAWN) || 3600, ereignisTakt: Number(process.env.ELDORIA_EREIGNIS_TAKT) || 7200, ereignisDauer: Number(process.env.ELDORIA_EREIGNIS_DAUER) || 600 });
+  return { konten, welt };
+}
+
+// "haupt" nutzt weiter den bisherigen Speicher: bestehende Konten und Helden bleiben, wie sie sind.
+const REICHE = { haupt: reich("eldoria-konten"), test: reich("eldoria-test") };
 
 const antwort = (status, daten) => Response.json(daten, { status, headers: { "cache-control": "no-store" } });
 
 export default async (req, context) => {
-  const { pathname } = new URL(req.url);
+  let { pathname } = new URL(req.url);
+  let r = REICHE.haupt;
+  if (pathname.startsWith("/api/test/")) { r = REICHE.test; pathname = "/api/" + pathname.slice(10); }
+  const { konten, welt } = r;
   const ip = (context && context.ip) || "";
 
   if (pathname === "/api/welt") {
@@ -63,7 +78,7 @@ export default async (req, context) => {
 // Vor einem Neustart (etwa bei einer neuen Fassung) alle Verbindungen sauber schließen:
 // Die Spiele verbinden sich dann von selbst mit dem neuen Server.
 onShutdown(() => {
-  welt.stop();
+  for (const r of Object.values(REICHE)) r.welt.stop();
   for (const s of getWebSockets()) {
     try { s.close(1012, "Server startet neu"); } catch { /* schon zu */ }
   }
