@@ -3958,7 +3958,7 @@ MOB3D.lade=function(){if(MOB3D.laedt||!WELT3D_ORT||typeof THREE==='undefined'||l
  // alle fertig: Welt einmal neu aufbauen, damit die Monster ihr neues Modell bekommen (falls die Weltgrafik schon steht; sonst baut WELT3D sie ohnehin)
  Promise.all(Object.keys(MOB3D.T).map(eins)).then(()=>{if(WELT3D.an())WELT3D.neuBauen();});};
 // Eine Figur: eigene Knoten (Knochen) aus der Datei, Netz geteilt, Material je Figur (für den Trefferblitz)
-MOB3D.neu=function(n){const D=MOB3D.d[n],j=D.j,J=new Set(D.skin?D.skin.joints:[]),wurzel=new THREE.Group();
+MOB3D.neu=function(n,D0){const D=D0||MOB3D.d[n],j=D.j,J=new Set(D.skin?D.skin.joints:[]),wurzel=new THREE.Group();
  const kn=j.nodes.map((nd,i)=>{const o=J.has(i)?new THREE.Bone():new THREE.Group();o.name='n'+i;if(nd.translation)o.position.fromArray(nd.translation);if(nd.rotation)o.quaternion.fromArray(nd.rotation);if(nd.scale)o.scale.fromArray(nd.scale);return o;});
  j.nodes.forEach((nd,i)=>{for(const c of nd.children||[])kn[i].add(kn[c]);});
  for(const i of j.scenes[0].nodes)wurzel.add(kn[i]);
@@ -3983,6 +3983,29 @@ MOB3D.haenge=function(o,n){const D=MOB3D.d[n],T=MOB3D.T[n],inn=o.inner;inn.child
   if(f.jetzt!==k){MOB3D.spiele(f,k,k==='hit'?.06:.18);if(k==='hit')f.akt.hit.setEffectiveTimeScale(T.tempo);}
   if(k==='run')f.akt.run.setEffectiveTimeScale(clamp((m.b&&m.b.spd||95)/95,.75,1.5));
   f.mixer.update(dt);};};
+// ================= Andrew, Teemla, Lilou und DarkPrevaitor als fertige 3D-Figuren (Meshy, welt3d/npc/<id>.glb) =================
+// Die gebaute Figur bleibt unsichtbar darunter (Blickrichtung, Aura, Funken), sichtbar ist das Modell mit seinen Bewegungen: idle, bei Teemla dazu hit (Hammerschlag).
+// hoch = Höhe im Raum der Figur (Teemla steht zusätzlich 1.14-fach gross da).
+const NPC3D={d:{},laedt:false,T:{schmied:{hoch:2.1,hell:1.15},hauptmann:{hoch:2.3,hell:1.1},alchemist:{hoch:2.05,hell:1.15},teleport:{hoch:2.25,hell:1.3}}};
+NPC3D.lade=function(){if(NPC3D.laedt||!WELT3D_ORT||typeof THREE==='undefined'||location.protocol==='file:')return;NPC3D.laedt=true;
+ const eins=n=>fetch(WELT3D_ORT+'npc/'+n+'.glb').then(r=>{if(!r.ok)throw new Error(n+'.glb: '+r.status);return r.arrayBuffer();}).then(MOB3D.lies)
+  .then(D=>{D.mat=new THREE.MeshStandardMaterial({map:D.tx,roughness:.8,metalness:0,skinning:true});D.mat.color.setScalar(NPC3D.T[n].hell);D.mat.userData.e=0;NPC3D.d[n]=D;
+   if(typeof NPCS!=='undefined')for(const q of NPCS)if(q.id===n)NPC3D.haenge(q);})
+  .catch(e=>console.warn('Figur „'+n+'“ nicht geladen – es bleibt die gebaute.',e&&e.message||e));
+ Object.keys(NPC3D.T).forEach(eins);};
+NPC3D.haenge=function(n){const D=NPC3D.d[n.id],h=n.h3;if(!D||!h||h.rig!=='hero'||n.m3d)return;if(h.fz&&h.fz.on&&typeof npcThaw==='function')npcThaw(n);
+ const f=MOB3D.neu(null,D),bx=D.bx;f.o.scale.setScalar(NPC3D.T[n.id].hoch/(bx.max.y-bx.min.y));f.o.rotation.y=Math.PI/2;f.o.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+ if(n.id==='schmied')NPC3D.hammer(f,D);
+ h.b.visible=false;if(h.wp)h.wp.visible=false;h.g.add(f.o);n.m3d=f;MOB3D.spiele(f,'idle',0);f.akt.idle.time=Math.random()*D.clips.idle.duration;};
+// Schmiedehammer in Teemlas rechte Hand (Knochen „RightHand“, +y zeigt zu den Fingern)
+NPC3D.R=[0,0,-Math.PI/2];
+NPC3D.hammer=function(f,D){const i=D.j.nodes.findIndex(q=>/RightHand$/.test(q.name||''));let k=null;f.o.traverse(o=>{if(o.name==='n'+i)k=o;});if(!k)return;
+ const g=new THREE.Group(),holz=M('#6a4228',{roughness:.8}),eis=M('#3a3c42',{metalness:.75,roughness:.35});
+ mesh(new THREE.CylinderGeometry(.022,.026,.5,8),holz,0,.12,0,g);mesh(new THREE.BoxGeometry(.2,.11,.11),eis,0,.38,0,g);mesh(new THREE.BoxGeometry(.05,.13,.13),M('#c87a3a',{metalness:.6,roughness:.4}),0,.38,0,g);
+ g.position.set(0,.08,.02);g.rotation.set(...NPC3D.R);k.add(g);f.hammer=g;};
+// Teemla holt aus: Schlag abspielen; Rückgabe: wann der Hammer aufschlägt und wie lang der Schlag dauert
+NPC3D.hit=function(n){const f=n.m3d;if(!f||!f.akt.hit)return null;const d=f.akt.hit.getClip().duration;MOB3D.spiele(f,'hit',.12);f.hitBis=time+d;return {imp:d*.6,dur:d};};
+NPC3D.takt=function(n){const f=n.m3d;if(f.jetzt==='hit'&&time>f.hitBis-.15)MOB3D.spiele(f,'idle',.3);f.mixer.update(Math.min(ADT,.05));};
 // ================= Tannen, Büsche, Kakteen und Steine als fertige 3D-Modelle (Dunkelwald, Aschewüste) =================
 // Aus Meshy (Bild → 3D, stark verkleinert, weil sie tausendfach stehen), Dateien tanne/busch/kaktus/stein.glb im Ordner WELT3D_ORT.
 // Kakteen gibt es nur in der Wüste; der Sandstein ersetzt die Steine in Wüste, Strand, Steppe und Salzebene (Vulkan, Eis, Kristall … behalten ihre).
@@ -4045,7 +4068,7 @@ STADT3D.ersetze=function(g,n0,l){const S3=STADT3D,k=l.k,neu={kathedrale:'lm_kath
  else if(k==='hafen'){for(const z of[-5.8,5.8])S3.stueck('haus_hafen',g,-2,z,z<0?0:Math.PI,12.5,'lang');}
  else S3.stueck(neu,g,{kathedrale:-4.2,bank:-.6,schmiede:-.4}[k]||0,0,0);
  if(k==='arena'){const ph=Math.atan2(l.dy,l.dx)+Math.PI,c=Math.cos(ph),s=Math.sin(ph);for(let a=-.45;a<=.46;a+=.15){const x=Math.cos(a)*9.6,z=Math.sin(a)*9.6;ELD_HIND.push({x:C+l.dx+(x*c-z*s)*S,y:C+l.dy+(x*s+z*c)*S,r:20});}}};   // das Modell hat kein offenes Tor
-if(WELT3D_ORT){WELT3D.lade();MOB3D.lade();PFL.lade();TEXE.lade();STADT3D.lade();}
+if(WELT3D_ORT){WELT3D.lade();MOB3D.lade();PFL.lade();TEXE.lade();STADT3D.lade();NPC3D.lade();}
 
 // ================= Reiter „Skins“ im Charakterfenster =================
 // Zeigt die Figur-Skins der eigenen Klasse (ganze 3D-Figuren, siehe MODELL.K[…].skin – getragen wird einer in P.skin.g) und die Skins aus dem Shop,
@@ -5130,8 +5153,8 @@ function forgeHit(F){const x=F.x,y=F.y;F.heat=1;snd('anvil',x,y,.7);
  sfx({k:'flash',x,y,h:.9,r:34,col:'#ffb040',dur:.24},{k:'ring',x,y,r0:4,r1:54,col:'#ff8a2a',dur:.4,op:.55},{k:'wave',st:'fire',x,y,r0:5,r1:40,dur:.38,hm:.3});}
 function forgeTick(n){const F=FORGE,near=Math.abs(n.x-P.x)<800&&Math.abs(n.y-P.y)<800,dt=Math.min(ADT,.05);let lg=0;
  n.fT=(n.fT==null?1.2:n.fT)-dt;
- if(n.fT<=0&&!(n.fS>0)){n.fT=rnd(1.9,3.1);n.fS=.42;}
- if(n.fS>0){n.fS-=dt;lg=Math.max(.001,n.fS/.42*.18);if(n.fS<=0){lg=0;if(F&&near)forgeHit(F);}}
+ if(n.fT<=0&&!(n.fS>0)){n.fT=rnd(1.9,3.1);n.fS=.42;if(n.m3d){const d=NPC3D.hit(n);if(d){n.fS=d.imp;n.fT=Math.max(n.fT,d.dur+.5);}}}
+ if(n.fS>0){n.fS-=dt;lg=Math.max(.001,Math.min(1,n.fS/.42)*.18);if(n.fS<=0){lg=0;if(F&&near)forgeHit(F);}}
  if(F){F.heat=Math.max(0,F.heat-dt*1.6);F.ing.material.emissiveIntensity=1+F.heat*2.4+Math.sin(time*6)*.15;F.fl.intensity=.5+F.heat*1.8+Math.sin(time*9)*.08;}
  const fg=n.h3.g.userData.forge;if(fg){const h=F?F.heat:0;fg.hot.emissiveIntensity=1.6+Math.sin(time*5)*.4+h*1.8;fg.gs.material.opacity=.6+Math.sin(time*5)*.12+h*.3;
   if(near&&Math.random()<(n.fS>0?.9:.3)){_fv=_fv||new THREE.Vector3();fg.gs.getWorldPosition(_fv);PART.push({x:_fv.x*S+C+rnd(-3,3),y:_fv.z*S+C+rnd(-3,3),h:_fv.y,vx:rnd(-6,6),vy:rnd(-6,6),vh:rnd(.6,1.8),g:0,life:rnd(.35,.7),max:.7,col:pick(['#ff8a2a','#ffd060','#ff5a14']),sz:rnd(1.8,3.2)});}}
@@ -7699,7 +7722,8 @@ function render3D(dt){
  for(const n of NPCS){const h=n.h3,nv=inVB(n.x,n.y,90),lg=h.rig==='hero'&&n.id==='schmied'?forgeTick(n):0;   // der Schmied hämmert weiter (man hört ihn), auch wenn er nicht im Bild ist
   if(nv!==h.g.visible){cullSet(h.g,nv);if(h.fz&&h.fz.on)for(const m of h.fz.ms)cullSet(m,nv);}
   if(!nv)continue;
-  if(h.rig==='hero'&&n.id!=='schmied'){const d=hyp(n.x-V.x,n.y-V.y),on=!!(h.fz&&h.fz.on);if(!on&&d>150&&(h.liveN|0)>3&&FZF!==frame){FZF=frame;npcFreeze(n);}else if(on&&d<120)npcThaw(n);}
+  if(n.m3d)NPC3D.takt(n);
+  if(h.rig==='hero'&&n.id!=='schmied'&&!n.m3d){const d=hyp(n.x-V.x,n.y-V.y),on=!!(h.fz&&h.fz.on);if(!on&&d>150&&(h.liveN|0)>3&&FZF!==frame){FZF=frame;npcFreeze(n);}else if(on&&d<120)npcThaw(n);}
   if(h.rig==='hero'){if(!(h.fz&&h.fz.on)){h.liveN=(h.liveN|0)+1;animRig(h,n,lg,n.face);}const au=n.h3.g.userData.aura;if(au){au.ar.rotation.y=time*.8;au.ar.material.opacity=.4+Math.sin(time*2.5)*.18;au.ag.material.opacity=.28+Math.sin(time*2.5)*.1;if(Math.random()<.35)PART.push({x:n.x+rnd(-18,18),y:n.y+rnd(-18,18),h:rnd(.1,1.2),vx:rnd(-4,4),vy:rnd(-4,4),vh:rnd(.8,1.8),g:0,life:1.1,max:1.1,col:pick(au.cols),sz:rnd(2,4)});if(au.orbs)au.orbs.forEach((o,i)=>{const a=time*1.4+i*TAU/6;o.position.set(Math.cos(a)*.75,1.0+Math.sin(time*2+i)*.5,Math.sin(a)*.75);});}}else{n.h3.g.position.set(TX(n.x),0,TZ(n.y));n.h3.b.position.y=Math.sin(time*2+n.x)*.012;}}
  if(!NEARU)nearFill(V);NEARU=false;   // update() hat die Liste gefüllt; lief es nicht (Standbild), hier nachholen
  petDraw();knDraw();
@@ -7818,7 +7842,7 @@ function harborRows(h){let s='';for(const r of ROUTES){const o=r[0]===h.id?r[1]:
 function build3DWorld(){
  if(INDG)buildDungeon();else{buildGround();buildDeco();buildLakes();if(NOTOWN)buildCamp();else buildTown();buildHarbors();}
  buildRings();
- for(const n of NPCS){const sp=n.id==='teleport',fa=n.harbor?Math.atan2(-n.harbor.dy,-n.harbor.dx):Math.atan2(C+60-n.y,C-n.x);n.h3=n.rig==='truhe'?makeChest3():makeHero(n.rig,n.col);n.face=fa;n.h3.g.rotation.y=-fa;n.h3.wp.visible=sp||n.h3.rig==='hero';if(n.id==='schmied'){n.h3.g.scale.setScalar(1.14);n.fT=null;n.fS=0;}scene.add(n.h3.g);}
+ for(const n of NPCS){const sp=n.id==='teleport',fa=n.harbor?Math.atan2(-n.harbor.dy,-n.harbor.dx):Math.atan2(C+60-n.y,C-n.x);n.h3=n.rig==='truhe'?makeChest3():makeHero(n.rig,n.col);n.face=fa;n.h3.g.rotation.y=-fa;n.h3.wp.visible=sp||n.h3.rig==='hero';if(n.id==='schmied'){n.h3.g.scale.setScalar(1.14);n.fT=null;n.fS=0;}scene.add(n.h3.g);n.m3d=null;NPC3D.haenge(n);}
  for(const b of BOTS){b.h3=makeHero(b.ck,b.c.col,undefined,false,undefined,true);scene.add(b.h3.g);}
  P.lookS=lookStr(P.equip,shEffSkin());P.h3=makeHero(P.ck,CLS.col,undefined,true,lookVoll());P.h3.lookS=lookVoll();scene.add(P.h3.g);
  if(INDG){const back=P.dgFrom||0;makePortal(C-110,C+60,back,'Zurück nach '+WORLDS[back].zones[0].name,0x4ad0ff);return;}
@@ -8520,7 +8544,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 18:10';
+const BUILD='2026-12-12 18:45';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
