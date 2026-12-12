@@ -791,7 +791,7 @@ for(const l of ELD_LM){const a=l.a*Math.PI/180;l.dx=Math.cos(a)*l.f*ELD_R;l.dy=M
 let ELD_HIND=[],ELD_DAECHER=[];
 const ELD_NPC=[['haendler','markt',6,0],['ruest','markt',0,-6],['waffen','markt',0,6],['juwel','markt',-6,0],
  ['pberg','schmiede',8.2,-5],['pnaeh','schmiede',8.6,0],['pjuw','schmiede',8.2,5],['pkoch','taverne',9.4,0],['wirtin','taverne',8.6,-4.6],
- ['segen','kathedrale',8.4,0],['stern','magier',5.8,0],['lager','bank',6.6,0],['schmied','teemla',1.2,0],['alchemist','lilou',1.2,0],['teleport','dark',1.2,0]];
+ ['segen','kathedrale',8.4,0],['stern','magier',9.2,0],['lager','bank',6.6,0],['schmied','teemla',1.2,0],['alchemist','lilou',1.2,0],['teleport','dark',1.2,0]];
 const WIRTIN={kind:'npc',id:'wirtin',name:'Wirtin Berta',title:'Gerüchte & Geschichten',tcol:'#ffc98a',rig:'haendlerin',x:C,y:C,col:'#8a4a2a',icon:'🍺'};
 const GERUECHTE=['Im Verlies der Vier warten vier Bosse. Ab Stufe 5 lässt dich der Eingang am Brunnenplatz hinein.',
  'Graufang, der Rudelführer, streift beim verlassenen Händlerlager in der Smaragdebene umher. Grösser als jeder Wolf, sagen die Bauern.',
@@ -4021,7 +4021,29 @@ function weltUV(m,sc){m.userData.mergeOk=1;m.onBeforeCompile=sh=>{sh.vertexShade
    #endif
    if(abs(wn.y)>.6) vUv=wp.xz*${sc.toFixed(5)}; else { vec2 t=normalize(vec2(-wn.z,wn.x)); vUv=vec2(dot(wp.xz,t),wp.y)*${sc.toFixed(5)}; } }
   #endif`);};m.customProgramCacheKey=()=>'weltUV'+sc;return m;}
-if(WELT3D_ORT){WELT3D.lade();MOB3D.lade();PFL.lade();TEXE.lade();}
+// ---------- Meshy-Modelle für Eldoria: Häuser je Viertel und Wahrzeichen (welt3d/stadt) ----------
+// Häuser ersetzen die im Code gebauten Häuser ihres Viertels (instanziert), Wahrzeichen ersetzen die gebauten Teile, Licht und Kollision bleiben.
+// gr = Grösse in Einheiten, m = 'lang' (längste Seite) oder 'hoch', yaw = Drehung, damit die Vorderseite nach +x (zur Strasse/Stadtmitte) zeigt.
+const STADT3D={d:{},laedt:false,T:{
+ haus_alt:{},haus_markt:{},haus_handel:{},haus_taverne:{},haus_hafen:{},haus_handwerk:{},haus_kaserne:{},haus_kathedrale:{},haus_magier:{},
+ lm_kathedrale:{gr:23,m:'lang'},lm_magier:{gr:27,m:'hoch'},lm_taverne:{gr:12,m:'lang'},lm_bank:{gr:12.5,m:'lang'},lm_schmiede:{gr:11,m:'lang'},lm_arena:{gr:21,m:'lang'},lm_stand:{gr:3.4,m:'lang'},lm_brunnen:{gr:5.6,m:'lang'}},
+ yaw:{lm_kathedrale:Math.PI}};   // Türme der Kathedrale liegen im Modell bei −x
+STADT3D.lade=function(){if(STADT3D.laedt||!WELT3D_ORT||typeof THREE==='undefined'||location.protocol==='file:')return;STADT3D.laedt=true;
+ const eins=n=>fetch(WELT3D_ORT+'stadt/'+n+'.glb').then(r=>{if(!r.ok)throw new Error(n+': '+r.status);return r.arrayBuffer();}).then(MOB3D.lies)
+  .then(D=>{const b=D.bx;D.geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);D.geo.rotateY(STADT3D.yaw[n]??Math.PI/2);D.geo.computeBoundingBox();D.geo.computeBoundingSphere();D.bx=D.geo.boundingBox;
+   D.mat=new THREE.MeshStandardMaterial({map:D.tx||null,roughness:.85,metalness:0});STADT3D.d[n]=D;})
+  .catch(e=>console.warn('Stadt-Modell „'+n+'“ nicht geladen.',e&&e.message||e));
+ Promise.all(Object.keys(STADT3D.T).map(eins)).then(()=>{if(typeof started!=='undefined'&&started&&!WORLD&&!INDG&&TOWN_R>1000)WELT3D.neuBauen();});};
+STADT3D.mass=(n,gr,m)=>{const D=STADT3D.d[n],b=D.bx,sx=b.max.x-b.min.x,sy=b.max.y-b.min.y,sz=b.max.z-b.min.z;return gr/(m==='hoch'?sy:Math.max(sx,sz));};
+STADT3D.stueck=(n,par,x,z,ry,gr,m)=>{const D=STADT3D.d[n],T=STADT3D.T[n],o=new THREE.Mesh(D.geo,D.mat);o.scale.setScalar(STADT3D.mass(n,gr||T.gr,m||T.m));o.position.set(x||0,0,z||0);o.rotation.y=ry||0;o.castShadow=o.receiveShadow=true;par.add(o);return o;};
+// Wahrzeichen: die gebauten Teile ab Index n0 entfernen (Lichter bleiben) und das Modell hinstellen
+STADT3D.ersetze=function(g,n0,l){const S3=STADT3D,k=l.k,neu={kathedrale:'lm_kathedrale',magier:'lm_magier',taverne:'lm_taverne',bank:'lm_bank',schmiede:'lm_schmiede',arena:'lm_arena',markt:'lm_stand',hafen:'haus_hafen'}[k];
+ if(!neu||!S3.d[neu])return;for(const o of g.children.slice(n0))if(!o.isLightSrc)g.remove(o);
+ if(k==='markt'){for(let i=0;i<14;i++){const a=i*TAU/14;S3.stueck('lm_stand',g,Math.cos(a)*10.5,Math.sin(a)*10.5,-a+Math.PI);}if(S3.d.lm_brunnen)S3.stueck('lm_brunnen',g,0,0,0);}
+ else if(k==='hafen'){for(const z of[-5.8,5.8])S3.stueck('haus_hafen',g,-2,z,z<0?0:Math.PI,12.5,'lang');}
+ else S3.stueck(neu,g,{kathedrale:-4.2,bank:-.6,schmiede:-.4}[k]||0,0,0);
+ if(k==='arena'){const ph=Math.atan2(l.dy,l.dx)+Math.PI,c=Math.cos(ph),s=Math.sin(ph);for(let a=-.45;a<=.46;a+=.15){const x=Math.cos(a)*9.6,z=Math.sin(a)*9.6;ELD_HIND.push({x:C+l.dx+(x*c-z*s)*S,y:C+l.dy+(x*s+z*c)*S,r:20});}}};   // das Modell hat kein offenes Tor
+if(WELT3D_ORT){WELT3D.lade();MOB3D.lade();PFL.lade();TEXE.lade();STADT3D.lade();}
 
 // ================= Reiter „Skins“ im Charakterfenster =================
 // Zeigt die Figur-Skins der eigenen Klasse (ganze 3D-Figuren, siehe MODELL.K[…].skin – getragen wird einer in P.skin.g) und die Skins aus dem Shop,
@@ -5953,7 +5975,7 @@ function eldWahrzeichen(stone,dstone,wood,plaster){
  const dunkel=TEXE.mat('holz',2)||M('#ffffff',{map:woodTex()}),holz=TEXE.mat('holz',2)||M('#ffffff',{map:woodTex()}),putz=TEXE.mat('fachwerk',3.4)||M('#ffffff',{map:plasterTex()}),gold=M('#d4ab52',{metalness:.8,roughness:.3}),eisen=M('#4a4a50',{metalness:.6,roughness:.4});
  dunkel.color.set(TEXE.fertig?'#5a3a22':'#999999');holz.color.set(TEXE.fertig?'#c89a68':'#ffffff').multiplyScalar(TEXE.fertig?1:1.25);putz.color.set('#f0d8b0').multiplyScalar(TEXE.fertig?1:1.1);
  const glas=basic('#ffd27a'),glut=basic('#ff7a2a');
- for(const l of ELD_LM){const g=new THREE.Group(),ph=Math.atan2(l.dy,l.dx)+Math.PI;g.position.set(l.dx/S,0,l.dy/S);g.rotation.y=-ph;scene.add(g);
+ for(const l of ELD_LM){const g=new THREE.Group(),ph=Math.atan2(l.dy,l.dx)+Math.PI,n0=0;g.position.set(l.dx/S,0,l.dy/S);g.rotation.y=-ph;scene.add(g);
   const K=(m,x,y,z,sx,sy,sz,ry)=>{const o=mesh(geo('ebox'),m,x,y,z,g);o.scale.set(sx,sy,sz);if(ry)o.rotation.y=ry;return o;},
    D=(m,x,y,z,w,h,d,ry)=>{const o=mesh(geo('edach'),m,x,y,z,g);o.scale.set(w,h,d);if(ry)o.rotation.y=ry;return o;},
    Z=(m,x,y,z,r,h)=>{const o=mesh(geo('ezyl'),m,x,y,z,g);o.scale.set(r*2,h,r*2);return o;},
@@ -6032,7 +6054,7 @@ function eldWahrzeichen(stone,dstone,wood,plaster){
    for(let i=0;i<10;i++){const a=.55+i*(TAU-1.1)/9,x=Math.cos(a)*9.2,z=Math.sin(a)*9.2;Z(dunkel,x,3.6,z,.08,2.4);const f=K(M('#ffffff',{map:clothTex(i%2?'#8a2a2a':'#2a3a7a','#f0d080','plain')}),x,4.4,z,.06,1.2,.7);f.rotation.y=-a;f.castShadow=false;}
    for(const z of[-3,0,3]){Z(holz,11.6,0,z,.12,1.7);K(holz,11.6,1.3,z,.12,.14,1.2);mesh(geo('ekopf',()=>new THREE.SphereGeometry(.28,8,6)),M('#c8a060'),11.6,1.95,z,g);H(11.6,z,.5);}
    for(let a=.45;a<TAU-.4;a+=.2)H(Math.cos(a)*9.15,Math.sin(a)*9.15,.95);}
- }}
+  STADT3D.ersetze(g,n0,l);}}
 // Schloss in der Altstadt nördlich vom Brunnen: Thronsaal mit offenem Tor nach Süden, Hauptmann Andrew steht vor dem Thron.
 // Das Dach (ELD_DACH) verschwindet, solange der Held im Saal steht. Masse in Einheiten, Mitte bei ELD_SCH (Schritte relativ zur Stadtmitte).
 let ELD_DACH=[];
@@ -6139,7 +6161,7 @@ function buildTown(){
  const stone=M('#d8d2c8',{map:stoneTex(),flatShading:false}),dstone=M('#b0a898',{map:stoneTex(),flatShading:false}),wood=M('#ffffff',{map:woodTex()}),plaster=M('#ffffff',{map:plasterTex()});
  const HIM=[];
  if(TOWN_R>1000){const by=new Map(),dm=new THREE.Object3D(),lm=new THREE.Matrix4(),hm=new THREE.Matrix4(),col=new THREE.Color(),q0=new THREE.Quaternion(),e0=new THREE.Euler(),v0=new THREE.Vector3(),s0=new THREE.Vector3();
-  for(const h of HOUSES){const tk=Math.floor((h.x-WCX+WORLD_R)/DCS)+64*Math.floor((h.y-WCY+WORLD_R)/DCS);let a=by.get(tk);if(!a)by.set(tk,a=[]);a.push(h);}
+  for(const h of HOUSES){const mo=!!STADT3D.d['haus_'+ELD_V[h.v].st];if(mo&&!h.mod)h.r=Math.max(h.b,h.d)*S*.62;h.mod=mo;const tk=Math.floor((h.x-WCX+WORLD_R)/DCS)+64*Math.floor((h.y-WCY+WORLD_R)/DCS);let a=by.get(tk);if(!a)by.set(tk,a=[]);a.push(h);}
   const box=geo('ebox',()=>{const q=new THREE.BoxGeometry(1,1,1);q.translate(0,.5,0);return q;}),
    dach=geo('edach',()=>{const sh=new THREE.Shape();sh.moveTo(-.5,0);sh.lineTo(.5,0);sh.lineTo(0,1);sh.closePath();const q=new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false});q.translate(0,0,-.5);return q;}),
    zyl=geo('ezyl',()=>{const q=new THREE.CylinderGeometry(.5,.54,1,10);q.translate(0,.5,0);return q;}),kegel=geo('ekegel',()=>{const q=new THREE.ConeGeometry(.5,1,10);q.translate(0,.5,0);return q;});
@@ -6159,10 +6181,12 @@ function buildTown(){
    ['turm',zyl,MW.stone,h=>h.tu?[[0,0,0,h.b*.85,h.ht,h.b*.85]]:null,h=>col.set(h.wc).multiplyScalar(KW.stone)],
    ['turmdach',kegel,MRS?MRS.schiefer:MR,h=>h.tu?[[0,h.ht,0,h.b*1.05,h.b*1.15,h.b*1.05]]:null,h=>col.set(h.rc).multiplyScalar(KR)],
    ['turmfenster',box,MF,h=>h.tu?[[h.b*.43,h.ht*.72,0,.05,.5,.36],[h.b*.43,h.ht*.4,0,.05,.5,.36]]:null,null]];
-  for(const[tk,list]of by)for(const[nm,gg,mm,fn,cf]of teile){const ps=[];for(const h of list){const a=fn(h);if(a)for(const t of a)ps.push([h,t]);}if(!ps.length)continue;
+  for(const st of Object.keys(ELD_ST)){const n='haus_'+st,D=STADT3D.d[n];if(!D)continue;const b=D.bx,mx=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);
+   teile.push(['m_'+st,D.geo,D.mat,h=>h.mod&&ELD_V[h.v].st===st?[[0,0,0,0,0,0]]:null,h=>{const v=.9+((h.x*7+h.y*3)%17)/17*.16;col.setRGB(v,v,v);},h=>Math.max(h.b,h.d)*1.25/mx]);}
+  for(const[tk,list]of by)for(const[nm,gg,mm,fn,cf,mfn]of teile){const ps=[];for(const h of list){if(h.mod&&!mfn)continue;const a=fn(h);if(a)for(const t of a)ps.push([h,t]);}if(!ps.length)continue;
    const im=new THREE.InstancedMesh(gg,mm,ps.length);
    ps.forEach(([h,t],i)=>{dm.position.set(TX(h.x),0,TZ(h.y));dm.rotation.set(0,-h.a,0);dm.scale.setScalar(1);dm.updateMatrix();
-    lm.compose(v0.set(t[0],t[1],t[2]),q0.identity(),s0.set(t[3],t[4],t[5]));hm.multiplyMatrices(dm.matrix,lm);im.setMatrixAt(i,hm);if(cf){cf(h);im.setColorAt(i,col);}});
+    if(mfn){const k=mfn(h);lm.makeScale(k,k,k);}else lm.compose(v0.set(t[0],t[1],t[2]),q0.identity(),s0.set(t[3],t[4],t[5]));hm.multiplyMatrices(dm.matrix,lm);im.setMatrixAt(i,hm);if(cf){cf(h);im.setColorAt(i,col);}});
    im.castShadow=nm!=='fenster'&&nm!=='turmfenster'&&nm!=='tuer';im.receiveShadow=true;im.frustumCulled=false;im.matrixAutoUpdate=false;scene.add(im);HIM.push(im);
    let c=DCH.get(tk);if(!c)DCH.set(tk,c={x0:WCX-WORLD_R+(tk%64)*DCS,y0:WCY-WORLD_R+Math.floor(tk/64)*DCS,v:true,ms:[]});c.ms.push(im);}
   ELD_DAECHER=[];eldWahrzeichen(stone,dstone,wood,plaster);for(const d of ELD_DAECHER)HIM.push(...d.o);HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)));eldLeben();HIM.push(...LEBK);{const st=eldStrassen3D();if(st)HIM.push(st);}}
@@ -6182,11 +6206,12 @@ function buildTown(){
  im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.matrixAutoUpdate=false;im.userData.wall=1;scene.add(im);
  {const tw=[];for(let q=0;q<4;q++)for(const s of[-1,1])tw.push([q*Math.PI/2+s*GG,1]);if(gross)for(let q=0;q<24;q++)if(q%6)tw.push([q*Math.PI/12,.9]);
   for(const[a,k]of tw){const h=gross?6.2*k:3.6,t=mesh(new THREE.CylinderGeometry(gross?1.3:.8,gross?1.45:.9,h,8),dstone,Math.cos(a)*R,h/2-.2,Math.sin(a)*R,scene);mesh(new THREE.ConeGeometry(gross?1.6:1,gross?1.8:1.2,8),M('#ffffff',{map:roofTex('#7a3a2a')}),0,h/2+(gross?.9:.6),0,t);}}
- // Brunnen
+ // Brunnen (in der grossen Hauptstadt das Meshy-Modell, wenn geladen)
+ if(TOWN_R>1000&&STADT3D.d.lm_brunnen)STADT3D.stueck('lm_brunnen',scene,0,0,0,6.4,'lang');else{
  mesh(new THREE.CylinderGeometry(1.7,1.85,.55,16),stone,0,.27,0,scene);
  mesh(new THREE.CylinderGeometry(1.45,1.45,.1,16),new THREE.MeshStandardMaterial({color:0x3d8fd0,roughness:.15,metalness:.1,emissive:0x0a2a4a}),0,.52,0,scene);
  mesh(new THREE.CylinderGeometry(.2,.28,1.5,8),stone,0,1.1,0,scene);
- mesh(new THREE.CylinderGeometry(.65,.3,.3,12),stone,0,1.85,0,scene);
+ mesh(new THREE.CylinderGeometry(.65,.3,.3,12),stone,0,1.85,0,scene);}
  // Laternen
  {const lp=[];for(let i=0;i<12;i++){const a=i*TAU/12+TAU/24;lp.push([Math.cos(a)*13.2,Math.sin(a)*13.2]);}for(const d of[15.5,20.5])for(const sg of[-1,1]){lp.push([sg*d,2.2],[sg*d,-2.2],[2.2,sg*d],[-2.2,sg*d]);}
   const pg=geo('lpole',()=>new THREE.CylinderGeometry(.07,.09,2.6,6)),lg=geo('lbulb',()=>new THREE.SphereGeometry(.2,8,6)),pm=M('#2a2a2a'),lm=basic(WORLD===1?'#b080ff':'#ffe08a');for(const[x,z]of lp){mesh(pg,pm,x,1.3,z,scene);mesh(lg,lm,x,2.7,z,scene).castShadow=false;}}
@@ -8455,7 +8480,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 14:40';
+const BUILD='2026-12-12 16:00';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
