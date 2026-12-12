@@ -786,9 +786,9 @@ const ELD_ST={
  magier:{w:['#ece4fa','#dcd4f2','#d4ccec'],m:'stone',r:['#5a3a9a','#3a4aaa','#6a3aaa'],b:[2.4,3],d:[2.8,3.6],h:[3.2,4.2],ch:0,tu:.3}};
 // Wahrzeichen: Viertel, Winkel (Grad, 0 = Osten, 90 = Süden), Abstand zur Mitte als Anteil von ELD_R, freier Platz drumherum (Schritte)
 const ELD_LM=[{k:'markt',a:-67,f:.505,fr:340},{k:'bank',a:-22,f:.82,fr:270},{k:'taverne',a:22,f:.505,fr:240},{k:'hafen',a:24,f:.83,fr:320},
- {k:'schmiede',a:112,f:.505,fr:270},{k:'arena',a:157,f:.82,fr:350},{k:'kathedrale',a:-112,f:.505,fr:340},{k:'magier',a:-157,f:.82,fr:300}];
+ {k:'schmiede',a:112,f:.505,fr:270},{k:'teemla',a:155,f:640/ELD_R,fr:240,npc:'schmied'},{k:'lilou',a:-155,f:640/ELD_R,fr:240,npc:'alchemist'},{k:'dark',a:25,f:640/ELD_R,fr:240,npc:'teleport'},{k:'arena',a:157,f:.82,fr:350},{k:'kathedrale',a:-112,f:.505,fr:340},{k:'magier',a:-157,f:.82,fr:300}];
 for(const l of ELD_LM){const a=l.a*Math.PI/180;l.dx=Math.cos(a)*l.f*ELD_R;l.dy=Math.sin(a)*l.f*ELD_R;}
-let ELD_HIND=[];const ELD_SCH={dx:0,dy:-730};   // Schloss   // Hindernisse der Wahrzeichen: {x,y,r}
+let ELD_HIND=[],ELD_DAECHER=[];const ELD_SCH={dx:0,dy:-730};   // Schloss   // Hindernisse der Wahrzeichen: {x,y,r}
 const inTown=u=>hyp(u.x-C,u.y-C)<ZONES[0].r1;
 
 const RAR=[{n:'Gewöhnlich',c:'#e6e6e6'},{n:'Magisch',c:'#5aa0ff'},{n:'Selten',c:'#ffd34d'},{n:'Episch',c:'#c77dff'},{n:'Legendär',c:'#ff8c1a'}];
@@ -5675,7 +5675,8 @@ function travel(w,at,how){
 function loadWorld(){
  WORLD=P.world||0;const W=WORLDS[WORLD];INDG=!!W.dungeon;NOTOWN=INDG||!!W.camp;ZONES=W.zones;SITES=W.sites;ROADS=W.roads;TOWN_R=!WORLD?ELD_R:480;WALL_R=TOWN_R;GATE_A=28.8/TOWN_R;TR=NOTOWN&&!INDG?ZONES[0].r1:TOWN_R;hover=null;clickMark=null;
  if(INDG){WORLD_R=6000;WCX=WCY=C;}else{const b=worldBox(W);WORLD_R=b.R;WCX=b.cx;WCY=b.cy;ZSEAI=ZONES.length-1;ZFARI=ZONES.length-2;if(!W.camp){if(!P.seen)P.seen={};P.seen[WORLD]=1;}}
- NPCS=INDG?[]:(W.camp?CAMPNPC:NPCS_ALL).concat(W.npcs||[]);{const a=NPCS_ALL.find(n=>n.id==='hauptmann');a.x=C;a.y=!WORLD&&TOWN_R>1000?C+ELD_SCH.dy-108:C-200;}
+ NPCS=INDG?[]:(W.camp?CAMPNPC:NPCS_ALL).concat(W.npcs||[]);{const a=NPCS_ALL.find(n=>n.id==='hauptmann');a.x=C;a.y=!WORLD&&TOWN_R>1000?C+ELD_SCH.dy-108:C-200;
+  for(const l of ELD_LM)if(l.npc){const n=NPCS_ALL.find(q=>q.id===l.npc);if(n.x0==null){n.x0=n.x;n.y0=n.y;}if(!WORLD&&TOWN_R>1000){const d=hyp(l.dx,l.dy);n.x=C+l.dx-l.dx/d*S*1.2;n.y=C+l.dy-l.dy/d*S*1.2;}else{n.x=n.x0;n.y=n.y0;}}}
  genWorld();campGen();if(!INDG&&landAt(P.x,P.y)<COAST){P.x=C;P.y=C+60;}spawnAll();knGen();spawnBots();newScene();build3DWorld();regStatics();RSA.t0=performance.now();
  LOOT=[];PROJ=[];FX=[];TXT=[];PART=[];GZ=[];curZone=-1;camS.cx=TX(P.x);camS.cz=TZ(P.y);lastQuestHtml='';applyQual();prewarm();   // erst die Qualität (Schatten, Lichter), dann vorwärmen – sonst werden die Shader doppelt übersetzt
 }
@@ -5922,7 +5923,29 @@ function eldWahrzeichen(stone,dstone,wood,plaster){
    Kg=(m,x,y,z,r,h)=>{const o=mesh(geo('ekegel'),m,x,y,z,g);o.scale.set(r*2,h,r*2);return o;},
    H=(x,z,r)=>{const c=Math.cos(ph),s=Math.sin(ph);ELD_HIND.push({x:C+l.dx+(x*c-z*s)*S,y:C+l.dy+(x*s+z*c)*S,r:r*S});};
   // H rechnet lokale Einheiten in die Welt um: lokales +x zeigt in Richtung ph, lokales +z ist +x um 90° gedreht (wie rotation.y = -ph)
-  if(l.k==='kathedrale'){K(weiss,-2.5,0,0,14,7.5,7.6);D(blau,-2.5,7.5,0,8.2,3.8,14.8,Math.PI/2);
+  if(l.npc){const hw=6,hd=5.5,wh=5,tur=3,dm=l.k==='teemla'?grauS:l.k==='lilou'?sM('#c8b088',1.35):sM('#4a3a5a',1.5),dd=l.k==='teemla'?schiefer:l.k==='lilou'?rM('#4a7a3a'):rM('#3a2a4a'),roofs=[];
+   K(sM('#9a9284',1.2),0,0,0,hw*2,.06,hd*2);K(dm,-hw,0,0,1,wh,hd*2+1);for(const z of[-1,1])K(dm,0,0,z*hd,hw*2+1,wh,1);for(const z of[-1,1])K(dm,hw,0,z*(tur/2+(hd-tur/2)/2),1,wh,hd-tur/2);K(dm,hw,3.4,0,1,wh-3.4,tur);
+   roofs.push(D(dd,0,wh,0,hw*2+1.8,3.6,hd*2+1.8));for(const z of[-3.6,3.6])K(glas,hw+.52,2.6,z,.06,1.1,1).castShadow=false;
+   const W=(x0,z0,x1,z1)=>{const n=Math.ceil(hyp(x1-x0,z1-z0)/1.15);for(let i=0;i<=n;i++)H(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n,.85);};
+   W(-hw,-hd,-hw,hd);for(const z of[-1,1]){W(-hw,z*hd,hw,z*hd);W(hw,z*hd,hw,z*tur/2);}
+   if(l.k==='teemla'){K(dstone,-3.6,0,-3.4,2.6,1.6,2.6);K(glut,-3.6,1.6,-3.4,2,.1,2).castShadow=false;K(dstone,-4.4,0,-4.2,1.6,wh+5.5,1.6);K(glut,-4.4,wh+5.5,-4.2,1.2,.2,1.2).castShadow=false;
+    for(let i=0;i<5;i++){K(eisen,-5.4,1,-1.5+i*.9,.08,2.2,.08).rotation.x=.12;K(gold,-5.4,3.05,-1.5+i*.9,.25,.1,.25);}K(holz,-5.4,.8,.3,.15,.15,5);K(holz,-5.4,2.6,.3,.15,.15,5);
+    Z(holz,-1.5,0,4.3,.6,1);K(M('#4a9ad8',{emissive:'#1a3a5a'}),-1.5,.95,4.3,.95,.05,.95);for(let i=0;i<6;i++)K(M('#ff9a3a',{emissive:'#ff5a00',emissiveIntensity:.8}),3.5+(i%3)*.45,0,-4.5+Math.floor(i/3)*.35,.4,.18,.25);
+    K(holz,hw+1.2,3.9,0,.14,.14,1.4);const sh=K(eisen,hw+1.2,3.2,.2,.12,.8,.6);sh.castShadow=false;
+    const L=lightSrc(0xff7a2a,2.2,16,1.3);L.position.set(-3.6,2.2,-3.4);g.add(L);H(-3.6,-3.4,1.6);H(-1.5,4.3,.7);}
+   else if(l.k==='lilou'){Z(holz,-3.4,0,3,.55,wh+4.6);for(const[y,r,dx,dz]of[[wh+4.2,2.6,0,0],[wh+3,2,1.2,-1],[wh+5.6,1.8,-.8,.8]])mesh(geo('ekrone',()=>new THREE.IcosahedronGeometry(1,1)),M('#4f8a3a'),-3.4+dx,y,3+dz,g).scale.setScalar(r);
+    for(let i=0;i<4;i++){K(holz,-5.4,.9+i*.95,-2,.5,.08,4);for(let j=0;j<5;j++){const c=['#5ae07a','#c56bff','#ff8a3d','#7fd0ff','#ffd34d'][(i+j)%5];K(M(c,{emissive:c,emissiveIntensity:.45}),-5.35,1+i*.95,-3.6+j*.8,.22,.34,.22).castShadow=false;}}
+    Z(eisen,-1.2,0,3.6,.8,.9);K(basic('#7aff9a'),-1.2,.92,3.6,1.1,.04,1.1).castShadow=false;for(let i=0;i<7;i++)K(M('#6a8a3a'),-4+i*1.2,wh-.6,-4.9,.1,.9,.3).castShadow=false;
+    for(const[x,z]of[[4.6,-4.4],[4.6,4.3],[2.4,4.6]]){Z(sM('#9a6a4a',1.2),x,0,z,.45,.6);mesh(geo('ekrone'),M('#5a9a3a'),x,1.1,z,g).scale.setScalar(.6);}
+    const bg=K(holz,-1,2.6,-5.35,.1,2.2,.06);bg.rotation.x=.3;const L=lightSrc(0x7aff9a,1.6,14,1.3);L.position.set(-1.2,2,3.6);g.add(L);H(-3.4,3,.8);H(-1.2,3.6,1);}
+   else{const ru=mesh(new THREE.RingGeometry(2.3,2.6,40),basic('#a060ff'),-1.5,.08,0,g);ru.rotation.x=-Math.PI/2;ru.castShadow=false;
+    for(let i=0;i<6;i++){const a=i*TAU/6,x=-1.5+Math.cos(a)*2.45,z=Math.sin(a)*2.45;Z(sM('#2a2030',1.3),x,0,z,.16,.8+((i*7)%3)*.25);const f=mesh(geo('eflamme',()=>new THREE.ConeGeometry(.08,.22,6)),basic('#c890ff'),x,1.1+((i*7)%3)*.25,z,g);f.castShadow=false;}
+    for(const z of[-4.3,4.3]){const o=Kg(sM('#2a2030',1.4),-4.6,0,z,.7,5.2);const c=mesh(geo('ekris',()=>new THREE.OctahedronGeometry(.7,0)),basic('#b48cff'),-4.6,5.8,z,g);c.castShadow=false;c.scale.y=1.6;}
+    for(const z of[-3,3]){Kg(sM('#2a2030',1.4),hw+1.6,0,z,.5,3.8);mesh(geo('ekris'),basic('#a060ff'),hw+1.6,4.2,z,g).castShadow=false;H(hw+1.6,z,.6);}
+    for(let i=0;i<4;i++)roofs.push(Kg(dd,-hw+1+i*(hw*2-2)/3,wh+3.2,0,.35,2.2));
+    const L=lightSrc(0xa060ff,2,16,1.3);L.position.set(-1.5,2.4,0);g.add(L);for(const z of[-4.3,4.3])H(-4.6,z,.8);}
+   ELD_DAECHER.push({x:C+l.dx,y:C+l.dy,ph,hw:hw+.6,hd:hd+.6,o:roofs});}
+  else if(l.k==='kathedrale'){K(weiss,-2.5,0,0,14,7.5,7.6);D(blau,-2.5,7.5,0,8.2,3.8,14.8,Math.PI/2);
    for(const z of[-2.7,2.7]){K(weiss,5.6,0,z,2.9,13,2.9);Kg(blau,5.6,13,z,2.15,6);mesh(geo('ekugel',()=>new THREE.SphereGeometry(.3,8,6)),gold,5.6,19.2,z,g);}
    const rose=mesh(new THREE.CircleGeometry(1.5,24),basic('#8ab8ff'),4.33,5.4,0,g);rose.rotation.y=Math.PI/2;rose.castShadow=false;
    K(dunkel,4.31,0,0,.2,3.4,2.2);for(let x=-8.6;x<4;x+=2.6)for(const z of[-4.05,4.05])K(weiss,x,0,z,.9,5.4,.8);
@@ -6008,7 +6031,7 @@ function eldSchloss(){ELD_DACH=[];const g=new THREE.Group(),cz=ELD_SCH.dy/S;g.po
  for(const s of[-1,1]){K(weiss,s*4.4,0,HD+4,1.4,1.2,1.4);Z(sM('#a8a49c',1.5),s*4.4,1.2,HD+4,.45,2.2);mesh(geo('ekopf2',()=>new THREE.SphereGeometry(.42,10,8)),sM('#a8a49c',1.5),s*4.4,3.7,HD+4,g);H(s*4.4,HD+4,1);
   Z(eisen,s*2.6,0,HD+1.6,.1,2.4);K(glut,s*2.6,2.4,HD+1.6,.35,.35,.35).castShadow=false;}
  return g;}
-function eldSchlossTakt(){if(!ELD_DACH.length||!P)return;const x=(P.x-C)/S,z=(P.y-C-ELD_SCH.dy)/S,inn=Math.abs(x)<8.6&&z>-9.6&&z<9.8;for(const o of ELD_DACH)o.visible=!inn;}
+function eldSchlossTakt(){if(!P)return;for(const d of ELD_DAECHER){const dx=P.x-d.x,dy=P.y-d.y,c=Math.cos(d.ph),s=Math.sin(d.ph),lx=(dx*c+dy*s)/S,lz=(-dx*s+dy*c)/S,inn=Math.abs(lx)<d.hw&&Math.abs(lz)<d.hd;for(const o of d.o)o.visible=!inn;}if(!ELD_DACH.length)return;const x=(P.x-C)/S,z=(P.y-C-ELD_SCH.dy)/S,inn=Math.abs(x)<8.6&&z>-9.6&&z<9.8;for(const o of ELD_DACH)o.visible=!inn;}
 function buildTown(){
  const bi0=scene.children.length;WELT3D.hg=[];
  const stone=M('#d8d2c8',{map:stoneTex(),flatShading:false}),dstone=M('#b0a898',{map:stoneTex(),flatShading:false}),wood=M('#ffffff',{map:woodTex()}),plaster=M('#ffffff',{map:plasterTex()});
@@ -6038,7 +6061,7 @@ function buildTown(){
     lm.compose(v0.set(t[0],t[1],t[2]),q0.identity(),s0.set(t[3],t[4],t[5]));hm.multiplyMatrices(dm.matrix,lm);im.setMatrixAt(i,hm);if(cf){cf(h);im.setColorAt(i,col);}});
    im.castShadow=nm!=='fenster'&&nm!=='turmfenster'&&nm!=='tuer';im.receiveShadow=true;im.frustumCulled=false;im.matrixAutoUpdate=false;scene.add(im);HIM.push(im);
    let c=DCH.get(tk);if(!c)DCH.set(tk,c={x0:WCX-WORLD_R+(tk%64)*DCS,y0:WCY-WORLD_R+Math.floor(tk/64)*DCS,v:true,ms:[]});c.ms.push(im);}
-  eldWahrzeichen(stone,dstone,wood,plaster);HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)));}
+  ELD_DAECHER=[];eldWahrzeichen(stone,dstone,wood,plaster);for(const d of ELD_DAECHER)HIM.push(...d.o);HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)));}
  else for(const h of HOUSES){
   const g=new THREE.Group();g.position.set(TX(h.x),0,TZ(h.y));g.rotation.y=-Math.atan2(C-h.y,C-h.x);scene.add(g);if(WELT3D.an()){WELT3D.haus(g);continue;}
   mesh(new THREE.BoxGeometry(2.6,2.3,3.4),plaster,0,1.15,0,g);
@@ -8327,7 +8350,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 12:05';
+const BUILD='2026-12-12 12:35';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
