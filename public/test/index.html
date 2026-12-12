@@ -6049,6 +6049,60 @@ function eldSchloss(){ELD_DACH=[];const g=new THREE.Group(),cz=ELD_SCH.dy/S;g.po
   Z(eisen,s*2.6,0,HD+1.6,.1,2.4);K(glut,s*2.6,2.4,HD+1.6,.35,.35,.35).castShadow=false;}
  return g;}
 function eldSchlossTakt(){if(!P)return;for(const d of ELD_DAECHER){const dx=P.x-d.x,dy=P.y-d.y,c=Math.cos(d.ph),s=Math.sin(d.ph),lx=(dx*c+dy*s)/S,lz=(-dx*s+dy*c)/S,inn=Math.abs(lx)<d.hw&&Math.abs(lz)<d.hd;for(const o of d.o)o.visible=!inn;}if(!ELD_DACH.length)return;const x=(P.x-C)/S,z=(P.y-C-ELD_SCH.dy)/S,inn=Math.abs(x)<8.6&&z>-9.6&&z<9.8;for(const o of ELD_DACH)o.visible=!inn;}
+// ---------- Leben in Eldoria: Bürger auf den Strassen, Wachen, Tauben, Katzen, Wegweiser ----------
+// Bürger laufen nur auf Strassen (Ringe, Hauptstrassen, Diagonalen) hin und her, darum brauchen sie keine Kollision.
+// Die Figuren werden erst gebaut, wenn sie das erste Mal ins Bild kommen.
+let BUERGER=[],TAUBEN=[],KATZEN=[],LEBK=[];
+const BRIG=['haendlerin','juwelier','waffenh','waldlaeuferin','seherin','haendlerin','juwelier'],BCOL=['#8a5a2a','#3a5a8a','#6a3a5a','#4a6a3a','#8a3a2a','#5a5a6a','#a07a3a','#2a6a6a'];
+function eldLeben(){for(const b of BUERGER)if(b.h3){scene.remove(b.h3.g);freeHero(b.h3);}BUERGER=[];TAUBEN=[];KATZEN=[];LEBK=[];
+ seed=777;const R0=ELD_RINGE[0],R1=ELD_RINGE[1],add=o=>{o.h3=null;o.face=0;o.pause=srnd()*4;BUERGER.push(o);return o;};
+ for(let i=0;i<34;i++){const t=i%3,b={rig:BRIG[i%BRIG.length],col:BCOL[(i*3)%BCOL.length],v:38+srnd()*30,dir:srnd()<.5?1:-1,off:(srnd()<.5?-1:1)*(14+srnd()*16)};
+  if(t===0){b.typ='ring';b.R=(i%2?R1:R0)+b.off;b.t=srnd()*TAU;}
+  else if(t===1){b.typ='ave';b.q=i%4;b.r0=b.q===3?1180:300;b.r1=TOWN_R-140;b.t=b.r0+srnd()*(b.r1-b.r0);}
+  else{b.typ='diag';b.q=i%4;b.r0=R0+60;b.r1=TOWN_R-140;b.t=b.r0+srnd()*(b.r1-b.r0);}add(b);}
+ for(let q=0;q<4;q++)for(const s of[-1,1]){const a=q*Math.PI/2;add({typ:'steh',wache:1,rig:'ruestmeister',col:'#2a4a8a',x:C+Math.cos(a)*(TOWN_R-100)-Math.sin(a)*s*64,y:C+Math.sin(a)*(TOWN_R-100)+Math.cos(a)*s*64,fa:a});}
+ for(let i=0;i<6;i++)add({typ:'ring',wache:1,rig:'ruestmeister',col:'#2a4a8a',R:i<3?TOWN_R-36:R1+(i%2?-18:18),t:i*TAU/3+(i<3?0:.6),v:32,dir:i%2?1:-1,off:0});
+ // Tauben auf Brunnenplatz, Marktplatz und vor der Kathedrale
+ const tg=new THREE.Group();scene.add(tg);LEBK.push(tg);const tk=geo('taube',()=>{const q=new THREE.SphereGeometry(.16,6,5);q.scale(1,.8,1.5);q.translate(0,.16,0);return q;}),tkk=geo('taubek',()=>{const q=new THREE.SphereGeometry(.09,6,5);q.translate(0,.34,.2);return q;});
+ const tm=M('#8a8a94'),tkm=M('#6a7088');
+ for(const[cx,cy]of[[C+90,C+120],[C+ELD_LM[0].dx,C+ELD_LM[0].dy-90],[C+ELD_LM.find(l=>l.k==='kathedrale').dx*.88,C+ELD_LM.find(l=>l.k==='kathedrale').dy*.88]])
+  for(let i=0;i<9;i++){const g=new THREE.Group(),x=cx+(srnd()-.5)*110,y=cy+(srnd()-.5)*110;mesh(tk,tm,0,0,0,g).castShadow=false;mesh(tkk,tkm,0,0,0,g).castShadow=false;g.scale.setScalar(1.6);tg.add(g);
+   TAUBEN.push({g,hx:x,hy:y,x,y,h:0,vx:0,vy:0,vh:0,f:0,ph:srnd()*9,fa:srnd()*TAU,weg:0});}
+ // Katzen
+ const kg=geo('katze',()=>{const q=new THREE.BoxGeometry(.28,.26,.62);q.translate(0,.3,0);return q;}),kk=geo('katzek',()=>{const q=new THREE.BoxGeometry(.24,.22,.22);q.translate(0,.5,.36);return q;}),ks=geo('katzes',()=>{const q=new THREE.BoxGeometry(.06,.06,.5);q.translate(0,.42,-.5);return q;});
+ for(let i=0;i<7;i++){const g=new THREE.Group(),m=M(['#2a2a2a','#c8782a','#e8e0d0','#7a6a5a'][i%4]);mesh(kg,m,0,0,0,g);mesh(kk,m,0,0,0,g);const sw=mesh(ks,m,0,0,0,g);for(const s of[-1,1])mesh(geo('katzeo',()=>new THREE.ConeGeometry(.05,.12,4)),m,s*.07,.67,.36,g);g.scale.setScalar(1.5);scene.add(g);LEBK.push(g);
+  KATZEN.push({g,sw,R:(i%2?R1:R0)+(i%3-1)*34,t:srnd()*TAU,dir:srnd()<.5?1:-1,ruh:srnd()*8});}
+ eldWegweiser();}
+function eldWegweiser(){const R0=ELD_RINGE[0],R1=ELD_RINGE[1],zent=[];
+ ELD_V.forEach((v,i)=>{let x=C,y=C;if(i){const q=Math.floor((i-1)/2),a=-Math.PI/4+q*Math.PI/2,R=(i-1)%2?(R1+TOWN_R)/2:(R0+R1)/2;x+=Math.cos(a)*R;y+=Math.sin(a)*R;}zent.push([v.n,x,y]);});
+ zent.push(['Schloss',C,C+ELD_SCH.dy],['Hafen',C+TOWN_R+200,C+60]);
+ const post=M('#ffffff',{map:woodTex()});post.color.setScalar(.75);const tafel={};
+ const tex=t=>tafel[t]||(tafel[t]=(()=>{const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#6a4a2a';g.fillRect(0,0,512,96);g.strokeStyle='#3a2410';g.lineWidth=8;g.strokeRect(4,4,504,88);
+  g.fillStyle='#f4e4c0';g.font='bold 46px Cinzel,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50);const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return new THREE.MeshLambertMaterial({map:tx});})());
+ for(const R of[R0,R1])for(let k=0;k<8;k++){const a=k*Math.PI/4,da=(ELD_SW+30)/R*(k%2?1:1),x=C+Math.cos(a+da)*(R+ELD_SW+26),y=C+Math.sin(a+da)*(R+ELD_SW+26);
+  if(R===R0&&k===6)continue;   // Norden: dort steht das Schloss
+  const g=new THREE.Group();g.position.set(TX(x),0,TZ(y));scene.add(g);mesh(geo('wpost',()=>{const q=new THREE.CylinderGeometry(.09,.11,3.2,6);q.translate(0,1.6,0);return q;}),post,0,0,0,g);
+  ELD_HIND.push({x,y,r:12});
+  const ziel=zent.map(z=>[z[0],z[1],z[2],hyp(z[1]-x,z[2]-y)]).filter(z=>z[3]>180).sort((p,q)=>p[3]-q[3]).slice(0,3);
+  ziel.forEach((z,i)=>{const b=new THREE.Group(),ang=Math.atan2(z[2]-y,z[1]-x);b.position.y=2.75-i*.48;b.rotation.y=-ang;g.add(b);
+   const m=mesh(geo('wtafel',()=>{const q=new THREE.BoxGeometry(2.1,.36,.06);q.translate(1.05,0,0);return q;}),[post,post,post,post,tex(z[0]),tex(z[0])],0,0,0,b);m.castShadow=true;});}}
+function eldLebenTakt(){if(!BUERGER.length||WORLD||INDG)return;const dt=Math.min(ADT,.05);
+ for(const b of BUERGER){
+  if(b.typ!=='steh'){if(b.pause>0){b.pause-=dt;}else{
+    if(b.typ==='ring'){b.t+=b.dir*b.v*dt/b.R;const x=C+Math.cos(b.t)*b.R,y=C+Math.sin(b.t)*b.R;b.face=Math.atan2(y-(b.y??y),x-(b.x??x))||b.face;b.x=x;b.y=y;if(!b.wache&&Math.random()<dt*.04)b.pause=2+Math.random()*4;if(!b.wache&&Math.random()<dt*.02)b.dir*=-1;}
+    else{b.t+=b.dir*b.v*dt;if(b.t>b.r1){b.t=b.r1;b.dir=-1;b.pause=1+Math.random()*3;}if(b.t<b.r0){b.t=b.r0;b.dir=1;b.pause=1+Math.random()*3;}
+     const a=b.typ==='ave'?b.q*Math.PI/2:Math.PI/4+b.q*Math.PI/2,x=C+Math.cos(a)*b.t-Math.sin(a)*b.off,y=C+Math.sin(a)*b.t+Math.cos(a)*b.off;b.face=Math.atan2(y-(b.y??y),x-(b.x??x))||b.face;b.x=x;b.y=y;if(Math.random()<dt*.03)b.pause=2+Math.random()*4;}}}
+  else b.face=b.fa;
+  const v=inVB(b.x,b.y,60);if(v&&!b.h3){b.h3=makeHero(b.rig,b.col);b.h3.wp.visible=!!b.wache;scene.add(b.h3.g);}
+  if(b.h3){if(b.h3.g.visible!==v)b.h3.g.visible=v;if(v)animRig(b.h3,b,0,b.face);}}
+ for(const t of TAUBEN){const d=hyp(P.x-t.x,P.y-t.y);
+  if(!t.f&&d<85&&P.moving){t.f=1;const a=Math.atan2(t.y-P.y,t.x-P.x)+(Math.random()-.5);t.vx=Math.cos(a)*120;t.vy=Math.sin(a)*120;t.vh=4+Math.random()*2;}
+  if(t.f===1){t.x+=t.vx*dt;t.y+=t.vy*dt;t.h+=t.vh*dt;t.fa=Math.atan2(t.vy,t.vx);if(t.h>14){t.f=2;t.weg=12+Math.random()*10;}}
+  else if(t.f===2){t.weg-=dt;if(t.weg<=0&&hyp(P.x-t.hx,P.y-t.hy)>260){t.f=0;t.x=t.hx;t.y=t.hy;t.h=0;}}
+  else{t.ph+=dt;if(Math.random()<dt*.4)t.fa+=(Math.random()-.5)*2;}
+  t.g.visible=t.f!==2&&inVB(t.x,t.y,30);if(t.g.visible){t.g.position.set(TX(t.x),t.h+(t.f?Math.abs(Math.sin(time*18))*.15:0),TZ(t.y));t.g.rotation.y=-t.fa+Math.PI/2;t.g.rotation.x=t.f?-.3:Math.max(0,Math.sin(t.ph*3))*.5;}}
+ for(const k of KATZEN){if(k.ruh>0)k.ruh-=dt;else{k.t+=k.dir*24*dt/k.R;if(Math.random()<dt*.08)k.ruh=3+Math.random()*8;}
+  const x=C+Math.cos(k.t)*k.R,y=C+Math.sin(k.t)*k.R,vis=inVB(x,y,20);k.g.visible=vis;if(vis){k.g.position.set(TX(x),0,TZ(y));k.g.rotation.y=-(k.t+k.dir*Math.PI/2)+Math.PI/2;k.sw.rotation.y=Math.sin(time*3+k.R)*.5;}}}
 function buildTown(){
  const bi0=scene.children.length;WELT3D.hg=[];
  const stone=M('#d8d2c8',{map:stoneTex(),flatShading:false}),dstone=M('#b0a898',{map:stoneTex(),flatShading:false}),wood=M('#ffffff',{map:woodTex()}),plaster=M('#ffffff',{map:plasterTex()});
@@ -6078,7 +6132,7 @@ function buildTown(){
     lm.compose(v0.set(t[0],t[1],t[2]),q0.identity(),s0.set(t[3],t[4],t[5]));hm.multiplyMatrices(dm.matrix,lm);im.setMatrixAt(i,hm);if(cf){cf(h);im.setColorAt(i,col);}});
    im.castShadow=nm!=='fenster'&&nm!=='turmfenster'&&nm!=='tuer';im.receiveShadow=true;im.frustumCulled=false;im.matrixAutoUpdate=false;scene.add(im);HIM.push(im);
    let c=DCH.get(tk);if(!c)DCH.set(tk,c={x0:WCX-WORLD_R+(tk%64)*DCS,y0:WCY-WORLD_R+Math.floor(tk/64)*DCS,v:true,ms:[]});c.ms.push(im);}
-  ELD_DAECHER=[];eldWahrzeichen(stone,dstone,wood,plaster);for(const d of ELD_DAECHER)HIM.push(...d.o);HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)));}
+  ELD_DAECHER=[];eldWahrzeichen(stone,dstone,wood,plaster);for(const d of ELD_DAECHER)HIM.push(...d.o);HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)));eldLeben();HIM.push(...LEBK);}
  else for(const h of HOUSES){
   const g=new THREE.Group();g.position.set(TX(h.x),0,TZ(h.y));g.rotation.y=-Math.atan2(C-h.y,C-h.x);scene.add(g);if(WELT3D.an()){WELT3D.haus(g);continue;}
   mesh(new THREE.BoxGeometry(2.6,2.3,3.4),plaster,0,1.15,0,g);
@@ -7626,7 +7680,7 @@ function buildCamp(){const bi0=scene.children.length,g=new THREE.Group();scene.a
  mesh(new THREE.CylinderGeometry(.07,.09,4.2,6),dark,-1.9,2.1,3.7,g);mesh(new THREE.BoxGeometry(.06,1.5,.9),M('#b83a2a'),-1.9,3.3,4.2,g);
  mesh(new THREE.BoxGeometry(.9,.9,.9),dark,3.2,.45,2.6,g).rotation.y=.5;mesh(new THREE.BoxGeometry(.7,.7,.7),dark,4.0,.35,3.3,g);
  batchStatic(scene.children.slice(bi0),new Set([CAMPF]));}
-function animHarbors(){eldSchlossTakt();for(const s of HSHIPS){s.g.position.y=Math.sin(time*1.1+s.ph)*.07;s.g.rotation.x=Math.sin(time*.8+s.ph)*.035;s.g.rotation.z=Math.sin(time*.6+s.ph*2)*.02;}
+function animHarbors(){eldSchlossTakt();eldLebenTakt();for(const s of HSHIPS){s.g.position.y=Math.sin(time*1.1+s.ph)*.07;s.g.rotation.x=Math.sin(time*.8+s.ph)*.035;s.g.rotation.z=Math.sin(time*.6+s.ph*2)*.02;}
  if(CAMPF){const k=1+Math.sin(time*11)*.09+Math.sin(time*17.3)*.06;CAMPF.scale.set(k,k*1.06,k);}}
 // ---------- Seekarte der ganzen Welt (Fährmann, Karte M) ----------
 const CHART={x0:-1500,y0:-1500,x1:41200,y1:30200};let CHARTC=null,MAPW=false;
@@ -8368,7 +8422,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 13:10';
+const BUILD='2026-12-12 13:50';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
