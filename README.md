@@ -25,3 +25,6 @@ Ein Fantasy-Rollenspiel in 3D, das direkt im Browser läuft.
 Ohne Konto kann man weiter allein spielen (Helden liegen dann nur auf dem Gerät) und private Räume mit Code benutzen (direkte Verbindung von Browser zu Browser, im Gruppenfenster).
 
 Jede Änderung im Zweig `main` wird von Netlify automatisch übernommen und ist kurz danach online.
+
+## Grosse Hauptstadt (Testfassung)
+Eldoria hat in der Testfassung einen Radius von `ELD_R = 3000` (vorher 480 wie alle Städte). Alles in den Herzlanden ausserhalb der alten Stadt rückt um die Differenz nach aussen (`eldPush`/`eldPull`), die übrigen Länder werden auf der Seekarte verschoben, alte Spielstände beim Laden nachgezogen (`P.eldR`). In der Stadt: vier Hauptstrassen zu den Toren, zwei Ringstrassen, Diagonalen und vorläufig Häuser als Platzhalter (je Kachel instanziert).
