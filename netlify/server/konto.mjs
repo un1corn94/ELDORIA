@@ -37,7 +37,9 @@ function devOk(pw) {
 const ok = (o) => ({ status: 200, json: { ok: true, ...o } });
 const no = (status, err, o) => ({ status, json: { ok: false, err, ...o } });
 
-export function createAccounts(store) {
+// quelle: Speicher der normalen Seite (nur beim Testserver). Wer sich auf dem Testserver mit seinem normalen Konto
+// anmeldet, bekommt das Konto samt einer Kopie seiner Helden einmal dorthin übertragen; danach laufen beide getrennt.
+export function createAccounts(store, { quelle = null } = {}) {
   let geheim = null;
   const locks = new Map(); // ein Vorgang je Konto zur selben Zeit
   const fails = new Map(); // Fehlversuche: Schlüssel -> { n, until }
@@ -110,6 +112,7 @@ export function createAccounts(store) {
     const now = Date.now(), list = (regs.get(ip) || []).filter((t) => now - t < 3600e3);
     if (ip && list.length >= 10) return no(429, "oft");
     const key = keyOf(b.name), salt = b64(randomBytes(16));
+    if (quelle && (await quelle.get("k/" + key))) return no(409, "normal");
     const rec = { v: 1, name: norm(b.name), salt, hash: b64(await hashPw(b.pw, salt)), pv: 1, seit: now, slots: {} };
     if (!(await store.setJSON("k/" + key, rec, { onlyIfNew: true }))) return no(409, "vergeben");
     if (regs.size > 5000) regs.clear();
@@ -121,11 +124,42 @@ export function createAccounts(store) {
     if (typeof b.name !== "string" || typeof b.pw !== "string" || b.name.length > 40 || b.pw.length > 72) return no(400, "form");
     const key = keyOf(b.name), w = Math.max(blocked("a:" + key), ip ? blocked("ip:" + ip) : 0);
     if (w) return no(429, "gesperrt", { warte: w });
-    const rec = await store.get("k/" + key);
+    let rec = await store.get("k/" + key);
+    if (quelle) {
+      const k = await kopie(key, rec, b.pw);
+      if (k) rec = k;
+    }
     const got = await hashPw(b.pw, rec ? rec.salt : "kein-konto-kein-salz");
     if (!rec || !timingSafeEqual(got, Buffer.from(rec.hash, "base64url"))) { fail("a:" + key, 5, 10); if (ip) fail("ip:" + ip, 20, 5); return no(401, "falsch"); }
     fails.delete("a:" + key); stat.anmeldungen++;
     return ok({ t: await token(key, rec), name: rec.name, slots: await slotsOut(key, rec) });
+  }
+
+  // Konto der normalen Seite samt Helden in diesen Speicher kopieren – nur mit dem richtigen Passwort des normalen Kontos,
+  // und nur, wenn es hier noch kein Konto mit dem Namen gibt (oder eins ohne Helden). Liefert den neuen Kontosatz oder null.
+  async function kopie(key, here, pw) {
+    if (here && Object.keys(here.slots || {}).length) return null;
+    const src = await quelle.get("k/" + key);
+    if (!src || !src.salt || !src.hash) return null;
+    if (!timingSafeEqual(await hashPw(pw, src.salt), Buffer.from(src.hash, "base64url"))) return null;
+    return lock(key, async () => {
+      const cur = await store.get("k/" + key);
+      if (cur && Object.keys(cur.slots || {}).length) return null;
+      const rec = { v: 1, name: src.name, salt: src.salt, hash: src.hash, pv: (cur && cur.pv ? cur.pv : 0) + 1, seit: Date.now(), slots: {}, kopie: Date.now() };
+      if (Array.isArray(src.gaben)) rec.gaben = src.gaben.slice(0, 40);
+      if (src.shop) rec.shop = src.shop;
+      for (const i of Object.keys(src.slots || {})) {
+        const sl = src.slots[i], hk = keyOf(sl.name);
+        const own = await store.get("n/" + hk);
+        if (own && own.k !== key) continue; // Heldenname auf dem Testserver schon vergeben
+        const text = sl.rev > 0 ? await quelle.getText("s/" + key + "/" + i) : null;
+        await store.setJSON("n/" + hk, { k: key, i: +i });
+        if (text) await store.setText("s/" + key + "/" + i, text);
+        rec.slots[i] = { name: sl.name, rev: text ? 1 : 0, lv: sl.lv, ck: sl.ck, t: Date.now() };
+      }
+      await store.setJSON("k/" + key, rec);
+      return rec;
+    });
   }
 
   async function load(b) {

@@ -7928,7 +7928,7 @@ setInterval(()=>{if(!TAB.bc||TAB.lost)return;const k=started&&P?slotKey(CUR_SLOT
 const kontoOK=()=>weltOK();
 const kKey=()=>'eldoria_test_k_'+KONTO.key+'_';
 const slotKey=i=>(KONTO.t?kKey()+'slot_':'eldoria_test_slot_')+i;
-const KERR={netz:'Der Server ist gerade nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal.',speicher:'Der Konto-Speicher antwortet gerade nicht. Versuch es gleich noch einmal.',falsch:'Name oder Passwort stimmt nicht.',vergeben:'Diesen Kontonamen gibt es schon.',name_form:'Der Name braucht 3 bis 16 Zeichen: Buchstaben, Zahlen, Leerzeichen, Punkt oder Bindestrich.',pw_form:'Das Passwort braucht mindestens 6 Zeichen.',oft:'Von deinem Anschluss wurden gerade zu viele Konten angelegt. Versuch es in einer Stunde noch einmal.',token:'Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.',name:'Diesen Heldennamen gibt es schon. Bitte wähle einen anderen.',belegt:'Dieser Platz ist im Konto schon belegt.',dev:'Das Dev-Passwort stimmt nicht.',kein:'Dieses Konto gibt es nicht.',gross:'Der Spielstand ist zu groß.',form:'Das hat nicht geklappt.'};
+const KERR={netz:'Der Server ist gerade nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal.',speicher:'Der Konto-Speicher antwortet gerade nicht. Versuch es gleich noch einmal.',falsch:'Name oder Passwort stimmt nicht.',vergeben:'Diesen Kontonamen gibt es schon.',normal:'Diesen Kontonamen gibt es auf der normalen Seite. Melde dich einfach mit Name und Passwort von dort an – dein Konto und deine Helden werden dann hierher kopiert.',name_form:'Der Name braucht 3 bis 16 Zeichen: Buchstaben, Zahlen, Leerzeichen, Punkt oder Bindestrich.',pw_form:'Das Passwort braucht mindestens 6 Zeichen.',oft:'Von deinem Anschluss wurden gerade zu viele Konten angelegt. Versuch es in einer Stunde noch einmal.',token:'Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.',name:'Diesen Heldennamen gibt es schon. Bitte wähle einen anderen.',belegt:'Dieser Platz ist im Konto schon belegt.',dev:'Das Dev-Passwort stimmt nicht.',kein:'Dieses Konto gibt es nicht.',gross:'Der Spielstand ist zu groß.',form:'Das hat nicht geklappt.'};
 const kErr=(r,held)=>r.err==='gesperrt'?`Zu viele Fehlversuche. Bitte warte ${r.warte|0} Sekunden.`:held&&r.err==='name_form'?'Der Heldenname braucht 2 bis 16 Zeichen: Buchstaben, Zahlen, Leerzeichen, Punkt oder Bindestrich.':KERR[r.err]||KERR.form;
 if(KONTO.t)kontoMeta();
 async function kontoApi(b,ms){const c=typeof AbortController==='function'?new AbortController():null,to=setTimeout(()=>{if(c)c.abort();},ms||25000);
@@ -8128,7 +8128,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 09:00';
+const BUILD='2026-12-12 09:10';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
