@@ -495,9 +495,12 @@ const C=2200,WS=2,TAU=Math.PI*2,MAXLV=99,S=20;
 // Hauptstadt Eldoria: Radius ELD_R statt wie die übrigen Städte 480. Alles in den Herzlanden ausserhalb der alten Stadt rückt um ELD_D nach aussen,
 // die übrigen Länder werden auf der Seekarte im Ganzen verschoben (siehe nach LANDL). Wer ELD_R ändert, muss sonst nichts anpassen –
 // alte Spielstände werden beim Laden nachgezogen (P.eldR).
-const ELD_R=3000,ELD_D=ELD_R-480,ELD_O=[9500,11700];
-const eldPush=(x,y)=>{const d=hyp(x,y);if(d<1)return[x,y];const k=(d>480?d+ELD_D:d*ELD_R/480)/d;return[x*k,y*k];};   // relativ zur Stadtmitte: alte Lage → neue
-const eldPull=(x,y)=>{const d=hyp(x,y);if(d<1)return[x,y];const k=(d>ELD_R?d-ELD_D:d*480/ELD_R)/d;return[x*k,y*k];};   // neue Lage → alte
+// Zwischen der alten Stadtmauer (480) und ELD_A wird das Land um ELD_K gestreckt, damit die Smaragdebene ein breiter Gürtel um die Stadt bleibt; alles weiter draussen rückt um ELD_D.
+const ELD_R=3000,ELD_A=2600,ELD_K=1.7,ELD_B=ELD_R+(ELD_A-480)*ELD_K,ELD_D=ELD_B-ELD_A,ELD_O=[9500,11700];
+const eldPush=(x,y)=>{const d=hyp(x,y);if(d<1)return[x,y];const k=(d<=480?d*ELD_R/480:d<=ELD_A?ELD_R+(d-480)*ELD_K:d+ELD_D)/d;return[x*k,y*k];};   // relativ zur Stadtmitte: alte Lage → neue
+const eldPull=(x,y)=>{const d=hyp(x,y);if(d<1)return[x,y];const k=(d<=ELD_R?d*480/ELD_R:d<=ELD_B?480+(d-ELD_R)/ELD_K:d-ELD_D)/d;return[x*k,y*k];};   // neue Lage → alte
+// Weiler Grünhang in der Smaragdebene (alte Lage, westlich der Stadt an der Strasse zum Dunkelwald)
+const DORF={x:0,y:0,r:330,an:false};
 let TOWN_R=480;
 let WORLD_R=3000*WS,WCX=C,WCY=C,TR=TOWN_R,NOTOWN=false;   // Quadrat der aktuellen Landmasse (Mitte, halbe Kante), Radius der Stadt bzw. des Lagers
 const TX=x=>(x-C)/S,TZ=y=>(y-C)/S;
@@ -696,6 +699,8 @@ const CPORT=[[0,3,300],[0,1,500],[3,1,400],[0,5,600],[3,5,600],[1,5,500],[0,6,80
 const teleCost=zi=>ZONES[zi].lv?ZONES[zi].lv[0]*5+20:25;
 const hAbs=h=>{const W=WORLDS[h.w];return[h.x-C+W.o[0],h.y-C+W.o[1]];};
 initHarbors();
+const DORF_O=eldPush(-1850,120);
+WORLDS[0].npcs.push({kind:'npc',id:'dorf',name:'Bäuerin Hilde',title:'Weiler Grünhang',tcol:'#c8f0a0',rig:'haendlerin',x:C+DORF_O[0]+70,y:C+DORF_O[1]+20,col:'#6a8a3a',icon:'🌾'});
 // Grenzland: an jeder Gebietsgrenze bleibt beiderseits ein Streifen ohne Monster. gapD = Breite je Seite; je größer der Stufenunterschied
 // der beiden Gebiete, desto breiter (Ebene/Wald 2×260, Ebene/Drachenhort 2×440, Ebene/Schattenmoor 2×620). BORD = Raster dieser Streifen.
 const gapD=(a,b)=>170+90*Math.abs(a-b),BG=70;
@@ -1147,7 +1152,7 @@ let CAMK=1;   // Kamera-Abstand mal CAMK: im Querformat am Handy näher heran, s
 function genWorld(){
  seed=1337+WORLD*77;DECO=[];DCH=new Map();BORD=null;
  if(INDG){LAKES=[];ZPTS=ZONES.map(()=>[]);ZIMG=null;MAPBG=null;HOUSES=[];FG=FA=null;return;}
- buildField();
+ buildField();DORF.an=!NOTOWN&&TOWN_R>1000&&WORLD===0;DORF.x=C+DORF_O[0];DORF.y=C+DORF_O[1];
  const W=WORLDS[WORLD],nz=lastZ(ZONES),HB=W.harbors||[];
  LAKES=W.lakes.map(([lx,ly,r])=>{const x=C+lx,y=C+ly,zi=zoneAt(x,y);return{x,y,r,zi,bio:ZONES[zi].bio};});
  // Punkte je Gebiet (für Monster, Mitspieler, Teleport) + kleine Gebietskarte
@@ -1160,7 +1165,7 @@ function genWorld(){
    for(let a=-RR;a<=RR;a++){const ii=i+a;if(ii<0||ii>=gn)continue;for(let b=-RR;b<=RR;b++){const jj=j+b;if(jj<0||jj>=gn)continue;const z=zg[ii*gn+jj];if(mz(z)&&z!==o){const D=gapD(z,o);if((a*a+b*b)*BG*BG<D*D)BORD[ii*gn+jj]=1;}}}}
   for(let i=0;i<gn;i++)for(let j=0;j<gn;j++){const z=zg[i*gn+j];if(!mz(z)||BORD[i*gn+j])continue;
    const x=ox+i*BG,y=oy+j*BG,gx=x-C,gy=y-C;
-   if(gx*gx+gy*gy<(TR+90)*(TR+90)||landAt(x,y)<.012||lakeAt(x,y,45)||roadDist(x,y)<34||(bp&&hyp(x-bp.x,y-bp.y)<420)||HB.some(h=>hyp(x-h.x,y-h.y)<300))continue;ZPTS[z].push([x,y,hyp(gx,gy)]);}}
+   if(gx*gx+gy*gy<(TR+90)*(TR+90)||landAt(x,y)<.012||lakeAt(x,y,45)||roadDist(x,y)<34||(bp&&hyp(x-bp.x,y-bp.y)<420)||HB.some(h=>hyp(x-h.x,y-h.y)<300)||(DORF.an&&hyp(x-DORF.x,y-DORF.y)<DORF.r+260))continue;ZPTS[z].push([x,y,hyp(gx,gy)]);}}
  ZONES.forEach((z,i)=>{const pts=ZPTS[i];if(!i||!pts.length)return;let mn=1e9,mx=0,sx=0,sy=0,en=null;for(const q of pts){if(q[2]<mn)mn=q[2];if(q[2]>mx)mx=q[2];sx+=q[0];sy+=q[1];}
   z.dmin=mn;z.dmax=mx;z.cx=sx/pts.length;z.cy=sy/pts.length;z.lx=z.ly=null;if(hyp(z.cx-C,z.cy-C)<TR+300){const B=Array.from({length:16},()=>[0,0,0]);for(const q of pts)if(q[2]>TR+250&&q[2]<TR+1400){const b=B[Math.floor((Math.atan2(q[1]-C,q[0]-C)+Math.PI)/TAU*16)%16];b[0]++;b[1]+=q[0];b[2]+=q[1];}const b=B.reduce((a,c)=>c[0]>a[0]?c:a);if(b[0]){z.lx=b[1]/b[0];z.ly=b[2]/b[0];}}   // Gebiet rund um die grosse Stadt: Schrift dort, wo am meisten davon liegt
  z.n=Math.round(Math.min(420,Math.max(40,pts.length*BG*BG/MOBAREA)));
@@ -1169,7 +1174,7 @@ function genWorld(){
  for(let i=0,nd=Math.round(3500*WS*WS*WORLD_R*WORLD_R/36e6);i<nd;i++){
   const x=WCX+(srnd()*2-1)*(WORLD_R-30),y=WCY+(srnd()*2-1)*(WORLD_R-30),z=zoneAt(x,y),bio=ZONES[z].bio;
   const r=srnd(),s=.7+srnd()*.7;
-  if(z===0||z>nz||hyp(x-C,y-C)<TR+45||landAt(x,y)<.012||roadDist(x,y)<40||lakeAt(x,y,30)||HB.some(h=>hyp(x-h.x,y-h.y)<190))continue;
+  if(z===0||z>nz||hyp(x-C,y-C)<TR+45||landAt(x,y)<.012||roadDist(x,y)<40||lakeAt(x,y,30)||HB.some(h=>hyp(x-h.x,y-h.y)<190)||(DORF.an&&hyp(x-DORF.x,y-DORF.y)<DORF.r+110))continue;
   let t;
   if(bio==='gras')t=r<.3?'tree':r<.5?'bush':r<.75?'flower':'patch';
   else if(bio==='wald')t=r<.65?'pine':r<.8?'bush':'patch';
@@ -1201,7 +1206,9 @@ function genWorld(){
    if(Math.abs(dx)<330&&dy>ELD_SCH.dy-420&&dy<ELD_SCH.dy+300)continue;
    const v=eldViertel(dx,dy),st=ELD_ST[ELD_V[v].st],L=(a,t)=>a[0]+(a[1]-a[0])*t,tu=st.tu&&z6<st.tu;
    const h={x:C+dx,y:C+dy,a:q.f,v,tu,b:L(st.b,z2),d:L(st.d,z3),ht:L(st.h,z4)*(tu?2.1:1),wc:st.w[Math.floor(z5*st.w.length)],rc:st.r[Math.floor(z6*97)%st.r.length],ch:srnd()<st.ch,m:st.m,rt:st.rt||'dach'};
-   h.b=Math.min(h.b,(q.b-ELD_SW-10)*2/S);h.r=Math.max(h.b,h.d)*S*.5;HOUSES.push(h);}}
+   h.b=Math.min(h.b,(q.b-ELD_SW-10)*2/S);h.r=Math.max(h.b,h.d)*S*.5;HOUSES.push(h);}
+  if(DORF.an){const st=ELD_ST.taverne;for(const[a,rr]of[[.5,250],[1.35,265],[2.2,245],[3.1,260],[4.0,250],[5.3,265]]){const x=DORF.x+Math.cos(a)*rr,y=DORF.y+Math.sin(a)*rr,z=srnd();
+    const h={x,y,a:Math.atan2(DORF.y-y,DORF.x-x),v:3,tu:false,b:2.6+z*.6,d:3.2+z*.8,ht:2.6+z*.6,wc:st.w[Math.floor(z*st.w.length)],rc:st.r[Math.floor(z*97)%st.r.length],ch:z<.6,m:st.m,rt:st.rt,dorf:1};h.r=Math.max(h.b,h.d)*S*.5;HOUSES.push(h);}}}
  else HOUSES=NOTOWN?[]:[20,44,68,112,160,200,224,248,292,316,340].map((deg,i)=>({x:C+Math.cos(deg*Math.PI/180)*(TOWN_R-95),y:C+Math.sin(deg*Math.PI/180)*(TOWN_R-95),w:72,h:50,roof:['#8a3a2a','#3a5a8a','#5a6a3a','#7a4a6a'][i%4]}));
 }
 function newMon(type,lv,x,y){
@@ -2002,8 +2009,8 @@ const CAMP=[
   ['l','s',0,6,'Sonnenblatt für die Salbe','Auf der Ebene wächst Sonnenblatt, das beste Kraut gegen Wundbrand. Pflück mir sechs Büschel – die Minikarte zeigt dir, wo es steht.'],
   ['d','o',[0,1],0,'Wege der Lebenden','Ich kenne die Pfade der Schatten, nicht die der Bauern. Sieh dir die Alte Windmühle und den Hirtenstein an und sag mir, was dort draußen vor sich geht.'],
   ['t','s',1,5,'Was die Händler zurückließen','Die Karawanen haben auf der Flucht ihre Kisten stehen lassen. Da ist Eisen drin, das ich brauche. Hol mir fünf davon.'],
-  ['a','k','eber',10,'Zerwühlte Felder','Die Wildeber pflügen den Bauern die Saat um. Erlege zehn von ihnen.'],
-  ['l','k','wolf',10,'Hunger im Rudel','Die Steppenwölfe kommen jede Nacht näher an die Höfe. Dünn das Rudel um zehn Tiere aus, bevor jemand zu Schaden kommt.'],
+  ['v','k','eber',10,'Zerwühlte Felder','Die Wildeber pflügen uns die Saat um, Nacht für Nacht. Erleg mir zehn von den Biestern, sonst gibt es im Winter kein Brot im Weiler.'],
+  ['v','k','wolf',10,'Hunger im Rudel','Die Steppenwölfe schleichen jede Nacht um unsere Ställe, zwei Lämmer haben sie schon geholt. Dünn das Rudel um zehn Tiere aus, bevor es ein Kind trifft.'],
   ['d','o',[2],0,'Das letzte Lager','Weit draußen steht ein Händlerlager, das niemand mehr betreten hat. Geh hin. Ich will wissen, ob dort noch jemand lebt.'],
   ['a','e',0,0,'Graufang','Das Rudel hat einen Anführer: Graufang, größer als jeder Wolf, den ich je gesehen habe. Er streift beim verlassenen Händlerlager umher. Erlege ihn, dann hat die Ebene Ruhe.']]},
  {w:0,z:2,el:['ork','Grulmak der Schädelspalter',8],it:[['pilz','Mondpilz','#9ad8ff'],['erz','Dunkeleisenbrocken','#6a7a9a']],pl:[['turm','Verfallener Wachturm'],['baum','Die Alte Eiche','#2f6a34'],['lager','Lager der Orks']],q:[
@@ -2178,7 +2185,7 @@ const CAMP=[
   ['d','o',[2],0,'Die letzte Treppe','Vor dem Thron liegt eine Treppe. Wer sie hinaufgeht, kommt nicht zurück, sagen die Lotsen. Geh hin und sieh sie dir an.'],
   ['a','e',0,0,'Der Himmelsträger','An der letzten Treppe steht Atlion. Er trug den Himmel, bevor Aeonar ihn nahm. Erlöse ihn.']]}];
 const LMH={muehle:7.4,stein:5.8,lager:3.6,turm:7.2,baum:10.2,obelisk:8.4,ruine:5.8,wrack:5.4,wagen:3.6,kreis:4.4,altar:4,statue:6.6,pilzbaum:7.2};
-const CGIV={a:'hauptmann',l:'alchemist',d:'teleport',t:'schmied'},CGN={a:'Andrew',l:'Lilou',d:'DarkPrevaitor',t:'Teemla'},CSTG=[0,0,0,1,1,1,2,2],CQW=[1,1,1,1.2,1.2,1.2,1,2.2];
+const CGIV={a:'hauptmann',l:'alchemist',d:'teleport',t:'schmied',v:'dorf'},CGN={a:'Andrew',l:'Lilou',d:'DarkPrevaitor',t:'Teemla',v:'Bäuerin Hilde (Weiler Grünhang)'},CSTG=[0,0,0,1,1,1,2,2],CQW=[1,1,1,1.2,1.2,1.2,1,2.2];
 const CAMPK={};for(const c of CAMP){c.k=c.w+':'+c.z;c.home=WORLDS[c.w].camp?0:c.w;c.zo=WORLDS[c.w].zones[c.z];c.q=c.q.map(a=>({g:a[0],t:a[1],v:a[2],n:a[3],ti:a[4],x:a[5]}));c.ks=c.q.map((q,j)=>c.k+':'+j);CAMPK[c.k]=c;}
 // Fortschritt je Gebiet in P.cq[Schlüssel]: a = angenommen, d = abgegeben (Bitmasken über die acht Quests), n = Zähler je Quest (bei Orten: Bitmaske der entdeckten)
 let CQG={},CQH=[],CQL=[],CQO=new Map(),CQV=[],CQIC={},ELT={},ELM={},CQN=0,CQLV=0,CQT='',CQTD=true;
@@ -5073,7 +5080,7 @@ function cineShots(sv,vo){
  const L=[
   {d:D[0],a:{x:C+40,y:C+330,yaw:.42,pit:.6,dist:60,ly:1},b:{x:C,y:C+10,yaw:-.04,pit:.4,dist:33,ly:1.5},fn:[60,190],
    txt:'Sieben Winter ist es her, dass König Aldric mit seiner Garde nach Norden zog.'},
-  {d:D[1],a:{x:C+20,y:C-600-ELD_D,yaw:.16,pit:.36,dist:17,ly:1.5},b:{x:C+eldPush(151,-1400)[0],y:C+eldPush(151,-1400)[1],yaw:-.08,pit:.3,dist:15,ly:2},fn:[30,120],lin:1,
+  {d:D[1],a:{x:C+eldPush(20,-600)[0],y:C+eldPush(20,-600)[1],yaw:.16,pit:.36,dist:17,ly:1.5},b:{x:C+eldPush(151,-1400)[0],y:C+eldPush(151,-1400)[1],yaw:-.08,pit:.3,dist:15,ly:2},fn:[30,120],lin:1,
    txt:'Er suchte den alten Drachen Ignaroth, den Hüter des Nordens. Doch der Drache schwieg.'},
   {d:D[2],a:{x:HE.x-230,y:HE.y-30,yaw:-1.3,pit:.2,dist:19,ly:1.6},b:{x:HE.x+70,y:HE.y+12,yaw:-1.74,pit:.1,dist:25,ly:2.4},fn:[24,110],fc:0x16222e,
    txt:'Keiner von ihnen kehrte zurück.'},
@@ -5433,7 +5440,7 @@ function collide(u){
  u.x=clamp(u.x,WCX-WORLD_R+25,WCX+WORLD_R-25);u.y=clamp(u.y,WCY-WORLD_R+25,WCY+WORLD_R-25);
  if(coastPush(u)&&u===P&&P.moveTo&&landAt(P.moveTo.x,P.moveTo.y)<COAST)P.moveTo=null;   // Ziel liegt im Meer: am Ufer stehen bleiben
  if(!NOTOWN&&hyp(u.x-C,u.y-C)<40){const a=Math.atan2(u.y-C,u.x-C)||0;u.x=C+Math.cos(a)*40;u.y=C+Math.sin(a)*40;}
- if(HOUSES.length&&hyp(u.x-C,u.y-C)<TOWN_R+80){const h0=WELT3D.hr();for(const h of[...HOUSES,...ELD_HIND]){const hr=h.r||h0,dx=u.x-h.x,dy=u.y-h.y;if(Math.abs(dx)>hr||Math.abs(dy)>hr)continue;const d=hyp(dx,dy);if(d<hr&&d>0){u.x=h.x+dx/d*hr;u.y=h.y+dy/d*hr;}}}
+ if(HOUSES.length&&(hyp(u.x-C,u.y-C)<TOWN_R+80||(DORF.an&&hyp(u.x-DORF.x,u.y-DORF.y)<DORF.r+120))){const h0=WELT3D.hr();for(const h of[...HOUSES,...ELD_HIND]){const hr=h.r||h0,dx=u.x-h.x,dy=u.y-h.y;if(Math.abs(dx)>hr||Math.abs(dy)>hr)continue;const d=hyp(dx,dy);if(d<hr&&d>0){u.x=h.x+dx/d*hr;u.y=h.y+dy/d*hr;}}}
  for(const l of LAKES){const dx=u.x-l.x,dy=u.y-l.y,d=hyp(dx,dy);if(d<l.r+6&&d>0){u.x=l.x+dx/d*(l.r+6);u.y=l.y+dy/d*(l.r+6);}}
  if(u===P&&!NOTOWN){const d=hyp(u.x-C,u.y-C),inside=d<WALL_R,a=Math.atan2(u.y-C,u.x-C),q=((a%(Math.PI/2))+Math.PI/2)%(Math.PI/2),off=Math.min(q,Math.PI/2-q);
   if(u.wside==null)u.wside=inside;
@@ -6145,6 +6152,41 @@ function eldSchloss(){ELD_DACH=[];ELD_SCHI=[];ELD_SCHM=null;const g=new THREE.Gr
   if(S3.d.m_feuer){S3.stueck('m_feuer',g,s*2.9,HD+2.6,0,2.6);H(s*2.9,HD+2.6,.5);}else{Z(eisen,s*2.6,0,HD+1.6,.1,2.4);K(glut,s*2.6,2.4,HD+1.6,.35,.35,.35).castShadow=false;}}
  return g;}
 function eldSchlossTakt(){if(!P)return;for(const d of ELD_DAECHER){const dx=P.x-d.x,dy=P.y-d.y,c=Math.cos(d.ph),s=Math.sin(d.ph),lx=(dx*c+dy*s)/S,lz=(-dx*s+dy*c)/S,inn=Math.abs(lx)<d.hw&&Math.abs(lz)<d.hd;if(d.inn===inn)continue;d.inn=inn;for(const o of d.o)o.visible=!inn;if(d.m)d.m.visible=!inn;for(const o of d.a)o.visible=inn;}if(!ELD_DACH.length)return;const x=(P.x-C)/S,z=(P.y-C-ELD_SCH.dy)/S,inn=Math.abs(x)<8.6&&z>-9.6&&z<9.8;if(ELD_SCHI.inn===inn)return;ELD_SCHI.inn=inn;for(const o of ELD_DACH)o.visible=!inn;for(const o of ELD_SCHI)o.visible=inn;}
+// ---------- Weiler Grünhang (Smaragdebene): Brunnen, Felder mit Zäunen, Heuballen, Karren, Wegweiser; die Häuser stehen in HOUSES (dorf:1) ----------
+function signTex(t){const k='sg'+t;if(_TEXC[k])return _TEXC[k];const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#6a4a2a';g.fillRect(0,0,512,96);g.strokeStyle='#3a2410';g.lineWidth=8;g.strokeRect(4,4,504,88);
+ g.fillStyle='#f4e4c0';g.font='bold 46px Cinzel,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50);const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return _TEXC[k]=tx;}
+function feldTex(){if(_TEXC.feld)return _TEXC.feld;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#6a4a2a';x.fillRect(0,0,256,256);
+ for(let i=0;i<16;i++){const g=x.createLinearGradient(0,i*16,0,i*16+16);g.addColorStop(0,'#5a3c22');g.addColorStop(.35,'#c8a848');g.addColorStop(.65,'#e0c060');g.addColorStop(1,'#5a3c22');x.fillStyle=g;x.fillRect(0,i*16,256,16);}
+ for(let k=0;k<900;k++){x.fillStyle=Math.random()<.5?'rgba(240,210,110,.5)':'rgba(120,90,40,.35)';x.fillRect(Math.random()*256,Math.random()*256,1.5,3);}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if('colorSpace'in t)t.colorSpace=THREE.SRGBColorSpace;return _TEXC.feld=t;}
+function dorfDeko(){const g=new THREE.Group();g.position.set(TX(DORF.x),0,TZ(DORF.y));scene.add(g);
+ const holz=TEXE.mat('holz',1.6)||M('#ffffff',{map:woodTex()}),stein=TEXE.mat('stein2',1.4)||M('#9a948a'),heu=M('#d8b860',{roughness:1}),erde=TEXE.mat('pflaster',3)||M('#8a7a5a');
+ if(holz.color)holz.color.set('#a87a4a');
+ const K=(m,x,y,z,sx,sy,sz,ry)=>{const o=mesh(geo('ebox'),m,x,y,z,g);o.scale.set(sx,sy,sz);if(ry)o.rotation.y=ry;return o;},
+  Z=(m,x,y,z,r,h)=>{const o=mesh(geo('ezyl'),m,x,y,z,g);o.scale.set(r*2,h,r*2);return o;},
+  H=(x,z,r)=>ELD_HIND.push({x:DORF.x+x*S,y:DORF.y+z*S,r:r*S});
+ // Dorfplatz und Brunnen
+ {const p=Z(erde,0,0,0,7.5,.04);p.receiveShadow=true;p.castShadow=false;}
+ Z(stein,0,0,0,1.3,1);Z(M('#2a5a7a',{roughness:.2,metalness:.2}),0,.6,0,1.05,.42).castShadow=false;for(const s of[-1,1])K(holz,s*1.05,0,0,.18,2.6,.18);K(holz,0,2.6,0,2.4,.18,.18);
+ {const d=mesh(geo('edach'),M('#ffffff',{map:roofTex('#8a6a3a')}),0,2.7,0,g);d.scale.set(1.8,.9,2.6);d.rotation.y=Math.PI/2;}H(0,0,1.5);
+ // Felder mit Zäunen ausserhalb des Häuserrings
+ const fm=M('#ffffff',{map:feldTex(),roughness:.95});
+ for(const[a,w,d]of[[2.65,9,6],[3.75,8,7],[4.65,9,6]]){const r=21,cx=Math.cos(a)*r,cz=Math.sin(a)*r,ry=-a,f=new THREE.Group();f.position.set(cx,0,cz);f.rotation.y=ry;g.add(f);
+  const fl=mesh(geo('ebox'),fm,0,0,0,f);fl.scale.set(w,.12,d);fl.receiveShadow=true;fl.castShadow=false;
+  for(let i=0;i<Math.round(w*d/5);i++){const hb=mesh(geo('ezyl'),heu,(Math.random()-.5)*(w-1.5),.12,(Math.random()-.5)*(d-1.5),f);hb.scale.set(.9,.75,.9);if(i>2)break;}
+  const pf=(x0,z0,x1,z1)=>{const l=hyp(x1-x0,z1-z0),n=Math.max(1,Math.round(l/1.6));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n,o=mesh(geo('ebox'),holz,x,0,z,f);o.scale.set(.14,.9,.14);}
+   const m=mesh(geo('ebox'),holz,(x0+x1)/2,.55,(z0+z1)/2,f);m.scale.set(Math.abs(x1-x0)+.1,.09,Math.abs(z1-z0)+.1);const m2=m.clone();m2.position.y=.25;f.add(m2);};
+  const hw=w/2+.4,hd=d/2+.4;pf(-hw,-hd,hw,-hd);pf(-hw,hd,hw,hd);pf(-hw,-hd,-hw,hd);pf(hw,-hd,hw,-1);}
+ // Heuballen, Karren, Fässer
+ for(const[x,z]of[[6.5,3],[7.2,4.2],[-6.8,-2.5],[4,-7]]){const o=Z(heu,x,0,z,.7,.9);o.rotation.z=Math.PI/2;H(x,z,.8);}
+ {const k=new THREE.Group();k.position.set(-4.5,0,6);k.rotation.y=.6;g.add(k);const kb=mesh(geo('ebox'),holz,0,.6,0,k);kb.scale.set(2.4,.5,1.3);for(const sx of[-.8,.8])for(const sz of[-.75,.75]){const r=mesh(geo('ezyl'),M('#5a3a22'),sx,.45,sz,k);r.scale.set(.9,.1,.9);r.rotation.x=Math.PI/2;}H(-4.5,6,1.4);}
+ for(const[x,z]of[[3,6.5],[3.8,6.9]]){Z(holz,x,0,z,.38,.8);H(x,z,.45);}
+ // Wegweiser zur Stadt
+ {const a=Math.atan2(C-DORF.y,C-DORF.x),x=Math.cos(a)*8,z=Math.sin(a)*8;K(holz,x,0,z,.14,2.4,.14);const sch=K(M('#ffffff',{map:signTex('Eldoria')}),x+Math.cos(a)*.5,1.9,z+Math.sin(a)*.5,1.2,.35,.06,-a);sch.castShadow=false;
+  const s2=K(M('#ffffff',{map:signTex('Grünhang')}),x,2.35,z,1.3,.35,.06,-a+Math.PI/2);s2.castShadow=false;}
+ // Laternen
+ for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,x=Math.cos(a)*6,z=Math.sin(a)*6;K(M('#2a2420'),x,0,z,.1,2.2,.1);K(basic('#ffd27a'),x,2.2,z,.28,.32,.28).castShadow=false;}
+ return g;}
 // ---------- Leben in Eldoria: Bürger auf den Strassen, Wachen, Tauben, Katzen, Wegweiser ----------
 // Bürger laufen nur auf Strassen (Ringe, Hauptstrassen, Diagonalen) hin und her, darum brauchen sie keine Kollision.
 // Die Figuren werden erst gebaut, wenn sie das erste Mal ins Bild kommen.
@@ -6243,7 +6285,7 @@ function buildTown(){
     if(mfn){const k=mfn(h);lm.makeScale(k,k,k);}else lm.compose(v0.set(t[0],t[1],t[2]),q0.identity(),s0.set(t[3],t[4],t[5]));hm.multiplyMatrices(dm.matrix,lm);im.setMatrixAt(i,hm);if(cf){cf(h);im.setColorAt(i,col);}});
    im.castShadow=nm!=='fenster'&&nm!=='turmfenster'&&nm!=='tuer';im.receiveShadow=true;im.frustumCulled=false;im.matrixAutoUpdate=false;scene.add(im);HIM.push(im);
    let c=DCH.get(tk);if(!c)DCH.set(tk,c={x0:WCX-WORLD_R+(tk%64)*DCS,y0:WCY-WORLD_R+Math.floor(tk/64)*DCS,v:true,ms:[]});c.ms.push(im);}
-  ELD_DAECHER=[];eldWahrzeichen(stone,dstone,wood,plaster);for(const d of ELD_DAECHER){HIM.push(...d.o,...d.a);if(d.m)HIM.push(d.m);}HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)||ELD_SCHI.includes(o)));eldLeben();HIM.push(...LEBK);{const st=eldStrassen3D();if(st)HIM.push(st);}}
+  ELD_DAECHER=[];eldWahrzeichen(stone,dstone,wood,plaster);for(const d of ELD_DAECHER){HIM.push(...d.o,...d.a);if(d.m)HIM.push(d.m);}HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)||ELD_SCHI.includes(o)));eldLeben();HIM.push(...LEBK);if(DORF.an)dorfDeko();{const st=eldStrassen3D();if(st)HIM.push(st);}}
  else for(const h of HOUSES){
   const g=new THREE.Group();g.position.set(TX(h.x),0,TZ(h.y));g.rotation.y=-Math.atan2(C-h.y,C-h.x);scene.add(g);if(WELT3D.an()){WELT3D.haus(g);continue;}
   mesh(new THREE.BoxGeometry(2.6,2.3,3.4),plaster,0,1.15,0,g);
@@ -8231,6 +8273,7 @@ function renderNpc(){
  const n=NPCS.find(x=>x.id===openNpcId);if(!n)return;
  let h=`<h3>${n.icon} ${npcN(n)}<span class="x" onclick="closeNpc()">✕</span></h3>`;
  if(PNPC[n.id])h+=profNpcHtml(n);
+ else if(n.id==='dorf'){h+=`<p class="muted">„Willkommen in Grünhang! Wir sind nur ein paar Höfe vor den Toren der Stadt, aber ohne uns gäbe es in Eldoria kein Brot. Seit die Eber und Wölfe frecher werden, können wir jede Hilfe brauchen.“</p>`+campNpcHtml('dorf');}
  else if(n.id==='wirtin'){h+=`<p class="muted">„Setz dich, nimm dir einen Krug. Hier hört man so einiges …“</p><p>„${GERUECHTE[GERI%GERUECHTE.length]}“</p><div class="row"><span></span><button class="btn" onclick="GERI++;renderNpc()">Noch ein Gerücht</button></div>`;}
  else if(n.id==='haendler'){
   h+=`<p class="muted">„Willkommen! Tränke, Steine und Truhen – die besten Preise der Stadt. Rüstungen, Waffen und Schmuck findest du bei Garrick, Kira und Oswin.“</p>`;
@@ -8544,7 +8587,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 18:45';
+const BUILD='2026-12-12 19:30';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -8615,7 +8658,7 @@ function startGame(p,fresh){
  // Spielstand aus der alten Welt (ein Stück Land um die Stadt): die Gebiete liegen jetzt auf Ländern im Meer – der Held startet in seiner Stadt.
  {const old=(P.wver|0)<WVER&&!fresh;if(old){P.world=P.world===1?1:0;P.x=C;P.y=C+60;P.seen={0:1};if(P.w2||P.world===1)P.seen[1]=1;if(P.lvl>=21)P.seen[3]=1;}P.wver=WVER;
   if(old)setTimeout(()=>log('🗺️ <b>Die Welt ist neu:</b> Eldoria liegt jetzt in den Herzlanden, rundherum ist Meer. Drachenhort, Frostgipfel und Schattenmoor erreichst du mit dem <b>Schiff</b> – der Hafen liegt vor dem Osttor. Für mehr Gold bringt dich DarkPrevaitor per <b>Stadtportal</b> in Städte, die du schon kennst. Karte (M) → „Seekarte“ zeigt die ganze Welt. Du startest in der Stadt.','#8fd8ff'),1600);}
- if(!fresh&&(P.world|0)===0&&(P.eldR||480)!==ELD_R){const r0=P.eldR||480,dx=P.x-C,dy=P.y-C,d=hyp(dx,dy);if(d>r0){const k=(d+ELD_R-r0)/d;P.x=C+dx*k;P.y=C+dy*k;}}P.eldR=ELD_R;   // Eldoria ist gewachsen: draussen alles um die Differenz nach aussen
+ if(!fresh&&(P.world|0)===0&&((P.eldR||480)!==ELD_R||P.eldK!==ELD_K)){const r0=P.eldR||480,dx=P.x-C,dy=P.y-C,d=hyp(dx,dy);if(d>1){const o=r0===480?d:d>r0?d-(r0-480):d*480/r0,q=eldPush(dx/d*o,dy/d*o);P.x=C+q[0];P.y=C+q[1];}}P.eldR=ELD_R;P.eldK=ELD_K;   // Eldoria ist gewachsen: draussen alles um die Differenz nach aussen
  for(const it of P.inv)if(it)delete it.nb;
  // Alte Spielstände: vorhandene Ausrüstung bekommt verborgene Zusatzwerte, dazu Schriftrollen für alles, was der Held trägt (+3).
  if((P.sver|0)<1&&!fresh){let n=0,w=0;for(const it of[...SLOTS.map(sl=>P.equip[sl]),...P.inv])if(it&&it.type==='equip'&&!it.ex){rollExtras(it);it.un=1;n++;if(P.equip[it.slot]===it)w++;}
