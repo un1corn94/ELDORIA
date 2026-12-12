@@ -788,7 +788,22 @@ const ELD_ST={
 const ELD_LM=[{k:'markt',a:-67,f:.505,fr:340},{k:'bank',a:-22,f:.82,fr:270},{k:'taverne',a:22,f:.505,fr:240},{k:'hafen',a:24,f:.83,fr:320},
  {k:'schmiede',a:112,f:.505,fr:270},{k:'teemla',a:155,f:640/ELD_R,fr:240,npc:'schmied'},{k:'lilou',a:-155,f:640/ELD_R,fr:240,npc:'alchemist'},{k:'dark',a:25,f:640/ELD_R,fr:240,npc:'teleport'},{k:'arena',a:157,f:.82,fr:350},{k:'kathedrale',a:-112,f:.505,fr:340},{k:'magier',a:-157,f:.82,fr:300}];
 for(const l of ELD_LM){const a=l.a*Math.PI/180;l.dx=Math.cos(a)*l.f*ELD_R;l.dy=Math.sin(a)*l.f*ELD_R;}
-let ELD_HIND=[],ELD_DAECHER=[];const ELD_SCH={dx:0,dy:-730};   // Schloss   // Hindernisse der Wahrzeichen: {x,y,r}
+let ELD_HIND=[],ELD_DAECHER=[];
+const ELD_NPC=[['haendler','markt',6,0],['ruest','markt',0,-6],['waffen','markt',0,6],['juwel','markt',-6,0],
+ ['pberg','schmiede',8.2,-5],['pnaeh','schmiede',8.6,0],['pjuw','schmiede',8.2,5],['pkoch','taverne',9.4,0],['wirtin','taverne',8.6,-4.6],
+ ['segen','kathedrale',8.4,0],['stern','magier',5.8,0],['lager','bank',6.6,0],['schmied','teemla',1.2,0],['alchemist','lilou',1.2,0],['teleport','dark',1.2,0]];
+const WIRTIN={kind:'npc',id:'wirtin',name:'Wirtin Berta',title:'Gerüchte & Geschichten',tcol:'#ffc98a',rig:'haendlerin',x:C,y:C,col:'#8a4a2a',icon:'🍺'};
+const GERUECHTE=['Im Verlies der Vier warten vier Bosse. Ab Stufe 5 lässt dich der Eingang am Brunnenplatz hinein.',
+ 'Graufang, der Rudelführer, streift beim verlassenen Händlerlager in der Smaragdebene umher. Grösser als jeder Wolf, sagen die Bauern.',
+ 'Hinter dem Osttor liegt der Hafen. Kapitän Harm bringt dich übers Meer – wenn du das Fahrgeld hast.',
+ 'An den Seen der Herzlande beissen die Fische. Hedda bringt dir das Angeln bei, sie steht gleich hier vor meiner Taverne.',
+ 'Steiger Brom sucht Leute mit kräftigen Armen. Du findest ihn bei der Schmiedehalle im Handwerkerviertel.',
+ 'Seherin Yara segnet Reisende vor der Kathedrale. Umsonst ist das nicht, aber es hilft.',
+ 'DarkPrevaitor öffnet Portale in Städte, die du schon kennst. Sein Tempel steht südöstlich vom Brunnen – mir ist er unheimlich.',
+ 'Deine Schätze bewahrt die Lagertruhe vor dem Handelshaus auf. Die Händler dort zählen jede Münze zweimal.',
+ 'Man sagt, der alte Drache Ignaroth im Norden schweigt seit Jahren. Seit König Aldric fort ist, traut sich keiner hin.',
+ 'Teemla in der Glutschmiede macht aus gutem Stahl noch besseren. Lilou findest du im Haus mit dem Baum im Dach.'];
+let GERI=0;const ELD_SCH={dx:0,dy:-730};   // Schloss   // Hindernisse der Wahrzeichen: {x,y,r}
 const inTown=u=>hyp(u.x-C,u.y-C)<ZONES[0].r1;
 
 const RAR=[{n:'Gewöhnlich',c:'#e6e6e6'},{n:'Magisch',c:'#5aa0ff'},{n:'Selten',c:'#ffd34d'},{n:'Episch',c:'#c77dff'},{n:'Legendär',c:'#ff8c1a'}];
@@ -5081,13 +5096,13 @@ function forgeTick(n){const F=FORGE,near=Math.abs(n.x-P.x)<800&&Math.abs(n.y-P.y
 const QUESTS0=[
  {n:'Willkommen in Eldoria',t:'talk',npc:'hauptmann',xp:40,gear:['ruestung',1],txt:'Sprich mit Hauptmann Andrew – er steht im Schloss nördlich vom Brunnen.',done:'Andrew mustert dich: „So gehst du mir nicht vor die Mauern.“ Er gibt dir eine Rüstung mit.'},
  {n:'Hinein in die Rüstung',t:'equip',slot:'ruestung',xp:50,gold:20,txt:'Öffne das Inventar (Taste I oder Menü) und klick die Rüstung an, um sie anzulegen.',done:'Sitzt! Im Charakterfenster (C) siehst du, was du trägst.'},
- {n:'Proviant fassen',t:'talk',npc:'haendler',xp:40,pot:[5,3],txt:'Sprich mit Händlerin Mira westlich vom Brunnen.',done:'Mira packt dir Tränke ein: „Aufs Haus – dieses eine Mal.“ Heiltrank: Taste Q, Manatrank: Taste E.'},
- {n:'Gut behütet',t:'talk',npc:'ruest',xp:50,gear:['helm',1,1],txt:'Sprich mit Rüstmeister Garrick im Südwesten der Stadt.',done:'Garrick setzt dir einen Helm auf. Bei ihm kaufst du später Rüstung in der Form und Farbe, die dir gefällt.'},
+ {n:'Proviant fassen',t:'talk',npc:'haendler',xp:40,pot:[5,3],txt:'Sprich mit Händlerin Mira auf dem Marktplatz im Marktviertel (Nordosten).',done:'Mira packt dir Tränke ein: „Aufs Haus – dieses eine Mal.“ Heiltrank: Taste Q, Manatrank: Taste E.'},
+ {n:'Gut behütet',t:'talk',npc:'ruest',xp:50,gear:['helm',1,1],txt:'Sprich mit Rüstmeister Garrick, auch er steht auf dem Marktplatz.',done:'Garrick setzt dir einen Helm auf. Bei ihm kaufst du später Rüstung in der Form und Farbe, die dir gefällt.'},
  {n:'Erste Übung',t:'kill',mob:'schleim',k:3,xp:120,gold:30,txt:'Geh durch ein Stadttor in die Smaragdebene und besiege 3 Grünschleime. Anklicken genügt – dein Held kämpft von selbst weiter.',done:'Gut gekämpft! Die Schleime zählen auch für Andrews Auftrag.'},
  {n:'Mit voller Kraft',t:'cast',k:3,xp:80,pot:[0,3],txt:'Setze im Kampf 3-mal eine Fähigkeit ein: Taste 1 oder der erste Platz der Leiste.',done:'So ist es richtig. Weitere Fähigkeiten findest du im Skillbuch (K).'},
- {n:'Segen der Sterne',t:'talk',npc:'segen',xp:80,buff:0,txt:'Sprich mit Seherin Yara im Süden der Stadt.',done:'Yara schenkt dir den Segen der Kraft: +15% Angriff für 15 Minuten.'},
+ {n:'Segen der Sterne',t:'talk',npc:'segen',xp:80,buff:0,txt:'Sprich mit Seherin Yara vor der Kathedrale im Kathedralenviertel (Nordwesten).',done:'Yara schenkt dir den Segen der Kraft: +15% Angriff für 15 Minuten.'},
  {n:'Auf die Jagd',t:'kill',mob:'eber',k:4,xp:160,gold:60,gear:['waffe',1],txt:'Besiege 4 Wildeber in der Smaragdebene.',done:'Die Stadtwache schenkt dir zum Dank eine bessere Waffe – sie liegt im Inventar (I).'},
- {n:'Feinschliff',t:'talk',npc:'schmied',xp:70,stones:1,txt:'Sprich mit Glutschmied Teemla östlich vom Brunnen.',done:'Teemla gibt dir einen Aufwertungsstein. Damit macht er ein Ausrüstungsteil stärker.'},
+ {n:'Feinschliff',t:'talk',npc:'schmied',xp:70,stones:1,txt:'Sprich mit Glutschmied Teemla in ihrer Glutschmiede südwestlich vom Brunnen.',done:'Teemla gibt dir einen Aufwertungsstein. Damit macht er ein Ausrüstungsteil stärker.'},
  {n:'Bereit für mehr',t:'level',lv:3,gold:100,gear:['stiefel',1],txt:'Erreiche Stufe 3. Die Aufträge von Hauptmann Andrew und Waldläuferin Lilou bringen viel Erfahrung.',done:'Du kennst dich jetzt aus. Viel Erfolg da draußen!'},
 ];
 const Q0GEAR={ruestung:'eine Rüstung',helm:'ein Helm',waffe:'eine Waffe',stiefel:'ein Paar Stiefel'};
@@ -5676,7 +5691,9 @@ function loadWorld(){
  WORLD=P.world||0;const W=WORLDS[WORLD];INDG=!!W.dungeon;NOTOWN=INDG||!!W.camp;ZONES=W.zones;SITES=W.sites;ROADS=W.roads;TOWN_R=!WORLD?ELD_R:480;WALL_R=TOWN_R;GATE_A=28.8/TOWN_R;TR=NOTOWN&&!INDG?ZONES[0].r1:TOWN_R;hover=null;clickMark=null;
  if(INDG){WORLD_R=6000;WCX=WCY=C;}else{const b=worldBox(W);WORLD_R=b.R;WCX=b.cx;WCY=b.cy;ZSEAI=ZONES.length-1;ZFARI=ZONES.length-2;if(!W.camp){if(!P.seen)P.seen={};P.seen[WORLD]=1;}}
  NPCS=INDG?[]:(W.camp?CAMPNPC:NPCS_ALL).concat(W.npcs||[]);{const a=NPCS_ALL.find(n=>n.id==='hauptmann');a.x=C;a.y=!WORLD&&TOWN_R>1000?C+ELD_SCH.dy-108:C-200;
-  for(const l of ELD_LM)if(l.npc){const n=NPCS_ALL.find(q=>q.id===l.npc);if(n.x0==null){n.x0=n.x;n.y0=n.y;}if(!WORLD&&TOWN_R>1000){const d=hyp(l.dx,l.dy);n.x=C+l.dx-l.dx/d*S*1.2;n.y=C+l.dy-l.dy/d*S*1.2;}else{n.x=n.x0;n.y=n.y0;}}}
+  for(const[id,lk,lx,lz]of ELD_NPC){const n=id==='wirtin'?WIRTIN:NPCS_ALL.find(q=>q.id===id),l=ELD_LM.find(q=>q.k===lk);if(n.x0==null){n.x0=n.x;n.y0=n.y;}
+   if(!WORLD&&TOWN_R>1000){const ph=Math.atan2(l.dy,l.dx)+Math.PI,c=Math.cos(ph),sn=Math.sin(ph);n.x=C+l.dx+(lx*c-lz*sn)*S;n.y=C+l.dy+(lx*sn+lz*c)*S;}else{n.x=n.x0;n.y=n.y0;}}}
+ if(!INDG&&!WORLD&&TOWN_R>1000)NPCS=NPCS.concat([WIRTIN]);
  genWorld();campGen();if(!INDG&&landAt(P.x,P.y)<COAST){P.x=C;P.y=C+60;}spawnAll();knGen();spawnBots();newScene();build3DWorld();regStatics();RSA.t0=performance.now();
  LOOT=[];PROJ=[];FX=[];TXT=[];PART=[];GZ=[];curZone=-1;camS.cx=TX(P.x);camS.cz=TZ(P.y);lastQuestHtml='';applyQual();prewarm();   // erst die Qualität (Schatten, Lichter), dann vorwärmen – sonst werden die Shader doppelt übersetzt
 }
@@ -8038,6 +8055,7 @@ function renderNpc(){
  const n=NPCS.find(x=>x.id===openNpcId);if(!n)return;
  let h=`<h3>${n.icon} ${npcN(n)}<span class="x" onclick="closeNpc()">✕</span></h3>`;
  if(PNPC[n.id])h+=profNpcHtml(n);
+ else if(n.id==='wirtin'){h+=`<p class="muted">„Setz dich, nimm dir einen Krug. Hier hört man so einiges …“</p><p>„${GERUECHTE[GERI%GERUECHTE.length]}“</p><div class="row"><span></span><button class="btn" onclick="GERI++;renderNpc()">Noch ein Gerücht</button></div>`;}
  else if(n.id==='haendler'){
   h+=`<p class="muted">„Willkommen! Tränke, Steine und Truhen – die besten Preise der Stadt. Rüstungen, Waffen und Schmuck findest du bei Garrick, Kira und Oswin.“</p>`;
   SHOP.forEach((s,i)=>h+=`<div class="row"><span>${s.ic} ${s.n}<br><span class="muted">${s.d}</span></span><button class="btn" onclick="buy(${i})" ${P.gold<s.p()?'disabled':''}>${mny(s.p())}</button></div>`);
@@ -8350,7 +8368,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 12:35';
+const BUILD='2026-12-12 13:10';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
