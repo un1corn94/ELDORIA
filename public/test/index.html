@@ -2567,12 +2567,13 @@ function ivDown(e){if(e.button>0||IVD||DRG||IVM.on||IDM)return;const el=e.curren
  if(IVD.touch)IVD.to=setTimeout(()=>{if(IVD&&!IVD.on)ivStart(IVD.x0,IVD.y0);},320);}
 function ivStart(x,y){const d=IVD,it=BOX[d.box]()[d.i];if(!it){ivEnd();return;}d.on=true;const g=document.createElement('div');g.id='dragG';g.innerHTML=itemIcon(it);document.body.appendChild(g);d.g=g;
  document.body.classList.add('dragging');tip.classList.add('hidden');TIPEL=null;if(d.touch&&navigator.vibrate)try{navigator.vibrate(15);}catch(e){}ivAt(x,y);}
-function ivAt(x,y){const d=IVD;d.g.style.left=x+'px';d.g.style.top=y+'px';const el=document.elementFromPoint(x,y),c=el&&el.closest?el.closest('.cell[data-box]'):null;if(c!==d.ov){if(d.ov)d.ov.classList.remove('dover');d.ov=c;if(c)c.classList.add('dover');}}
+function ivAt(x,y){const d=IVD;d.g.style.left=x+'px';d.g.style.top=y+'px';const el=document.elementFromPoint(x,y),c=el&&el.closest?el.closest('.cell[data-box]')||(d.box==='inv'?el.closest('#bar [data-bs]'):null):null;if(c!==d.ov){if(d.ov)d.ov.classList.remove('dover');d.ov=c;if(c)c.classList.add('dover');}}
 function ivEnd(){const d=IVD;if(!d)return;clearTimeout(d.to);if(d.g)d.g.remove();if(d.ov)d.ov.classList.remove('dover');document.body.classList.remove('dragging');IVD=null;}
 addEventListener('pointermove',e=>{const d=IVD;if(!d||e.pointerId!==d.pid)return;
  if(!d.on){const m=hyp(e.clientX-d.x0,e.clientY-d.y0);if(d.touch){if(m>10)ivEnd();return;}if(m<7)return;ivStart(e.clientX,e.clientY);}
  ivAt(e.clientX,e.clientY);});
 addEventListener('pointerup',e=>{const d=IVD;if(!d||e.pointerId!==d.pid)return;const on=d.on;ivEnd();if(!on)return;IVT=performance.now();
+ {const el=document.elementFromPoint(e.clientX,e.clientY),bs=el&&el.closest?el.closest('#bar [data-bs]'):null;if(bs){if(d.box!=='inv')return;const k=barItemKey(BOX.inv()[d.i]);if(k)barSet(k,+bs.dataset.bs,-1);else log('Auf die Leiste passen Tränke, Elixiere, Wetzsteine, Essen und Fische, die man essen kann.','#aaa');return;}}
  const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest?el.closest('.cell[data-box]'):null;if(c)boxMove(d.box,d.i,c.dataset.box,+c.dataset.i);});
 addEventListener('pointercancel',e=>{if(IVD&&e.pointerId===IVD.pid)ivEnd();});
 addEventListener('touchmove',e=>{if(IVD&&IVD.on&&e.cancelable)e.preventDefault();},{passive:false});
@@ -4702,7 +4703,7 @@ function gainXp(x,noBonus){
   sfx({k:'pillar',fol:P,x:P.x,y:P.y,r:30,col:'#ffd34d',dur:1,hh:14},{k:'decal',fol:P,x:P.x,y:P.y,r:60,col:'#ffd34d',dur:1.2,rot:1.2});
   log(`⭐ Stufe ${P.lvl} erreicht! +3 Statuspunkte (C)${P.lvl>=TAL_LV?' · +1 Talentpunkt (T)':''}.`,'#ffd34d');if(P.lvl===5)log('⚔️ Das <b>Verlies der Vier</b> steht dir jetzt offen: rotes Portal im Südwesten der Stadt – oder frag DarkPrevaitor.','#ff9b6b');if(P.lvl===TAL_LV)toast('🌟 Talentbäume freigeschaltet! (Taste T)','#f0d28a');if(P.lvl===SPEC_LV&&P.spec==null){toast('⚜️ Spezialisierung wählbar! (Taste T)','#f0d28a');log(`⚜️ <b>Spezialisierung:</b> Im Talentfenster (T) wählst du jetzt eine Rolle – ${SPECS[P.ck].map(q=>q.ic+' '+q.n+' ('+q.role+')').join(' oder ')}.`,'#f0d28a');}refreshTal();
   burst(P.x,P.y,'#ffd34d',45,1.2);FX.push({x:P.x,y:P.y,r0:10,r1:130,t:0,dur:.9,col:'#ffd34d'});
-  {let nb=false;CLS.skills.forEach((sk,i)=>{if(sk.lv!==P.lvl||sk.sp!=null)return;let at=P.bar.indexOf(i);if(at<0){at=P.bar.indexOf(-1);if(at>=0){P.bar[at]=i;nb=true;}}log(at>=0?`Neue Fertigkeit: ${sk.ic} <b>${sk.n}</b> – liegt auf Platz ${at+1} der Leiste.`:`Neue Fertigkeit: ${sk.ic} <b>${sk.n}</b> – zieh sie im Skillbuch (K) in die Leiste.`,'#7fe07f');});if(nb)buildBar();refreshSkill();}
+  {let nb=false;CLS.skills.forEach((sk,i)=>{if(sk.lv!==P.lvl||sk.sp!=null)return;let at=P.bar.indexOf(i);if(at<0){at=P.bar.indexOf(-1);if(at>=0){P.bar[at]=i;nb=true;}}log(at>=0?`Neue Fertigkeit: ${sk.ic} <b>${sk.n}</b> – liegt auf Platz ${BARK[at]} der Leiste.`:`Neue Fertigkeit: ${sk.ic} <b>${sk.n}</b> – zieh sie im Skillbuch (K) in die Leiste.`,'#7fe07f');});if(nb)buildBar();refreshSkill();}
  }
  if(up){snd('lvl');refreshChar();save();q0Ev('level');}
 }
@@ -5417,9 +5418,9 @@ function zoneTick(z){snd(ZTICK[z.s.fx]||'tHoly',z.x,z.y);const{x,y,r,col,s}=z,rp
  if(s.m>0)for(const m of MONS)if(m.alive&&hyp(m.x-x,m.y-y)<r+m.size)playerHit(m,s.m,s);
 }
 function updZones(dt){for(let i=GZ.length-1;i>=0;i--){const z=GZ[i];z.t+=dt;while(z.next<=z.t&&z.next<z.dur){z.next+=z.s.int;zoneTick(z);}if(z.t>=z.dur)GZ.splice(i,1);}}
-function usePotion(kind){
+function usePotion(kind,shop){
  if(!P.alive||P.potCd>0)return;
- if(profPotUse(kind))return;
+ if(!shop&&profPotUse(kind))return;
  const it=P.inv.find(x=>x&&x.type==='potion'&&x.kind===kind);
  if(!it){log(kind==='hp'?'Keine Heiltränke mehr – Händlerin Mira verkauft welche.':'Keine Manatränke mehr.','#ff7b6b');return;}
  if(kind==='hp')healP(.4);else{const a=Math.round(P.maxMp*.5);P.mp=Math.min(P.maxMp,P.mp+a);floatText(P.x,P.y,'+'+a+' MP','#6af',14,2.8);}
@@ -8017,7 +8018,7 @@ addEventListener('keydown',e=>{
  if(k.startsWith('arrow')||k===' '||k==='tab'||k==='f2')e.preventDefault();
  if(e.repeat&&!['1','2','3','4','5','6'].includes(k))return;
  if(['1','2','3','4','5','6'].includes(k))castSlot(+k-1);
- else if(k==='q')usePotion('hp');else if(k==='e')usePotion('mp');
+ else if(k==='q')castSlot(6);else if(k==='e')castSlot(7);
  else if(k==='i')toggleWin('winInv');else if(k==='c')toggleWin('winChar');else if(k==='t')toggleWin('winTal');else if(k==='k'||k==='p')toggleWin('winSkill');else if(k==='g')toggleWin('winGrp');else if(k==='r')fishKey();else if(k==='b')profToggle();else if(k==='l')wkToggle();else if(k==='j')toggleWin('winStory');else if(k==='m')toggleWin('winMap');else if(k==='h')toggleWin('winHelp');else if(k==='o')toggleWin('winSet');
  else if(k==='enter'){e.preventDefault();openChat();}
  else if(k==='tab')cycleTarget();
@@ -8063,19 +8064,46 @@ function itemTip(it,equipped){
  return s;
 }
 // ================= Skillbuch & Leiste =================
-const NB=6,SKT={melee:'Nahkampf',proj:'Geschoss',aoeSelf:'Fläche um dich',aoeTarget:'Zielgebiet',buff:'Stärkung',heal:'Heilung',dash:'Sprung zum Ziel',chain:'Springt weiter',cone:'Kegel vor dir',beam:'Strahl',zone:'Bodenfläche',blink:'Teleport'};
+// Leiste: 8 Plätze (Tasten 1–6, Q, E). Ein Platz hält eine Fähigkeit (Zahl), ist leer (-1) oder hält einen Gegenstand:
+// 'auto:hp' / 'auto:mp' = stärkster Heil- bzw. Manatrank (so wie früher Q und E), 'potion:hp|mp' = Trank vom Händler,
+// 'fish:<art>' = Trank, Elixier, Wetzstein, Gericht oder Fisch aus dem Inventar (Art wie im Inventar).
+const NB=6,NBAR=8,BARK=['1','2','3','4','5','6','Q','E'];
+function barItemKey(it){if(!it)return null;if(it.type==='potion')return'potion:'+it.kind;if(it.type!=='fish')return null;const f=fishInfo(it.kind);
+ if(f.mahl){const a=f.mahl.art||'mahl';return a==='trank'||a==='mahl'||a==='elix'||a==='wetz'?'fish:'+it.kind:null;}return f.heal?'fish:'+it.kind:null;}
+const barEntOk=v=>typeof v==='string'&&(/^(auto|potion):(hp|mp)$/.test(v)||/^fish:[\w-]{1,40}$/.test(v));
+function entIcon(v){if(Number.isInteger(v))return v>=0&&CLS.skills[v]?CLS.skills[v].ic:'';if(!barEntOk(v))return'';const[t,k]=[v.slice(0,v.indexOf(':')),v.slice(v.indexOf(':')+1)];
+ if(t==='auto'||t==='potion')return k==='hp'?'🧪':'🔷';try{return fishInfo(k).ic;}catch(e){return'❔';}}
+function entCount(v){const t=v.slice(0,v.indexOf(':')),k=v.slice(v.indexOf(':')+1);let n=0;
+ if(t==='auto'){for(const x of P.inv)if(x&&x.type==='potion'&&x.kind===k)n+=x.count;const q=profPotN();return n+(k==='hp'?q[0]:q[1]);}
+ const ty=t==='potion'?'potion':'fish';for(const x of P.inv)if(x&&x.type===ty&&x.kind===k)n+=x.count;return n;}
+function entTip(v){const t=v.slice(0,v.indexOf(':')),k=v.slice(v.indexOf(':')+1);
+ if(t==='auto')return(k==='hp'?'<b>Heiltrank</b><br>Nimmt deinen stärksten Heiltrank (aus der Alchemie zuerst, sonst den vom Händler).':'<b>Manatrank</b><br>Nimmt deinen stärksten Manatrank (aus der Alchemie zuerst, sonst den vom Händler).')+`<br><span class="muted">Vorrat: ${entCount(v)}</span>`;
+ const ty=t==='potion'?'potion':'fish',it=P.inv.find(x=>x&&x.type===ty&&x.kind===k);
+ if(it)return itemTip(it,false);let n='';try{n=t==='potion'?(k==='hp'?'Heiltrank':'Manatrank'):fishInfo(k).n;}catch(e){}return`<b>${esc(n)}</b><br><span class="muted">Keine mehr im Inventar – der Platz bleibt reserviert.</span>`;}
+function useEnt(v){if(!barEntOk(v)||!P.alive)return;const t=v.slice(0,v.indexOf(':')),k=v.slice(v.indexOf(':')+1);
+ if(t==='auto'){usePotion(k);return;}
+ if(t==='potion'){usePotion(k,true);return;}
+ const i=P.inv.findIndex(x=>x&&x.type==='fish'&&x.kind===k);if(i<0){let n='';try{n=fishInfo(k).n;}catch(e){}log(`${entIcon(v)} Keine „${esc(n)}“ mehr im Inventar.`,'#ff7b6b');return;}
+ eatFish(i);}
+const barEd=()=>skOpen()||!$('winInv').classList.contains('hidden');
+const SKT={melee:'Nahkampf',proj:'Geschoss',aoeSelf:'Fläche um dich',aoeTarget:'Zielgebiet',buff:'Stärkung',heal:'Heilung',dash:'Sprung zum Ziel',chain:'Springt weiter',cone:'Kegel vor dir',beam:'Strahl',zone:'Bodenfläche',blink:'Teleport'};
 let SKSEL=null,DRG=null,DRAGT=-1e9,GZ=[];
 const skOpen=()=>!$('winSkill').classList.contains('hidden');
 function fixBar(p){const sk=CLASSES[p.ck].skills,n=sk.length,b=p.bar;
- if(Array.isArray(b)&&b.length){const o=[],seen=new Set();for(let i=0;i<NB;i++){let v=b[i];v=Number.isInteger(v)&&v>=0&&v<n&&!seen.has(v)&&(sk[v].sp==null||sk[v].sp===p.spec)?v:-1;if(v>=0)seen.add(v);o.push(v);}return o;}
- const o=[0,1,2,3,-1,-1];let f=4;for(let i=4;i<n&&f<NB;i++)if(p.lvl>=sk[i].lv&&sk[i].sp==null)o[f++]=i;if(p.lvl>=8)p.barNew=1;return o;}
-function castSlot(n){const i=P.bar[n];if(i>=0)tryCast(i);}
-function barClick(n){if(performance.now()-DRAGT<350)return;
+ if(Array.isArray(b)&&b.length){const o=[],seen=new Set(),alt=b.length<=NB;for(let i=0;i<NBAR;i++){let v=b[i];
+   if(alt&&i>=NB)v=i===NB?'auto:hp':'auto:mp';   // ältere Spielstände: Q und E wie bisher
+   if(typeof v==='string')v=barEntOk(v)&&!seen.has(v)?v:-1;
+   else v=Number.isInteger(v)&&v>=0&&v<n&&!seen.has(v)&&(sk[v].sp==null||sk[v].sp===p.spec)?v:-1;
+   if(v!==-1)seen.add(v);o.push(v);}return o;}
+ const o=[0,1,2,3,-1,-1,'auto:hp','auto:mp'];let f=4;for(let i=4;i<n&&f<NB;i++)if(p.lvl>=sk[i].lv&&sk[i].sp==null)o[f++]=i;if(p.lvl>=8)p.barNew=1;return o;}
+function castSlot(n){const v=P.bar[n];if(typeof v==='string')useEnt(v);else if(v>=0)tryCast(v);}
+function barClick(n){if(performance.now()-DRAGT<350||performance.now()-IVT<350)return;
  if(SKSEL!=null&&skOpen()){const i=SKSEL;SKSEL=null;barSet(i,n,-1);skState();return;}
- if(P.bar[n]<0){if(!skOpen())log('Dieser Platz ist leer – öffne das Skillbuch (K) und zieh eine Fähigkeit hierher.','#aaa');return;}
+ if(IVM.on&&IVM.sel&&IVM.sel.box==='inv'){const k=barItemKey(P.inv[IVM.sel.i]);IVM.sel=null;if(k)barSet(k,n,-1);else log('Auf die Leiste passen Tränke, Elixiere, Wetzsteine, Essen und Fische, die man essen kann.','#aaa');refreshInv();return;}
+ if(P.bar[n]===-1){if(!barEd())log('Dieser Platz ist leer – zieh eine Fähigkeit aus dem Skillbuch (K) oder einen Trank, ein Essen oder einen Fisch aus dem Inventar (I) hierher.','#aaa');return;}
  castSlot(n);}
-function barSet(si,n,from){const s=CLS.skills[si];if(!s||n<0||n>=NB)return;
- if(skLock(s)){log(lockMsg(s),'#aaa');return;}
+function barSet(si,n,from){if(n<0||n>=NBAR)return;
+ if(typeof si==='string'){if(!barEntOk(si))return;}else{const s=CLS.skills[si];if(!s)return;if(skLock(s)){log(lockMsg(s),'#aaa');return;}}
  const old=P.bar[n],at=P.bar.indexOf(si);
  if(from>=0)P.bar[from]=old;else if(at>=0&&at!==n)P.bar[at]=old;
  P.bar[n]=si;P.pending=null;buildBar();refreshSkill();save();}
@@ -8087,7 +8115,7 @@ function refreshSkill(){
  let h=`<h3>📘 Skillbuch · ${CLS.name}<span class="x" onclick="toggleWin('winSkill')">✕</span></h3>`;
  h+=`<p class="muted skh">${document.body.classList.contains('touch')?'<b>Tippe</b> eine Fähigkeit an und danach einen Platz in der Leiste – oder zieh ihr Symbol dorthin.':'<b>Zieh</b> eine Fähigkeit auf einen Platz in der Leiste (oder klick sie an und dann den Platz).'} Solange das Buch offen ist, kannst du auch in der Leiste Plätze tauschen; zieh eine Fähigkeit aus der Leiste heraus, um den Platz zu leeren.</p><div class="skg">`;
  CLS.skills.forEach((s,i)=>{const lock=skLock(s),at=P.bar.indexOf(i);
-  h+=`<div class="skc${lock?' lock':''}${SKSEL===i?' sel':''}" data-sk="${i}"><div class="ski">${s.ic}${at>=0?`<span class="skn">${at+1}</span>`:''}</div><div class="skt"><b>${s.n}</b> <span class="skl">${lock?'🔒 '+(P.lvl<s.lv?'ab Stufe '+s.lv:'nur '+SPECS[P.ck][s.sp].ic+' '+SPECS[P.ck][s.sp].n):(s.sp!=null?'⚜️ ':'')+(SKT[s.t]||'')}</span><div class="skd">${s.d}</div><div class="skm">MP ${s.mp} · Abklingzeit ${s.cd} s${lock?'':' · ab Stufe '+s.lv}</div></div></div>`;});
+  h+=`<div class="skc${lock?' lock':''}${SKSEL===i?' sel':''}" data-sk="${i}"><div class="ski">${s.ic}${at>=0?`<span class="skn">${BARK[at]}</span>`:''}</div><div class="skt"><b>${s.n}</b> <span class="skl">${lock?'🔒 '+(P.lvl<s.lv?'ab Stufe '+s.lv:'nur '+SPECS[P.ck][s.sp].ic+' '+SPECS[P.ck][s.sp].n):(s.sp!=null?'⚜️ ':'')+(SKT[s.t]||'')}</span><div class="skd">${s.d}</div><div class="skm">MP ${s.mp} · Abklingzeit ${s.cd} s${lock?'':' · ab Stufe '+s.lv}</div></div></div>`;});
  h+=`</div>`;
  w.innerHTML=h;w.scrollTop=sc;
  w.querySelectorAll('.skc').forEach(el=>{const i=+el.dataset.sk,s=CLS.skills[i],lock=skLock(s);
@@ -8097,7 +8125,7 @@ function refreshSkill(){
 function dragStart(e,si,from){if(e.button>0||DRG)return;DRG={si,from,x0:e.clientX,y0:e.clientY,on:false,g:null,pid:e.pointerId,ov:null};}
 function dragEnd(){if(!DRG)return;if(DRG.g)DRG.g.remove();if(DRG.ov)DRG.ov.classList.remove('dover');document.body.classList.remove('dragging');DRG=null;}
 addEventListener('pointermove',e=>{if(!DRG||e.pointerId!==DRG.pid)return;
- if(!DRG.on){if(hyp(e.clientX-DRG.x0,e.clientY-DRG.y0)<7)return;DRG.on=true;const g=document.createElement('div');g.id='dragG';g.textContent=CLS.skills[DRG.si].ic;document.body.appendChild(g);DRG.g=g;document.body.classList.add('dragging');tip.classList.add('hidden');if(SKSEL!=null){SKSEL=null;skState();}}
+ if(!DRG.on){if(hyp(e.clientX-DRG.x0,e.clientY-DRG.y0)<7)return;DRG.on=true;const g=document.createElement('div');g.id='dragG';g.textContent=entIcon(DRG.si);document.body.appendChild(g);DRG.g=g;document.body.classList.add('dragging');tip.classList.add('hidden');if(SKSEL!=null){SKSEL=null;skState();}}
  DRG.g.style.left=e.clientX+'px';DRG.g.style.top=e.clientY+'px';
  const el=document.elementFromPoint(e.clientX,e.clientY),sl=el&&el.closest?el.closest('[data-bs]'):null;
  if(sl!==DRG.ov){if(DRG.ov)DRG.ov.classList.remove('dover');DRG.ov=sl;if(sl)sl.classList.add('dover');}});
@@ -8107,20 +8135,20 @@ addEventListener('pointerup',e=>{if(!DRG||e.pointerId!==DRG.pid)return;const d=D
 addEventListener('pointercancel',e=>{if(DRG&&e.pointerId===DRG.pid)dragEnd();});
 function buildBar(){
  const bar=$('bar');bar.innerHTML='';barEls=[];
- for(let n=0;n<NB;n++){const d=document.createElement('div'),si=P.bar[n],s=si>=0?CLS.skills[si]:null;d.className='slot'+(s?'':' emp');d.dataset.bs=n;
-  d.innerHTML=`<span class="k">${n+1}</span>${s?s.ic:''}<div class="cd"></div><div class="cdt"></div><div class="lk"></div>`;
-  d.onclick=()=>barClick(n);d.addEventListener('pointerdown',e=>{if(skOpen()&&P.bar[n]>=0)dragStart(e,P.bar[n],n);});
-  tipOn(d,()=>P.bar[n]>=0?skillTip(CLS.skills[P.bar[n]]):'<span class="muted">Leerer Platz – zieh eine Fähigkeit aus dem Skillbuch (K) hierher.</span>',true);
-  bar.appendChild(d);barEls.push({el:d,cd:d.querySelector('.cd'),cdt:d.querySelector('.cdt'),lk:d.querySelector('.lk')});}
- const sp=document.createElement('div');sp.className='sep';bar.appendChild(sp);
- for(const[k,kind,ic]of[['Q','hp','🧪'],['E','mp','🔷']]){const d=document.createElement('div');d.className='slot pot';d.innerHTML=`<span class="k">${k}</span>${ic}<span class="c"></span><div class="cd"></div>`;d.onclick=()=>usePotion(kind);tipOn(d,()=>kind==='hp'?'<b>Heiltrank</b><br>Stellt 40% LP wieder her.':'<b>Manatrank</b><br>Stellt 50% MP wieder her.',true);bar.appendChild(d);barEls.push({el:d,cd:d.querySelector('.cd'),c:d.querySelector('.c'),kind});}
+ for(let n=0;n<NBAR;n++){if(n===NB){const sp=document.createElement('div');sp.className='sep';bar.appendChild(sp);}
+  const d=document.createElement('div'),v=P.bar[n];d.className='slot'+(n>=NB?' pot':'')+(v===-1?' emp':'');d.dataset.bs=n;
+  d.innerHTML=`<span class="k">${BARK[n]}</span>${entIcon(v)}<span class="c"></span><div class="cd"></div><div class="cdt"></div><div class="lk"></div>`;
+  d.onclick=()=>barClick(n);d.addEventListener('pointerdown',e=>{if(barEd()&&P.bar[n]!==-1)dragStart(e,P.bar[n],n);});
+  tipOn(d,()=>{const v=P.bar[n];return typeof v==='string'?entTip(v)+'<br><span class="muted">Solange Inventar oder Skillbuch offen sind: ziehen = verschieben, herausziehen = entfernen.</span>':v>=0?skillTip(CLS.skills[v]):'<span class="muted">Leerer Platz – zieh eine Fähigkeit aus dem Skillbuch (K) oder einen Trank, ein Essen oder einen Fisch aus dem Inventar (I) hierher.</span>';},true);
+  bar.appendChild(d);barEls.push({el:d,cd:d.querySelector('.cd'),cdt:d.querySelector('.cdt'),lk:d.querySelector('.lk'),c:d.querySelector('.c')});}
  fitDock();
 }
 function updateBar(){
  if(!barEls)return;
- for(let n=0;n<NB;n++){const si=P.bar[n];if(si<0)continue;const e=barEls[n],s=CLS.skills[si],locked=skLock(s),cd=P.cd[si];e.el.classList.toggle('locked',locked);e.lk.textContent=locked?(P.lvl<s.lv?'Lv '+s.lv:'⚜️'):'';e.cd.style.height=(cd>0?Math.min(100,cd/s.cd*100):0)+'%';e.cdt.textContent=cd>0?Math.ceil(cd):'';e.el.classList.toggle('nomp',!locked&&P.mp<s.mp);}
+ for(let n=0;n<NBAR;n++){const v=P.bar[n],e=barEls[n];if(!e)continue;
+  if(typeof v==='string'){const c=entCount(v);if(e._c!==c){e._c=c;e.c.textContent=c;e.el.style.opacity=c?1:.5;}e.cd.style.height=(P.potCd/1.5*100)+'%';continue;}
+  if(v<0)continue;const s=CLS.skills[v],locked=skLock(s),cd=P.cd[v];e.el.classList.toggle('locked',locked);e.lk.textContent=locked?(P.lvl<s.lv?'Lv '+s.lv:'⚜️'):'';e.cd.style.height=(cd>0?Math.min(100,cd/s.cd*100):0)+'%';e.cdt.textContent=cd>0?Math.ceil(cd):'';e.el.classList.toggle('nomp',!locked&&P.mp<s.mp);}
  let nh=0,nm=0;for(const x of P.inv)if(x&&x.type==='potion'){if(x.kind==='hp')nh+=x.count;else nm+=x.count;}{const q=profPotN();nh+=q[0];nm+=q[1];}
- for(const e of barEls.slice(NB)){const n=e.kind==='hp'?nh:nm;e.c.textContent=n;e.cd.style.height=(P.potCd/1.5*100)+'%';e.el.style.opacity=n?1:.5;}
  const a=$('gpHp'),b=$('gpMp');if(a._n!==nh){a._n=nh;a.textContent='🧪'+nh;}if(b._n!==nm){b._n=nm;b.textContent='🔷'+nm;}
 }
 let lastQuestHtml='';
@@ -8587,7 +8615,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 19:30';
+const BUILD='2026-12-12 20:20';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
