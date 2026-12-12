@@ -778,10 +778,10 @@ const ELD_ST={
  alt:{w:['#f0e8d8','#e4dccb','#ece0c8'],m:'stone',r:['#3a5a9a','#34508a','#4a6aa8'],b:[2.6,3.4],d:[3,4],h:[3,3.9],ch:.35},
  markt:{w:['#f4dcb0','#f0c4a4','#dce4b4','#f4e4c4','#e8bc94','#d8d0f0'],m:'plaster',r:['#b04a2a','#c86a2a','#8a3a2a','#a85a3a','#3a6a9a'],b:[2.2,2.9],d:[2.6,3.6],h:[2.5,3.3],ch:.35},
  handel:{w:['#f6f0e0','#ece2cc','#f2e8d4'],m:'stone',r:['#2f6a5a','#2a5a6a','#3a7a6a'],b:[2.8,3.6],d:[3.4,4.6],h:[3.2,4.2],ch:.2},
- taverne:{w:['#d8b080','#c89a68','#e0c090'],m:'plaster',r:['#5a3a22','#6a4a2a','#7a5a30','#8a6a3a'],b:[2.4,3.2],d:[3,4],h:[2.5,3.3],ch:.6},
- hafen:{w:['#a8865e','#94744e','#b08a64'],m:'wood',r:['#5a5a5a','#6a6058','#4e4a46'],b:[2.4,3.1],d:[4.4,6.2],h:[2.3,2.9],ch:.1},
- handwerk:{w:['#b4aca2','#a49a90','#bcb2a6'],m:'stone',r:['#5a4030','#4a3a30','#6a4a34'],b:[2.4,3.2],d:[3,4.2],h:[2.5,3.2],ch:.85},
- kaserne:{w:['#9c9ca4','#8c8c94'],m:'stone',r:['#7a2a2a','#6a2424','#802e2a'],b:[2.6,3.2],d:[4.6,6],h:[2.7,3.3],ch:.2},
+ taverne:{w:['#f0d8b0','#e8d0a8','#f8e8c8'],m:'plaster',rt:'reet',r:['#c8b088','#d8c098','#b8a078','#e0c8a0'],b:[2.4,3.2],d:[3,4],h:[2.5,3.3],ch:.6},
+ hafen:{w:['#a8865e','#94744e','#b08a64'],m:'wood',rt:'schiefer',r:['#8a8a8a','#9a9088','#7e7a76'],b:[2.4,3.1],d:[4.4,6.2],h:[2.3,2.9],ch:.1},
+ handwerk:{w:['#b4aca2','#a49a90','#bcb2a6'],m:'stone2',rt:'schiefer',r:['#5a4030','#4a3a30','#6a4a34'],b:[2.4,3.2],d:[3,4.2],h:[2.5,3.2],ch:.85},
+ kaserne:{w:['#9c9ca4','#8c8c94'],m:'stone2',rt:'schiefer',r:['#7a2a2a','#6a2424','#802e2a'],b:[2.6,3.2],d:[4.6,6],h:[2.7,3.3],ch:.2},
  kathedrale:{w:['#faf6ec','#f2ecdc','#f6f0e2'],m:'stone',r:['#2f4f9f','#3a5aaa','#284890'],b:[2.6,3.4],d:[3.2,4.4],h:[3.2,4.4],ch:.15},
  magier:{w:['#ece4fa','#dcd4f2','#d4ccec'],m:'stone',r:['#5a3a9a','#3a4aaa','#6a3aaa'],b:[2.4,3],d:[2.8,3.6],h:[3.2,4.2],ch:0,tu:.3}};
 // Wahrzeichen: Viertel, Winkel (Grad, 0 = Osten, 90 = Süden), Abstand zur Mitte als Anteil von ELD_R, freier Platz drumherum (Schritte)
@@ -1200,7 +1200,7 @@ function genWorld(){
    if(ELD_LM.some(l=>hyp(dx-l.dx,dy-l.dy)<l.fr))continue;
    if(Math.abs(dx)<330&&dy>ELD_SCH.dy-420&&dy<ELD_SCH.dy+300)continue;
    const v=eldViertel(dx,dy),st=ELD_ST[ELD_V[v].st],L=(a,t)=>a[0]+(a[1]-a[0])*t,tu=st.tu&&z6<st.tu;
-   const h={x:C+dx,y:C+dy,a:q.f,v,tu,b:L(st.b,z2),d:L(st.d,z3),ht:L(st.h,z4)*(tu?2.1:1),wc:st.w[Math.floor(z5*st.w.length)],rc:st.r[Math.floor(z6*97)%st.r.length],ch:srnd()<st.ch,m:st.m};
+   const h={x:C+dx,y:C+dy,a:q.f,v,tu,b:L(st.b,z2),d:L(st.d,z3),ht:L(st.h,z4)*(tu?2.1:1),wc:st.w[Math.floor(z5*st.w.length)],rc:st.r[Math.floor(z6*97)%st.r.length],ch:srnd()<st.ch,m:st.m,rt:st.rt||'dach'};
    h.b=Math.min(h.b,(q.b-ELD_SW-10)*2/S);h.r=Math.max(h.b,h.d)*S*.5;HOUSES.push(h);}}
  else HOUSES=NOTOWN?[]:[20,44,68,112,160,200,224,248,292,316,340].map((deg,i)=>({x:C+Math.cos(deg*Math.PI/180)*(TOWN_R-95),y:C+Math.sin(deg*Math.PI/180)*(TOWN_R-95),w:72,h:50,roof:['#8a3a2a','#3a5a8a','#5a6a3a','#7a4a6a'][i%4]}));
 }
@@ -4001,7 +4001,27 @@ PFL.lade=function(){if(PFL.laedt||!WELT3D_ORT||typeof THREE==='undefined'||locat
    D.mat=new THREE.MeshStandardMaterial({map:D.tx||null,vertexColors:!!D.farbig,roughness:.9,metalness:0});D.mat.color.setScalar(PFL.T[n].hell);PFL.d[n]=D;})
   .catch(e=>console.warn('Pflanzen-Modell „'+n+'“ nicht geladen – es bleibt das bisherige.',e&&e.message||e));
  Promise.all(Object.keys(PFL.T).map(eins)).then(()=>{if(WELT3D.an()&&Object.keys(PFL.d).length)WELT3D.neuBauen();});};
-if(WELT3D_ORT){WELT3D.lade();MOB3D.lade();PFL.lade();}
+// ---------- Texturen von Poly Haven (CC0) für Eldoria: Stein, Fachwerk, Holz, Dächer, Pflaster ----------
+// Die Bilder liegen in welt3d/tex (512 px, Farbe + Normalen). Häuser und Wahrzeichen bekommen Texturkoordinaten aus der Weltlage (weltUV),
+// so bleiben Ziegel und Steine auf grossen und kleinen Wänden gleich gross. Erst wenn alles geladen ist, wird die Stadt neu gebaut.
+const TEXE={d:{},fertig:false,namen:['stein','stein2','fachwerk','dach','schiefer','reet','holz','pflaster','platz'],
+ lade(){let offen=this.namen.length*2;const L=new THREE.TextureLoader(),ok=()=>{if(--offen)return;this.fertig=true;if(typeof started!=='undefined'&&started&&!WORLD&&!INDG&&TOWN_R>1000)WELT3D.neuBauen();};
+  for(const k of this.namen){this.d[k]={};for(const[s,f]of[['map',''],['nor','_n']])L.load(WELT3D_ORT+'tex/'+k+f+'.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;this.d[k][s]=t;ok();},undefined,ok);}},
+ // Material mit Weltkoordinaten: gr = Kachelgrösse in Einheiten
+ mat(k,gr,o){const d=this.d[k];if(!this.fertig||!d||!d.map)return null;const m=new THREE.MeshStandardMaterial(Object.assign({map:d.map,normalMap:d.nor||null,normalScale:new THREE.Vector2(.85,.85),roughness:.9,metalness:0},o||{}));return weltUV(m,1/gr);}};
+function weltUV(m,sc){m.userData.mergeOk=1;m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
+  #ifdef USE_UV
+  { vec3 wn=objectNormal;
+   #ifdef USE_INSTANCING
+   wn=mat3(instanceMatrix)*wn;
+   #endif
+   wn=normalize(mat3(modelMatrix)*wn); vec4 wp=modelMatrix*vec4(transformed,1.0);
+   #ifdef USE_INSTANCING
+   wp=modelMatrix*instanceMatrix*vec4(transformed,1.0);
+   #endif
+   if(abs(wn.y)>.6) vUv=wp.xz*${sc.toFixed(5)}; else { vec2 t=normalize(vec2(-wn.z,wn.x)); vUv=vec2(dot(wp.xz,t),wp.y)*${sc.toFixed(5)}; } }
+  #endif`);};m.customProgramCacheKey=()=>'weltUV'+sc;return m;}
+if(WELT3D_ORT){WELT3D.lade();MOB3D.lade();PFL.lade();TEXE.lade();}
 
 // ================= Reiter „Skins“ im Charakterfenster =================
 // Zeigt die Figur-Skins der eigenen Klasse (ganze 3D-Figuren, siehe MODELL.K[…].skin – getragen wird einer in P.skin.g) und die Skins aus dem Shop,
@@ -5928,10 +5948,10 @@ function buildRings(){
 }
 // Wahrzeichen der Viertel (Einheiten = Schritte / S). Jedes steht in seinem Platz aus ELD_LM, die Vorderseite (+x) zeigt zur Stadtmitte.
 function eldWahrzeichen(stone,dstone,wood,plaster){
- const sM=(c,k)=>{const m=M('#ffffff',{map:stoneTex(),flatShading:false});m.color.set(c).multiplyScalar(k||1.6);return m;},rM=c=>M('#ffffff',{map:roofTex(c)});
+ const sM=(c,k)=>{const t=TEXE.mat(k<1.5?'stein2':'stein',3.2),m=t||M('#ffffff',{map:stoneTex(),flatShading:false});m.color.set(c).multiplyScalar(t?1.02:(k||1.6));return m;},rM=c=>{const t=TEXE.mat('dach',2.6);if(t){t.color.set(c).multiplyScalar(1.35);return t;}return M('#ffffff',{map:roofTex(c)});};
  const weiss=sM('#fbf7ee',1.7),lav=sM('#dcd0f4',1.6),grauS=sM('#b8b4ae',1.45),blau=rM('#3a5aaa'),gruen=rM('#2f7a64'),braun=rM('#6a4a2a'),schiefer=rM('#4a4440'),lila=rM('#6a3aaa'),grau=rM('#6a6058');
- const dunkel=M('#ffffff',{map:woodTex()}),holz=M('#ffffff',{map:woodTex()}),putz=M('#ffffff',{map:plasterTex()}),gold=M('#d4ab52',{metalness:.8,roughness:.3}),eisen=M('#4a4a50',{metalness:.6,roughness:.4});
- dunkel.color.setScalar(.6);holz.color.setScalar(1.25);putz.color.set('#f0d8b0').multiplyScalar(1.1);
+ const dunkel=TEXE.mat('holz',2)||M('#ffffff',{map:woodTex()}),holz=TEXE.mat('holz',2)||M('#ffffff',{map:woodTex()}),putz=TEXE.mat('fachwerk',3.4)||M('#ffffff',{map:plasterTex()}),gold=M('#d4ab52',{metalness:.8,roughness:.3}),eisen=M('#4a4a50',{metalness:.6,roughness:.4});
+ dunkel.color.set(TEXE.fertig?'#5a3a22':'#999999');holz.color.set(TEXE.fertig?'#c89a68':'#ffffff').multiplyScalar(TEXE.fertig?1:1.25);putz.color.set('#f0d8b0').multiplyScalar(TEXE.fertig?1:1.1);
  const glas=basic('#ffd27a'),glut=basic('#ff7a2a');
  for(const l of ELD_LM){const g=new THREE.Group(),ph=Math.atan2(l.dy,l.dx)+Math.PI;g.position.set(l.dx/S,0,l.dy/S);g.rotation.y=-ph;scene.add(g);
   const K=(m,x,y,z,sx,sy,sz,ry)=>{const o=mesh(geo('ebox'),m,x,y,z,g);o.scale.set(sx,sy,sz);if(ry)o.rotation.y=ry;return o;},
@@ -6017,9 +6037,9 @@ function eldWahrzeichen(stone,dstone,wood,plaster){
 // Das Dach (ELD_DACH) verschwindet, solange der Held im Saal steht. Masse in Einheiten, Mitte bei ELD_SCH (Schritte relativ zur Stadtmitte).
 let ELD_DACH=[];
 function eldSchloss(){ELD_DACH=[];const g=new THREE.Group(),cz=ELD_SCH.dy/S;g.position.set(0,0,cz);scene.add(g);
- const sM=(c,k)=>{const m=M('#ffffff',{map:stoneTex(),flatShading:false});m.color.set(c).multiplyScalar(k);return m;};
- const weiss=sM('#fbf7ee',1.75),boden=sM('#d8d0c0',1.3),blau=M('#ffffff',{map:roofTex('#3a5aaa')}),gold=M('#d4ab52',{metalness:.8,roughness:.3}),eisen=M('#4a4a50',{metalness:.6,roughness:.4}),
-  rot=M('#8a1a22'),samt=M('#7a1a2a'),glas=basic('#ffd27a'),glut=basic('#ff8a2a'),holz=M('#ffffff',{map:woodTex()});holz.color.setScalar(.7);
+ const sM=(c,k)=>{const t=TEXE.mat('stein',3.2),m=t||M('#ffffff',{map:stoneTex(),flatShading:false});m.color.set(c).multiplyScalar(t?1.02:k);return m;};
+ const weiss=sM('#fbf7ee',1.75),boden=TEXE.mat('platz',4)||sM('#d8d0c0',1.3),blau=(()=>{const t=TEXE.mat('schiefer',2.4);if(t){t.color.set('#5a7ad0').multiplyScalar(1.3);return t;}return M('#ffffff',{map:roofTex('#3a5aaa')});})(),gold=M('#d4ab52',{metalness:.8,roughness:.3}),eisen=M('#4a4a50',{metalness:.6,roughness:.4}),
+  rot=M('#8a1a22'),samt=M('#7a1a2a'),glas=basic('#ffd27a'),glut=basic('#ff8a2a'),holz=TEXE.mat('holz',2)||M('#ffffff',{map:woodTex()});holz.color.set(TEXE.fertig?'#8a6040':'#b3b3b3');
  const K=(m,x,y,z,sx,sy,sz)=>{const o=mesh(geo('ebox'),m,x,y,z,g);o.scale.set(sx,sy,sz);return o;},
   D=(m,x,y,z,w,h,d)=>{const o=mesh(geo('edach'),m,x,y,z,g);o.scale.set(w,h,d);return o;},
   Z=(m,x,y,z,r,h)=>{const o=mesh(geo('ezyl'),m,x,y,z,g);o.scale.set(r*2,h,r*2);return o;},
@@ -6103,6 +6123,17 @@ function eldLebenTakt(){if(!BUERGER.length||WORLD||INDG)return;const dt=Math.min
   t.g.visible=t.f!==2&&inVB(t.x,t.y,30);if(t.g.visible){t.g.position.set(TX(t.x),t.h+(t.f?Math.abs(Math.sin(time*18))*.15:0),TZ(t.y));t.g.rotation.y=-t.fa+Math.PI/2;t.g.rotation.x=t.f?-.3:Math.max(0,Math.sin(t.ph*3))*.5;}}
  for(const k of KATZEN){if(k.ruh>0)k.ruh-=dt;else{k.t+=k.dir*24*dt/k.R;if(Math.random()<dt*.08)k.ruh=3+Math.random()*8;}
   const x=C+Math.cos(k.t)*k.R,y=C+Math.sin(k.t)*k.R,vis=inVB(x,y,20);k.g.visible=vis;if(vis){k.g.position.set(TX(x),0,TZ(y));k.g.rotation.y=-(k.t+k.dir*Math.PI/2)+Math.PI/2;k.sw.rotation.y=Math.sin(time*3+k.R)*.5;}}}
+// Gepflasterte Strassen und Plätze als eigene Flächen über dem Boden (nur mit geladenen Texturen)
+function eldStrassen3D(){if(!TEXE.fertig)return;const g=new THREE.Group();scene.add(g);
+ const pf=TEXE.mat('pflaster',3.2,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),pl=TEXE.mat('platz',4.2,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});pf.color.setRGB(.74,.72,.68);pl.color.setRGB(.8,.76,.7);
+ const flach=(geo,m,x,z,y,ry)=>{const o=new THREE.Mesh(geo,m);o.rotation.x=-Math.PI/2;if(ry)o.rotation.z=ry;o.position.set(x,y,z);o.receiveShadow=true;g.add(o);return o;},w=ELD_SW*2/S;
+ for(const R of ELD_RINGE)flach(new THREE.RingGeometry((R-ELD_SW)/S,(R+ELD_SW)/S,180,1),pf,0,0,.016);
+ for(let q=0;q<4;q++){const a=q*Math.PI/2,r0=240,r1=TOWN_R,L=(r1-r0)/S,m=(r0+r1)/2/S;flach(new THREE.PlaneGeometry(L,w),pf,Math.cos(a)*m,Math.sin(a)*m,.014,-a);}
+ for(let q=0;q<4;q++){const a=Math.PI/4+q*Math.PI/2,r0=ELD_RINGE[0],r1=TOWN_R,L=(r1-r0)/S,m=(r0+r1)/2/S;flach(new THREE.PlaneGeometry(L,w),pf,Math.cos(a)*m,Math.sin(a)*m,.012,-a);}
+ flach(new THREE.CircleGeometry(250/S,64),pl,0,0,.02);
+ for(const l of ELD_LM)if(l.k==='markt'||l.k==='kathedrale'||l.k==='bank')flach(new THREE.CircleGeometry((l.fr-30)/S,56),pl,l.dx/S,l.dy/S,.02);
+ flach(new THREE.PlaneGeometry(460/S,520/S),pl,0,(ELD_SCH.dy+30)/S,.019);
+ return g;}
 function buildTown(){
  const bi0=scene.children.length;WELT3D.hg=[];
  const stone=M('#d8d2c8',{map:stoneTex(),flatShading:false}),dstone=M('#b0a898',{map:stoneTex(),flatShading:false}),wood=M('#ffffff',{map:woodTex()}),plaster=M('#ffffff',{map:plasterTex()});
@@ -6112,19 +6143,21 @@ function buildTown(){
   const box=geo('ebox',()=>{const q=new THREE.BoxGeometry(1,1,1);q.translate(0,.5,0);return q;}),
    dach=geo('edach',()=>{const sh=new THREE.Shape();sh.moveTo(-.5,0);sh.lineTo(.5,0);sh.lineTo(0,1);sh.closePath();const q=new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false});q.translate(0,0,-.5);return q;}),
    zyl=geo('ezyl',()=>{const q=new THREE.CylinderGeometry(.5,.54,1,10);q.translate(0,.5,0);return q;}),kegel=geo('ekegel',()=>{const q=new THREE.ConeGeometry(.5,1,10);q.translate(0,.5,0);return q;});
-  const MW={stone:M('#ffffff',{map:stoneTex(),flatShading:false}),plaster:M('#ffffff',{map:plasterTex()}),wood:M('#ffffff',{map:woodTex()})},KW={stone:2.05,plaster:1.12,wood:1.35},
-   MR=M('#ffffff',{map:roofTex('#b8b8b8')}),MT=M('#3a2616',{map:woodTex()}),MF=basic('#ffd27a'),MK=M('#ffffff',{map:stoneTex(),flatShading:false});
+  const T=TEXE.fertig,MW=T?{stone:TEXE.mat('stein',3.2),stone2:TEXE.mat('stein2',3.6),plaster:TEXE.mat('fachwerk',3.4),wood:TEXE.mat('holz',3)}:{stone:M('#ffffff',{map:stoneTex(),flatShading:false}),stone2:M('#ffffff',{map:stoneTex(),flatShading:false}),plaster:M('#ffffff',{map:plasterTex()}),wood:M('#ffffff',{map:woodTex()})},
+   KW=T?{stone:1.02,stone2:1.08,plaster:1.02,wood:1.2}:{stone:2.05,stone2:2.05,plaster:1.12,wood:1.35},KR=T?1.3:1.7,
+   MRS=T?{dach:TEXE.mat('dach',2.6),schiefer:TEXE.mat('schiefer',2.4),reet:TEXE.mat('reet',3)}:null,MR=M('#ffffff',{map:roofTex('#b8b8b8')}),MT=T?TEXE.mat('holz',1.5,{color:new THREE.Color('#4a3020')}):M('#3a2616',{map:woodTex()}),MF=basic('#ffd27a'),MK=T?TEXE.mat('stein2',2):M('#ffffff',{map:stoneTex(),flatShading:false});
   // Teile je Haus: [Geometrie, Material, Funktion(h) → Liste lokaler [x,y,z, sx,sy,sz] oder null, Farbe(h)]
   const teile=[
    ['stone',box,MW.stone,h=>h.m==='stone'&&!h.tu?[[0,0,0,h.b,h.ht,h.d]]:null,h=>col.set(h.wc).multiplyScalar(KW.stone)],
+   ['stone2',box,MW.stone2,h=>h.m==='stone2'?[[0,0,0,h.b,h.ht,h.d]]:null,h=>col.set(h.wc).multiplyScalar(KW.stone2)],
    ['plaster',box,MW.plaster,h=>h.m==='plaster'?[[0,0,0,h.b,h.ht,h.d]]:null,h=>col.set(h.wc).multiplyScalar(KW.plaster)],
    ['wood',box,MW.wood,h=>h.m==='wood'?[[0,0,0,h.b,h.ht,h.d]]:null,h=>col.set(h.wc).multiplyScalar(KW.wood)],
-   ['dach',dach,MR,h=>h.tu?null:[[0,h.ht,0,h.b*1.14,Math.min(2.2,h.b*.48),h.d*1.08]],h=>col.set(h.rc).multiplyScalar(1.7)],
+   ...['dach','schiefer','reet'].map(rt=>['dach_'+rt,dach,MRS?MRS[rt]:MR,h=>h.tu||h.rt!==rt?null:[[0,h.ht,0,h.b*1.14,Math.min(2.2,h.b*.48),h.d*1.08]],h=>col.set(h.rc).multiplyScalar(KR)]),
    ['tuer',box,MT,h=>h.tu?null:[[h.b/2+.03,0,0,.08,1.15,.62]],null],
    ['fenster',box,MF,h=>h.tu?null:[[h.b/2+.03,h.ht*.6,-h.d*.28,.05,.42,.42],[h.b/2+.03,h.ht*.6,h.d*.28,.05,.42,.42]],null],
    ['kamin',box,MK,h=>h.ch&&!h.tu?[[-h.b*.18,h.ht+.2,h.d*.28,.4,Math.min(2.2,h.b*.48)+.5,.4]]:null,h=>col.set('#a09890').multiplyScalar(1.5)],
    ['turm',zyl,MW.stone,h=>h.tu?[[0,0,0,h.b*.85,h.ht,h.b*.85]]:null,h=>col.set(h.wc).multiplyScalar(KW.stone)],
-   ['turmdach',kegel,MR,h=>h.tu?[[0,h.ht,0,h.b*1.05,h.b*1.15,h.b*1.05]]:null,h=>col.set(h.rc).multiplyScalar(1.7)],
+   ['turmdach',kegel,MRS?MRS.schiefer:MR,h=>h.tu?[[0,h.ht,0,h.b*1.05,h.b*1.15,h.b*1.05]]:null,h=>col.set(h.rc).multiplyScalar(KR)],
    ['turmfenster',box,MF,h=>h.tu?[[h.b*.43,h.ht*.72,0,.05,.5,.36],[h.b*.43,h.ht*.4,0,.05,.5,.36]]:null,null]];
   for(const[tk,list]of by)for(const[nm,gg,mm,fn,cf]of teile){const ps=[];for(const h of list){const a=fn(h);if(a)for(const t of a)ps.push([h,t]);}if(!ps.length)continue;
    const im=new THREE.InstancedMesh(gg,mm,ps.length);
@@ -6132,7 +6165,7 @@ function buildTown(){
     lm.compose(v0.set(t[0],t[1],t[2]),q0.identity(),s0.set(t[3],t[4],t[5]));hm.multiplyMatrices(dm.matrix,lm);im.setMatrixAt(i,hm);if(cf){cf(h);im.setColorAt(i,col);}});
    im.castShadow=nm!=='fenster'&&nm!=='turmfenster'&&nm!=='tuer';im.receiveShadow=true;im.frustumCulled=false;im.matrixAutoUpdate=false;scene.add(im);HIM.push(im);
    let c=DCH.get(tk);if(!c)DCH.set(tk,c={x0:WCX-WORLD_R+(tk%64)*DCS,y0:WCY-WORLD_R+Math.floor(tk/64)*DCS,v:true,ms:[]});c.ms.push(im);}
-  ELD_DAECHER=[];eldWahrzeichen(stone,dstone,wood,plaster);for(const d of ELD_DAECHER)HIM.push(...d.o);HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)));eldLeben();HIM.push(...LEBK);}
+  ELD_DAECHER=[];eldWahrzeichen(stone,dstone,wood,plaster);for(const d of ELD_DAECHER)HIM.push(...d.o);HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)));eldLeben();HIM.push(...LEBK);{const st=eldStrassen3D();if(st)HIM.push(st);}}
  else for(const h of HOUSES){
   const g=new THREE.Group();g.position.set(TX(h.x),0,TZ(h.y));g.rotation.y=-Math.atan2(C-h.y,C-h.x);scene.add(g);if(WELT3D.an()){WELT3D.haus(g);continue;}
   mesh(new THREE.BoxGeometry(2.6,2.3,3.4),plaster,0,1.15,0,g);
@@ -7516,7 +7549,7 @@ function npcThaw(n,drop){const h=n.h3,z=h&&h.fz;if(!z)return;if(z.on){z.on=false
  if(drop){for(const m of z.ms){scene.remove(m);m.geometry.dispose();}h.fz=null;h.liveN=0;}}
 function batchStatic(tops,keep){
  const by=new Map(),walk=o=>{if(keep&&keep.has(o))return;if(o.isMesh&&!o.isInstancedMesh&&!o.children.length){const m=o.material,a=o.geometry.attributes;
-   if(!Array.isArray(m)&&!m.transparent&&m.opacity===1&&!m.alphaTest&&!m.polygonOffset&&m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile&&a.position&&a.normal&&a.uv&&o.visible){
+   if(!Array.isArray(m)&&!m.transparent&&m.opacity===1&&!m.alphaTest&&!m.polygonOffset&&(m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile||m.userData.mergeOk)&&a.position&&a.normal&&a.uv&&o.visible){
     const k=matSig(m)+'#'+(o.castShadow?1:0)+(o.receiveShadow?1:0);let l=by.get(k);if(!l)by.set(k,l=[]);l.push(o);}return;}
   for(const c of o.children.slice())walk(c);};
  const cached=new Set(Object.values(GEO));
@@ -8422,7 +8455,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 13:50';
+const BUILD='2026-12-12 14:40';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
