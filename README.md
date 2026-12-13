@@ -39,3 +39,5 @@ Die Herzlande sind gewachsen: Zwischen der alten Stadtmauer (480) und `ELD_A = 2
 Die Leiste hat 8 gleichwertige Plätze (Tasten 1–6, Q, E, `NBAR`/`BARK`). Jeder Platz hält eine Fähigkeit oder einen Gegenstand: `auto:hp`/`auto:mp` (stärkster Heil-/Manatrank, Standard auf Q und E), `potion:hp|mp` (Trank vom Händler) oder `fish:<art>` (Alchemie-Trank, Elixier, Wetzstein, Gericht oder essbarer Fisch). Fähigkeiten dürfen jetzt auch auf Q und E. Gegenstände zieht man aus dem Inventar auf einen Platz (am Handy: Verschieben, Gegenstand antippen, dann den Platz); solange Inventar oder Skillbuch offen sind, lassen sich Plätze tauschen oder herausziehen. Die Zahl unten rechts zeigt den Vorrat; ist er leer, bleibt der Platz reserviert. Alte Spielstände bekommen Q und E wie bisher (`fixBar`).
 
 Am 12.12.2026 (20:30) auch in die normale Version (`public/index.html`) übernommen: nur die freie Leiste, sonst nichts aus der Testfassung.
+
+Am 13.12.2026: Die Leiste hat jetzt 10 Plätze (Tasten 1–8, Q, E; `BQ` = erster Q/E-Platz), in der Test- und der normalen Version. Spielstände mit 6 oder 8 Plätzen werden umgerechnet (`fixBar`), Q und E bleiben, was sie waren.
