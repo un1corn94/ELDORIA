@@ -56,7 +56,7 @@ body.cine .win,body.cine #storyBox,body.cine #toast,body.cine #zoneBanner,body.c
 #storyBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;width:560px;max-width:92vw;max-height:calc(var(--vh,100vh)*.84);overflow:auto;padding:22px 26px;font-size:15px;line-height:1.6;box-shadow:0 0 0 1px #000,0 0 0 100vmax rgba(0,0,0,.55),0 10px 40px #000}
 #storyBox .stk{text-align:center;color:#b9a47a;font-size:12px;letter-spacing:3px;text-transform:uppercase}#storyBox .stt{text-align:center;font-family:Cinzel,serif;font-size:26px;color:#f0d28a;margin:2px 0 10px;text-shadow:0 0 18px rgba(240,180,80,.4)}
 #storyBox .stw{color:#f0d28a;font-family:Cinzel,serif;font-size:14px;margin-bottom:2px}#storyBox p{margin:8px 0;color:#e6dcc6}
-#winMap{left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,96vw)}#mapC{display:block;width:100%;height:auto;border:1px solid #000;box-shadow:0 0 0 1px #6b5230;border-radius:2px}
+#winMap{left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,96vw)}#mapC{display:block;width:100%;height:auto;border:1px solid #000;box-shadow:0 0 0 1px #6b5230;border-radius:2px;touch-action:none;cursor:grab}#mapC.zg{cursor:grabbing}
 .gshop{display:grid;grid-template-columns:1fr 1fr;gap:5px}.gshop .btn{font-family:system-ui,-apple-system,sans-serif!important;font-size:11.5px;font-weight:500;padding:6px 4px;line-height:1.4;letter-spacing:0}.gshop .gs{color:#e6dcc6}
 #winNpc{width:440px}
 body.mob.shopOpen #winNpc{max-height:calc(var(--vh,100vh)*.50)}body.mob.shopOpen #winInv{top:auto!important;bottom:4px;max-height:calc(var(--vh,100vh)*.46);z-index:21}
@@ -1646,7 +1646,7 @@ function openChat(){const b=$('chatBox');b.classList.remove('hidden');$('chatIn'
 // ================= Weltkarte =================
 function mapXf(N){if(INDG){const k=N/3300;return{k,X:x=>N*.36+(x-C)*k,Y:y=>(y-C+2950)*k+12};}const k=N/(WORLD_R*2);return{k,X:x=>(x-WCX+WORLD_R)*k,Y:y=>(y-WCY+WORLD_R)*k};}
 function buildDgMap(){
- const N=720,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),{k,X,Y}=mapXf(N);
+ const N=720,c=document.createElement('canvas');c.width=c.height=N*MAPQ;const g=c.getContext('2d'),{k,X,Y}=mapXf(N);g.scale(MAPQ,MAPQ);
  g.fillStyle='#cdb27a';g.fillRect(0,0,N,N);
  seed=4444;for(let i=0;i<260;i++){g.fillStyle=srnd()<.5?`rgba(90,60,25,${.02+srnd()*.05})`:`rgba(255,240,200,${.02+srnd()*.05})`;g.beginPath();g.ellipse(srnd()*N,srnd()*N,10+srnd()*70,8+srnd()*50,srnd()*3,0,TAU);g.fill();}
  g.save();g.shadowColor='rgba(40,22,8,.8)';g.shadowBlur=10;dgShape(g,X,Y,k,'#5a4630');g.restore();dgShape(g,X,Y,k,'#a8946e');
@@ -1658,7 +1658,7 @@ function buildDgMap(){
 }
 function buildMapBg(){
  if(INDG)return buildDgMap();
- const N=720,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),{k,X,Y}=mapXf(N);
+ const N=720,c=document.createElement('canvas');c.width=c.height=N*MAPQ;const g=c.getContext('2d'),{k,X,Y}=mapXf(N);g.scale(MAPQ,MAPQ);
  g.fillStyle='#cdb27a';g.fillRect(0,0,N,N);
  g.globalAlpha=.68;g.filter='saturate(.7) sepia(.35) blur(3px)';g.drawImage(ZIMG,0,0,N,N);g.filter='none';g.globalAlpha=1;
  if(BORD){g.imageSmoothingEnabled=true;g.filter='blur(2px)';g.drawImage(bordImg(214,190,138,150),X(WCX-WORLD_R+60-BG/2),Y(WCY-WORLD_R+60-BG/2),BGN*BG*k,BGN*BG*k);g.filter='none';}   // Grenzland ohne Monster: heller Streifen
@@ -1674,54 +1674,141 @@ function buildMapBg(){
  if(TOWN_R>1000){const x0=X(C),y0=Y(C),r=TR*k;g.fillStyle='#a89c82';g.strokeStyle='#3a2a18';g.lineWidth=3;g.beginPath();g.arc(x0,y0,r,0,TAU);g.fill();g.stroke();
   g.strokeStyle='rgba(90,70,45,.7)';g.lineWidth=2;for(const R of ELD_RINGE){g.beginPath();g.arc(x0,y0,R*k,0,TAU);g.stroke();}g.beginPath();g.moveTo(x0-r,y0);g.lineTo(x0+r,y0);g.moveTo(x0,y0-r);g.lineTo(x0,y0+r);
   for(let q=0;q<4;q++){const a=Math.PI/4+q*Math.PI/2;g.moveTo(x0+Math.cos(a)*ELD_RINGE[0]*k,y0+Math.sin(a)*ELD_RINGE[0]*k);g.lineTo(x0+Math.cos(a)*r,y0+Math.sin(a)*r);}g.stroke();
-  g.font='bold 9px Cinzel,serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.lineJoin='round';
-  ELD_V.forEach((v,i)=>{let x=x0,y=y0;if(i){const q=Math.floor((i-1)/2),a=-Math.PI/4+q*Math.PI/2,R=(i-1)%2?(ELD_RINGE[1]+TOWN_R)/2:(ELD_RINGE[0]+ELD_RINGE[1])/2;x+=Math.cos(a)*R*k;y+=Math.sin(a)*R*k;}else y+=ELD_RINGE[0]*k*.55;
-   g.strokeStyle='rgba(235,215,170,.9)';g.strokeText(v.n,x,y);g.fillStyle='#3a2410';g.fillText(v.n,x,y);});}
+}   // die Namen der Viertel zeichnet refreshMap darüber
  else {const r=Math.max(7,TR*k),x0=X(C),y0=Y(C);g.fillStyle='#9a8f78';g.strokeStyle='#3a2a18';g.lineWidth=3;g.beginPath();g.rect(x0-r,y0-r,r*2,r*2);g.fill();g.stroke();g.fillStyle='#6a5a44';for(const[a,b]of[[-.5,-.5],[.15,-.5],[-.5,.15],[.15,.15]])g.fillRect(x0+a*r,y0+b*r,r*.35,r*.35);}
- // Häfen
- for(const h of WORLDS[WORLD].harbors||[])anchorIcon(g,X(h.x+h.dx*60),Y(h.y+h.dy*60),9);
- // Boss
- const bp=bossPos();g.font='bold 26px serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(235,215,170,.9)';if(WORLDS[WORLD].boss){g.strokeText('☠',X(bp.x),Y(bp.y)+6);g.fillStyle='#6a0a0a';g.fillText('☠',X(bp.x),Y(bp.y)+6);}
- // Beschriftung
- g.lineJoin='round';
- const lab=(t,x,y,f,col)=>{g.font=f;g.lineWidth=4;g.strokeStyle='rgba(235,215,170,.9)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);};
- lab(ZONES[0].name,X(C),Y(C)-Math.max(7,TR*k)-11,'bold 15px Cinzel,serif','#3a2410');
- for(const h of WORLDS[WORLD].harbors||[])if(hyp(h.x-C,h.y-C)>1500)lab(h.name,X(h.x)-10,Y(h.y)+22,'bold 13px Cinzel,serif','#16324f');
- ZONES.forEach((z,i)=>{if(!i||z.cx==null)return;let x=clamp(X(z.lx??z.cx),70,N-70),y=clamp(Y(z.ly??z.cy),26,N-30);if(z.lx==null&&hyp(z.cx-C,z.cy-C)<900*WS){x=X(C);y=Y(C)+Math.max(7,TR*k)+24;}lab(z.name,x,y-8,'bold 16px Cinzel,serif','#3a2410');lab(`Stufe ${z.lv[0]}–${z.lv[1]}`,x,y+10,'12px system-ui,sans-serif','#5a3a1a');});
+ // Häfen, Boss und Namen zeichnet die Karte darüber (mapBeschr), damit sie beim Zoomen scharf und gleich gross bleiben
  // Rand
  const vg=g.createRadialGradient(N/2,N/2,N*.35,N/2,N/2,N*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(40,22,8,.6)');g.fillStyle=vg;g.fillRect(0,0,N,N);
  return c;
 }
 // Koordinaten auf der Karte wie in WoW: 0–100 von links nach rechts und von oben nach unten (eine Nachkommastelle).
-// Feines Gitter alle 10 mit Zahlen am Rand, oben die eigene Lage, unter der Maus die Lage des Zeigers.
-let MAPM=null,MAPMR=0;
+// Gitter mit Zahlen am Rand (beim Zoomen feiner), oben die eigene Lage, unter der Maus die Lage des Zeigers.
+// Zoom: Mausrad, ➕/➖ (auch Tasten + und −), Doppelklick oder zwei Finger; ziehen verschiebt, 📍 springt zu dir.
+// MAPV = Ausschnitt: Mitte cx/cy auf der Grundkarte (0–720) und Zoom z (1 = ganze Karte). Die Grundkarte (MAPBG) ist doppelt so fein gezeichnet (MAPQ).
+// Ab etwa 1,5-fachem Zoom legt sich die Hauptstadt im Detail darüber (Strassen, Plätze, Häuser, Schloss, Viertel) und die wichtigen Leute
+// erscheinen mit ihrem Symbol, ab etwa 2,3-fach auch mit Namen; ❗/❓ = Aufgabe holen/abgeben, 🧭 = nächstes Ziel. Maus darüber (oder antippen) zeigt Name und Aufgabe.
+let MAPU=1,MAPM=null,MAPMR=0,MAPV={z:1,cx:360,cy:360,w:''},MAPDR=null,MAPPG=null;const MAPPT=new Map(),MAPQ=2,MAPZX=10;
 const mapK=(v,N)=>(clamp(v/N*100,0,100)).toFixed(1);
-function mapMaus(e){const cv=$('mapC');if(!e||!cv){MAPM=null;}else{const r=cv.getBoundingClientRect();MAPM={x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};}
- if(!MAPMR)MAPMR=requestAnimationFrame(()=>{MAPMR=0;refreshMap();});}
-function mapKoord(g,N,px,py){g.save();g.lineWidth=1;g.strokeStyle='rgba(60,35,15,.18)';g.beginPath();
- for(let i=1;i<10;i++){const v=Math.round(N*i/10)+.5;g.moveTo(v,0);g.lineTo(v,N);g.moveTo(0,v);g.lineTo(N,v);}g.stroke();
- g.font='10px system-ui,sans-serif';g.fillStyle='rgba(58,36,16,.75)';g.textBaseline='top';g.textAlign='center';
- for(let i=1;i<10;i++){const v=N*i/10;g.fillText(i*10,v,3);g.textAlign='left';g.fillText(i*10,3,v+2);g.textAlign='center';}
- const box=(t,x,y,al)=>{g.font='bold 13px system-ui,sans-serif';const w=g.measureText(t).width+14;let x0=al==='r'?x-w:al==='m'?x-w/2:x;x0=clamp(x0,4,N-w-4);const y0=clamp(y,4,N-26);
-  g.fillStyle='rgba(30,18,8,.78)';g.strokeStyle='rgba(240,210,138,.8)';g.lineWidth=1;g.beginPath();g.rect(x0,y0,w,22);g.fill();g.stroke();g.fillStyle='#f0d28a';g.textAlign='left';g.textBaseline='middle';g.fillText(t,x0+7,y0+11);};
- box(`✖ Du: ${mapK(px,N)} / ${mapK(py,N)}`,N/2,16,'m');
- if(MAPM){const{x,y}=MAPM;g.strokeStyle='rgba(30,18,8,.55)';g.lineWidth=1;g.beginPath();g.moveTo(x-7,y);g.lineTo(x+7,y);g.moveTo(x,y-7);g.lineTo(x,y+7);g.stroke();box(`${mapK(x,N)} / ${mapK(y,N)}`,x+12,y+10);}
+function mapVfix(){const v=MAPV,h=360/(v.z=clamp(v.z,1,MAPZX));v.cx=clamp(v.cx,h,720-h);v.cy=clamp(v.cy,h,720-h);}
+const mapB=(sx,sy)=>({x:(sx-360)/MAPV.z+MAPV.cx,y:(sy-360)/MAPV.z+MAPV.cy});   // Punkt im Kartenbild -> Grundkarte
+function mapNeu(){if(!MAPMR)MAPMR=requestAnimationFrame(()=>{MAPMR=0;refreshMap();});}
+function mapZoomR(f,sx,sy){const b=mapB(sx,sy);MAPV.z*=f;mapVfix();MAPV.cx=b.x-(sx-360)/MAPV.z;MAPV.cy=b.y-(sy-360)/MAPV.z;mapVfix();}
+function mapZoom(f,sx=360,sy=360){if(MAPW&&!INDG)return;mapZoomR(f,sx,sy);mapNeu();}
+function mapMich(){if((MAPW&&!INDG)||!P)return;const{X,Y}=mapXf(720);MAPV.z=Math.max(MAPV.z,4);MAPV.cx=X(P.x);MAPV.cy=Y(P.y);mapVfix();mapNeu();}
+function mapPos(e){const cv=$('mapC'),r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};}
+function mapPinch(){const a=[...MAPPT.values()];return{d:hyp(a[0].x-a[1].x,a[0].y-a[1].y),x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};}
+function mapRad(e){e.preventDefault();if(MAPW&&!INDG)return;const p=mapPos(e);mapZoom(clamp(Math.exp(-e.deltaY*(e.deltaMode?.066:.0022)),.6,1.6),p.x,p.y);}
+// t: d = Finger/Maus runter, m = bewegt, u = los, c = abgebrochen, l = Maus verlässt die Karte
+function mapP(e,t){const cv=$('mapC');if(!cv)return;const p=mapPos(e),see=MAPW&&!INDG;
+ if(t==='d'){if(e.button>0)return;try{cv.setPointerCapture(e.pointerId);}catch(_){}MAPPT.set(e.pointerId,p);MAPDR=MAPPT.size===1?{x:p.x,y:p.y,m:0}:null;MAPPG=MAPPT.size===2?mapPinch():null;}
+ else if(t==='m'){if(MAPPT.has(e.pointerId)&&!see){MAPPT.set(e.pointerId,p);
+   if(MAPPT.size===2&&MAPPG){const q=mapPinch();if(MAPPG.d>8)mapZoomR(q.d/MAPPG.d,q.x,q.y);MAPV.cx-=(q.x-MAPPG.x)/MAPV.z;MAPV.cy-=(q.y-MAPPG.y)/MAPV.z;mapVfix();MAPPG=q;}
+   else if(MAPDR){const dx=p.x-MAPDR.x,dy=p.y-MAPDR.y;MAPDR.m+=Math.abs(dx)+Math.abs(dy);if(MAPDR.m>5){MAPV.cx-=dx/MAPV.z;MAPV.cy-=dy/MAPV.z;mapVfix();cv.classList.add('zg');}MAPDR.x=p.x;MAPDR.y=p.y;}}
+  if(e.pointerType==='mouse')MAPM=p;}
+ else{const tap=t==='u'&&MAPDR&&MAPDR.m<=5;MAPPT.delete(e.pointerId);MAPPG=null;MAPDR=null;cv.classList.remove('zg');
+  if(MAPPT.size===1){const r=[...MAPPT.values()][0];MAPDR={x:r.x,y:r.y,m:99};}
+  if(tap)MAPM=p;else if(t==='l'&&e.pointerType==='mouse')MAPM=null;}   // Antippen zeigt Lage und Namen unter dem Finger
+ mapNeu();}
+function mapBox(g,N,L,x,y,al){g.save();let w=0;for(const l of L){g.font=l.f;w=Math.max(w,g.measureText(l.t).width);}w+=14;const lh=17*MAPU,h=L.length*lh+6;
+ let x0=al==='r'?x-w:al==='m'?x-w/2:x;x0=clamp(x0,4,N-w-4);const y0=clamp(y,4,N-h-4);
+ g.fillStyle='rgba(30,18,8,.82)';g.strokeStyle='rgba(240,210,138,.8)';g.lineWidth=1;g.beginPath();g.rect(x0,y0,w,h);g.fill();g.stroke();g.textAlign='left';g.textBaseline='middle';
+ L.forEach((l,i)=>{g.font=l.f;g.fillStyle=l.c;g.fillText(l.t,x0+7,y0+3+lh/2+i*lh);});g.restore();}
+function mapGitter(g,N){const v=MAPV,z=v.z,st=z>=5?2:z>=2.5?5:10,L=[];g.save();g.lineWidth=1;g.strokeStyle='rgba(60,35,15,.18)';g.beginPath();
+ for(let i=st;i<100;i+=st){const b=N*i/100,s=Math.round((b-v.cx)*z+N/2)+.5,t=Math.round((b-v.cy)*z+N/2)+.5;if(s>0&&s<N){g.moveTo(s,0);g.lineTo(s,N);L.push([i,s,0]);}if(t>0&&t<N){g.moveTo(0,t);g.lineTo(N,t);L.push([i,t,1]);}}g.stroke();
+ g.font=`${Math.round(10*MAPU)}px system-ui,sans-serif`;g.fillStyle='rgba(58,36,16,.75)';g.textBaseline='top';for(const[i,s,h]of L){if(s<12||s>N-12)continue;if(h){g.textAlign='left';g.fillText(i,3,s+2);}else{g.textAlign='center';g.fillText(i,s,3);}}g.restore();}
+function mapKoord(g,N,bx,by){const f=`bold ${Math.round(13*MAPU)}px system-ui,sans-serif`,c='#f0d28a';mapBox(g,N,[{t:`✖ Du: ${mapK(bx,N)} / ${mapK(by,N)}`,f,c}],N/2,16,'m');
+ if(MAPM){const{x,y}=MAPM,b=mapB(x,y);g.save();g.strokeStyle='rgba(30,18,8,.55)';g.lineWidth=1;g.beginPath();g.moveTo(x-7,y);g.lineTo(x+7,y);g.moveTo(x,y-7);g.lineTo(x,y+7);g.stroke();g.restore();mapBox(g,N,[{t:`${mapK(b.x,N)} / ${mapK(b.y,N)}`,f,c}],x+12,y+10);}}
+// Hauptstadt im Detail (nur Eldoria): Grundriss wie die Bodentextur im Spiel, aber in Kartenfarben; Häuser aus HOUSES mit ihrer Dachfarbe
+const ELD_LMN={markt:'Marktplatz',bank:'Bank',taverne:'Taverne',hafen:'Hafen',schmiede:'Schmiede',teemla:'Teemlas Schmiede',lilou:'Lilous Baumhaus',dark:'Darks Tempel',arena:'Arena',kathedrale:'Kathedrale',magier:'Magierturm'};
+function mapStadt(g,X,Y,k,z,al){const N=720,x0=X(C),y0=Y(C),r=TOWN_R*k,R1=ELD_RINGE[0],R2=ELD_RINGE[1];
+ const lab=(t,x,y,f,col)=>{g.font=f;g.lineWidth=3.5;g.lineJoin='round';g.strokeStyle='rgba(240,228,196,.92)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);};
+ g.save();g.globalAlpha=al;g.textAlign='center';g.textBaseline='middle';
+ if(DORF.an){const dx=X(DORF.x),dy=Y(DORF.y);if(dx>-200&&dy>-200&&dx<N+200&&dy<N+200){g.fillStyle='#e2d5b0';g.beginPath();g.arc(dx,dy,DORF.r*k,0,TAU);g.fill();}}
+ if(x0+r>0&&y0+r>0&&x0-r<N&&y0-r<N){
+  const VC=['#ddd2b6','#e3d2ae','#e6dcc4','#e8d2b0','#d6c8ae','#d2cbbf','#d3d0c8','#ece6d6','#dcd6e6'];
+  g.fillStyle=VC[0];g.beginPath();g.arc(x0,y0,r,0,TAU);g.fill();
+  for(let v=1;v<9;v++){const q=Math.floor((v-1)/2),a0=-Math.PI/2+q*Math.PI/2,o=(v-1)%2,r0=(o?R2:R1)*k,r1=(o?TOWN_R:R2)*k;g.fillStyle=VC[v];g.beginPath();g.arc(x0,y0,r1,a0,a0+Math.PI/2);g.arc(x0,y0,r0,a0+Math.PI/2,a0,true);g.closePath();g.fill();}
+  g.strokeStyle='#f3ead4';g.lineWidth=Math.max(2,ELD_SW*2*k);g.lineCap='butt';g.beginPath();
+  for(const R of ELD_RINGE){g.moveTo(x0+R*k,y0);g.arc(x0,y0,R*k,0,TAU);}
+  g.moveTo(x0-r,y0);g.lineTo(x0+r,y0);g.moveTo(x0,y0-r);g.lineTo(x0,y0+r);
+  for(let q=0;q<4;q++){const a=Math.PI/4+q*Math.PI/2;g.moveTo(x0+Math.cos(a)*R1*k,y0+Math.sin(a)*R1*k);g.lineTo(x0+Math.cos(a)*r,y0+Math.sin(a)*r);}g.stroke();
+  g.fillStyle='#efe5cb';g.beginPath();g.arc(x0,y0,250*k,0,TAU);g.fill();   // Brunnenplatz
+  for(const l of ELD_LM){g.fillStyle=l.k==='arena'?'#e0cc9e':l.k==='hafen'?'#c8b494':'#efe5cb';g.beginPath();g.arc(X(C+l.dx),Y(C+l.dy),(l.fr-30)*k,0,TAU);g.fill();}
+  {const sx=X(C),sy=Y(C+ELD_SCH.dy);g.fillStyle='#bdb5a2';g.strokeStyle='#5a4e3c';g.lineWidth=Math.max(1,8*k);g.fillRect(sx-230*k,sy-230*k,460*k,520*k);g.strokeRect(sx-230*k,sy-230*k,460*k,520*k);
+   g.fillStyle='#9a9282';for(const[u,v]of[[-230,-230],[230,-230],[-230,290],[230,290]]){g.beginPath();g.arc(sx+u*k,sy+v*k,42*k,0,TAU);g.fill();g.stroke();}}
+  g.fillStyle='#7ab0d8';g.strokeStyle='#4a6a8a';g.lineWidth=Math.max(1,4*k);g.beginPath();g.arc(x0,y0,40*k,0,TAU);g.fill();g.stroke();   // Brunnen
+  g.strokeStyle='#5a4a36';g.lineWidth=Math.max(2,28*k);g.beginPath();g.arc(x0,y0,r,0,TAU);g.stroke();}
+ // Häuser (auch die im Weiler): Dachfarbe, ab etwas mehr Zoom mit dunklem Rand
+ g.strokeStyle='rgba(50,30,12,.55)';g.lineWidth=1;const rd=z>2.6;
+ for(const h of HOUSES){if(h.b==null)continue;const hx=X(h.x),hy=Y(h.y);if(hx<-30||hy<-30||hx>N+30||hy>N+30)continue;const w=h.b*S*k/2,d=h.d*S*k/2,c=Math.cos(h.a),s=Math.sin(h.a);
+  g.setTransform(c,s,-s,c,hx,hy);g.fillStyle=h.rc;g.fillRect(-d,-w,d*2,w*2);if(rd)g.strokeRect(-d,-w,d*2,w*2);}
+ g.setTransform(1,0,0,1,0,0);
+ // Namen: Viertel, ab 2,8-fach auch Plätze und Gebäude
+ if(x0+r>0&&y0+r>0&&x0-r<N&&y0-r<N){
+  ELD_V.forEach((v,i)=>{let x=x0,y=y0;if(i){const q=Math.floor((i-1)/2),a=-Math.PI/4+q*Math.PI/2,R=(i-1)%2?(R2+TOWN_R)/2:(R1+R2)/2;x+=Math.cos(a)*R*k;y+=Math.sin(a)*R*k;}else y+=R1*k*.72;
+   lab(v.n,x,y,`bold ${Math.round((z>=4?15:13)*MAPU)}px Cinzel,serif`,'rgba(78,46,18,.9)');});
+  if(z>=2.8){const f=`italic bold ${Math.round(11*MAPU)}px system-ui,sans-serif`,col='#4a2c10';for(const l of ELD_LM)lab(ELD_LMN[l.k]||l.k,X(C+l.dx),Y(C+l.dy)+(l.fr-30)*k+8,f,col);
+   lab('Schloss',X(C),Y(C+ELD_SCH.dy)-230*k-9,f,col);lab('Brunnen',x0,y0+40*k+9,f,col);}}
+ if(DORF.an&&z>=1.8){const dx=X(DORF.x),dy=Y(DORF.y);lab('Weiler Grünhang',dx,dy-DORF.r*k-10,`bold ${Math.round(13*MAPU)}px Cinzel,serif`,'rgba(78,46,18,.9)');}
  g.restore();}
+// Häfen, Boss und Namen der Gebiete über der Grundkarte, in fester Grösse (B = Grundkarte, X/Y = Bildpunkte im Ausschnitt, z = Zoom)
+function mapBeschr(g,B,X,Y,z){const N=720,tr=Math.max(7,TR*B.k*z),T=(bx,by)=>[(bx-MAPV.cx)*z+N/2,(by-MAPV.cy)*z+N/2];g.save();
+ for(const h of WORLDS[WORLD].harbors||[])anchorIcon(g,X(h.x+h.dx*60),Y(h.y+h.dy*60),9);
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ if(WORLDS[WORLD].boss){const bp=bossPos();g.font='bold 26px serif';g.lineWidth=4;g.strokeStyle='rgba(235,215,170,.9)';g.strokeText('☠',X(bp.x),Y(bp.y)+6);g.fillStyle='#6a0a0a';g.fillText('☠',X(bp.x),Y(bp.y)+6);}
+ const lab=(t,x,y,f,col)=>{if(x<-150||y<-30||x>N+150||y>N+30)return;g.font=f;g.lineWidth=4;g.strokeStyle='rgba(235,215,170,.9)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);};
+ lab(ZONES[0].name,X(C),Y(C)-tr-11,'bold 15px Cinzel,serif','#3a2410');
+ for(const h of WORLDS[WORLD].harbors||[])if(hyp(h.x-C,h.y-C)>1500)lab(h.name,X(h.x)-10,Y(h.y)+22,'bold 13px Cinzel,serif','#16324f');
+ ZONES.forEach((q,i)=>{if(!i||q.cx==null)return;let x,y;if(q.lx==null&&hyp(q.cx-C,q.cy-C)<900*WS){x=X(C);y=Y(C)+tr+24;}else[x,y]=T(clamp(B.X(q.lx??q.cx),70,N-70),clamp(B.Y(q.ly??q.cy),26,N-30));
+  lab(q.name,x,y-8,'bold 16px Cinzel,serif','#3a2410');lab(`Stufe ${q.lv[0]}–${q.lv[1]}`,x,y+10,'12px system-ui,sans-serif','#5a3a1a');});
+ g.restore();}
+// Aufgaben-Zeichen einer Person (wie über dem Kopf im Spiel): ? = abgeben, ! = neue Aufgabe, 🧭 = nächstes Ziel der Einführung
+function mapQ(n){let q='';if(n.id==='hauptmann')q=canTurnIn()?'?':QUESTS[P.q]?'!':'';else if(n.id==='alchemist')q=canTurnIn2()?'?':QUESTS2[P.q2||0]?'!':'';
+ const cq=CQIC[n.id];if(cq===2)q='?';else if(cq===1&&q!=='?')q='!';const q0=QUESTS0[P.q0];if(q0&&q0.t==='talk'&&q0.npc===n.id)q='🧭';return q;}
+const MAPIC={hauptmann:'👑'};
+function mapLeute(g,X,Y,z,al){const N=720,out=[];if(al<=0||INDG)return out;
+ for(const n of NPCS){if(n.kind!=='npc')continue;const x=X(n.x),y=Y(n.y);if(x<-12||y<-12||x>N+12||y>N+12)continue;out.push({n,x,y,q:mapQ(n)});}
+ g.save();g.globalAlpha=al;g.textAlign='center';g.textBaseline='middle';const rr=(z>=2.3?11:9)*MAPU,fz=n=>`${Math.round(n*MAPU)}px system-ui,sans-serif`;
+ for(const o of out){const{n,x,y,q}=o;g.fillStyle='rgba(30,18,8,.85)';g.strokeStyle=n.tcol||'#f0d28a';g.lineWidth=2;g.beginPath();g.arc(x,y,rr,0,TAU);g.fill();g.stroke();
+  g.font=`${rr+2}px system-ui,sans-serif`;g.fillStyle='#fff';g.fillText(MAPIC[n.id]||n.icon||'•',x,y+1);
+  if(q){const bx=x+rr*.8,by=y-rr*.8;if(q==='🧭'){g.font=fz(13);g.fillText(q,bx,by);}else{g.fillStyle='#ffd34d';g.strokeStyle='#3a2408';g.lineWidth=1.5;g.beginPath();g.arc(bx,by,7*MAPU,0,TAU);g.fill();g.stroke();g.fillStyle='#3a2408';g.font='bold '+fz(11);g.fillText(q,bx,by+.5);}}}
+ if(z>=2.3){g.font='bold '+fz(11);const B=[];for(const o of out){const t=npcN(o.n),w=g.measureText(t).width+8,bx=o.x-w/2,by=o.y+rr+3,bh=15*MAPU;
+   if(B.some(b=>bx<b.x+b.w&&bx+w>b.x&&by<b.y+b.h&&by+bh>b.y))continue;B.push({x:bx,y:by,w,h:bh});g.fillStyle='rgba(30,18,8,.74)';g.fillRect(bx,by,w,bh);g.fillStyle=o.n.tcol||'#ffe08a';g.fillText(t,o.x,by+bh/2+.5);}}
+ g.restore();return out;}
 function refreshMap(){
  const w=$('winMap');if(w.classList.contains('hidden'))return;
- if(!$('mapC'))w.innerHTML=`<h3><span>🗺️ Karte · <span id="mapT"></span></span><span><button class="btn" id="mapSw" style="font-size:12px;padding:3px 9px;margin-right:10px" onclick="MAPW=!MAPW;refreshMap()"></button><span class="x" onclick="toggleWin('winMap')">✕</span></span></h3><canvas id="mapC" width="720" height="720" onmousemove="mapMaus(event)" onmouseleave="mapMaus(null)"></canvas><div class="muted" style="margin-top:6px">Koordinaten wie in WoW: 0–100 von links nach rechts und von oben nach unten – fahr mit der Maus über die Karte. ✖ = du · ☠ = Boss · ⚓ = Hafen · 🌀 = Portal · ⚔️ = Verlies der Vier · Kampagne: ◆ Ort, gelber Punkt Fundstück, ★ Elite · heller Streifen = Grenzland ohne Monster. Die Wege führen von den Stadttoren in die Gebiete und zum Hafen. Der Knopf oben wechselt zur Seekarte der ganzen Welt.</div>`;
- $('mapT').textContent=MAPW&&!INDG?'Seekarte der Welt':WORLDS[WORLD].name;$('mapSw').textContent=MAPW?'🗺️ Dieses Land':'🌍 Seekarte';$('mapSw').style.display=INDG?'none':'';
- if(MAPW&&!INDG){const cv=$('mapC'),g=cv.getContext('2d');if(!CHARTC)CHARTC=buildChart();g.fillStyle='#16324f';g.fillRect(0,0,720,720);g.save();g.translate(0,Math.round((720-CHARTC.height)/2));drawChart({width:720,height:CHARTC.height,getContext:()=>g},null);g.restore();g.fillStyle='#dff2ff';g.font='14px system-ui,sans-serif';g.textAlign='center';g.fillText('Gestrichelt: Schiffsrouten · ⚓ Häfen · ✖ du',360,694);return;}
+ const zb='font-size:12px;padding:3px 8px';
+ if(!$('mapC'))w.innerHTML=`<h3><span>🗺️ Karte · <span id="mapT"></span></span><span><span id="mapZb"><button class="btn" style="${zb}" title="Hineinzoomen (Mausrad, Taste +)" onclick="mapZoom(1.6)">➕</button><button class="btn" style="${zb}" title="Herauszoomen (Mausrad, Taste −)" onclick="mapZoom(1/1.6)">➖</button><button class="btn" style="${zb};margin-right:8px" title="Zu dir springen" onclick="mapMich()">📍</button></span><button class="btn" id="mapSw" style="font-size:12px;padding:3px 9px;margin-right:10px" onclick="MAPW=!MAPW;refreshMap()"></button><span class="x" onclick="toggleWin('winMap')">✕</span></span></h3><canvas id="mapC" width="720" height="720" onpointerdown="mapP(event,'d')" onpointermove="mapP(event,'m')" onpointerup="mapP(event,'u')" onpointercancel="mapP(event,'c')" onpointerleave="mapP(event,'l')" onwheel="mapRad(event)" ondblclick="const p=mapPos(event);mapZoom(2,p.x,p.y)"></canvas><div class="muted" style="margin-top:6px">🔍 Mausrad, ➕/➖ oder zwei Finger zoomen, ziehen verschiebt, 📍 springt zu dir. Nah dran siehst du die Stadt mit Häusern und die wichtigen Leute mit Symbol und Namen – ❗ hat eine Aufgabe für dich, ❓ Aufgabe abgeben, 🧭 nächstes Ziel. Fahr mit der Maus über eine Person (oder tipp sie an) für Name und Aufgabe. Koordinaten wie in WoW: 0–100 von links nach rechts und von oben nach unten. ✖ = du · ☠ = Boss · ⚓ = Hafen · 🌀 = Portal · ⚔️ = Verlies der Vier · Kampagne: ◆ Ort, gelber Punkt Fundstück, ★ Elite · heller Streifen = Grenzland ohne Monster. Der Knopf 🌍 wechselt zur Seekarte der ganzen Welt.</div>`;
+ const see=MAPW&&!INDG;
+ $('mapT').textContent=see?'Seekarte der Welt':WORLDS[WORLD].name;$('mapSw').textContent=MAPW?'🗺️ Dieses Land':'🌍 Seekarte';$('mapSw').style.display=INDG?'none':'';$('mapZb').style.display=see?'none':'';
+ if(see){const cv=$('mapC'),g=cv.getContext('2d');if(!CHARTC)CHARTC=buildChart();g.fillStyle='#16324f';g.fillRect(0,0,720,720);g.save();g.translate(0,Math.round((720-CHARTC.height)/2));drawChart({width:720,height:CHARTC.height,getContext:()=>g},null);g.restore();g.fillStyle='#dff2ff';g.font='14px system-ui,sans-serif';g.textAlign='center';g.fillText('Gestrichelt: Schiffsrouten · ⚓ Häfen · ✖ du',360,694);return;}
+ {const key=WORLD+':'+(INDG?1:0);if(MAPV.w!==key)MAPV={z:1,cx:360,cy:360,w:key};}
  if(!MAPBG)MAPBG=buildMapBg();
- const cv2=$('mapC'),g=cv2.getContext('2d'),N=720,{k,X,Y}=mapXf(N);
- g.drawImage(MAPBG,0,0);g.textAlign='center';g.textBaseline='middle';
+ const cv2=$('mapC'),g=cv2.getContext('2d'),N=720,B=mapXf(N),v=MAPV,z=v.z,X=x=>(B.X(x)-v.cx)*z+N/2,Y=y=>(B.Y(y)-v.cy)*z+N/2,k=B.k*z;
+ cv2.style.cursor=z>1?'':'default';{const rw=cv2.getBoundingClientRect().width;MAPU=rw>0?clamp(720/rw*.75,1,2.2):1;}
+ g.fillStyle='#cdb27a';g.fillRect(0,0,N,N);g.save();g.setTransform(z,0,0,z,N/2-v.cx*z,N/2-v.cy*z);g.imageSmoothingEnabled=true;g.drawImage(MAPBG,0,0,N,N);g.restore();
+ const al=clamp((z-1.35)/.5,0,1);
+ if(al>0&&!INDG&&TOWN_R>1000)mapStadt(g,X,Y,k,z,al);
+ if(al<1&&!INDG&&TOWN_R>1000){const x0=X(C),y0=Y(C);g.save();g.globalAlpha=1-al;g.font='bold 9px Cinzel,serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.lineJoin='round';   // kleine Viertelnamen in der Übersicht
+  ELD_V.forEach((q,i)=>{let x=x0,y=y0;if(i){const j=Math.floor((i-1)/2),a=-Math.PI/4+j*Math.PI/2,R=(i-1)%2?(ELD_RINGE[1]+TOWN_R)/2:(ELD_RINGE[0]+ELD_RINGE[1])/2;x+=Math.cos(a)*R*k;y+=Math.sin(a)*R*k;}else y+=ELD_RINGE[0]*k*.55;
+   g.strokeStyle='rgba(235,215,170,.9)';g.strokeText(q.n,x,y);g.fillStyle='#3a2410';g.fillText(q.n,x,y);});g.restore();}
+ mapGitter(g,N);
+ if(!INDG)mapBeschr(g,B,X,Y,z);
+ g.textAlign='center';g.textBaseline='middle';
  if(INDG)for(const m of MONS)if(m.b.dg){g.font='bold 24px serif';g.lineWidth=4;g.strokeStyle='rgba(235,215,170,.9)';const t=m.alive?'☠':'✔';g.strokeText(t,X(m.sx),Y(m.sy)+2);g.fillStyle=m.alive?'#6a0a0a':'#1a6a2a';g.fillText(t,X(m.sx),Y(m.sy)+2);}
  for(const q of PORTALS){g.font='20px serif';g.fillText(q.ic||'🌀',X(q.x)+(q.to===1?26:0),Y(q.y)+6);}
  for(const r of friendsHere()){g.fillStyle=inParty(r)?'#1a6ad0':'#1a8a3a';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(X(r.x),Y(r.y),5,0,TAU);g.fill();g.stroke();}
  campMini(g,X,Y,true,N);
- mapKoord(g,N,X(P.x),Y(P.y));
- const px=X(P.x),py=Y(P.y),sz=9+Math.sin(time*4)*1.5;g.lineCap='round';g.strokeStyle='rgba(60,0,0,.7)';g.lineWidth=7;g.beginPath();g.moveTo(px-sz,py-sz);g.lineTo(px+sz,py+sz);g.moveTo(px+sz,py-sz);g.lineTo(px-sz,py+sz);g.stroke();
- g.strokeStyle='#e01818';g.lineWidth=4;g.beginPath();g.moveTo(px-sz,py-sz);g.lineTo(px+sz,py+sz);g.moveTo(px+sz,py-sz);g.lineTo(px-sz,py+sz);g.stroke();
+ const mk=mapLeute(g,X,Y,z,al);
+ mapKoord(g,N,B.X(P.x),B.Y(P.y));
+ const px=X(P.x),py=Y(P.y);
+ if(px<0||py<0||px>N||py>N){const a=Math.atan2(py-N/2,px-N/2);g.save();g.translate(clamp(px,14,N-14),clamp(py,14,N-14));g.rotate(a);g.fillStyle='#e01818';g.strokeStyle='rgba(60,0,0,.85)';g.lineWidth=2;g.beginPath();g.moveTo(11,0);g.lineTo(-7,-8);g.lineTo(-7,8);g.closePath();g.fill();g.stroke();g.restore();}
+ else{const sz=(9+Math.sin(time*4)*1.5)*MAPU;g.lineCap='round';g.strokeStyle='rgba(60,0,0,.7)';g.lineWidth=7;g.beginPath();g.moveTo(px-sz,py-sz);g.lineTo(px+sz,py+sz);g.moveTo(px+sz,py-sz);g.lineTo(px-sz,py+sz);g.stroke();
+  g.strokeStyle='#e01818';g.lineWidth=4;g.beginPath();g.moveTo(px-sz,py-sz);g.lineTo(px+sz,py+sz);g.moveTo(px+sz,py-sz);g.lineTo(px-sz,py+sz);g.stroke();}
+ if(MAPM&&mk.length){let best=null,bd=(15*MAPU)**2;for(const o of mk){const d=(o.x-MAPM.x)**2+(o.y-MAPM.y)**2;if(d<bd){bd=d;best=o;}}
+  if(best){const n=best.n,q=best.q,f1=`bold ${Math.round(13*MAPU)}px system-ui,sans-serif`,f2=`${Math.round(12*MAPU)}px system-ui,sans-serif`,L=[{t:npcN(n),f:f1,c:n.tcol||'#ffe08a'}];if(n.title)L.push({t:n.title,f:f2,c:'#e8dcc0'});
+   if(q)L.push({t:q==='?'?'❓ Aufgabe abgeben':q==='!'?'❗ Hat eine Aufgabe für dich':'🧭 Dein nächstes Ziel',f:'bold '+f2,c:'#ffd34d'});
+   mapBox(g,N,L,best.x,best.y-(20+L.length*17)*MAPU,'m');}}
 }
 setInterval(()=>{if(started)refreshMap();},400);
 
@@ -8023,7 +8110,7 @@ addEventListener('keydown',e=>{
  if(e.repeat&&!['1','2','3','4','5','6','7','8'].includes(k))return;
  if(['1','2','3','4','5','6','7','8'].includes(k))castSlot(+k-1);
  else if(k==='q')castSlot(BQ);else if(k==='e')castSlot(BQ+1);
- else if(k==='i')toggleWin('winInv');else if(k==='c')toggleWin('winChar');else if(k==='t')toggleWin('winTal');else if(k==='k'||k==='p')toggleWin('winSkill');else if(k==='g')toggleWin('winGrp');else if(k==='r')fishKey();else if(k==='b')profToggle();else if(k==='l')wkToggle();else if(k==='j')toggleWin('winStory');else if(k==='m')toggleWin('winMap');else if(k==='h')toggleWin('winHelp');else if(k==='o')toggleWin('winSet');
+ else if(k==='i')toggleWin('winInv');else if(k==='c')toggleWin('winChar');else if(k==='t')toggleWin('winTal');else if(k==='k'||k==='p')toggleWin('winSkill');else if(k==='g')toggleWin('winGrp');else if(k==='r')fishKey();else if(k==='b')profToggle();else if(k==='l')wkToggle();else if(k==='j')toggleWin('winStory');else if(k==='m')toggleWin('winMap');else if((k==='+'||k==='-'||k==='=')&&!$('winMap').classList.contains('hidden'))mapZoom(k==='-'?1/1.6:1.6);else if(k==='h')toggleWin('winHelp');else if(k==='o')toggleWin('winSet');
  else if(k==='enter'){e.preventDefault();openChat();}
  else if(k==='tab')cycleTarget();
  else if(k==='f2'||k==='`'||k==='^'||k==='dead'){e.preventDefault();toggleWin('winDev');}
@@ -8621,7 +8708,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-13 15:45';
+const BUILD='2026-12-13 16:50';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
