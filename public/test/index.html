@@ -6388,7 +6388,19 @@ function eldSchloss(){ELD_DACH=[];ELD_SCHI=[];ELD_SCHM=null;const g=new THREE.Gr
  for(const s of[-1,1]){K(weiss,s*4.4,0,HD+4,1.4,1.2,1.4);Z(sM('#a8a49c',1.5),s*4.4,1.2,HD+4,.45,2.2);mesh(geo('ekopf2',()=>new THREE.SphereGeometry(.42,10,8)),sM('#a8a49c',1.5),s*4.4,3.7,HD+4,g);H(s*4.4,HD+4,1);
   if(S3.d.m_feuer){S3.stueck('m_feuer',g,s*2.9,HD+2.6,0,2.6);H(s*2.9,HD+2.6,.5);}else{Z(eisen,s*2.6,0,HD+1.6,.1,2.4);K(glut,s*2.6,2.4,HD+1.6,.35,.35,.35).castShadow=false;}}
  return g;}
-function eldSchlossTakt(){if(!P)return;for(const d of ELD_DAECHER){const dx=P.x-d.x,dy=P.y-d.y,c=Math.cos(d.ph),s=Math.sin(d.ph),lx=(dx*c+dy*s)/S,lz=(-dx*s+dy*c)/S,inn=Math.abs(lx)<d.hw&&Math.abs(lz)<d.hd;if(d.inn===inn)continue;d.inn=inn;for(const o of d.o)o.visible=!inn;if(d.m)d.m.visible=!inn;for(const o of d.a)o.visible=inn;}if(!ELD_DACH.length)return;const x=(P.x-C)/S,z=(P.y-C-ELD_SCH.dy)/S,inn=Math.abs(x)<8.6&&z>-9.6&&z<9.8;if(ELD_SCHI.inn===inn)return;ELD_SCHI.inn=inn;for(const o of ELD_DACH)o.visible=!inn;for(const o of ELD_SCHI)o.visible=inn;}
+// Häuser von Teemla, Lilou und Dark sowie das Schloss: aussen das Meshy-Haus, drinnen eigene Wände. Beim Durchschreiten der Tür blendet das Bild kurz
+// schwarz ab und wieder auf (wie ein Portal) – erst im Dunkeln wird umgeschaltet. Mit etwas Spielraum an der Tür, damit es an der Schwelle nicht flackert.
+const TORB={t1:0,t2:0};
+function torBlende(fn){let e=$('torFade');if(!e){e=document.createElement('div');e.id='torFade';e.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,#1c140c 0%,#000 75%)';$('ov').after(e);}
+ clearTimeout(TORB.t1);clearTimeout(TORB.t2);e.style.transition='opacity .16s ease-in';e.style.opacity='1';
+ TORB.t1=setTimeout(()=>{fn();TORB.t2=setTimeout(()=>{e.style.transition='opacity .38s ease-out';e.style.opacity='0';},60);},170);}
+function eldHausZeig(d){const inn=d.inn;for(const o of d.o)o.visible=!inn;if(d.m)d.m.visible=!inn;for(const o of d.a)o.visible=inn;}
+function eldSchlossZeig(){const inn=ELD_SCHI.inn;for(const o of ELD_DACH)o.visible=!inn;for(const o of ELD_SCHI)o.visible=inn;}
+function eldSchlossTakt(){if(!P)return;
+ for(const d of ELD_DAECHER){const dx=P.x-d.x,dy=P.y-d.y,c=Math.cos(d.ph),s=Math.sin(d.ph),lx=(dx*c+dy*s)/S,lz=(-dx*s+dy*c)/S,r=d.inn?.6:-.5,inn=Math.abs(lx)<d.hw+r&&Math.abs(lz)<d.hd+r;
+  if(d.inn===inn)continue;const erst=d.inn==null;d.inn=inn;if(erst)eldHausZeig(d);else torBlende(()=>eldHausZeig(d));}
+ if(!ELD_DACH.length)return;const x=(P.x-C)/S,z=(P.y-C-ELD_SCH.dy)/S,r=ELD_SCHI.inn?.6:-.5,inn=Math.abs(x)<8.6+r&&z>-9.6-r&&z<9.8+r;if(ELD_SCHI.inn===inn)return;
+ const erst=ELD_SCHI.inn==null;ELD_SCHI.inn=inn;if(erst)eldSchlossZeig();else torBlende(eldSchlossZeig);}
 // ---------- Weiler Grünhang (Smaragdebene): Brunnen, Felder mit Zäunen, Heuballen, Karren, Wegweiser; die Häuser stehen in HOUSES (dorf:1) ----------
 function signTex(t){const k='sg'+t;if(_TEXC[k])return _TEXC[k];const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#6a4a2a';g.fillRect(0,0,512,96);g.strokeStyle='#3a2410';g.lineWidth=8;g.strokeRect(4,4,504,88);
  g.fillStyle='#f4e4c0';g.font='bold 46px Cinzel,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50);const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return _TEXC[k]=tx;}
@@ -8888,7 +8900,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-13 23:45';
+const BUILD='2026-12-14 00:05';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
