@@ -15,6 +15,8 @@ export const KATALOG = {
   trank: { p: 40, art: "v", lim: 5 },
   gross: { p: 120, art: "v", lim: 2 },
   banner: { p: 60, art: "v", lim: 3 },
+  wuerfel: { p: 25, art: "v", lim: 10 }, // Schicksalswürfel (Zusatzwerte neu würfeln, bisher nur die Testfassung)
+  siegel: { p: 60, art: "v", lim: 2 }, // Siegelstein (hält beim Würfeln einen Wert fest)
   shsammler: { p: 150, art: "t" },
   shwanderer: { p: 150, art: "t" },
   shnacht: { p: 150, art: "t" },

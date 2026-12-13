@@ -58,7 +58,7 @@ body.cine .win,body.cine #storyBox,body.cine #toast,body.cine #zoneBanner,body.c
 #storyBox .stw{color:#f0d28a;font-family:Cinzel,serif;font-size:14px;margin-bottom:2px}#storyBox p{margin:8px 0;color:#e6dcc6}
 #winMap{left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,96vw)}#mapC{display:block;width:100%;height:auto;border:1px solid #000;box-shadow:0 0 0 1px #6b5230;border-radius:2px;touch-action:none;cursor:grab}#mapC.zg{cursor:grabbing}
 .gshop{display:grid;grid-template-columns:1fr 1fr;gap:5px}.gshop .btn{font-family:system-ui,-apple-system,sans-serif!important;font-size:11.5px;font-weight:500;padding:6px 4px;line-height:1.4;letter-spacing:0}.gshop .gs{color:#e6dcc6}
-#winNpc{width:440px}
+#winNpc{width:440px}.wfR{cursor:pointer}.wfR.on{background:rgba(201,160,255,.14);outline:1px solid #c9a0ff88}.wfQ{display:inline-block;width:64px;height:6px;background:#2a2018;border-radius:3px;vertical-align:middle;margin-left:6px;overflow:hidden}.wfQ i{display:block;height:100%}.wfN{animation:wfN .7s ease-out}@keyframes wfN{0%{transform:scale(1.35);filter:brightness(2.2)}100%{transform:none;filter:none}}
 body.mob.shopOpen #winNpc{max-height:calc(var(--vh,100vh)*.50)}body.mob.shopOpen #winInv{top:auto!important;bottom:4px;max-height:calc(var(--vh,100vh)*.46);z-index:21}
 body.mob.land.shopOpen #winNpc{left:6px!important;transform:none!important;width:calc(50vw - 9px)!important;max-height:calc(var(--vh,100vh) - 12px)}body.mob.land.shopOpen #winInv{left:auto!important;right:6px!important;transform:none!important;width:calc(50vw - 9px)!important;top:6px!important;bottom:auto;max-height:calc(var(--vh,100vh) - 12px)}body.mob.land.shopOpen #winInv .grid{grid-template-columns:repeat(6,1fr)}
 #winGrp{left:50%;top:50%;transform:translate(-50%,-50%);width:380px;max-width:94vw}
@@ -382,7 +382,7 @@ body.mob.land input#nameIn{padding:6px 8px;font-size:14px}body.mob.land #createV
   <div><b>Berufe (⚒️, Taste B):</b> In jeder Stadt stehen eine Köchin, ein Steiger, eine Kräuterfrau, eine Schneiderin und eine Runenmeisterin. Bei ihnen lernst du Kochen, Bergbau, Schmiedekunst, Kräuterkunde, Alchemie, Schneiderei, Lederverarbeitung, Juwelierkunst und Verzauberkunst; Angeln kann jeder. Bergbau, Kräuterkunde, Kochen und Angeln sind Nebenberufe – die kannst du alle lernen. Die übrigen sechs sind Hauptberufe: Davon gehen höchstens zwei gleichzeitig, verlernen kannst du im Berufe-Fenster. Schmiede machen aus Barren Wetzsteine, Waffen und Plattenteile, Alchemisten brauen aus frischen Kräutern Tränke und Elixiere, Schneider und Lederer fertigen aus Stoff und Leder (Beute von Monstern, sobald du den Beruf kannst) Rüstung, Umhänge, Garn und Flicken. Juweliere fassen aus Edelsteinen (aus Erzadern, für Juweliere auch von Monstern) Ringe, Amulette und Glückssteine. Verzauberer zerlegen Ausrüstung zu Staub und schreiben Rollen: Rolle anklicken, dann das Teil – es bekommt eine Verzauberung (immer nur eine je Teil). Jeder Beruf geht von Stufe 1 bis 200, und je höher du kommst, desto mehr Erfolge braucht die nächste Stufe (bei 180 sind es zehn). Zu Leichtes zählt irgendwann nicht mehr – dann geht es im nächsten Gebiet weiter. Alle 50 Stufen lernst du beim Spezialisten den nächsten Rang. Erzadern und Kräuter tippst du draußen an; in der gemeinsamen Welt teilen sich alle Spieler dieselben Stellen, und sie wachsen erst nach etwa einer Stunde nach. Gekocht und verhüttet wird in der Stadt. Gerichte, Elixiere und Wetzsteine, Garn, Flicken oder Glückssteine geben für 30 bis 60 Minuten einen Bonus (je eines gleichzeitig) und lassen sich wie Tränke und geschmiedete Teile handeln – Erz, Barren, Kräuter und Fleisch nicht.</div>
   <div><b>Sternenladen (💠):</b> Bei Sternenhändlerin Nyra in jeder Stadt – oder über den Knopf 💠 – zahlst du mit Sternsplittern. Die verdienst du in der gemeinsamen Welt: 20 aktive Minuten am Tag, 50 Monster am Tag, Weltbosse, eine Wochenaufgabe und eine Serie über sieben Tage. Dafür gibt es Erfahrungstränke (+50 %), ein Gruppenbanner (+20 % für alle in der Nähe), Titel, Lichtscheine, Aussehen für Rüstung und Waffe, Flügel, kleine Begleiter und zu Festen Besonderes. Mit 👁 siehst du dir alles vorher an deinem Helden an. Nichts davon macht dich im Kampf stärker.</div>
   <div><b>Handeln:</b> In der gemeinsamen Welt kannst du mit einem Spieler handeln, der bei dir steht: im Gruppenfenster (<kbd>G</kbd>) auf ⇄ neben seinem Namen. Jeder legt bis zu sechs Gegenstände und Gold ins Angebot – Materialien lassen sich nicht handeln. Getauscht wird erst, wenn beide zugestimmt haben; ändert einer sein Angebot, müssen beide neu zustimmen.</div>
-  <div><b>Zusatzwerte (✦):</b> Erbeutete Ausrüstung trägt neben ihren Grundwerten 1 bis 10 verborgene Zusatzwerte (❓) – Stärke, Krit, Lebensraub und mehr. Meist sind es ein bis drei, zehn sind extrem selten. Aufdecken: im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil, oder „Alle aufdecken“. Schriftrollen verkauft Händlerin Mira, und Monster lassen sie fallen. Bis dahin zählen nur die Grundwerte. Garrick und Kira verkaufen Gewöhnliches und Seltenes, ebenfalls mit verborgenen Zusatzwerten. Episches lassen Monster fallen; Legendäres gibt es für jeden Platz, aber nur selten und nur von Bossen.</div>
+  <div><b>Zusatzwerte (✦):</b> Erbeutete Ausrüstung trägt neben ihren Grundwerten 1 bis 10 verborgene Zusatzwerte (❓) – Stärke, Krit, Lebensraub und mehr. Meist sind es ein bis drei, zehn sind extrem selten. Aufdecken: im Inventar eine 📜 Schriftrolle der Erkenntnis anklicken und dann das Teil, oder „Alle aufdecken“. Schriftrollen verkauft Händlerin Mira, und Monster lassen sie fallen. Bis dahin zählen nur die Grundwerte. <b>Neu würfeln:</b> Mit einem 🎲 Schicksalswürfel würfelt Runenmeisterin Aurelia (Handwerkerviertel, bei der Schmiede) die Zahlen aller Zusatzwerte eines Teils neu – die Arten bleiben, das Ergebnis gilt, auch wenn es schlechter ist. Ein 🔏 Siegelstein hält dabei einen Wert fest. Würfel und Siegel gibt es selten als Beute (häufiger bei Elite-Monstern und Bossen), bei Händlerin Mira für Ehrenmarken und im Sternenladen. Garrick und Kira verkaufen Gewöhnliches und Seltenes, ebenfalls mit verborgenen Zusatzwerten. Episches lassen Monster fallen; Legendäres gibt es für jeden Platz, aber nur selten und nur von Bossen.</div>
   <div><b>Fenster:</b> <kbd>I</kbd> Inventar · <kbd>C</kbd> Charakter · <kbd>T</kbd> Talente · <kbd>G</kbd> Gruppe · <kbd>J</kbd> Chronik · <kbd>M</kbd> Karte · <kbd>O</kbd> Einstellungen · <kbd>R</kbd> Angeln · <kbd>Enter</kbd> Chat · <kbd>Esc</kbd> schließen</div>
   <div><b>Einstellungen:</b> <kbd>O</kbd> oder Menü → ⚙ Einstellungen – Lautstärke (gesamt, Geräusche, Musik), Vorlesestimme, Grafikqualität, Schadenszahlen und mehr</div>
   <div><b>Speichern:</b> <kbd>Strg</kbd>+<kbd>S</kbd> oder Knopf 💾 Speichern (zusätzlich speichert das Spiel alle 20 Sekunden automatisch)</div>
@@ -988,7 +988,7 @@ const MOBS={
   txt:['schleudert Felsbrocken nach dir – weiche den Kreisen aus!','stampft auf, die Erde bebt – raus aus dem Kreis!','lässt die Decke bröckeln – weiche den Kreisen aus!']},
 };
 const MATS={
- truhe:{n:'Truhenschlüssel',ic:'🗝️',v:0},schleim:{n:'Grüner Schleim',ic:'🟢',v:4},wolf:{n:'Wolfsfleisch',ic:'🍖',v:6},goblin:{n:'Goblinohr',ic:'👂',v:10},spinne:{n:'Spinnenseide',ic:'🕸️',v:12},
+ truhe:{n:'Truhenschlüssel',ic:'🗝️',v:0},wuerfel:{n:'Schicksalswürfel',ic:'🎲',v:0},siegel:{n:'Siegelstein',ic:'🔏',v:0},schleim:{n:'Grüner Schleim',ic:'🟢',v:4},wolf:{n:'Wolfsfleisch',ic:'🍖',v:6},goblin:{n:'Goblinohr',ic:'👂',v:10},spinne:{n:'Spinnenseide',ic:'🕸️',v:12},
  skelett:{n:'Uralter Knochen',ic:'🦴',v:18},golem:{n:'Golemkern',ic:'🔶',v:25},drachling:{n:'Drachenschuppe',ic:'🐲',v:40},boss:{n:'Herz des Aschenfürsten',ic:'❤️‍🔥',v:500},
  eber:{n:'Eberhauer',ic:'🦷',v:5},ork:{n:'Orkzahn',ic:'🦷',v:11},skorpion:{n:'Skorpionstachel',ic:'🦂',v:20},feuergeist:{n:'Glutessenz',ic:'🔥',v:45},
  eiswolf:{n:'Säbelzahnfell',ic:'🧊',v:60},eisgeist:{n:'Eiskristall',ic:'❄️',v:65},yeti:{n:'Yetifell',ic:'🧶',v:70},
@@ -2503,12 +2503,64 @@ function dqNpcHtml(){if(!dqOn()||!P.dq)return'';
  return`<div class="cq"><div class="qt" style="display:flex;justify-content:space-between"><span>📅 Tagesaufträge</span><span>🎖️ ${P.marks|0}</span></div><div class="muted" style="font-size:11px">Laufen von selbst · neue um 5 Uhr · Ehrenmarken tauscht Händlerin Mira</div>`+
   P.dq.t.map(t=>`<div class="row"><span style="color:${t.d?'#7fe07f':'#fff'}">${t.d?'✔':'○'} ${esc(dqTxt(t))}${!t.d&&t.n>1?` <span class="muted">${t.c}/${t.n}</span>`:''}</span><span style="white-space:nowrap">${dqMarks(t)} 🎖️</span></div>`).join('')+
   `<div class="row"><span class="muted">${P.dq.bon?'✔':'○'} Alle drei an einem Tag</span><span style="white-space:nowrap">+${DQBON} 🎖️</span></div></div>`;}
+// ================= Schicksalswürfel: Zusatzwerte neu würfeln (bei Runenmeisterin Aurelia) =================
+// Nur die Zahlen der Zusatzwerte werden neu gewürfelt, die Arten bleiben. Jeder Wert fällt neu wie bei der Beute (rollStat: 80–120 % des
+// Grundwerts für Gegenstandsstufe und Seltenheit) – kein Zurück. Ein 🔏 Siegelstein hält einen Wert fest (wird beim Wurf verbraucht).
+// Würfel und Siegel sind Materialien (MATS.wuerfel/.siegel): stapelbar, nicht handelbar. Quellen: Beute (wurfLoot), Mira für Ehrenmarken, Sternenladen.
+const WURF={on:false,sel:null,lock:-1,alt:null,t:0};
+const xBase=(k,it)=>{const d=XST[k];return(d[2]+it.lvl*d[3])*XRM[it.rar];};
+const xRund=(k,x)=>XST[k][1]?Math.max(.0001,Math.round(x*10000)/10000):Math.max(1,Math.round(x));
+const xQual=(k,v,it)=>clamp((v/xBase(k,it)-.8)/.4,0,1);   // 0 = schlechtester, 1 = bester möglicher Wurf
+const wurfList=()=>[...SLOTS.map(sl=>P.equip[sl]?{it:P.equip[sl],sl}:null),...P.inv.map((it,i)=>it?{it,i}:null)].filter(o=>o&&o.it.type==='equip'&&!o.it.un&&o.it.ex&&o.it.ex.length);
+function wurfLoot(m,at){if(m.summon)return;const r=Math.random;let w=0,sg=0;
+ if(m.b.dg){w=r()<.5?1:0;sg=.08;}else if(m.b.boss){w=2;sg=.35;}else if(m.elite){w=r()<.15?1:0;sg=.02;}else{w=r()<.006?1:0;sg=.0005;}
+ if(w)at({type:'mat',kind:'wuerfel',count:w});if(r()<sg)at({type:'mat',kind:'siegel',count:1});}
+function wurfTip(it){return it.kind==='wuerfel'?`<b style="color:#c9a0ff">🎲 Schicksalswürfel</b><br>Runenmeisterin Aurelia würfelt damit die Zahlen aller Zusatzwerte (✦) eines Teils neu. Die Arten bleiben – das Ergebnis gilt, auch wenn es schlechter ist.<br><span class="muted">Selten als Beute, bei Händlerin Mira für Ehrenmarken, im Sternenladen · Anzahl: ${it.count}</span>`
+ :`<b style="color:#c9a0ff">🔏 Siegelstein</b><br>Hält beim Würfeln bei Runenmeisterin Aurelia einen Zusatzwert fest – er bleibt, wie er ist.<br><span class="muted">Sehr selten als Beute (Bosse, Verlies), bei Händlerin Mira für Ehrenmarken, im Sternenladen · Anzahl: ${it.count}</span>`;}
+function wurfInv(){const a=NPCS.find(n=>n.id==='pjuw');
+ if(openNpcId==='pjuw'){WURF.on=true;renderNpc();return;}
+ if(a&&dist(a,P)<170){openNpc(a);WURF.on=true;renderNpc();return;}
+ log(a?'🎲 Damit würfelt Runenmeisterin Aurelia die Zusatzwerte eines Teils neu – du findest sie in Eldoria im Handwerkerviertel bei der Schmiede (auf der Karte 💎).':'🎲 Damit würfelt Runenmeisterin Aurelia in Eldoria die Zusatzwerte eines Teils neu.','#c9a0ff');}
+function wurfKnopf(){const W=countMat('wuerfel'),S=countMat('siegel');
+ return`<div class="cq" style="border-color:#7a5aa0;background:rgba(60,30,80,.3)"><div class="row" style="border:0"><span>🎲 <b>Zusatzwerte neu würfeln</b><br><span class="muted" style="font-size:11px">Arten bleiben, Zahlen neu · du hast ${W} 🎲 · ${S} 🔏</span></span><button class="btn glow" onclick="WURF.on=true;renderNpc()">Öffnen</button></div></div>`;}
+function wurfSel(k,eq){const it=eq?P.equip[k]:P.inv[k];if(!it)return;if(WURF.sel!==it){WURF.sel=it;WURF.alt=null;WURF.lock=-1;}renderNpc();}
+function wurfLock(j){if(WURF.lock===j){WURF.lock=-1;renderNpc();return;}if(countMat('siegel')<1){log('🔏 Du hast keinen Siegelstein. Es gibt ihn selten als Beute, bei Händlerin Mira für Ehrenmarken und im Sternenladen.','#ff7b6b');return;}WURF.lock=j;renderNpc();}
+function wurfHtml(){const W=countMat('wuerfel'),S=countMat('siegel'),L=wurfList(),qc=q=>q<.34?'#ff7b6b':q<.67?'#ffd34d':'#7fe07f';
+ if(WURF.sel&&!L.some(o=>o.it===WURF.sel)){WURF.sel=null;WURF.alt=null;WURF.lock=-1;}
+ let h=`<div class="row" style="border:0"><span>🎲 <b>${W}</b> Schicksalswürfel · 🔏 <b>${S}</b> Siegelstein${S===1?'':'e'}</span><button class="btn" onclick="WURF.on=false;WURF.alt=null;WURF.lock=-1;renderNpc()">← Zurück</button></div>`;
+ h+=`<p class="muted" style="margin:4px 0 8px">„Zeig mir ein Teil. Die Arten der Zusatzwerte bleiben – nur ihre Zahlen würfle ich neu. Was fällt, gilt. Soll ein Wert bleiben, leg einen Siegelstein darauf.“</p>`;
+ if(!L.length)return h+`<p style="color:#ffb08a">Du hast kein Teil mit aufgedeckten Zusatzwerten (✦). Teile mit ❓ deckst du zuerst mit einer 📜 Schriftrolle auf.</p>`;
+ h+=`<div style="max-height:150px;overflow-y:auto;margin-bottom:6px">`+L.map(o=>{const it=o.it;return`<div class="row wfR${it===WURF.sel?' on':''}" onclick="wurfSel(${o.sl?`'${o.sl}'`:o.i},${o.sl?1:0})"><span><span style="color:${itemColor(it)}">${itemIcon(it)} ${esc(itemName(it))}</span>${o.sl?' <span class="muted" style="font-size:11px">· getragen</span>':''}</span><span style="color:${XCOL[it.ex.length]};white-space:nowrap">✦ ${it.ex.length}</span></div>`;}).join('')+`</div>`;
+ const it=WURF.sel;if(!it)return h+`<p class="muted">Tipp oben ein Teil an.</p>`;
+ const neu=WURF.alt&&time-WURF.t<1.5;
+ h+=`<div class="cq" style="border-color:#7a5aa0"><div class="qt" style="color:${itemColor(it)}">${itemIcon(it)} ${esc(itemName(it))} <span class="muted" style="font-size:11px">· Stufe ${it.lvl}</span></div>`;
+ it.ex.forEach((q,j)=>{const[k,v]=q,b=xBase(k,it),qu=xQual(k,v,it),al=WURF.alt?WURF.alt[j]:null,lk=WURF.lock===j;
+  let d='';if(al!=null&&al!==v)d=` <span style="color:${v>al?'#7fe07f':'#ff7b6b'};white-space:nowrap">${v>al?'▲':'▼'} vorher ${xval(k,al)}</span>`;else if(al!=null)d=WURF.keep===j?' <span style="color:#c9a0ff">🔏 festgehalten</span>':' <span class="muted">= gleich</span>';
+  h+=`<div class="row"><span><b class="${neu&&!(WURF.keep===j)?'wfN':''}" style="display:inline-block;color:#9fd8ff">${xfmt(k,v)}</b>${d}<br><span class="muted" style="font-size:11px">möglich ${xval(k,xRund(k,b*.8))} bis ${xval(k,xRund(k,b*1.2))}</span><span class="wfQ" title="${Math.round(qu*100)} % vom besten Wurf"><i style="width:${Math.max(4,Math.round(qu*100))}%;background:${qc(qu)}"></i></span></span>`+
+   `<button class="btn${lk?' glow':''}" style="min-width:44px" title="${lk?'Siegel wieder wegnehmen':'Mit einem Siegelstein festhalten'}" onclick="wurfLock(${j})" ${!lk&&S<1?'disabled':''}>${lk?'🔒 fest':'🔏'}</button></div>`;});
+ const ok=W>=1&&(WURF.lock<0||S>=1);
+ h+=`<div class="row" style="border:0;margin-top:6px"><span class="muted">Kosten: 1 🎲${WURF.lock>=0?' + 1 🔏':''}</span><button class="btn glow" onclick="wurfGo()" ${ok?'':'disabled'}>🎲 Würfeln</button></div>`;
+ if(!W)h+=`<p class="muted" style="margin:4px 0 0">Keine Würfel mehr? Händlerin Mira tauscht sie gegen 🎖️ Ehrenmarken, im 💠 Sternenladen gibt es sie auch, und Monster lassen sie selten fallen.</p>`;
+ return h+`</div>`;}
+function wurfGo(){const it=WURF.sel;if(!it||!wurfList().some(o=>o.it===it))return;
+ if(countMat('wuerfel')<1){log('🎲 Du hast keinen Schicksalswürfel mehr.','#ff7b6b');return;}
+ const lk=WURF.lock>=0&&WURF.lock<it.ex.length;if(lk&&countMat('siegel')<1){WURF.lock=-1;renderNpc();return;}
+ takeMat('wuerfel',1);if(lk)takeMat('siegel',1);
+ WURF.alt=it.ex.map(q=>q[1]);WURF.keep=lk?WURF.lock:-1;let auf=0,ab=0,gut=0;
+ it.ex.forEach((q,j)=>{if(lk&&j===WURF.lock)return;const v=rollStat(q[0],it.lvl,it.rar);if(v>q[1])auf++;else if(v<q[1])ab++;if(xQual(q[0],v,it)>=.9)gut++;q[1]=v;});
+ WURF.lock=-1;WURF.t=time;
+ snd(auf>ab?'quest':'item');burst(P.x,P.y,auf>ab?'#c9a0ff':'#8a7aa0',auf>ab?40:18,1.3);
+ log(`🎲 <span style="color:${itemColor(it)}">${esc(itemName(it))}</span> neu gewürfelt: <span style="color:#7fe07f">${auf} besser</span>, <span style="color:#ff7b6b">${ab} schlechter</span>${lk?' · 🔏 einer festgehalten':''} – ${it.ex.map(q=>xfmt(q[0],q[1])).join(' · ')}`,'#d8c8ff');
+ if(gut>=3)toast(`🎲 Glückswurf: <b>${gut} Zusatzwerte</b> fast am Höchstwert!`,'#c9a0ff');
+ recalc();refreshInv();refreshChar();renderNpc();save();}
 // ---------- Tausch bei Mira ----------
 const mGive=it=>{if(!addItem(it))LOOT.push({x:P.x+10,y:P.y+10,it,t:180});else markBought(it);};
 const mPay=p=>{if((P.marks|0)<p){log('Nicht genug Ehrenmarken.','#ff7b6b');return false;}P.marks-=p;snd('coin');return true;};
 const mChest=()=>P.lvl>=MAXLV?[110,.15]:[P.lvl,.1];
 const MSHOP=[{ic:'💎',n:'3 Aufwertungssteine',d:'für Glutschmied Teemla',p:6,f:()=>mGive({type:'stone',count:3})},
  {ic:'📜',n:'10 Schriftrollen der Erkenntnis',d:'decken Zusatzwerte auf',p:4,f:()=>mGive({type:'scroll',count:10})},
+ {ic:'🎲',n:'Schicksalswürfel',d:'würfelt bei Runenmeisterin Aurelia die Zusatzwerte eines Teils neu',p:5,f:()=>mGive({type:'mat',kind:'wuerfel',count:1})},
+ {ic:'🔏',n:'Siegelstein',d:'hält beim Würfeln einen Zusatzwert fest',p:20,f:()=>mGive({type:'mat',kind:'siegel',count:1})},
  {ic:'🎁',n:'Truhe des Hauptmanns',d:()=>`ein episches Teil (Gegenstandsstufe ${mChest()[0]}), ${Math.round(mChest()[1]*100)} % Chance auf ein legendäres`,p:40,f:()=>{const c=mChest(),it=genItem(c[0],null,Math.random()<c[1]?4:3);mGive(it);log(`🎁 Aus der Truhe: <span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span>`,'#ffd34d');if(it.rar===4){toast('🎁 Ein <b>legendäres</b> Teil!','#ff8c1a');burst(P.x,P.y,'#ff8c1a',70,1.5);}}}];
 function mAfter(){DQTD=true;refreshInv();if(openNpcId)renderNpc();save();}
 function mBuy(i){const s=MSHOP[i];if(!s||!mPay(s.p))return;s.f();log(`🎖️ Eingetauscht: ${s.n} für ${s.p} Ehrenmarken.`,'#f0d28a');mAfter();}
@@ -2631,7 +2683,7 @@ const INVT={equip:0,potion:1,stone:2,scroll:3,fish:4,mat:5};
 const stackable=it=>it.type==='potion'||it.type==='stone'||it.type==='scroll'||it.type==='mat'||it.type==='fish';
 function itemOrd(a,b){const ta=INVT[a.type]==null?9:INVT[a.type],tb=INVT[b.type]==null?9:INVT[b.type];if(ta!==tb)return ta-tb;
  if(a.type==='equip')return SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)||(b.rar|0)-(a.rar|0)||(b.lvl|0)-(a.lvl|0)||(b.upg|0)-(a.upg|0)||(a.id|0)-(b.id|0);
- if(a.type==='mat'){const va=a.kind==='truhe'?-1:MATS[a.kind].v,vb=b.kind==='truhe'?-1:MATS[b.kind].v;return va-vb||(a.kind<b.kind?-1:a.kind>b.kind?1:0);}
+ if(a.type==='mat'){const sp={truhe:-3,wuerfel:-2,siegel:-1},va=sp[a.kind]??MATS[a.kind].v,vb=sp[b.kind]??MATS[b.kind].v;return va-vb||(a.kind<b.kind?-1:a.kind>b.kind?1:0);}
  if(a.type==='fish')return(fishInfo(b.kind).v|0)-(fishInfo(a.kind).v|0)||(a.kind<b.kind?-1:a.kind>b.kind?1:0);
  return a.kind===b.kind?0:a.kind==='hp'?-1:b.kind==='hp'?1:a.kind<b.kind?-1:1;}
 function sortBox(A){const L=[];for(const it of A){if(!it)continue;const ex=stackable(it)?L.find(x=>x.type===it.type&&x.kind===it.kind):null;if(ex)ex.count+=it.count;else L.push(it);}
@@ -2714,7 +2766,7 @@ function makeChest3(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);b.r
 // Titel, Lichtscheine und Aussehen aus dem Shop tragen Schlüssel mit "sh": der Server zeigt sie anderen nur, wenn das Konto sie besitzt.
 const SHT={shsammler:'Sternensammler',shwanderer:'Weltenwanderer',shnacht:'Kind der Nacht',shherz:'Herz von Eldoria',shwichtel:'Wichtel des Nordens'};
 const SHA={shherbst:['Herbstlaub','hb','#e8742a'],shfunken:['Funkenregen','fk','#ffd34d'],shnebel:['Nebelschleier','nb','#b8c8d8'],shschnee:['Schneegestöber','sn','#e8f4ff']};
-const SHV={trank:{n:'Erfahrungstrank',ic:'📗',d:'+50 % Erfahrung von Monstern für 30 Minuten',k:'xp',sec:1800},gross:{n:'Großer Erfahrungstrank',ic:'📘',d:'+50 % Erfahrung von Monstern für 2 Stunden',k:'xp',sec:7200},banner:{n:'Gruppenbanner',ic:'🚩',d:'+20 % Erfahrung von Monstern für dich und alle Gruppenmitglieder in deiner Nähe, 30 Minuten',k:'bn',sec:1800}};
+const SHV={trank:{n:'Erfahrungstrank',ic:'📗',d:'+50 % Erfahrung von Monstern für 30 Minuten',k:'xp',sec:1800},gross:{n:'Großer Erfahrungstrank',ic:'📘',d:'+50 % Erfahrung von Monstern für 2 Stunden',k:'xp',sec:7200},banner:{n:'Gruppenbanner',ic:'🚩',d:'+20 % Erfahrung von Monstern für dich und alle Gruppenmitglieder in deiner Nähe, 30 Minuten',k:'bn',sec:1800},wuerfel:{n:'Schicksalswürfel',ic:'🎲',d:'Würfelt bei Runenmeisterin Aurelia die Zusatzwerte eines Teils neu',it:'wuerfel'},siegel:{n:'Siegelstein',ic:'🔏',d:'Hält beim Würfeln einen Zusatzwert fest',it:'siegel'}};
 const SKSL=['ruestung','helm','schultern','umhang','handschuhe','stiefel'];
 const SKINS={shxmasr:{n:'Weihnachtsgewand',ic:'🎅',d:'Rot und Weiß mit Zipfelmütze – über deiner ganzen Rüstung',pal:20,w:0,helm:3},shxmasw:{n:'Zuckerstangen-Waffe',ic:'🍭',d:'Deine Waffe wird zur rot-weißen Zuckerstange mit warmem Schein',pal:21,w:1,rar:3},
  shsternr:{n:'Sternenornat',ic:'🌌',d:'Nachtblau mit silbernem Schimmer – über deiner ganzen Rüstung',pal:22,w:0},shschattenr:{n:'Schattengewand',ic:'🌑',d:'Schwarz und Violett, wie aus den Schattenlanden – über deiner ganzen Rüstung',pal:23,w:0},
@@ -2789,7 +2841,8 @@ function shMsg(m){if(!m||typeof m!=='object')return;
   if(m.ok==='kauf'){const id=String(m.id||'');SH.ask='';SH.msg='';snd('coin');log(`${SHIC} Gekauft: <b>${esc(shName(id))}</b>.`,'#8fd8ff');
    if(SHT[id]){if(!P.titles.includes(id))P.titles.push(id);P.title=id;}else if(SHA[id]){if(!P.auras.includes(id))P.auras.push(id);P.aura=id;}else if(SKALL[id]){if(!P.skins)shLoad();if(!P.skins.includes(id))P.skins.push(id);P.skin[shSlot(id)]=id;recalc();refreshChar();}
    if(SH.tryId===id)shTryEnd(false);NET.t=0;save();}
-  if(m.use&&SHV[m.use]){const v=SHV[m.use];if(!P.bst)shLoad();P.bst[v.k]=Math.min(14400,(P.bst[v.k]||0)+v.sec);NET.t=0;snd('potion');burst(P.x,P.y,v.k==='bn'?'#ff8a6a':'#7fe07f',26,1.4);log(`${v.ic} <b>${v.n}</b> benutzt: ${v.d}. Die Zeit läuft nur, während du draußen unterwegs bist.`,'#7fe07f');save();}
+  if(m.use&&SHV[m.use]&&SHV[m.use].it){const v=SHV[m.use],o={type:'mat',kind:v.it,count:1};if(!addItem(o))LOOT.push({x:P.x+10,y:P.y+10,it:o,t:600});snd('item');log(`${v.ic} <b>${v.n}</b> liegt jetzt in deinem Inventar.`,'#8fd8ff');refreshInv();if(openNpcId)renderNpc();save();}
+  else if(m.use&&SHV[m.use]){const v=SHV[m.use];if(!P.bst)shLoad();P.bst[v.k]=Math.min(14400,(P.bst[v.k]||0)+v.sec);NET.t=0;snd('potion');burst(P.x,P.y,v.k==='bn'?'#ff8a6a':'#7fe07f',26,1.4);log(`${v.ic} <b>${v.n}</b> benutzt: ${v.d}. Die Zeit läuft nur, während du draußen unterwegs bist.`,'#7fe07f');save();}
   if(m.err){SH.ask='';SH.msg=SHERR[m.err]||'Das hat gerade nicht geklappt.';log(`${SHIC} ${SH.msg}`,'#ff7b6b');}}
  if(SH.tryId)shTryBar(true);if(!$('winShop').classList.contains('hidden'))shRender();}
 function shBuy(id){if(!shLive())return;if(SH.ask!==id){SH.ask=id;SH.msg='';if(SH.tryId)shTryBar(true);shRender();return;}SH.ask='';svbRaw({t:'sh',a:'kauf',id});}
@@ -2814,7 +2867,7 @@ function shRender(){const w=$('winShop');if(w.classList.contains('hidden'))retur
  h+=`<div class="qt" style="margin-top:10px">🧪 Tränke und Banner</div>`;
  if(b.xp>0||b.bn>0)h+=`<p style="color:#7fe07f;margin:2px 0 4px">Aktiv: ${b.xp>0?'📗 +50 % noch '+shFmt(b.xp):''}${b.xp>0&&b.bn>0?' · ':''}${b.bn>0?'🚩 +20 % noch '+shFmt(b.bn):''}${inTown(P)?' <span class="muted">(in der Stadt angehalten)</span>':''}</p>`;
  for(const id in SHV){const v=SHV[id],n=st.vor&&st.vor[id]|0,lim=kat[id]?kat[id][1]|0:0,left=lim?Math.max(0,lim-(st.kf&&st.kf[id]|0)):99;
-  h+=`<div class="row"><span>${v.ic} <b>${v.n}</b>${n?` <span style="color:#7fe07f">· Vorrat ${n}</span>`:''}<br><span class="muted">${v.d}${lim?` · diese Woche noch ${left} zu kaufen`:''}</span></span><span style="white-space:nowrap">${n?`<button class="btn glow" onclick="shTake('${id}')">Benutzen</button> `:''}${price(id,!left)}</span></div>`;}
+  h+=`<div class="row"><span>${v.ic} <b>${v.n}</b>${n?` <span style="color:#7fe07f">· Vorrat ${n}</span>`:''}<br><span class="muted">${v.d}${lim?` · diese Woche noch ${left} zu kaufen`:''}</span></span><span style="white-space:nowrap">${n?`<button class="btn glow" onclick="shTake('${id}')">${v.it?'Ins Inventar':'Benutzen'}</button> `:''}${price(id,!left)}</span></div>`;}
  h+=`<p class="muted" style="margin:4px 0 0">Die Zeit eines Tranks läuft nur draußen, nicht in der Stadt. Zusammen mit Gruppe und Segen gibt es höchstens doppelte Erfahrung.</p>`;
  const cos=(id,html)=>{const own=(st.bes||[]).includes(id),k=P.skin||{},on=P.title===id||P.aura===id||k.r===id||k.w===id||k.f===id||k.p===id;return`<div class="row"><span>${html}</span><span style="white-space:nowrap">${own?`<button class="btn" onclick="shWear('${id}')">${on?'Ablegen':SHP[id]?'Rufen':'Tragen'}</button>`:`<button class="btn" title="Ansehen, bevor du kaufst" onclick="shTryStart('${id}')">👁</button> `+price(id,false)}</span></div>`;};
  const sec=(t,ids)=>{const L=ids.filter(id=>kat[id]&&(!kat[id][2]||ev.includes(kat[id][2])||(st.bes||[]).includes(id)));if(L.length)h+=`<div class="qt" style="margin-top:10px">${t}</div>`+L.map(id=>{const e=kat[id][2]&&SHEV[kat[id][2]]?SHEV[kat[id][2]].ic+' ':'';return cos(id,SHT[id]?`${e}<span style="color:#e8c878">&lt;${SHT[id]}&gt;</span>`:SHA[id]?`${e}${auraDot(id)}${SHA[id][0]}`:`${e}${SKALL[id].ic} <b>${SKALL[id].n}</b><br><span class="muted">${SKALL[id].d}</span>`);}).join('');};
@@ -5342,6 +5395,7 @@ function dropLoot(m){
  if(Math.random()<.14)at(genItem(m.lv));
  if(m.b.boss||Math.random()<.07)at({type:'scroll',count:m.b.boss&&!m.b.dg?3:1});
  if(Math.random()<.05+(m.lv>10?.03:0))at({type:'stone',count:1});
+ wurfLoot(m,at);
  if(Math.random()<(m.b.boss?1:MAT_CHANCE))at({type:'mat',kind:m.type,count:1});
  profLoot(m,at);evLoot(m,at);
  // Legendäres: nur Bosse, selten, zufälliger Platz. Verlies 1,5 % je Boss (Brocken 4 %), Ignaroth 8 %, Morgathul und Thalvarok 12 %, Aeonar 15 %.
@@ -8138,6 +8192,7 @@ addEventListener('pointerdown',e=>{if(TIPEL&&!TIPEL.contains(e.target)){TIPEL=nu
 function skillTip(s){return`<b style="color:#f0d28a">${s.ic} ${s.n}</b><br>${s.d}<br><span class="muted">MP: ${s.mp} · Abklingzeit: ${s.cd} s · ab Stufe ${s.lv}</span>`;}
 function itemTip(it,equipped){
  if(it.type==='potion')return`<b>${itemName(it)}</b><br>Stellt ${it.kind==='hp'?'40% LP':'50% MP'} wieder her.<br><span class="muted">Anzahl: ${it.count} · Taste ${it.kind==='hp'?'Q':'E'}</span>`;
+ if(it.type==='mat'&&(it.kind==='wuerfel'||it.kind==='siegel'))return wurfTip(it);
  if(it.type==='mat'&&it.kind==='truhe')return`<b style="color:#ffd34d">🗝️ Truhenschlüssel</b><br>Öffnet ein weiteres Fach deiner 📦 Lagertruhe in der Stadt (+${CHN} Plätze).<br><span class="muted">Material · sehr seltene Beute der vier Bosse im Verlies der Vier · Anzahl: ${it.count}</span>`;
  if(it.type==='mat'&&PMAT[it.kind])return profMatTip(it);
  if(it.type==='mat'){const q=QUESTS2[P.q2||0],need=q&&q.mat===it.kind;const src=it.kind==='boss'?MOBS.boss.n:MOBS[it.kind].n;return`<b style="color:#ffb35c">${MATS[it.kind].ic} ${MATS[it.kind].n}</b><br><span class="muted">Material · erbeutet von: ${src} (${MAT_PCT(it.kind)}% Drop)</span><br>${need?`<span style="color:#7fe07f">Gesucht von Waldläuferin Lilou (${countMat(it.kind)}/${q.k})</span><br>`:''}${bagTip(it.kind)}<span class="muted">Anzahl: ${it.count} · Verkaufswert: ${mny(MATS[it.kind].v)}</span>`;}
@@ -8316,6 +8371,7 @@ function invClick(i){
  if(it.type==='scroll'){const u=unidList().length;if(!u){IDM=false;log('Gerade gibt es nichts aufzudecken. Erbeutete Ausrüstung mit ❓ trägt verborgene Zusatzwerte.','#aaa');}else{IDM=!IDM;if(IDM)log('📜 Klicke jetzt ein Teil mit ❓ an – im Inventar oder an deiner Figur. (Rolle noch einmal anklicken = abbrechen)','#d8c8ff');}refreshInv();refreshChar();return;}
  if(PW.vz){profVzOn(it);return;}
  if(IDM){if(it.type==='equip'&&it.un)identify(it);else{IDM=false;refreshInv();refreshChar();}return;}
+ if(it.type==='mat'&&(it.kind==='wuerfel'||it.kind==='siegel')){wurfInv();return;}
  if(it.type==='mat'&&it.kind==='truhe'){log('🗝️ Den Truhenschlüssel verkaufst du besser nicht – bei der 📦 Lagertruhe in der Stadt öffnet er ein weiteres Fach.','#ffd34d');return;}
  if(isShop(openNpcId)&&!it.nb){if(performance.now()-EQT<500)return;if(it.count>1)sellAsk(i);else sell(i);return;}
  if(it.type==='fish'){eatFish(i);return;}
@@ -8392,11 +8448,12 @@ addEventListener('pointercancel',()=>{winDrag=null;},true);
 try{const d=JSON.parse(localStorage.getItem('eldoria_winpos')||'{}');for(const id in d){const w=$(id);if(w&&w.classList.contains('win')){WPOS[id]=d[id];w.style.left=clamp(d[id][0],0,Math.max(0,innerWidth-120))+'px';w.style.top=clamp(d[id][1],0,Math.max(0,innerHeight-60))+'px';w.style.right='auto';w.style.transform='none';}}}catch(e){}
 
 // ================= NPCs =================
-function openNpc(n){sellClose();if(TRD.st==='open')trCancel();if(n.id==='stern'){q0Ev('talk',n.id);shOpen();return;}openNpcId=n.id;$('winNpc').classList.remove('hidden');q0Ev('talk',n.id);renderNpc();document.body.classList.toggle('shopOpen',isShop(n.id)||n.id==='lager');if(isShop(n.id)||n.id==='lager'){$('winInv').classList.remove('hidden');}refreshInv();}
+function openNpc(n){sellClose();if(n.id!=='pjuw'||openNpcId!=='pjuw'){WURF.on=false;WURF.alt=null;WURF.lock=-1;}if(TRD.st==='open')trCancel();if(n.id==='stern'){q0Ev('talk',n.id);shOpen();return;}openNpcId=n.id;$('winNpc').classList.remove('hidden');q0Ev('talk',n.id);renderNpc();document.body.classList.toggle('shopOpen',isShop(n.id)||n.id==='lager');if(isShop(n.id)||n.id==='lager'){$('winInv').classList.remove('hidden');}refreshInv();}
 function renderNpc(){
  const n=NPCS.find(x=>x.id===openNpcId);if(!n)return;
  let h=`<h3>${n.icon} ${npcN(n)}<span class="x" onclick="closeNpc()">✕</span></h3>`;
- if(PNPC[n.id])h+=profNpcHtml(n);
+ if(n.id==='pjuw'&&WURF.on)h+=wurfHtml();
+ else if(PNPC[n.id])h+=(n.id==='pjuw'?wurfKnopf():'')+profNpcHtml(n);
  else if(n.id==='dorf'){h+=`<p class="muted">„Willkommen in Grünhang! Wir sind nur ein paar Höfe vor den Toren der Stadt, aber ohne uns gäbe es in Eldoria kein Brot. Seit die Eber und Wölfe frecher werden, können wir jede Hilfe brauchen.“</p>`+campNpcHtml('dorf');}
  else if(n.id==='wirtin'){h+=`<p class="muted">„Setz dich, nimm dir einen Krug. Hier hört man so einiges …“</p><p>„${GERUECHTE[GERI%GERUECHTE.length]}“</p><div class="row"><span></span><button class="btn" onclick="GERI++;renderNpc()">Noch ein Gerücht</button></div>`;}
  else if(n.id==='haendler'){
@@ -8633,7 +8690,7 @@ function devItem(){
 }
 function devIdAll(){let n=0;for(const it of unidList()){delete it.un;n++;}log(`🛠 ${n} Teile aufgedeckt (ohne Schriftrollen).`,'#9fd');afterIdent();}
 function devRollTest(){const N=100000,c=new Array(11).fill(0);for(let i=0;i<N;i++)c[rollCount()]++;log('🎲 Zusatzwerte bei 100.000 Würfen – '+c.slice(1).map((v,i)=>`${i+1}: ${(v/N*100).toFixed(v/N<.01?3:1).replace('.',',')} %`).join(' · ')+` (zehn Stück: ${c[10]}×)`,'#9fd');}
-function devGive(type){const it=type==='stone'?{type:'stone',count:10}:type==='scroll'?{type:'scroll',count:20}:{type:'potion',kind:type,count:20};if(!addItem(it))log('Inventar voll!','#ff7b6b');else log('🛠 Gegenstände erhalten.','#9fd');refreshInv();}
+function devGive(type){const it=type==='wuerfel'?{type:'mat',kind:'wuerfel',count:10}:type==='siegel'?{type:'mat',kind:'siegel',count:5}:type==='stone'?{type:'stone',count:10}:type==='scroll'?{type:'scroll',count:20}:{type:'potion',kind:type,count:20};if(!addItem(it))log('Inventar voll!','#ff7b6b');else log('🛠 Gegenstände erhalten.','#9fd');refreshInv();}
 function devMats(){let ok=true;for(const k in MATS)ok=addItem({type:'mat',kind:k,count:5})&&ok;log(ok?'🛠 Je 5 Materialien erhalten.':'Inventar voll!','#9fd');refreshInv();}
 function devUpgradeAll(){for(const k in P.equip)if(P.equip[k])P.equip[k].upg=Math.min(15,P.equip[k].upg+5);recalc();refreshInv();refreshChar();log('🛠 Gesamte Ausrüstung +5 aufgewertet.','#9fd');}
 function devTele(x,y){P.wside=null;P.x=x;P.y=y;P.target=null;P.chase=false;P.moveTo=null;P.pending=null;P.npc=null;burst(P.x,P.y,'#9fd',24);}
@@ -8684,7 +8741,7 @@ function devGemein(){
   <div class="row"><span>✦ Zusatzwerte</span><span><select id="dvXn"><option value="">Anzahl gewürfelt</option>${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}</option>`).join('')}</select> <label style="font-size:12px;white-space:nowrap"><input type="checkbox" id="dvXid"> gleich aufgedeckt</label></span></div>
   <div class="dvx">${XKEYS.map(k=>`<label><input type="checkbox" class="dvXk" value="${k}"> ${XST[k][0]}</label>`).join('')}</div>
   <div class="muted" style="font-size:11px;margin-bottom:6px">Angehakte Werte sind sicher auf dem Teil (höchstens 10). Ist die Anzahl größer, kommen zufällige dazu. Nichts angehakt und „gewürfelt“ = wie echte Beute.</div>
-  <div class="dvg"><button class="btn" onclick="devGive('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="devIdAll()">❓ Alles aufdecken</button><button class="btn" onclick="devRollTest()">🎲 100.000 Würfe</button><button class="btn" onclick="devGive('stone')">💎 10 Steine</button><button class="btn" onclick="devGive('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="devGive('mp')">🔷 20 Manatränke</button><button class="btn" onclick="devUpgradeAll()">🔨 Ausrüstung +5</button><button class="btn" onclick="devMats()">🍖 Je 5 Materialien</button></div>`;
+  <div class="dvg"><button class="btn" onclick="devGive('wuerfel')">🎲 10 Würfel</button><button class="btn" onclick="devGive('siegel')">🔏 5 Siegel</button><button class="btn" onclick="devGive('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="devIdAll()">❓ Alles aufdecken</button><button class="btn" onclick="devRollTest()">🎲 100.000 Würfe</button><button class="btn" onclick="devGive('stone')">💎 10 Steine</button><button class="btn" onclick="devGive('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="devGive('mp')">🔷 20 Manatränke</button><button class="btn" onclick="devUpgradeAll()">🔨 Ausrüstung +5</button><button class="btn" onclick="devMats()">🍖 Je 5 Materialien</button></div>`;
  h+=sec('Welt')+`<div class="dvg">${ZONES.map((z,i)=>i>lastZ(ZONES)?'':`<button class="btn" onclick="devTeleZone(${i})">🌀 ${z.name}</button>`).join('')}<button class="btn" onclick="devTeleZone(99)">🐉 Zum Boss</button>${WORLDS.map((W,i)=>W.dungeon||i===WORLD?'':`<button class="btn" onclick="P.w2=P.w3=P.w4=true;travel(${i});renderDev()">⛵ ${W.name}</button>`).join('')}</div>
   <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button><button class="btn" onclick="devCamp()">🗺️ Kampagnen-Quests erfüllen</button><button class="btn" onclick="devDg()">🏆 Verlies-Stufen bis 20 freischalten</button><button class="btn" onclick="devHero()">☠ Wochenbeute zurücksetzen</button><button class="btn" onclick="devMarks()">🎖️ +50 Ehrenmarken</button><button class="btn" onclick="devDaily()">📅 Tagesaufträge neu</button></div>`;
  return h;}
@@ -8711,7 +8768,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-13 17:30';
+const BUILD='2026-12-13 17:40';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
