@@ -6291,7 +6291,7 @@ function eldWahrzeichen(stone,dstone,wood,plaster){
     if(STADT3D.d.m_portal)STADT3D.stueck('m_portal',g,-1.35,0,0);if(STADT3D.d.m_altar){STADT3D.stueck('m_altar',g,-4.6,0,0);H(-4.6,0,1.2);}
     const L=lightSrc(0xa060ff,2,16,1.3);L.position.set(-1.5,2.4,0);g.add(L);for(const z of[-4.3,4.3])H(-4.6,z,.8);}
    let mo=null;if(hm){mo=STADT3D.stueck('h_'+l.k,g,0,0,0);for(const o of roofs)o.visible=false;}
-   ELD_DAECHER.push({x:C+l.dx,y:C+l.dy,ph,hw:hw+.6,hd:hd+.6,o:hm?[]:roofs,m:mo,a:hm?aus:[]});}
+   ELD_DAECHER.push({x:C+l.dx,y:C+l.dy,ph,hw:hw+.6,hd:hd+.6,hw0:hw,hd0:hd,g,o:hm?[]:roofs,m:mo,a:hm?aus:[],dk:hm?g.children.filter(o=>!aus.includes(o)&&!roofs.includes(o)&&o!==mo&&o.visible&&!o.isLight):[]});}
   else if(l.k==='kathedrale'){K(weiss,-2.5,0,0,14,7.5,7.6);D(blau,-2.5,7.5,0,8.2,3.8,14.8,Math.PI/2);
    for(const z of[-2.7,2.7]){K(weiss,5.6,0,z,2.9,13,2.9);Kg(blau,5.6,13,z,2.15,6);mesh(geo('ekugel',()=>new THREE.SphereGeometry(.3,8,6)),gold,5.6,19.2,z,g);}
    const rose=mesh(new THREE.CircleGeometry(1.5,24),basic('#8ab8ff'),4.33,5.4,0,g);rose.rotation.y=Math.PI/2;rose.castShadow=false;
@@ -6394,11 +6394,21 @@ const TORB={t1:0,t2:0};
 function torBlende(fn){let e=$('torFade');if(!e){e=document.createElement('div');e.id='torFade';e.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,#1c140c 0%,#000 75%)';$('ov').after(e);}
  clearTimeout(TORB.t1);clearTimeout(TORB.t2);e.style.transition='opacity .16s ease-in';e.style.opacity='1';
  TORB.t1=setTimeout(()=>{fn();TORB.t2=setTimeout(()=>{e.style.transition='opacity .38s ease-out';e.style.opacity='0';},60);},170);}
-function eldHausZeig(d){const inn=d.inn;for(const o of d.o)o.visible=!inn;if(d.m)d.m.visible=!inn;for(const o of d.a)o.visible=inn;}
+function eldHausZeig(d){const inn=d.inn;for(const o of d.o)o.visible=!inn;if(d.m)d.m.visible=!inn;for(const o of d.a)o.visible=inn;for(const o of d.dk||[])o.visible=true;d.zeig=inn;d.cm=-1;}
+// Drinnen wie ein Puppenhaus: die Wände zwischen Kamera und Held werden ausgeblendet, damit man von aussen nicht auf die alten Aussenwände schaut.
+// Jede Wand weiss, an welcher Seite sie steht (sw: 1 = +x mit Tür, 2 = −x, 4 = +z, 8 = −z); steht die Kamera ausserhalb dieser Seite, ist die Wand weg.
+const _HV=new THREE.Vector3();
+const eldSeite=(d,o)=>{const e=1.3,x=o.position.x,z=o.position.z;return(x>d.hw0-e?1:0)|(x<-d.hw0+e?2:0)|(z>d.hd0-e?4:0)|(z<-d.hd0+e?8:0);};
+function eldHausSchnitt(){if(typeof camera3==='undefined'||!camera3)return;
+ for(const d of ELD_DAECHER){if(!d.zeig||!d.g||!d.a.length)continue;
+  if(!d.sw)d.sw=d.a.map(o=>eldSeite(d,o));if(!d.dw)d.dw=[];
+  const v=d.g.worldToLocal(_HV.copy(camera3.position)),m=(v.x>d.hw0?1:0)|(v.x<-d.hw0?2:0)|(v.z>d.hd0?4:0)|(v.z<-d.hd0?8:0);
+  if(m===d.cm)continue;d.cm=m;d.a.forEach((o,i)=>{o.visible=!(d.sw[i]&m);});for(const q of d.dw)q.o.visible=!(q.s&m);}}
 function eldSchlossZeig(){const inn=ELD_SCHI.inn;for(const o of ELD_DACH)o.visible=!inn;for(const o of ELD_SCHI)o.visible=inn;}
 function eldSchlossTakt(){if(!P)return;
  for(const d of ELD_DAECHER){const dx=P.x-d.x,dy=P.y-d.y,c=Math.cos(d.ph),s=Math.sin(d.ph),lx=(dx*c+dy*s)/S,lz=(-dx*s+dy*c)/S,r=d.inn?.6:-.5,inn=Math.abs(lx)<d.hw+r&&Math.abs(lz)<d.hd+r;
   if(d.inn===inn)continue;const erst=d.inn==null;d.inn=inn;if(erst)eldHausZeig(d);else torBlende(()=>eldHausZeig(d));}
+ eldHausSchnitt();
  if(!ELD_DACH.length)return;const x=(P.x-C)/S,z=(P.y-C-ELD_SCH.dy)/S,r=ELD_SCHI.inn?.6:-.5,inn=Math.abs(x)<8.6+r&&z>-9.6-r&&z<9.8+r;if(ELD_SCHI.inn===inn)return;
  const erst=ELD_SCHI.inn==null;ELD_SCHI.inn=inn;if(erst)eldSchlossZeig();else torBlende(eldSchlossZeig);}
 // ---------- Weiler Grünhang (Smaragdebene): Brunnen, Felder mit Zäunen, Heuballen, Karren, Wegweiser; die Häuser stehen in HOUSES (dorf:1) ----------
@@ -6537,7 +6547,7 @@ function buildTown(){
     if(mfn){const k=mfn(h);lm.makeScale(k,k,k);}else lm.compose(v0.set(t[0],t[1],t[2]),q0.identity(),s0.set(t[3],t[4],t[5]));hm.multiplyMatrices(dm.matrix,lm);im.setMatrixAt(i,hm);if(cf){cf(h);im.setColorAt(i,col);}});
    im.castShadow=nm!=='fenster'&&nm!=='turmfenster'&&nm!=='tuer';im.receiveShadow=true;im.frustumCulled=false;im.matrixAutoUpdate=false;scene.add(im);HIM.push(im);
    let c=DCH.get(tk);if(!c)DCH.set(tk,c={x0:WCX-WORLD_R+(tk%64)*DCS,y0:WCY-WORLD_R+Math.floor(tk/64)*DCS,v:true,ms:[]});c.ms.push(im);}
-  ELD_DAECHER=[];eldWahrzeichen(stone,dstone,wood,plaster);for(const d of ELD_DAECHER){HIM.push(...d.o,...d.a);if(d.m)HIM.push(d.m);}HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)||ELD_SCHI.includes(o)));eldLeben();HIM.push(...LEBK);if(DORF.an)dorfDeko();{const st=eldStrassen3D();if(st)HIM.push(st);}}
+  ELD_DAECHER=[];eldWahrzeichen(stone,dstone,wood,plaster);for(const d of ELD_DAECHER){HIM.push(...d.o,...d.a);if(d.m)HIM.push(d.m);d.dw=(d.dk||[]).map(o=>({o,s:eldSeite(d,o)})).filter(q=>q.s);HIM.push(...d.dw.map(q=>q.o));/* Einrichtung an den Wänden geht mit ihrer Wand – nicht verschmelzen */}HIM.push(...eldSchloss().children.filter(o=>ELD_DACH.includes(o)||ELD_SCHI.includes(o)));eldLeben();HIM.push(...LEBK);if(DORF.an)dorfDeko();{const st=eldStrassen3D();if(st)HIM.push(st);}}
  else for(const h of HOUSES){
   const g=new THREE.Group();g.position.set(TX(h.x),0,TZ(h.y));g.rotation.y=-Math.atan2(C-h.y,C-h.x);scene.add(g);if(WELT3D.an()){WELT3D.haus(g);continue;}
   mesh(new THREE.BoxGeometry(2.6,2.3,3.4),plaster,0,1.15,0,g);
@@ -8900,7 +8910,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-14 00:05';
+const BUILD='2026-12-14 00:20';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
