@@ -84,7 +84,8 @@ const near = (a, b) => !(Math.abs((a.d.x || 0) - (b.d.x || 0)) > NEAR || Math.ab
 
 // auth (wahlweise): Funktion, die zu einer Anmelde-Marke das Konto liefert { key, names } oder null.
 // Ist sie gesetzt, kommt nur in die Welt, wer angemeldet ist, und nur mit einem Heldennamen seines Kontos.
-export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, shopMinute, knotenRespawn = 3600, ereignisTakt = 7200, ereignisDauer = 600 } = {}) {
+// devHandel: ein angemeldeter Dev darf mit Helden mit Tester-Rechten handeln (nur der Testserver schaltet das ein)
+export function createWorld({ auth, dev, gabe, mit, store, devHandel = false, bossRespawn = 120, shopMinute, knotenRespawn = 3600, ereignisTakt = 7200, ereignisDauer = 600 } = {}) {
   const P = new Map(); // Kennung -> Spieler
   const waiting = new Set(); // verbunden, aber noch ohne Begrüßung
   const started = Date.now();
@@ -237,6 +238,7 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
       if (!r || !r.ok) { send(c, { t: "adm", err: r && r.warte ? "warte" : "dev", warte: (r && r.warte) || 0 }); return; }
       c.isDev = true;
     }
+    if (m.q === "ich") { send(c, { t: "adm", ich: 1 }); return; } // nur anmelden (das Spiel des Devs schickt das beim Verbinden)
     const z = typeof m.to === "string" ? P.get(m.to) : null;
     if (!z || !z.vis || z.dead) { send(c, { t: "adm", err: "weg" }); return; }
     if (m.q === "tester") { send(c, { t: "adm", tst: [m.to, istTester(z) ? 1 : 0] }); return; }
@@ -368,7 +370,7 @@ export function createWorld({ auth, dev, gabe, mit, store, bossRespawn = 120, sh
   bosses = createBosses({ players: P, send, respawn: bossRespawn, onKill: (ids) => shop.boss(ids) });
   mobs = createMobs({ players: P, send, onKill: (ids) => shop.kill(ids) });
   groups = createGroups({ players: P, send });
-  trades = createTrades({ players: P, send, together, tester: istTester });
+  trades = createTrades({ players: P, send, together, tester: istTester, dev: devHandel ? (c) => !!c.isDev : () => false });
   knoten = createNodes({ players: P, send, store, respawn: knotenRespawn });
   rang = createRanks({ players: P, send, store });
   takt = createEvents({ players: P, send, takt: ereignisTakt, dauer: ereignisDauer });

@@ -10,7 +10,8 @@ const MAXIT = 6; // Gegenstände je Seite
 const MAXLEN = 900; // Zeichen je Gegenstand
 const ASKT = 30000, PREPT = 6000, IDLE = 300000, FINT = 180000;
 
-export function createTrades({ players, send, together, tester = () => false, now = Date.now }) {
+// dev(c): ist dieser Spieler als Dev angemeldet (nur wo der Server das erlaubt, siehe devHandel in welt.mjs)
+export function createTrades({ players, send, together, tester = () => false, dev = () => false, now = Date.now }) {
   const T = new Map();
   const fin = new Map(); // gerade abgeschlossene Tausche: Kennung -> { t, m: { Spieler: Nachricht } }
   const start = now().toString(36);
@@ -35,14 +36,17 @@ export function createTrades({ players, send, together, tester = () => false, no
     if (x) end(x, "weg", c);
   }
 
+  // Dev und Tester untereinander dürfen auch 🧪 Test-Gegenstände tauschen (die Markierung bleibt am Gegenstand, er kommt so nicht zu anderen)
+  const mitTst = (a, b) => (!!dev(a) && !!tester(b)) || (!!dev(b) && !!tester(a));
+
   // Angebot prüfen: Gold als ganze Zahl, höchstens MAXIT Gegenstände, keine Materialien
-  function offer(m) {
+  function offer(m, tst) {
     const g = Number.isInteger(m.g) && m.g >= 0 && m.g <= 1e9 ? m.g : 0;
     const it = [];
     if (m.it != null) {
       if (!Array.isArray(m.it) || m.it.length > MAXIT) return null;
       for (const o of m.it) {
-        if (!o || typeof o !== "object" || Array.isArray(o) || typeof o.type !== "string" || o.type === "mat" || o.tst) return null; // keine Materialien, keine Test-Gegenstände
+        if (!o || typeof o !== "object" || Array.isArray(o) || typeof o.type !== "string" || o.type === "mat" || (o.tst && !tst)) return null; // keine Materialien, keine Test-Gegenstände (ausser zwischen Dev und Tester)
         let s;
         try { s = JSON.stringify(o); } catch { return null; }
         if (s.length > MAXLEN) return null;
@@ -61,14 +65,15 @@ export function createTrades({ players, send, together, tester = () => false, no
         // beide haben sich gleichzeitig gefragt: das zählt als Annahme
         if (x0 && x0.st === "ask" && x0.b === c.id && x0.a === m.to && z) {
           x0.st = "open"; x0.t = now();
-          send(c, { t: "hd", e: "open", mit: z.id }); send(z, { t: "hd", e: "open", mit: c.id });
+          const tz = mitTst(c, z) ? 1 : 0;
+          send(c, { t: "hd", e: "open", mit: z.id, tst: tz }); send(z, { t: "hd", e: "open", mit: c.id, tst: tz });
           return;
         }
         c.trade = ""; if (x0) end(x0, "neu", c);
       }
       if (!z || z === c || !near(c, z)) { send(c, { t: "hd", e: "ab", why: "fern" }); return; }
-      // Helden mit Tester-Rechten handeln nur untereinander: Gold und Erspieltes aus dem Tester-Menü sollen nicht zu den anderen wandern
-      if (!!tester(c) !== !!tester(z)) { send(c, { t: "hd", e: "ab", why: "tester" }); return; }
+      // Helden mit Tester-Rechten handeln nur untereinander (und mit dem Dev): Gold und Erspieltes aus dem Tester-Menü sollen nicht zu den anderen wandern
+      if (!!tester(c) !== !!tester(z) && !dev(c) && !dev(z)) { send(c, { t: "hd", e: "ab", why: "tester" }); return; }
       if (z.trade && T.has(z.trade)) { send(c, { t: "hd", e: "ab", why: "belegt" }); return; }
       if (T.size >= 500) { send(c, { t: "hd", e: "ab", why: "voll" }); return; }
       const x = { id: "h" + start + "-" + (++seq), a: c.id, b: z.id, st: "ask", v: 0, o: { [c.id]: { g: 0, it: [] }, [z.id]: { g: 0, it: [] } }, ok: {}, rdy: {}, t: now() };
@@ -92,13 +97,14 @@ export function createTrades({ players, send, together, tester = () => false, no
     if (a === "ja") {
       if (x.st !== "ask" || x.b !== c.id) return;
       x.st = "open"; x.t = now();
-      send(c, { t: "hd", e: "open", mit: z.id }); send(z, { t: "hd", e: "open", mit: c.id });
+      const tz = mitTst(c, z) ? 1 : 0;
+      send(c, { t: "hd", e: "open", mit: z.id, tst: tz }); send(z, { t: "hd", e: "open", mit: c.id, tst: tz });
       return;
     }
     if (x.st === "ask") return;
     if (a === "bot") {
       if (x.st !== "open") return;
-      const o = offer(m);
+      const o = offer(m, mitTst(c, z));
       if (!o) { send(c, { t: "hd", e: "nein", why: "form", v: x.v }); return; }
       x.o[c.id] = o; x.v++; x.ok = {}; x.t = now();
       send(z, { t: "hd", e: "bot", v: x.v, g: o.g, it: o.it });

@@ -1503,7 +1503,7 @@ function weltOpen(){
  clearTimeout(WELT.to);WELT.to=setTimeout(()=>{if(WELT.ws===ws&&WELT.state!=='ok'){WELT.ws=null;try{ws.close();}catch(e){}weltLost(0);}},25000);
  refreshGrp();}
 function weltMsg(data){let m;try{m=JSON.parse(data);}catch(e){return;}if(!m||typeof m!=='object')return;WELT.seen=Date.now();
- if(m.t==='h'){if(typeof m.id!=='string'||!m.id)return;WELT.me=m.id.slice(0,40);WELT.n=m.n|0;if(Array.isArray(m.gaben)){tstSync(m.gaben);admSync(m.gaben);}weltUp();}
+ if(m.t==='h'){if(typeof m.id!=='string'||!m.id)return;WELT.me=m.id.slice(0,40);WELT.n=m.n|0;if(Array.isArray(m.gaben)){tstSync(m.gaben);admSync(m.gaben);}weltUp();admIch();}
  else if(m.t==='s'){if(WELT.state!=='ok')return;
   if(m.r)WELT.pres.clear();
   if(Array.isArray(m.g))for(const id of m.g)WELT.pres.delete(id);
@@ -3492,14 +3492,14 @@ function wkDevHtml(){return`<div class="dvh">🏆 Woche &amp; Welt</div><div cla
 // Die Rechte vergibt der Gründer im Dev-Menü (Andere Spieler) – je Held, nicht je Konto: am Konto liegt ein Dev-Geschenk mit dem
 // Schlüssel "dvx" + Prüfwert des Heldennamens (der Server rechnet genauso, siehe tstId in welt.mjs).
 // Das Menü kann nichts, was andere Spieler oder die ganze Welt betrifft, und nichts mit Konten.
-// Gegenstände aus dem Menü tragen tst:1 (nicht handelbar); Helden mit Tester-Rechten handeln nur untereinander (prüft der Server).
+// Gegenstände aus dem Menü tragen tst:1 (nur zwischen Dev und Tester handelbar); Helden mit Tester-Rechten handeln nur untereinander und mit dem Dev (prüft der Server).
 const tstId=n=>{let h=2166136261;const s=String(n||'');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return'dvx'+(h>>>0).toString(36);};
 const TST={set:new Set(),act:false,n:0,was:false};
 const TSTFN=new Set(['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','profDev','profDevMat','wkDev']);   // devWf (Würfel-Werte setzen) nur im Dev-Menü
 const testOk=()=>typeof P!=='undefined'&&!!P&&started&&!devOk()&&TST.set.has(tstId(String(P.name).slice(0,16)));
 function tstSync(g){TST.set=new Set(Array.isArray(g)?g.filter(x=>typeof x==='string'&&x.startsWith('dvx')):[]);tstUi();}
 function tstGabe(id,on,who){if(on)TST.set.add(id);else TST.set.delete(id);
- if(id===tstId(String(P.name).slice(0,16))){if(on){toast('🧪 <b>Tester-Rechte</b>','#9fd');log(`🧪 ${who} gibt diesem Helden <b>Tester-Rechte</b>. Das Tester-Menü öffnest du mit dem Knopf 🧪. Gegenstände daraus sind nicht handelbar, und handeln kannst du mit diesem Helden nur mit anderen Test-Helden.`,'#9fd');}
+ if(id===tstId(String(P.name).slice(0,16))){if(on){toast('🧪 <b>Tester-Rechte</b>','#9fd');log(`🧪 ${who} gibt diesem Helden <b>Tester-Rechte</b>. Das Tester-Menü öffnest du mit dem Knopf 🧪. Gegenstände daraus kannst du nur mit dem Dev handeln, und handeln kannst du mit diesem Helden nur mit anderen Test-Helden und mit dem Dev.`,'#9fd');}
   else log('🧪 Die Tester-Rechte dieses Helden wurden wieder genommen.','#9ab');}
  tstUi();}
 function tstOff(){for(const k of['god','infMp','noCd','fast','oneHit','fps'])DEV[k]=false;DEV.speed=1;}
@@ -3510,7 +3510,7 @@ function tstTick(){if(--TST.n>0)return;TST.n=30;const ok=testOk();if(ok!==TST.wa
 function tstToggle(){if(!testOk())return;const w=$('winTst');w.classList.toggle('hidden');tip.classList.add('hidden');tstRender();}
 function tstRender(){const w=$('winTst');if(!w||w.classList.contains('hidden'))return;if(!testOk()){w.classList.add('hidden');return;}
  const inp='padding:6px 8px;background:#15120f;border:1px solid #8a6d3b;color:#e8dcc0;border-radius:3px;font-family:inherit',pf=($('dvPf')||{}).value||'200';
- w.innerHTML=`<h3>🧪 Tester-Menü<span class="x" onclick="$('winTst').classList.add('hidden')">✕</span></h3><p class="muted" style="margin-top:0">Gilt nur für <b>${esc(P.name)}</b>. Gegenstände aus diesem Menü sind als 🧪 Test-Gegenstand markiert und nicht handelbar; handeln kannst du mit diesem Helden nur mit anderen Test-Helden.</p>`+devGemein()
+ w.innerHTML=`<h3>🧪 Tester-Menü<span class="x" onclick="$('winTst').classList.add('hidden')">✕</span></h3><p class="muted" style="margin-top:0">Gilt nur für <b>${esc(P.name)}</b>. Gegenstände aus diesem Menü sind als 🧪 Test-Gegenstand markiert und nur mit dem Dev handelbar; handeln kannst du mit diesem Helden nur mit anderen Test-Helden und mit dem Dev.</p>`+devGemein()
   +`<div class="dvh">⚒️ Berufe</div><div class="dvg" style="align-items:center"><input id="dvPf" type="number" value="${esc(pf)}" min="1" max="200" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="width:80px;${inp}"><button class="btn" onclick="profDev()">Alle Berufe auf diese Stufe</button><button class="btn" onclick="profDevMat()">Zutaten geben</button></div>`
   +`<div class="dvh">🏆 Wochentruhe</div><div class="dvg"><button class="btn" onclick="wkDev('z')">Wochenziele +1</button><button class="btn" onclick="wkDev('a')">Alle Wochenziele schaffen</button><button class="btn" onclick="wkDev('w')">Woche weiterdrehen</button></div>`
   +`<div class="dvh">Spielstand</div><div class="dvg"><button class="btn" onclick="manualSave()">💾 Jetzt speichern</button></div>`;}
@@ -4377,6 +4377,8 @@ function auraChron(){return P.auras.length?P.auras.map(id=>`<div class="row"><sp
 // ================= Dev-Werkzeug für andere Spieler (nur in der gemeinsamen Welt; der Server prüft das Dev-Passwort) =================
 const ADM={sel:'',cos:'dvgruender',msg:''};
 const admPw=()=>{try{return localStorage.getItem('eldoria_dev')||'';}catch(e){return'';}};
+// Dev beim Server anmelden (beim Verbinden, beim Freischalten und vor einer Handelsanfrage): erst dann dürfen Tester mit ihm handeln
+function admIch(){if(devOk()&&admPw()&&weltOn()&&WELT.state==='ok')svbRaw({t:'adm',dev:admPw(),q:'ich'});}
 function admMsg(t){ADM.msg=t;const e=$('dvAm');if(e&&!$('winDev').classList.contains('hidden'))e.textContent=t;else log('🛠 '+esc(t),'#9fd');}
 function admSend(to,c){if(!devOk())return false;if(!weltOn()||WELT.state!=='ok'){admMsg('Dafür musst du in der gemeinsamen Welt sein.');return false;}if(!svbRaw({t:'adm',dev:admPw(),to,c})){admMsg('Gerade keine Verbindung.');return false;}return true;}
 function admDo(k,arg){if(!devOk())return;const to=($('dvPl')||{}).value||'';ADM.sel=to;ADM.cos=($('dvCos')||{}).value||ADM.cos;const r=NET.rem.get(to);if(!r){admMsg('Wähle zuerst einen Spieler.');return;}
@@ -4437,7 +4439,7 @@ function admHtml(){const all=weltOn()?[...NET.rem.values()]:[];if(!NET.rem.has(A
 // ================= Handel zwischen zwei Spielern (gemeinsame Welt): Gold und Gegenstände, keine Materialien =================
 // Der Server führt die Verhandlung. Stimmen beide zu, legt jedes Spiel sein Angebot beiseite (trHold) und meldet sich bereit;
 // erst auf das Zeichen des Servers wird getauscht. Bricht etwas ab, kommt das Beiseitegelegte zurück ins Inventar.
-const TRD={st:'',mit:'',id:'',v:0,my:{g:0,it:[]},his:{g:0,it:[]},okMe:false,okHim:false,froz:false,esc:null,sig:'',ft:0,qt:0,lt:0,sv:0,to:0,tk:0};
+const TRD={st:'',mit:'',tst:false,id:'',v:0,my:{g:0,it:[]},his:{g:0,it:[]},okMe:false,okHim:false,froz:false,esc:null,sig:'',ft:0,qt:0,lt:0,sv:0,to:0,tk:0};
 const TRMAX=6;
 const trName=()=>{const r=NET.rem.get(TRD.mit);return r?r.name:'Spieler';};
 const trCopy=o=>{const c=JSON.parse(JSON.stringify(o));delete c.nb;return c;};
@@ -4462,7 +4464,7 @@ function itemClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;c
 function trAsk(peer){const r=NET.rem.get(peer);if(!r||!P.alive)return;if(TRD.st==='asked'&&TRD.mit===peer){trAnswer(true);return;}if(TRD.st){log('Du handelst gerade schon.','#ff7b6b');return;}
  if(!trLive()||!seeR(r)){log('Handeln geht nur in der gemeinsamen Welt, mit Spielern in deiner Nähe.','#ff7b6b');return;}
  if(!r.al||hyp((r.tx==null?r.x:r.tx)-P.x,(r.ty==null?r.y:r.ty)-P.y)>450){log(`Geht näher zusammen, um zu handeln – ${esc(r.name)} ist zu weit weg.`,'#ff7b6b');return;}
- if(!svbRaw({t:'hd',a:'ask',to:peer}))return;TRD.st='wait';TRD.mit=peer;log(`⇄ Handelsanfrage an ${esc(r.name)} gesendet.`,'#8fd8ff');refreshGrp();}
+ admIch();if(!svbRaw({t:'hd',a:'ask',to:peer}))return;TRD.st='wait';TRD.mit=peer;log(`⇄ Handelsanfrage an ${esc(r.name)} gesendet.`,'#8fd8ff');refreshGrp();}
 function trAskIdx(k){const r=[...NET.rem.values()][k];if(r)trAsk(r.peer);}
 function trBtn(k){const r=[...NET.rem.values()][k];return k<0||!r||!weltOn()?'':TRD.st==='wait'&&TRD.mit===r.peer?` <button class="btn" title="Handelsanfrage zurückziehen" onclick="trCancel()">⇄ ✕</button>`:` <button class="btn" title="Handeln" ${(TRD.st&&!(TRD.st==='asked'&&TRD.mit===r.peer))||!seeR(r)?'disabled':''} onclick="trAskIdx(${k})">⇄</button>`;}
 function trBox(show){const b=$('trdBox');clearTimeout(TRD.to);if(!show){b.classList.add('hidden');return;}
@@ -4473,10 +4475,10 @@ function trHold(){TRD.esc={it:[],g:TRD.my.g|0};for(const o of TRD.my.it){const i
 function trBack(){const e=TRD.esc;if(!e)return;TRD.esc=null;
  for(const[i,o]of e.it){if(P.inv[i]||(stackable(o)&&P.inv.some(x=>x&&x.type===o.type&&x.kind===o.kind))){if(!addItem(o))LOOT.push({x:P.x+rnd(-12,12),y:P.y+rnd(-12,12),it:o,t:900});}else P.inv[i]=o;}
  P.gold+=e.g;}
-function trReset(){trBack();const sv=TRD.sv;TRD.st='';TRD.mit='';TRD.id='';TRD.v=0;TRD.my={g:0,it:[]};TRD.his={g:0,it:[]};TRD.okMe=TRD.okHim=TRD.froz=false;TRD.sig='';TRD.sv=0;trBox(false);$('winTrade').classList.add('hidden');document.body.classList.remove('tradeOpen');tip.classList.add('hidden');refreshInv();if(sv)save();if(!$('winGrp').classList.contains('hidden'))refreshGrp();}
+function trReset(){trBack();const sv=TRD.sv;TRD.st='';TRD.mit='';TRD.tst=false;TRD.id='';TRD.v=0;TRD.my={g:0,it:[]};TRD.his={g:0,it:[]};TRD.okMe=TRD.okHim=TRD.froz=false;TRD.sig='';TRD.sv=0;trBox(false);$('winTrade').classList.add('hidden');document.body.classList.remove('tradeOpen');tip.classList.add('hidden');refreshInv();if(sv)save();if(!$('winGrp').classList.contains('hidden'))refreshGrp();}
 function trCancel(){if(!TRD.st)return;if(TRD.froz){log('⇄ Der Tausch läuft gerade – einen Augenblick.','#9ab');return;}svbRaw({t:'hd',a:'ab'});const was=TRD.st;trReset();if(was==='open'||was==='wait')log(was==='wait'?'⇄ Handelsanfrage zurückgezogen.':'⇄ Handel abgebrochen.','#9ab');}
 function trSend(){TRD.okMe=TRD.okHim=false;TRD.sig=trSig();svbRaw({t:'hd',a:'bot',g:TRD.my.g,it:TRD.my.it.map(trCopy)});trRender();refreshInv();}
-function trToggle(i){const it=P.inv[i];if(!it||TRD.st!=='open'||TRD.froz)return;if(it.tst){log('🧪 Test-Gegenstände lassen sich nicht handeln.','#ff9b6b');return;}const k=TRD.my.it.indexOf(it);
+function trToggle(i){const it=P.inv[i];if(!it||TRD.st!=='open'||TRD.froz)return;if(it.tst&&!TRD.tst){log('🧪 Test-Gegenstände lassen sich nur zwischen Dev und Tester handeln.','#ff9b6b');return;}const k=TRD.my.it.indexOf(it);
  if(k>=0)TRD.my.it.splice(k,1);
  else{if(it.type==='mat'){log('Materialien lassen sich nicht handeln.','#ff7b6b');return;}if(TRD.my.it.length>=TRMAX){log(`Höchstens ${TRMAX} Gegenstände je Handel.`,'#ff7b6b');return;}
   if(JSON.stringify(trCopy(it)).length>880||JSON.stringify(TRD.my.it.concat(it).map(trCopy)).length>5300){log('Das passt nicht mehr in dieses Angebot.','#ff7b6b');return;}TRD.my.it.push(it);}
@@ -4493,11 +4495,11 @@ function trDo(m){const e=TRD.esc||{it:[],g:0},nimm=m.nimm||{},get=[];TRD.esc=nul
  const g=clamp(nimm.g|0,0,1e9);P.gold+=g;const nm=esc(trName()),gave=e.it.length,mg=e.g|0;TRD.sv=1;trReset();snd('coin');
  log(`⇄ Handel mit ${nm} abgeschlossen. Du gibst: ${gave?gave+' Gegenstand'+(gave>1?'e':''):'nichts'}${mg?' und '+mny(mg):''}. Du bekommst: ${get.length?get.map(it=>`<span style="color:${itemColor(it)}">${esc(itemName(it))}${it.count>1?' ×'+it.count:''}</span>`).join(', '):'nichts'}${g?' und '+mny(g):''}.`,'#8fd8ff');
  toast('⇄ <b>Handel abgeschlossen</b>','#8fd8ff');}
-const TRWHY={nein:n=>`${n} hat den Handel abgelehnt.`,ab:n=>`${n} hat den Handel abgebrochen.`,fern:()=>'Handel abgebrochen – ihr steht zu weit auseinander.',belegt:n=>`${n} handelt gerade schon.`,weg:n=>`Handel abgebrochen – ${n} ist nicht mehr da.`,zeit:()=>'Handel abgebrochen – das hat zu lange gedauert.',voll:()=>'Gerade wird zu viel gehandelt – versuch es gleich noch einmal.',tester:()=>'Handel nicht möglich – Helden mit Tester-Rechten können nur untereinander handeln.'};
+const TRWHY={nein:n=>`${n} hat den Handel abgelehnt.`,ab:n=>`${n} hat den Handel abgebrochen.`,fern:()=>'Handel abgebrochen – ihr steht zu weit auseinander.',belegt:n=>`${n} handelt gerade schon.`,weg:n=>`Handel abgebrochen – ${n} ist nicht mehr da.`,zeit:()=>'Handel abgebrochen – das hat zu lange gedauert.',voll:()=>'Gerade wird zu viel gehandelt – versuch es gleich noch einmal.',tester:()=>'Handel nicht möglich – Helden mit Tester-Rechten können nur untereinander und mit dem Dev handeln.'};
 function trMsg(m){if(!m||typeof m!=='object'||!P||!started)return;const e=m.e;
  if(e==='ask'){if(TRD.st==='wait'&&TRD.mit===String(m.von))return;if(TRD.st||!NET.rem.has(String(m.von))||!P.alive){svbRaw({t:'hd',a:'nein'});return;}TRD.st='asked';TRD.mit=String(m.von);trBox(true);snd('quest');return;}
  if(e==='wait'||!TRD.st)return;
- if(e==='open'){if(TRD.st!=='wait'&&TRD.st!=='asked')return;trBox(false);IVM.on=false;IVM.sel=null;IDM=false;closeAll();TRD.st='open';TRD.mit=String(m.mit||TRD.mit);TRD.v=0;TRD.my={g:0,it:[]};TRD.his={g:0,it:[]};TRD.okMe=TRD.okHim=TRD.froz=false;TRD.sig=trSig();
+ if(e==='open'){if(TRD.st!=='wait'&&TRD.st!=='asked')return;trBox(false);IVM.on=false;IVM.sel=null;IDM=false;closeAll();TRD.st='open';TRD.mit=String(m.mit||TRD.mit);TRD.tst=!!m.tst;TRD.v=0;TRD.my={g:0,it:[]};TRD.his={g:0,it:[]};TRD.okMe=TRD.okHim=TRD.froz=false;TRD.sig=trSig();
   $('winTrade').classList.remove('hidden');$('winInv').classList.remove('hidden');document.body.classList.add('tradeOpen');trRender();refreshInv();log(`⇄ Du handelst mit ${esc(trName())}. Ein Klick im Inventar legt etwas ins Angebot.`,'#8fd8ff');return;}
  if(e==='ab'){if(TRD.froz&&m.id&&m.id!==TRD.id)return;const was=TRD.st,nm=esc(trName());TRD.froz=false;trReset();if(was==='asked')return;log('⇄ '+(TRWHY[m.why]?TRWHY[m.why](nm):'Handel abgebrochen.'),'#9ab');return;}
  if(TRD.st!=='open')return;
@@ -8294,7 +8296,7 @@ function itemTip(it,equipped){
  if(it.atk)s+=`Angriff +${iv(it,'atk')}<br>`;if(it.def)s+=`Verteidigung +${iv(it,'def')}<br>`;if(it.hp)s+=`Lebenspunkte +${iv(it,'hp')}<br>`;if(it.mp)s+=`Mana +${iv(it,'mp')}<br>`;if(it.spd)s+=`Lauftempo +${Math.round(it.spd*100)}%<br>`;if(it.wing)s+=`<span style="color:${WINGS[it.wing].tc}">🪽 Verleiht dir ${WINGS[it.wing].n} (${WINGS[it.wing].lbl})</span><br><span class="muted">Tipp: Leertaste gedrückt halten zum Gleiten</span><br>`;if(it.crit)s+=`Kritische Trefferchance +${+(it.crit*100).toFixed(1)}%<br>`;
  if(it.ex&&it.ex.length){if(it.un)s+=`<span style="color:#c9a0ff">❓ Verborgene Zusatzwerte</span><br><span class="muted">${scrollN()?'Aufdecken: 📜 Schriftrolle anklicken, dann dieses Teil':'Aufdecken mit einer 📜 Schriftrolle der Erkenntnis (Händlerin Mira, Beute)'}</span><br>`;
   else{const n=it.ex.length;s+=`<b style="color:${XCOL[n]}">✦ ${n} Zusatzwert${n===1?'':'e'}</b><br>`;it.ex.forEach((q,j)=>{s+=`<span style="color:#9fd8ff">${xfmt(q[0],q[1])}</span>${sigHat(it,j)?' <span title="versiegelt">🔒</span>':''}<br>`;});}}
- if(it.tst)s+=`<span style="color:#9fd">🧪 Test-Gegenstand · nicht handelbar</span><br>`;
+ if(it.tst)s+=`<span style="color:#9fd">🧪 Test-Gegenstand · nur zwischen Dev und Tester handelbar</span><br>`;
  if(it.vz)s+=`<span style="color:#ffd9a0">✨ Verzaubert: ${xfmt(it.vz[0],it.vz[1])}</span><br>`;
  if(it.type==='equip'&&it.slot==='schild')s+=`<span class="muted" style="font-size:11px">🔰 Für Ritter (Beschützer oder ohne Spezialisierung) und Krieger (Wächter)</span><br>`+(schildKlasse(P.ck)?schildAktiv()?'':`<span style="color:#ffd34d;font-size:11px">💤 ${P.ck==='ritter'?'Als Vergelter ruht der Schild.':'Zählt nur als Wächter.'}</span><br>`:'<span style="color:#ff7b6b;font-size:11px">Deine Klasse kann keinen Schild tragen.</span><br>');
  if(it.pal!=null){const ln=lookNames(it.slot,it.ck);s+=`<span style="color:#d8c090">👁 Aussehen: ${ln&&it.lk!=null?ln[it.lk]:SLOTN[it.slot]}${it.pal?` · <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${PALS[it.pal].sw};border:1px solid #000;vertical-align:-1px"></span> ${PALS[it.pal].n}`:''}</span><br>`;}
@@ -8830,7 +8832,7 @@ const DEVKEY=(()=>{const HASH='9ac64e562b53b845a48ef81a15cc4dc09d6c4ce784886319b
    if(!quiet){bad++;until=Date.now()+Math.min(60,bad*bad)*1000;}return false;},
   lock(){ok=false;try{localStorage.removeItem('eldoria_dev');}catch(e){}}});})();
 const devOk=()=>DEVKEY.ok();
-function devSync(){document.body.classList.toggle('devOk',devOk());if(!$('winDev').classList.contains('hidden'))renderDev();}
+function devSync(){document.body.classList.toggle('devOk',devOk());admIch();if(!$('winDev').classList.contains('hidden'))renderDev();}
 function devMsg(t){const e=$('dvMsg');if(e&&!$('winDev').classList.contains('hidden'))e.textContent=t;else log('🛠 '+t,'#ff9b6b');}
 function devTry(pw){if(devOk())return true;const w=DEVKEY.wait();if(w){devMsg(`Zu viele Versuche – warte ${w} s.`);return false;}
  if(DEVKEY.try(pw)){devSync();toast('🛠 <b>Dev-Modus freigeschaltet</b>','#9fd');log('🛠 Dev-Modus freigeschaltet: Taste F2 oder Menü → Dev. Mit „/dev aus“ im Chat sperrst du ihn auf diesem Gerät wieder.','#9fd');return true;}
@@ -8883,7 +8885,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-13 23:05';
+const BUILD='2026-12-13 23:25';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};

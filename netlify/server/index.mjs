@@ -21,15 +21,15 @@ function speicher(name) {
   };
 }
 
-function reich(name, quelle) {
+function reich(name, quelle, extra = {}) {
   const store = speicher(name);
   const konten = createAccounts(store, { quelle: quelle ? speicher(quelle) : null });
-  const welt = createWorld({ auth: (marke) => konten.auth(marke), dev: (pw, ip) => konten.dev(pw, ip), gabe: (k, id, an) => konten.gabe(k, id, an), mit: (k, fn) => konten.mit(k, fn), store, bossRespawn: Number(process.env.ELDORIA_BOSS_RESPAWN) || 120, knotenRespawn: Number(process.env.ELDORIA_KNOTEN_RESPAWN) || 3600, ereignisTakt: Number(process.env.ELDORIA_EREIGNIS_TAKT) || 7200, ereignisDauer: Number(process.env.ELDORIA_EREIGNIS_DAUER) || 600 });
+  const welt = createWorld({ auth: (marke) => konten.auth(marke), dev: (pw, ip) => konten.dev(pw, ip), gabe: (k, id, an) => konten.gabe(k, id, an), mit: (k, fn) => konten.mit(k, fn), store, devHandel: !!extra.devHandel, bossRespawn: Number(process.env.ELDORIA_BOSS_RESPAWN) || 120, knotenRespawn: Number(process.env.ELDORIA_KNOTEN_RESPAWN) || 3600, ereignisTakt: Number(process.env.ELDORIA_EREIGNIS_TAKT) || 7200, ereignisDauer: Number(process.env.ELDORIA_EREIGNIS_DAUER) || 600 });
   return { konten, welt };
 }
 
 // "haupt" nutzt weiter den bisherigen Speicher: bestehende Konten und Helden bleiben, wie sie sind.
-const REICHE = { haupt: reich("eldoria-konten"), test: reich("eldoria-test", "eldoria-konten") };
+const REICHE = { haupt: reich("eldoria-konten"), test: reich("eldoria-test", "eldoria-konten", { devHandel: true }) };
 
 const antwort = (status, daten) => Response.json(daten, { status, headers: { "cache-control": "no-store" } });
 
