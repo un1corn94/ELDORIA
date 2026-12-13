@@ -6316,12 +6316,15 @@ function eldWegweiser(){const R0=ELD_RINGE[0],R1=ELD_RINGE[1],zent=[];
   const ziel=zent.map(z=>[z[0],z[1],z[2],hyp(z[1]-x,z[2]-y)]).filter(z=>z[3]>180).sort((p,q)=>p[3]-q[3]).slice(0,3);
   ziel.forEach((z,i)=>{const b=new THREE.Group(),ang=Math.atan2(z[2]-y,z[1]-x);b.position.y=2.75-i*.48;b.rotation.y=-ang;g.add(b);
    const m=mesh(geo('wtafel',()=>{const q=new THREE.BoxGeometry(2.1,.36,.06);q.translate(1.05,0,0);return q;}),[post,post,post,post,tex(z[0]),tex(z[0])],0,0,0,b);m.castShadow=true;});}}
+// Blickrichtung aus dem letzten Schritt. Früher stand hier atan2(...)||b.face: nach Osten ist der Winkel genau 0, das zählte als „kein Wert“,
+// und wer vorher nach Westen ging, lief danach die ganze Strecke rückwärts.
+function bFace(b,x,y){const dx=x-(b.x??x),dy=y-(b.y??y);if(dx||dy)b.face=Math.atan2(dy,dx);b.x=x;b.y=y;}
 function eldLebenTakt(){if(!BUERGER.length||WORLD||INDG)return;const dt=Math.min(ADT,.05);
  for(const b of BUERGER){
   if(b.typ!=='steh'){if(b.pause>0){b.pause-=dt;}else{
-    if(b.typ==='ring'){b.t+=b.dir*b.v*dt/b.R;const x=C+Math.cos(b.t)*b.R,y=C+Math.sin(b.t)*b.R;b.face=Math.atan2(y-(b.y??y),x-(b.x??x))||b.face;b.x=x;b.y=y;if(!b.wache&&Math.random()<dt*.04)b.pause=2+Math.random()*4;if(!b.wache&&Math.random()<dt*.02)b.dir*=-1;}
+    if(b.typ==='ring'){b.t+=b.dir*b.v*dt/b.R;const x=C+Math.cos(b.t)*b.R,y=C+Math.sin(b.t)*b.R;bFace(b,x,y);if(!b.wache&&Math.random()<dt*.04)b.pause=2+Math.random()*4;if(!b.wache&&Math.random()<dt*.02)b.dir*=-1;}
     else{b.t+=b.dir*b.v*dt;if(b.t>b.r1){b.t=b.r1;b.dir=-1;b.pause=1+Math.random()*3;}if(b.t<b.r0){b.t=b.r0;b.dir=1;b.pause=1+Math.random()*3;}
-     const a=b.typ==='ave'?b.q*Math.PI/2:Math.PI/4+b.q*Math.PI/2,x=C+Math.cos(a)*b.t-Math.sin(a)*b.off,y=C+Math.sin(a)*b.t+Math.cos(a)*b.off;b.face=Math.atan2(y-(b.y??y),x-(b.x??x))||b.face;b.x=x;b.y=y;if(Math.random()<dt*.03)b.pause=2+Math.random()*4;}}}
+     const a=b.typ==='ave'?b.q*Math.PI/2:Math.PI/4+b.q*Math.PI/2,x=C+Math.cos(a)*b.t-Math.sin(a)*b.off,y=C+Math.sin(a)*b.t+Math.cos(a)*b.off;bFace(b,x,y);if(Math.random()<dt*.03)b.pause=2+Math.random()*4;}}}
   else b.face=b.fa;
   const v=inVB(b.x,b.y,60);if(v&&!b.h3){b.h3=makeHero(b.rig,b.col);b.h3.wp.visible=!!b.wache;scene.add(b.h3.g);}
   if(b.h3){if(b.h3.g.visible!==v)b.h3.g.visible=v;if(v)animRig(b.h3,b,0,b.face);}}
@@ -8708,7 +8711,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-13 16:50';
+const BUILD='2026-12-13 17:30';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
