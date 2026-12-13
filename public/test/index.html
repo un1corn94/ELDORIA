@@ -3478,7 +3478,7 @@ function wkDevHtml(){return`<div class="dvh">🏆 Woche &amp; Welt</div><div cla
 // Gegenstände aus dem Menü tragen tst:1 (nicht handelbar); Helden mit Tester-Rechten handeln nur untereinander (prüft der Server).
 const tstId=n=>{let h=2166136261;const s=String(n||'');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return'dvx'+(h>>>0).toString(36);};
 const TST={set:new Set(),act:false,n:0,was:false};
-const TSTFN=new Set(['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','profDev','profDevMat','wkDev','devWf']);
+const TSTFN=new Set(['devToggle','devLevel','devGold','devXp','devStats','devHeal','devItem','devGive','devIdAll','devRollTest','devMats','devUpgradeAll','devTele','devTeleZone','devKillNear','devRespawn','devQuest','devCamp','devDg','devHero','devMarks','devDaily','devSpeed','profDev','profDevMat','wkDev']);   // devWf (Würfel-Werte setzen) nur im Dev-Menü
 const testOk=()=>typeof P!=='undefined'&&!!P&&started&&!devOk()&&TST.set.has(tstId(String(P.name).slice(0,16)));
 function tstSync(g){TST.set=new Set(Array.isArray(g)?g.filter(x=>typeof x==='string'&&x.startsWith('dvx')):[]);tstUi();}
 function tstGabe(id,on,who){if(on)TST.set.add(id);else TST.set.delete(id);
@@ -8709,7 +8709,7 @@ function devHeal(){P.hp=P.maxHp;P.mp=P.maxMp;P.cd.fill(0);burst(P.x,P.y,'#7fe07f
 function devItem(){
  const rar=+$('dvRar').value,slot=$('dvSlot').value||null,lv=clamp(+$('dvLv').value||P.lvl,1,ILVMAX);
  const it=$('dvSet')&&$('dvSet').checked?genSet(lv,SETSL.includes(slot)?slot:null):genItem(lv,slot,rar,null,$('dvWing').value);it.req=1;
- {const xn=$('dvXn').value,ks=[...document.querySelectorAll('.dvXk:checked')].map(e=>e.value);if(xn!==''||ks.length)rollExtras(it,xn===''?null:+xn,ks);if($('dvXid').checked||!it.ex.length)delete it.un;}if(DEVWF!=='1')wfSetze(it,DEVWF);if(!addItem(it)){log('Inventar voll!','#ff7b6b');return;}
+ {const xn=$('dvXn').value,ks=[...document.querySelectorAll('.dvXk:checked')].map(e=>e.value);if(xn!==''||ks.length)rollExtras(it,xn===''?null:+xn,ks);if($('dvXid').checked||!it.ex.length)delete it.un;}if(DEVWF!=='1'&&devOk())wfSetze(it,DEVWF);if(!addItem(it)){log('Inventar voll!','#ff7b6b');return;}
  log(`🛠 Erzeugt: <span style="color:${RAR[rar].c}">${esc(itemName(it))}</span> · ${it.ex.length} Zusatzwert${it.ex.length===1?'':'e'}${it.un?' (verborgen ❓)':it.ex.length?': '+it.ex.map(q=>xfmt(q[0],q[1])).join(' · '):''}`);refreshInv();
 }
 // Würfel-Werte zum Ausprobieren: Faktor auf alle Zusatzwerte eines Teils ('w' = frisch gewürfelt wie bei Aurelia)
@@ -8778,9 +8778,9 @@ function devGemein(){
   <div class="dvg"><button class="btn" onclick="devGive('scroll')">📜 20 Schriftrollen</button><button class="btn" onclick="devIdAll()">❓ Alles aufdecken</button><button class="btn" onclick="devRollTest()">🎲 100.000 Würfe</button><button class="btn" onclick="devGive('stone')">💎 10 Steine</button><button class="btn" onclick="devGive('hp')">🧪 20 Heiltränke</button><button class="btn" onclick="devGive('mp')">🔷 20 Manatränke</button><button class="btn" onclick="devUpgradeAll()">🔨 Ausrüstung +5</button><button class="btn" onclick="devMats()">🍖 Je 5 Materialien</button></div>`;
  {const wf=($('dvWf')||{}).value||'1',o=(v,t)=>`<option value="${v}" ${wf===v?'selected':''}>${t}</option>`;
   h+=sec('🎲 Würfeln (Runenmeisterin Aurelia)')+`<div class="dvg"><button class="btn" onclick="devGive('wuerfel')">🎲 10 Schicksalswürfel</button><button class="btn" onclick="devGive('siegel')">🔏 5 Siegelsteine</button><button class="btn" onclick="devGive('siegel10')">🔏 20 Siegelsteine</button></div>
-  <div class="row"><span>Werte wie nach dem Würfeln</span><span><select id="dvWf">${o('1','×1 Standard')}${o('1.5','×1,5')}${o('2','×2')}${o('3','×3')}${o('5','×5')}${o('10','×10')}${o('20','×20 (Höchstwert)')}${o('w','gewürfelt wie bei Aurelia')}</select></span></div>
+`+(devOk()?`  <div class="row"><span>Werte wie nach dem Würfeln</span><span><select id="dvWf">${o('1','×1 Standard')}${o('1.5','×1,5')}${o('2','×2')}${o('3','×3')}${o('5','×5')}${o('10','×10')}${o('20','×20 (Höchstwert)')}${o('w','gewürfelt wie bei Aurelia')}</select></span></div>
   <div class="dvg"><button class="btn" onclick="devWf('neu')">Gilt für neue Teile oben</button><button class="btn" onclick="devWf('tragen')">👤 Getragene Ausrüstung so setzen</button><button class="btn" onclick="devWf('inv')">🎒 Inventar so setzen</button></div>
-  <div class="muted" style="font-size:11px;margin-bottom:6px">„Gilt für neue Teile“: Teile aus „Erzeugen“ bekommen diesen Faktor (sonst Standard). Getragen/Inventar: alle Zusatzwerte dieser Teile auf Standard × Faktor (bei „gewürfelt“ einmal frisch gewürfelt, ohne Würfel). Im Protokoll steht danach, was zusammen zählt und wo die Obergrenze greift.</div>`;}
+  <div class="muted" style="font-size:11px;margin-bottom:6px">„Gilt für neue Teile“: Teile aus „Erzeugen“ bekommen diesen Faktor (sonst Standard). Getragen/Inventar: alle Zusatzwerte dieser Teile auf Standard × Faktor (bei „gewürfelt“ einmal frisch gewürfelt, ohne Würfel). Im Protokoll steht danach, was zusammen zählt und wo die Obergrenze greift.</div>`:'')+``;}
  h+=sec('Welt')+`<div class="dvg">${ZONES.map((z,i)=>i>lastZ(ZONES)?'':`<button class="btn" onclick="devTeleZone(${i})">🌀 ${z.name}</button>`).join('')}<button class="btn" onclick="devTeleZone(99)">🐉 Zum Boss</button>${WORLDS.map((W,i)=>W.dungeon||i===WORLD?'':`<button class="btn" onclick="P.w2=P.w3=P.w4=true;travel(${i});renderDev()">⛵ ${W.name}</button>`).join('')}</div>
   <div class="dvg"><button class="btn" onclick="devKillNear()">☠ Monster in der Nähe töten</button><button class="btn" onclick="devRespawn()">♻ Alle Monster wiederbeleben</button><button class="btn" onclick="devQuest()">📜 Auftrag erfüllen</button><button class="btn" onclick="devCamp()">🗺️ Kampagnen-Quests erfüllen</button><button class="btn" onclick="devDg()">🏆 Verlies-Stufen bis 20 freischalten</button><button class="btn" onclick="devHero()">☠ Wochenbeute zurücksetzen</button><button class="btn" onclick="devMarks()">🎖️ +50 Ehrenmarken</button><button class="btn" onclick="devDaily()">📅 Tagesaufträge neu</button></div>`;
  return h;}
@@ -8807,7 +8807,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-13 18:45';
+const BUILD='2026-12-13 18:50';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
