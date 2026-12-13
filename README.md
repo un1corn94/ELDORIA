@@ -41,3 +41,5 @@ Die Leiste hat 8 gleichwertige Plätze (Tasten 1–6, Q, E, `NBAR`/`BARK`). Jede
 Am 12.12.2026 (20:30) auch in die normale Version (`public/index.html`) übernommen: nur die freie Leiste, sonst nichts aus der Testfassung.
 
 Am 13.12.2026: Die Leiste hat jetzt 10 Plätze (Tasten 1–8, Q, E; `BQ` = erster Q/E-Platz), in der Test- und der normalen Version. Spielstände mit 6 oder 8 Plätzen werden umgerechnet (`fixBar`), Q und E bleiben, was sie waren.
+
+Am 13.12.2026 (15:45, Testfassung): Zwölf weitere Stadtbewohner als Meshy-Figuren mit Ruhebewegung (`welt3d/npc/<id>.glb`): Garrick (`ruest`), Kira (`waffen`), Oswin (`juwel`), Yara (`segen`), Nyra (`stern`), Hedda (`pkoch`), Brom (`pberg`), Mirle (`pkraut`), Alma (`pnaeh`), Aurelia (`pjuw`), Wirtin Berta (`wirtin`) und Bäuerin Hilde (`dorf`). Händlerin Mira fehlt noch: Meshy kann ihr Skelett nicht bewegen (keine Zehenknochen), sie bleibt vorerst die gebaute Figur. Teemla schlägt jetzt gerade von oben auf den Amboss („Charged_Axe_Chop“, zugeschnitten auf 3,4–4,9 s; Aufschlag bei 70 % des Schlags, `NPC3D.T.schmied.imp`) statt mit Drehung auszuholen. Die Testfassung hat ausserdem die Leiste mit 10 Plätzen.

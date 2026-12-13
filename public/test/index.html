@@ -3992,16 +3992,20 @@ MOB3D.haenge=function(o,n){const D=MOB3D.d[n],T=MOB3D.T[n],inn=o.inner;inn.child
   if(k==='run')f.akt.run.setEffectiveTimeScale(clamp((m.b&&m.b.spd||95)/95,.75,1.5));
   f.mixer.update(dt);};};
 // ================= Andrew, Teemla, Lilou und DarkPrevaitor als fertige 3D-Figuren (Meshy, welt3d/npc/<id>.glb) =================
-// Die gebaute Figur bleibt unsichtbar darunter (Blickrichtung, Aura, Funken), sichtbar ist das Modell mit seinen Bewegungen: idle, bei Teemla dazu hit (Hammerschlag).
+// Die gebaute Figur bleibt unsichtbar darunter (Blickrichtung, Aura, Funken), sichtbar ist das Modell mit seinen Bewegungen: idle, bei Teemla dazu hit (gerader Hammerschlag von oben auf den Amboss; imp = Anteil des Schlags bis zum Aufschlag).
 // hoch = Höhe im Raum der Figur (Teemla steht zusätzlich 1.14-fach gross da).
-const NPC3D={d:{},laedt:false,T:{schmied:{hoch:2.1,hell:1.15},hauptmann:{hoch:2.3,hell:1.1},alchemist:{hoch:2.05,hell:1.15},teleport:{hoch:2.25,hell:1.3}}};
+const NPC3D={d:{},laedt:false,T:{schmied:{hoch:2.1,hell:1.15,imp:.7},hauptmann:{hoch:2.3,hell:1.1},alchemist:{hoch:2.05,hell:1.15},teleport:{hoch:2.25,hell:1.3},
+ // Händler, Lehrer, Wirtin und Bäuerin; nm = nur für diese Figur (z. B. haendler: Jorun im Lager hat dieselbe Kennung wie Mira – Mira fehlt noch,
+ // ihr Meshy-Skelett lässt sich nicht bewegen)
+ ruest:{hoch:2.3,hell:1.1},waffen:{hoch:2.1,hell:1.15},juwel:{hoch:1.85,hell:1.15},segen:{hoch:2.1,hell:1.15},stern:{hoch:2.1,hell:1.2},
+ pkoch:{hoch:2.0,hell:1.15},pberg:{hoch:1.8,hell:1.2},pkraut:{hoch:2.0,hell:1.15},pnaeh:{hoch:2.1,hell:1.15},pjuw:{hoch:2.1,hell:1.15},wirtin:{hoch:2.05,hell:1.15},dorf:{hoch:2.05,hell:1.15}}};
 NPC3D.lade=function(){if(NPC3D.laedt||!WELT3D_ORT||typeof THREE==='undefined'||location.protocol==='file:')return;NPC3D.laedt=true;
  const eins=n=>fetch(WELT3D_ORT+'npc/'+n+'.glb').then(r=>{if(!r.ok)throw new Error(n+'.glb: '+r.status);return r.arrayBuffer();}).then(MOB3D.lies)
   .then(D=>{D.mat=new THREE.MeshStandardMaterial({map:D.tx,roughness:.8,metalness:0,skinning:true});D.mat.color.setScalar(NPC3D.T[n].hell);D.mat.userData.e=0;NPC3D.d[n]=D;
    if(typeof NPCS!=='undefined')for(const q of NPCS)if(q.id===n)NPC3D.haenge(q);})
   .catch(e=>console.warn('Figur „'+n+'“ nicht geladen – es bleibt die gebaute.',e&&e.message||e));
  Object.keys(NPC3D.T).forEach(eins);};
-NPC3D.haenge=function(n){const D=NPC3D.d[n.id],h=n.h3;if(!D||!h||h.rig!=='hero'||n.m3d)return;if(h.fz&&h.fz.on&&typeof npcThaw==='function')npcThaw(n);
+NPC3D.haenge=function(n){const D=NPC3D.d[n.id],h=n.h3,t=NPC3D.T[n.id];if(!D||!h||h.rig!=='hero'||n.m3d||(t&&t.nm&&t.nm!==n.name))return;if(h.fz&&h.fz.on&&typeof npcThaw==='function')npcThaw(n);
  const f=MOB3D.neu(null,D),bx=D.bx;f.o.scale.setScalar(NPC3D.T[n.id].hoch/(bx.max.y-bx.min.y));f.o.rotation.y=Math.PI/2;f.o.traverse(o=>{if(o.isMesh)o.castShadow=true;});
  if(n.id==='schmied')NPC3D.hammer(f,D);
  h.b.visible=false;if(h.wp)h.wp.visible=false;h.g.add(f.o);n.m3d=f;MOB3D.spiele(f,'idle',0);f.akt.idle.time=Math.random()*D.clips.idle.duration;};
@@ -4012,7 +4016,7 @@ NPC3D.hammer=function(f,D){const i=D.j.nodes.findIndex(q=>/RightHand$/.test(q.na
  mesh(new THREE.CylinderGeometry(.022,.026,.5,8),holz,0,.12,0,g);mesh(new THREE.BoxGeometry(.2,.11,.11),eis,0,.38,0,g);mesh(new THREE.BoxGeometry(.05,.13,.13),M('#c87a3a',{metalness:.6,roughness:.4}),0,.38,0,g);
  g.position.set(0,.08,.02);g.rotation.set(...NPC3D.R);k.add(g);f.hammer=g;};
 // Teemla holt aus: Schlag abspielen; Rückgabe: wann der Hammer aufschlägt und wie lang der Schlag dauert
-NPC3D.hit=function(n){const f=n.m3d;if(!f||!f.akt.hit)return null;const d=f.akt.hit.getClip().duration;MOB3D.spiele(f,'hit',.12);f.hitBis=time+d;return {imp:d*.6,dur:d};};
+NPC3D.hit=function(n){const f=n.m3d;if(!f||!f.akt.hit)return null;const d=f.akt.hit.getClip().duration;MOB3D.spiele(f,'hit',.12);f.hitBis=time+d;return {imp:d*(NPC3D.T[n.id].imp||.6),dur:d};};
 NPC3D.takt=function(n){const f=n.m3d;if(f.jetzt==='hit'&&time>f.hitBis-.15)MOB3D.spiele(f,'idle',.3);f.mixer.update(Math.min(ADT,.05));};
 // ================= Tannen, Büsche, Kakteen und Steine als fertige 3D-Modelle (Dunkelwald, Aschewüste) =================
 // Aus Meshy (Bild → 3D, stark verkleinert, weil sie tausendfach stehen), Dateien tanne/busch/kaktus/stein.glb im Ordner WELT3D_ORT.
@@ -8016,9 +8020,9 @@ addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&k==='s'){e.preventDefault();manualSave();return;}
  keys[k]=true;
  if(k.startsWith('arrow')||k===' '||k==='tab'||k==='f2')e.preventDefault();
- if(e.repeat&&!['1','2','3','4','5','6'].includes(k))return;
- if(['1','2','3','4','5','6'].includes(k))castSlot(+k-1);
- else if(k==='q')castSlot(6);else if(k==='e')castSlot(7);
+ if(e.repeat&&!['1','2','3','4','5','6','7','8'].includes(k))return;
+ if(['1','2','3','4','5','6','7','8'].includes(k))castSlot(+k-1);
+ else if(k==='q')castSlot(BQ);else if(k==='e')castSlot(BQ+1);
  else if(k==='i')toggleWin('winInv');else if(k==='c')toggleWin('winChar');else if(k==='t')toggleWin('winTal');else if(k==='k'||k==='p')toggleWin('winSkill');else if(k==='g')toggleWin('winGrp');else if(k==='r')fishKey();else if(k==='b')profToggle();else if(k==='l')wkToggle();else if(k==='j')toggleWin('winStory');else if(k==='m')toggleWin('winMap');else if(k==='h')toggleWin('winHelp');else if(k==='o')toggleWin('winSet');
  else if(k==='enter'){e.preventDefault();openChat();}
  else if(k==='tab')cycleTarget();
@@ -8064,10 +8068,10 @@ function itemTip(it,equipped){
  return s;
 }
 // ================= Skillbuch & Leiste =================
-// Leiste: 8 Plätze (Tasten 1–6, Q, E). Ein Platz hält eine Fähigkeit (Zahl), ist leer (-1) oder hält einen Gegenstand:
+// Leiste: 10 Plätze (Tasten 1–8, Q, E). Ein Platz hält eine Fähigkeit (Zahl), ist leer (-1) oder hält einen Gegenstand:
 // 'auto:hp' / 'auto:mp' = stärkster Heil- bzw. Manatrank (so wie früher Q und E), 'potion:hp|mp' = Trank vom Händler,
 // 'fish:<art>' = Trank, Elixier, Wetzstein, Gericht oder Fisch aus dem Inventar (Art wie im Inventar).
-const NB=6,NBAR=8,BARK=['1','2','3','4','5','6','Q','E'];
+const NB=6,NBAR=10,BQ=8,BARK=['1','2','3','4','5','6','7','8','Q','E'];
 function barItemKey(it){if(!it)return null;if(it.type==='potion')return'potion:'+it.kind;if(it.type!=='fish')return null;const f=fishInfo(it.kind);
  if(f.mahl){const a=f.mahl.art||'mahl';return a==='trank'||a==='mahl'||a==='elix'||a==='wetz'?'fish:'+it.kind:null;}return f.heal?'fish:'+it.kind:null;}
 const barEntOk=v=>typeof v==='string'&&(/^(auto|potion):(hp|mp)$/.test(v)||/^fish:[\w-]{1,40}$/.test(v));
@@ -8090,12 +8094,14 @@ const SKT={melee:'Nahkampf',proj:'Geschoss',aoeSelf:'Fläche um dich',aoeTarget:
 let SKSEL=null,DRG=null,DRAGT=-1e9,GZ=[];
 const skOpen=()=>!$('winSkill').classList.contains('hidden');
 function fixBar(p){const sk=CLASSES[p.ck].skills,n=sk.length,b=p.bar;
- if(Array.isArray(b)&&b.length){const o=[],seen=new Set(),alt=b.length<=NB;for(let i=0;i<NBAR;i++){let v=b[i];
-   if(alt&&i>=NB)v=i===NB?'auto:hp':'auto:mp';   // ältere Spielstände: Q und E wie bisher
+ if(Array.isArray(b)&&b.length){const o=[],seen=new Set();
+  // ältere Spielstände: 6 Plätze (Q/E = stärkster Trank) oder 8 Plätze (Q/E auf 6 und 7) → 10 Plätze, Q und E am Ende
+  const q=b.length<=NB?[...b.slice(0,NB),-1,-1,'auto:hp','auto:mp']:b.length<=8?[...b.slice(0,NB),-1,-1,b[6],b[7]]:b;
+  for(let i=0;i<NBAR;i++){let v=q[i];if(v===undefined)v=-1;
    if(typeof v==='string')v=barEntOk(v)&&!seen.has(v)?v:-1;
    else v=Number.isInteger(v)&&v>=0&&v<n&&!seen.has(v)&&(sk[v].sp==null||sk[v].sp===p.spec)?v:-1;
    if(v!==-1)seen.add(v);o.push(v);}return o;}
- const o=[0,1,2,3,-1,-1,'auto:hp','auto:mp'];let f=4;for(let i=4;i<n&&f<NB;i++)if(p.lvl>=sk[i].lv&&sk[i].sp==null)o[f++]=i;if(p.lvl>=8)p.barNew=1;return o;}
+ const o=[0,1,2,3,-1,-1,-1,-1,'auto:hp','auto:mp'];let f=4;for(let i=4;i<n&&f<BQ;i++)if(p.lvl>=sk[i].lv&&sk[i].sp==null)o[f++]=i;if(p.lvl>=8)p.barNew=1;return o;}
 function castSlot(n){const v=P.bar[n];if(typeof v==='string')useEnt(v);else if(v>=0)tryCast(v);}
 function barClick(n){if(performance.now()-DRAGT<350||performance.now()-IVT<350)return;
  if(SKSEL!=null&&skOpen()){const i=SKSEL;SKSEL=null;barSet(i,n,-1);skState();return;}
@@ -8135,8 +8141,8 @@ addEventListener('pointerup',e=>{if(!DRG||e.pointerId!==DRG.pid)return;const d=D
 addEventListener('pointercancel',e=>{if(DRG&&e.pointerId===DRG.pid)dragEnd();});
 function buildBar(){
  const bar=$('bar');bar.innerHTML='';barEls=[];
- for(let n=0;n<NBAR;n++){if(n===NB){const sp=document.createElement('div');sp.className='sep';bar.appendChild(sp);}
-  const d=document.createElement('div'),v=P.bar[n];d.className='slot'+(n>=NB?' pot':'')+(v===-1?' emp':'');d.dataset.bs=n;
+ for(let n=0;n<NBAR;n++){if(n===BQ){const sp=document.createElement('div');sp.className='sep';bar.appendChild(sp);}
+  const d=document.createElement('div'),v=P.bar[n];d.className='slot'+(n>=BQ?' pot':'')+(v===-1?' emp':'');d.dataset.bs=n;
   d.innerHTML=`<span class="k">${BARK[n]}</span>${entIcon(v)}<span class="c"></span><div class="cd"></div><div class="cdt"></div><div class="lk"></div>`;
   d.onclick=()=>barClick(n);d.addEventListener('pointerdown',e=>{if(barEd()&&P.bar[n]!==-1)dragStart(e,P.bar[n],n);});
   tipOn(d,()=>{const v=P.bar[n];return typeof v==='string'?entTip(v)+'<br><span class="muted">Solange Inventar oder Skillbuch offen sind: ziehen = verschieben, herausziehen = entfernen.</span>':v>=0?skillTip(CLS.skills[v]):'<span class="muted">Leerer Platz – zieh eine Fähigkeit aus dem Skillbuch (K) oder einen Trank, ein Essen oder einen Fisch aus dem Inventar (I) hierher.</span>';},true);
@@ -8615,7 +8621,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-12 20:20';
+const BUILD='2026-12-13 15:45';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -8705,7 +8711,7 @@ function startGame(p,fresh){
  if(!fresh&&QUESTS0[P.q0])log(`🧭 Erste Schritte (${P.q0+1}/${QUESTS0.length}): <b>${QUESTS0[P.q0].n}</b> – ${QUESTS0[P.q0].txt}`,'#8fd8ff');
  q0Check();
  if(!fresh&&P.lvl>=SPEC_LV&&P.spec==null)log('⚜️ <b>Neu: Spezialisierung</b> – ab Stufe 10 wählst du im Talentfenster (Taste T) eine von zwei Rollen für deine Klasse.','#f0d28a');
- if(P.barNew){delete P.barNew;log('📘 <b>Neu: Skillbuch</b> (Taste K oder Menü) – dort warten weitere Fähigkeiten. Zieh sie auf die Plätze 1–6 der Leiste.','#8fd8ff');}
+ if(P.barNew){delete P.barNew;log('📘 <b>Neu: Skillbuch</b> (Taste K oder Menü) – dort warten weitere Fähigkeiten. Zieh sie auf die Plätze 1–8 der Leiste.','#8fd8ff');}
  save();
 }
 let fpsMx=0;const FPSW=[];let lowFps=0,fpsN=0,fpsT=0,last=performance.now(),hudT=0,chatT=12,saveT=20;
