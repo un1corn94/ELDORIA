@@ -3965,12 +3965,13 @@ const MODELL={kl:{},wartet:new Set(),lebt:0,MAX:10,HOCH:2.2,BASIS:1.9,
  K:{magier:{hoch:2.2,waffe:'stab',tempo:1.2,frei:{tot:1,treffer:1},trage:[{ober:[-.3,-1,.1],unter:[-.08,-.12,1],spitze:[0,1,0]}]},
   priesterin:{hoch:2.15,waffe:'sonnenstab',tempo:1.4,frei:{tot:1,treffer:1},trage:[{ober:[-.3,-1,.1],unter:[-.08,-.12,1],spitze:[0,1,0],zauber:{ober:[-.3,-.42,.8],unter:[-.05,-.58,.8],spitze:[0,.72,.6]}}]},
   ritter:{hoch:2.35,waffe:'schwert',tempo:1.4,rau:.7,metall:.15,frei:{tot:1,treffer:1,hit:1,hit2:1,gross:1},
-   trage:[{ober:[-.32,-1,.02],unter:[-.12,-.5,.85],spitze:[-.12,.85,.5]},{ober:[.32,-1,.02],unter:[.12,-.5,.85],spitze:[.12,.85,.5]}]},
+   trage:[{ober:[-.32,-1,.02],unter:[-.12,-.5,.85],spitze:[-.12,.85,.5]},{ober:[.32,-1,.02],unter:[.12,-.5,.85],spitze:[.12,.85,.5]}],
+   schild:{k:'blau',feld:['#3d6fd8','#2850b4','#1a3486'],rand:'#c3c9d4',gr:.25,ab:.05,trage:{ober:[.3,-1,.14],unter:[-.18,-.32,.93],spitze:[.1,.9,.4]}}},
   assassine:{hoch:2.2,waffe:'dolch',tempo:1.5,hell:1.3,frei:{tot:1,treffer:1,hit:1,hit2:1,gross:1},
    trage:[{ober:[-.3,-1,-.05],unter:[-.1,-.35,.93],spitze:[-.2,.9,.4]},{ober:[.3,-1,-.05],unter:[.1,-.35,.93],spitze:[.2,.9,.4]}]}}};
 // Ganze Figuren als Skin: ein eigener Eintrag mit eigenen Dateien (<schlüssel>.json/.jpg und Waffenbild), an eine Klasse gebunden. Im Aussehen eines Helden steht er als achtes Feld „F<schlüssel>“.
 // Die Höhe ist so gewählt, dass der Körper so gross ist wie bei der normalen Figur der Klasse (Geweih und Federbusch kommen obendrauf).
-MODELL.K.ritterxmas=Object.assign({},MODELL.K.ritter,{hoch:2.59,koerper:2.35,waffe:'xmasschwert',skin:{ck:'ritter',n:'Weihnachtsrüstung',ic:'🎄',d:'Festliche Rüstung mit Geweih-Helm und rotem Federbusch, dazu zwei Zuckerstangen-Schwerter'}});
+MODELL.K.ritterxmas=Object.assign({},MODELL.K.ritter,{hoch:2.59,koerper:2.35,waffe:'xmasschwert',schild:Object.assign({},MODELL.K.ritter.schild,{k:'rot',feld:['#d8343a','#b0222a','#7a1218'],rand:'#e8e2d0'}),skin:{ck:'ritter',n:'Weihnachtsrüstung',ic:'🎄',d:'Festliche Rüstung mit Geweih-Helm und rotem Federbusch, dazu zwei Zuckerstangen-Schwerter'}});
 for(const k in MODELL.K)MODELL.kl[k]={};
 MODELL.d=MODELL.kl.magier;
 MODELL.wahl=function(ck,look){const L=typeof look==='string'?parseLook(look):look||{},K=L.fig&&MODELL.K[L.fig];return K&&K.skin&&K.skin.ck===ck&&!MODELL.kl[L.fig].kaputt?L.fig:ck;};
@@ -4007,7 +4008,7 @@ MODELL.baue=function(D,K,j,tx,sx){const A=(a,n)=>new THREE.BufferAttribute(a,n),
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',A(sp,3));sg.setAttribute('uv',A(su,2));sg.setIndex(six);sg.computeVertexNormals();D.geo=g;D.stabGeo=sg;
  D.mat=new THREE.MeshStandardMaterial({map:tx,roughness:K.rau||.85,metalness:K.metall||.03,skinning:true});if(K.hell)D.mat.color.setScalar(K.hell);D.stabMat=new THREE.MeshStandardMaterial({map:sx,roughness:.6,metalness:.1,side:THREE.DoubleSide});};
 // Eine Figur: eigene Knochen und eigener Mischer, Netz und Material geteilt. Die Faust (Fingerknochen der Waffenhände) wird erst nach dem Binden gedreht, damit sie das Netz verformt.
-MODELL.neu=function(ck){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE.Group(),kn=D.kn.map(k=>{const b=new THREE.Bone();b.name=k.n;b.position.fromArray(k.p);b.quaternion.fromArray(k.q);return b;});
+MODELL.neu=function(ck,stil){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE.Group(),kn=D.kn.map(k=>{const b=new THREE.Bone();b.name=k.n;b.position.fromArray(k.p);b.quaternion.fromArray(k.q);return b;});
  D.kn.forEach((k,i)=>{(k.e>=0?kn[k.e]:o).add(kn[i]);});o.updateMatrixWorld(true);
  const sk=new THREE.Skeleton(kn),netz=new THREE.SkinnedMesh(D.geo,D.mat);o.add(netz);netz.bind(sk);netz.frustumCulled=false;netz.castShadow=true;
  for(const f of D.finger)kn[f[0]].quaternion.fromArray(f,1);
@@ -4016,11 +4017,45 @@ MODELL.neu=function(ck){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE.Group()
   return {arm:kn[G.arm],unter:kn[G.unter],hand:kn[G.hand],halt,f:new THREE.Vector3().fromArray(G.f),t:new THREE.Vector3().fromArray(G.t),T:K.trage[i]};});
  o.scale.setScalar(K.hoch/D.hoehe);o.rotation.y=Math.PI/2;
  const mixer=new THREE.AnimationMixer(o),akt={};for(const nm in D.clips){const a=akt[nm]=mixer.clipAction(D.clips[nm]);if(nm==='hit'||nm==='hit2'||nm==='tot'||nm==='treffer'){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}}
- return {ck,K,o,sk,mixer,akt,jetzt:null,hitBis:0,hk:'hit',hn:0,lz:0,lt:0,w:null,tw:{},totSeit:null,arme,hoch:K.hoch,arm:arme[0].arm,unter:arme[0].unter,hand:arme[0].hand};};
+ let schild=null;if(stil===2&&K.schild&&arme[1]){arme[1].halt.visible=false;arme[1].T=K.schild.trage;schild=MODELL.schildNeu(D,K);o.add(schild);}   // Beschützer: Schild statt zweitem Schwert
+ return {ck,K,o,sk,mixer,akt,jetzt:null,hitBis:0,hk:'hit',hn:0,lz:0,lt:0,w:null,tw:{},totSeit:null,arme,schild,hoch:K.hoch,arm:arme[0].arm,unter:arme[0].unter,hand:arme[0].hand};};
+// Ritter-Schild (Beschützer): Dreieckschild, gemalt wie die Rüstung – königsblaues Feld, Goldborte, goldenes Kreuz mit Kleeblatt-Enden, Stahlrand.
+// Geometrie und Bild je Farbe einmal gebaut; Grösse im Mass der Figur (D.hoehe). Der Schild hängt am linken Unterarm: Mitte zwischen Ellbogen und Hand,
+// nach aussen versetzt, aufrecht, das Feld zeigt quer zur Richtung des Unterarms nach aussen (MODELL.schildTakt).
+MODELL.SCH={};
+MODELL.schildForm=function(){const S=new THREE.Shape();S.moveTo(-.5,.42);S.quadraticCurveTo(0,.52,.5,.42);S.lineTo(.5,.05);S.bezierCurveTo(.5,-.38,.2,-.62,0,-.8);S.bezierCurveTo(-.2,-.62,-.5,-.38,-.5,.05);S.closePath();return S;};
+MODELL.schildBild=function(f){const W=512,H=640,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),X=x=>(x+.5)*W,Y=y=>(.52-y)/1.32*H;
+ const pfad=k=>{g.beginPath();g.moveTo(X(-.5*k),Y(.42*k+.0));g.quadraticCurveTo(X(0),Y(.52*k),X(.5*k),Y(.42*k));g.lineTo(X(.5*k),Y(.05*k));g.bezierCurveTo(X(.5*k),Y(-.38*k),X(.2*k),Y(-.62*k),X(0),Y(-.8*k));g.bezierCurveTo(X(-.2*k),Y(-.62*k),X(-.5*k),Y(-.38*k),X(-.5*k),Y(.05*k));g.closePath();};
+ let gr=g.createLinearGradient(0,0,W*.3,H);gr.addColorStop(0,f.feld[0]);gr.addColorStop(.55,f.feld[1]);gr.addColorStop(1,f.feld[2]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ for(let i=0;i<260;i++){const x=Math.random()*W,y=Math.random()*H,l=20+Math.random()*70;g.strokeStyle=Math.random()<.5?'rgba(255,255,255,.05)':'rgba(0,0,30,.07)';g.lineWidth=2+Math.random()*5;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*14,y+l);g.stroke();}
+ gr=g.createRadialGradient(W*.35,H*.25,20,W*.5,H*.45,W*.75);gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(1,'rgba(0,0,20,.28)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ const gold=(x0,y0,x1,y1)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,'#fff0a8');q.addColorStop(.35,'#f0c24a');q.addColorStop(.7,'#b9801e');q.addColorStop(1,'#7a4c10');return q;};
+ // Goldborte innen
+ pfad(.86);g.lineJoin='round';g.lineWidth=26;g.strokeStyle='#5a3a0c';g.stroke();g.lineWidth=20;g.strokeStyle=gold(0,0,W,H);g.stroke();g.lineWidth=3;g.strokeStyle='rgba(255,248,200,.7)';pfad(.83);g.stroke();
+ // Kreuz mit Kleeblatt-Enden
+ const cx=W/2,cy=H*.42,a=H*.27,b=W*.29,t=W*.075,ende=(x,y,dx,dy)=>{for(const[o,r]of[[0,1.05],[1,.78],[-1,.78]]){const px=x+dx*t*.9+(o?-dy*o*t*.75:0),py=y+dy*t*.9+(o?dx*o*t*.75:0);g.moveTo(px+t*r,py);g.arc(px,py,t*r,0,TAU);}};
+ const kreuz=()=>{g.beginPath();g.rect(cx-t/2,cy-a,t,a*2.05);g.rect(cx-b,cy-a*.35-t/2,b*2,t);ende(cx,cy-a,0,-1);ende(cx,cy+a*1.05,0,1);ende(cx-b,cy-a*.35,-1,0);ende(cx+b,cy-a*.35,1,0);};
+ g.save();g.translate(5,7);kreuz();g.fillStyle='rgba(0,0,25,.45)';g.fill();g.restore();
+ kreuz();g.fillStyle=gold(cx-b,cy-a,cx+b,cy+a);g.fill();g.lineWidth=4;g.strokeStyle='#6a420e';g.stroke();
+ g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.25;g.translate(-2,-3);kreuz();g.fillStyle='#fff6c0';g.fill();g.restore();
+ // Nieten in der Borte
+ for(let i=0;i<14;i++){const u=i/14,y=.42-u*1.1,x=y>.05?.43:.43*Math.max(.05,1-((.05-y)/.85)**1.6);for(const sx of[-1,1]){const px=X(sx*x*.86),py=Y(y*.86);if(py>H*.93)continue;const r=g.createRadialGradient(px-2,py-2,1,px,py,7);r.addColorStop(0,'#ffffff');r.addColorStop(.5,'#c9ced8');r.addColorStop(1,'#4a5060');g.fillStyle=r;g.beginPath();g.arc(px,py,6,0,TAU);g.fill();}}
+ const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return tx;};
+MODELL.schildNeu=function(D,K){const f=K.schild,key=f.k+':'+D.hoehe;let S=MODELL.SCH[key];
+ if(!S){const form=MODELL.schildForm(),front=new THREE.ShapeGeometry(form,20),pos=front.attributes.position,uv=new Float32Array(pos.count*2);
+   for(let i=0;i<pos.count;i++){uv[i*2]=pos.getX(i)+.5;uv[i*2+1]=(pos.getY(i)+.8)/1.32;}front.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+   const rand=new THREE.ExtrudeGeometry(form,{depth:.05,bevelEnabled:true,bevelThickness:.025,bevelSize:.03,bevelSegments:3,curveSegments:20});rand.translate(0,0,-.05);
+   S=MODELL.SCH[key]={front,rand,fm:new THREE.MeshStandardMaterial({map:MODELL.schildBild(f),roughness:.62,metalness:.12}),rm:new THREE.MeshStandardMaterial({color:f.rand,roughness:.3,metalness:.75,envMap:typeof envTex==='function'?envTex():null,envMapIntensity:1})};}
+ const g=new THREE.Group(),r=new THREE.Mesh(S.rand,S.rm),v=new THREE.Mesh(S.front,S.fm);v.position.z=.027;v.scale.set(.985,.985,1);r.castShadow=v.castShadow=true;r.frustumCulled=v.frustumCulled=false;g.add(r,v);
+ const hb=D.hoehe*(K.koerper||K.hoch)/K.hoch;g.scale.setScalar(hb*f.gr);g.userData.ab=hb*f.ab;return g;};   // Körperhöhe (ohne Geweih beim Weihnachts-Skin)
+MODELL.schildTakt=function(m){const S=m.schild,a=m.arme[1];if(!S||!a)return;const V=()=>new THREE.Vector3();m.o.updateWorldMatrix(true,false);
+ const e=m.o.worldToLocal(a.unter.getWorldPosition(V())),hd=m.o.worldToLocal(a.hand.getWorldPosition(V())),fh=V().subVectors(hd,e);fh.y=0;
+ let n=fh.lengthSq()>1e-8?V().crossVectors(new THREE.Vector3(0,1,0),fh.normalize()):V().set(.8,0,.6);if(n.x<0)n.negate();n.normalize();
+ S.position.copy(e.lerp(hd,.55)).addScaledVector(n,S.userData.ab);S.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(new THREE.Vector3(0,1,0),n).normalize(),new THREE.Vector3(0,1,0),n));};
 // Die Flügel saßen bei einer 1.9 hohen Figur (BASIS) richtig und wachsen und wandern mit der Höhe der Figur.
 MODELL.fluegel=function(h){const w=h&&h.wings;if(!w)return;const k=h.modell?(h.modell.K.koerper||h.modell.hoch)/MODELL.BASIS:1;w.scale.setScalar(k);if(h.rig==='hero')w.position.set(-.2*k,1.52*k,0);};
 MODELL.haenge=function(h,ck){ck=ck||h.mk;const D=MODELL.kl[ck];if(h.modell||!D)return;h.mk=ck;if(!D.fertig){if(!D.kaputt){MODELL.wartet.add(h);MODELL.lade(ck);}return;}if(MODELL.lebt>=MODELL.MAX)return;
- const m=MODELL.neu(ck);h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);MODELL.fluegel(h);};
+ const m=MODELL.neu(ck,h.mStil);h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);MODELL.fluegel(h);};
 MODELL.ab=function(h){MODELL.wartet.delete(h);const m=h.modell;if(!m)return;h.modell=null;MODELL.lebt--;m.mixer.stopAllAction();h.g.remove(m.o);m.sk.dispose();h.b.visible=true;if(h.wings)h.b.add(h.wings);MODELL.fluegel(h);};
 // Einstellung umgeschaltet: eigene Figur und Vorschau neu bauen lassen
 MODELL.neuBauen=function(){if(typeof P!=='undefined'&&P&&P.h3)P.h3.lookS=null;if(typeof PV!=='undefined'&&PV)PV.key=null;};
@@ -4035,7 +4070,7 @@ MODELL.takt=function(h,u,lunge){const m=h.modell,dt=Math.min(ADT,.05);let k='idl
   m.lt=lunge>0?m.lt+dt:0;if(m.lt>.45&&m.akt.gross)k='gross';else if(time<m.hitBis)k=m.hk;else if(h.spd>15)k='run';}
  m.lz=lunge;if(m.jetzt!==k)MODELL.spiele(m,k,k===m.hk?.07:.16);
  if(k==='run')m.akt.run.setEffectiveTimeScale(.95*clamp(h.spd/200,.5,1.5));
- m.mixer.update(dt);MODELL.trage(m,k,dt);};
+ m.mixer.update(dt);MODELL.trage(m,k,dt);if(m.schild)MODELL.schildTakt(m);};
 // Tragehaltung: Oberarm, Unterarm und Hand jedes Waffenarms auf feste Richtungen drehen (ausser im Fallen und – je nach Klasse – im Schlag), damit die Waffe ruhig und richtig herum in der Faust liegt
 MODELL.trage=function(m,k,dt){const Q=()=>new THREE.Quaternion(),V=()=>new THREE.Vector3(),ziel=m.K.frei[k]?0:1;
  m.w=m.w==null?ziel:m.w+(ziel-m.w)*Math.min(1,dt*(ziel<m.w?16:7));const ow=m.o.getWorldQuaternion(Q()),welt=a=>V().fromArray(a).normalize().applyQuaternion(ow);
@@ -6522,7 +6557,7 @@ function buildTown(){
 
 // ---------- Figuren ----------
 function freeHero(h){MODELL.ab(h);const keep=new Set(Object.values(GEO));h.g.traverse(o=>{if(o.geometry&&!keep.has(o.geometry)&&!o.isSprite)o.geometry.dispose();});h.mats.forEach(m=>m.dispose());}
-function makeHero(ck,col,hair,isPlayer,look,mod){const h=makeHero0(ck,col,hair,isPlayer,look);trimShadows(h.g);if(MODELL.will(ck,look,mod))MODELL.haenge(h,MODELL.wahl(ck,look));return h;}
+function makeHero(ck,col,hair,isPlayer,look,mod){const h=makeHero0(ck,col,hair,isPlayer,look);trimShadows(h.g);h.mStil=look?((typeof look==='string'?parseLook(look):look)||{}).stil||0:0;if(MODELL.will(ck,look,mod))MODELL.haenge(h,MODELL.wahl(ck,look));return h;}
 function makeHero0(ck,col,hair,isPlayer,look){
  if(CLASSES[ck]||['waldlaeuferin','koenig','haendlerin','schmied','schatten','ruestmeister','waffenh','juwelier','seherin'].includes(ck))return makeHeroRig(ck,col,isPlayer,typeof look==='string'?parseLook(look):look);
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
@@ -8807,7 +8842,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-13 18:50';
+const BUILD='2026-12-13 21:15';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
