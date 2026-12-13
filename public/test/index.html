@@ -855,8 +855,8 @@ const SCHILDR=[{k:'holz',feld:['#9a6a3e','#7a4e2c','#53321a'],rand:'#8d939c',mot
 function lookNames(sl,ck){return sl==='helm'?HELMS:sl==='ruestung'?BODYS[CLASSES[ck].armor]:sl==='schultern'?SHLDS:sl==='umhang'?CAPES:sl==='waffe'?WPNS[ck]:null;}
 const LOOKSL=['waffe','ruestung','helm','schultern','umhang','handschuhe','stiefel'];
 let TRY=null;   // Vorschau beim Händler: {Platz:[Form,Farbsatz,Seltenheit]}
-function lookStr(eq,sk){let s='';for(const sl of LOOKSL){const t=TRY&&TRY[sl],it=eq[sl],k=t?null:shSkin(sl,sk);s+=(t?t.join('.'):k?`${sl==='helm'&&k.helm!=null?k.helm:it&&it.lk!=null?it.lk:lookNames(sl,P.ck)?0:-1}.${k.pal}.${Math.max(it?it.rar|0:1,k.rar|0)}`:it&&it.pal!=null?`${it.lk==null?-1:it.lk}.${it.pal}.${it.rar}`:'')+'|';}if(eq.schild&&schildAktiv(P))s+='S'+(eq.schild.rar|0)+'|';return s+(sk&&sk.g&&MODELL.K[sk.g]&&MODELL.K[sk.g].skin?'F'+sk.g:'');}
-function parseLook(s){const L={};if(typeof s!=='string')return L;s.split('|').slice(0,LOOKSL.length).forEach((q,i)=>{if(!q)return;const a=q.split('.').map(v=>parseInt(v,10));if(a.length===3&&a.every(Number.isFinite))L[LOOKSL[i]]=[clamp(a[0],-1,9),palIdx(a[1]),clamp(a[2],0,4)];});const ks=/~([123])$/.exec(s);if(ks)L.stil=+ks[1];const fg=/\|F([a-z0-9]{1,24})(?:~[123])?$/.exec(s);if(fg)L.fig=fg[1];const sr=/\|S([0-4])\|/.exec(s);if(sr)L.sr=+sr[1];return L;}
+function lookStr(eq,sk){let s='';for(const sl of LOOKSL){const t=TRY&&TRY[sl],it=eq[sl],k=t?null:shSkin(sl,sk);s+=(t?t.join('.'):k?`${sl==='helm'&&k.helm!=null?k.helm:it&&it.lk!=null?it.lk:lookNames(sl,P.ck)?0:-1}.${k.pal}.${Math.max(it?it.rar|0:1,k.rar|0)}`:it&&it.pal!=null?`${it.lk==null?-1:it.lk}.${it.pal}.${it.rar}`:'')+'|';}if(eq.schild&&schildAktiv(P))s+='S'+(eq.schild.rar|0)+'|';if(!eq.waffe&&!(TRY&&TRY.waffe))s+='O|';return s+(sk&&sk.g&&MODELL.K[sk.g]&&MODELL.K[sk.g].skin?'F'+sk.g:'');}
+function parseLook(s){const L={};if(typeof s!=='string')return L;s.split('|').slice(0,LOOKSL.length).forEach((q,i)=>{if(!q)return;const a=q.split('.').map(v=>parseInt(v,10));if(a.length===3&&a.every(Number.isFinite))L[LOOKSL[i]]=[clamp(a[0],-1,9),palIdx(a[1]),clamp(a[2],0,4)];});const ks=/~([123])$/.exec(s);if(ks)L.stil=+ks[1];const fg=/\|F([a-z0-9]{1,24})(?:~[123])?$/.exec(s);if(fg)L.fig=fg[1];const sr=/\|S([0-4])\|/.exec(s);if(sr)L.sr=+sr[1];if(/\|O\|/.test(s))L.ow=1;return L;}
 
 const CLASSES={
  krieger:{name:'Krieger',icon:'🪓',col:'#c94b3b',tag:'Nahkampf · Fläche',desc:'Robuster Nahkämpfer mit verheerenden Flächenangriffen.',hp:150,hpL:17,mp:40,mpL:4,atk:12,def:6,range:50,aspd:.9,spd:150,main:'str',ranged:false,armor:'heavy',stats:{str:8,dex:4,int:2,con:7},weapon:'Zweihandaxt',wIc:'🪓',
@@ -3955,6 +3955,7 @@ const ZUCKER={dreh:0};
 // (nicht am gesendeten Aussehen) – andere Spieler leiten ihn aus der mitgesendeten Spezialisierung ab.
 const KSTIL={ritter:[1,2],krieger:[0,2]};
 // Stil im Aussehen: ~1 zwei Waffen, ~2 Waffe und Schild (nur mit angelegtem, aktivem Schild – Zeichen |S…| im Aussehen), ~3 Einhandwaffe ohne Schild.
+// Nach den sieben Teilen im Aussehen: „S<Seltenheit>|“ = Schild angelegt und aktiv, „O|“ = keine Waffe angelegt (Figur mit leeren Händen; nicht beim Anprobieren einer Waffe).
 // Ritter: Vergelter zwei Schwerter; Beschützer Schwert und Schild (ohne Schild nur das Schwert); ohne Spezialisierung mit Schild Schwert und Schild, sonst zwei Schwerter.
 // Krieger: Wächter Axt und Schild (ohne Schild nur die Axt); Berserker und ohne Spezialisierung Zweihandwaffe.
 const stilAnh=(ck,sp,lo)=>{if(!KSTIL[ck])return'';const S=/\|S[0-4]\|/.test(lo||'');
@@ -3967,7 +3968,7 @@ function stilFaustGeo(){return geo('stilFaust',()=>{const L=[];for(let i=0;i<4;i
 function stilFaust(R){const{wp,wp2,arms,shield,C}=R,p=C.stilP,hk=p.hand||(p.arm>1.05?1.1:1),hg=GEO['stilHa'+p.n],rr=(C.candy?{staff:.034,axe:.04,sword:.032,dual:.022}:{staff:.027,axe:.029,sword:.025,dual:.022})[C.weapon];
  if(!hg||!rr)return;const offen=h=>h.children.find(m=>m.isMesh&&m.geometry===hg);
  const setz=(w,hand)=>{const hm=offen(hand);if(!w||!hm||!w.children.length)return;hand.remove(hm);const f=new THREE.Mesh(stilFaustGeo(),hm.material),s=hk*Math.max(1,rr/.027);f.castShadow=true;f.scale.set(s,hk,s);w.add(f);};
- setz(wp,arms[1].hand);if(wp2)setz(wp2,arms[0].hand);
+ if(!C.ohneW){setz(wp,arms[1].hand);if(wp2)setz(wp2,arms[0].hand);}
  if(C.dualW){const hm=offen(arms[0].hand);if(hm)arms[0].hand.remove(hm);}
  else if(shield){const hm=offen(arms[0].hand);if(hm){hm.geometry=stilFaustGeo();hm.scale.set(hk,hk,hk);hm.rotation.set(0,0,Math.PI/2);hm.position.set(0,-.035,0);}}}
 // zweite Waffe: Abbild der ersten in der anderen Hand
@@ -4029,7 +4030,7 @@ MODELL.baue=function(D,K,j,tx,sx){const A=(a,n)=>new THREE.BufferAttribute(a,n),
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',A(sp,3));sg.setAttribute('uv',A(su,2));sg.setIndex(six);sg.computeVertexNormals();D.geo=g;D.stabGeo=sg;
  D.mat=new THREE.MeshStandardMaterial({map:tx,roughness:K.rau||.85,metalness:K.metall||.03,skinning:true});if(K.hell)D.mat.color.setScalar(K.hell);D.stabMat=new THREE.MeshStandardMaterial({map:sx,roughness:.6,metalness:.1,side:THREE.DoubleSide});};
 // Eine Figur: eigene Knochen und eigener Mischer, Netz und Material geteilt. Die Faust (Fingerknochen der Waffenhände) wird erst nach dem Binden gedreht, damit sie das Netz verformt.
-MODELL.neu=function(ck,stil,sr){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE.Group(),kn=D.kn.map(k=>{const b=new THREE.Bone();b.name=k.n;b.position.fromArray(k.p);b.quaternion.fromArray(k.q);return b;});
+MODELL.neu=function(ck,stil,sr,ow){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE.Group(),kn=D.kn.map(k=>{const b=new THREE.Bone();b.name=k.n;b.position.fromArray(k.p);b.quaternion.fromArray(k.q);return b;});
  D.kn.forEach((k,i)=>{(k.e>=0?kn[k.e]:o).add(kn[i]);});o.updateMatrixWorld(true);
  const sk=new THREE.Skeleton(kn),netz=new THREE.SkinnedMesh(D.geo,D.mat);o.add(netz);netz.bind(sk);netz.frustumCulled=false;netz.castShadow=true;
  for(const f of D.finger)kn[f[0]].quaternion.fromArray(f,1);
@@ -4038,7 +4039,9 @@ MODELL.neu=function(ck,stil,sr){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE
   return {arm:kn[G.arm],unter:kn[G.unter],hand:kn[G.hand],halt,f:new THREE.Vector3().fromArray(G.f),t:new THREE.Vector3().fromArray(G.t),T:K.trage[i]};});
  o.scale.setScalar(K.hoch/D.hoehe);o.rotation.y=Math.PI/2;
  const mixer=new THREE.AnimationMixer(o),akt={};for(const nm in D.clips){const a=akt[nm]=mixer.clipAction(D.clips[nm]);if(nm==='hit'||nm==='hit2'||nm==='tot'||nm==='treffer'){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}}
- let schild=null;if((stil===2||stil===3)&&K.schild&&arme[1]){arme[1].halt.visible=false;arme[1].T=K.schild.trage;if(stil===2){schild=MODELL.schildNeu(D,K,sr);o.add(schild);}}   // Schild (2) oder nur eine Waffe (3) statt zweitem Schwert
+ let schild=null;if((stil===2||stil===3)&&K.schild&&arme[1]){arme[1].halt.visible=false;arme[1].T=null;if(stil===2){arme[1].T=K.schild.trage;schild=MODELL.schildNeu(D,K,sr);o.add(schild);}}   // Schild (2) oder nur eine Waffe (3) statt zweitem Schwert
+ // keine Waffe angelegt: leere Hände – Waffe weg, der Arm folgt frei der Bewegung (keine Tragehaltung); ein Schild bleibt am Arm
+ if(ow)arme.forEach((a,i)=>{if(schild&&i===1)return;a.halt.visible=false;a.T=null;});
  return {ck,K,o,sk,mixer,akt,jetzt:null,hitBis:0,hk:'hit',hn:0,lz:0,lt:0,w:null,tw:{},totSeit:null,arme,schild,hoch:K.hoch,arm:arme[0].arm,unter:arme[0].unter,hand:arme[0].hand};};
 // Ritter-Schild (Beschützer): Dreieckschild, gemalt wie die Rüstung – königsblaues Feld, Goldborte, goldenes Kreuz mit Kleeblatt-Enden, Stahlrand.
 // Geometrie und Bild je Farbe einmal gebaut; Grösse im Mass der Figur (D.hoehe). Der Schild hängt am linken Unterarm: Mitte zwischen Ellbogen und Hand,
@@ -4081,7 +4084,7 @@ MODELL.schildTakt=function(m){const S=m.schild,a=m.arme[1];if(!S||!a)return;cons
 // Die Flügel saßen bei einer 1.9 hohen Figur (BASIS) richtig und wachsen und wandern mit der Höhe der Figur.
 MODELL.fluegel=function(h){const w=h&&h.wings;if(!w)return;const k=h.modell?(h.modell.K.koerper||h.modell.hoch)/MODELL.BASIS:1;w.scale.setScalar(k);if(h.rig==='hero')w.position.set(-.2*k,1.52*k,0);};
 MODELL.haenge=function(h,ck){ck=ck||h.mk;const D=MODELL.kl[ck];if(h.modell||!D)return;h.mk=ck;if(!D.fertig){if(!D.kaputt){MODELL.wartet.add(h);MODELL.lade(ck);}return;}if(MODELL.lebt>=MODELL.MAX)return;
- const m=MODELL.neu(ck,h.mStil,h.mSr);h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);MODELL.fluegel(h);};
+ const m=MODELL.neu(ck,h.mStil,h.mSr,h.mOw);h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);MODELL.fluegel(h);};
 MODELL.ab=function(h){MODELL.wartet.delete(h);const m=h.modell;if(!m)return;h.modell=null;MODELL.lebt--;m.mixer.stopAllAction();h.g.remove(m.o);m.sk.dispose();h.b.visible=true;if(h.wings)h.b.add(h.wings);MODELL.fluegel(h);};
 // Einstellung umgeschaltet: eigene Figur und Vorschau neu bauen lassen
 MODELL.neuBauen=function(){if(typeof P!=='undefined'&&P&&P.h3)P.h3.lookS=null;if(typeof PV!=='undefined'&&PV)PV.key=null;};
@@ -6584,7 +6587,7 @@ function buildTown(){
 
 // ---------- Figuren ----------
 function freeHero(h){MODELL.ab(h);const keep=new Set(Object.values(GEO));h.g.traverse(o=>{if(o.geometry&&!keep.has(o.geometry)&&!o.isSprite)o.geometry.dispose();});h.mats.forEach(m=>m.dispose());}
-function makeHero(ck,col,hair,isPlayer,look,mod){const h=makeHero0(ck,col,hair,isPlayer,look);trimShadows(h.g);{const L=look?((typeof look==='string'?parseLook(look):look)||{}):{};h.mStil=L.stil||0;h.mSr=L.sr!=null?L.sr:2;}if(MODELL.will(ck,look,mod))MODELL.haenge(h,MODELL.wahl(ck,look));return h;}
+function makeHero(ck,col,hair,isPlayer,look,mod){const h=makeHero0(ck,col,hair,isPlayer,look);trimShadows(h.g);{const L=look?((typeof look==='string'?parseLook(look):look)||{}):{};h.mStil=L.stil||0;h.mSr=L.sr!=null?L.sr:2;h.mOw=!!L.ow;}if(MODELL.will(ck,look,mod))MODELL.haenge(h,MODELL.wahl(ck,look));return h;}
 function makeHero0(ck,col,hair,isPlayer,look){
  if(CLASSES[ck]||['waldlaeuferin','koenig','haendlerin','schmied','schatten','ruestmeister','waffenh','juwelier','seherin'].includes(ck))return makeHeroRig(ck,col,isPlayer,typeof look==='string'?parseLook(look):look);
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
@@ -6847,6 +6850,7 @@ function makeHeroRig(ck,col,isPlayer,L){
    if(C.weapon==='staff'){C.stf=ck==='priesterin'?[1,0,2][WP[0]]||0:Math.max(0,WP[0]);C.sun=C.stf===1;if(q.gem){C.orb=new THREE.Color(q.gem).getHex();C.orbE=q.gem;C.orbC=shade(q.gem,70);}}}
  }
  if(STIL.an&&STILK[ck])stilKlasse(ck,C,col,L);
+ if(L&&L.ow){C.ohneW=true;C.dualW=false;}   // keine Waffe angelegt: Waffen ausgeblendet, Hände offen
  for(const k of['torso','skirt','sleeveM','legs','dark','capeM','mantleM','hoodM','tabardChest','hatM'])if(C[k]&&C[k].isMaterial&&!mats.includes(C[k]))mk(C[k]);
  // ---- Hüfte & Beine ----
  const TZs=C.plate?1.06:C.female?.8:.98,TXs=C.plate?.72:C.female?.6:.64,HK=C.hk||.8,SHZ=C.plate?.345:C.female?.245:.31;
@@ -7080,7 +7084,7 @@ function makeHeroRig(ck,col,isPlayer,L){
   fg.fillStyle='#d4ab52';fg.fillRect(112,30,32,200);fg.fillRect(56,86,144,30);fg.fillStyle='rgba(0,0,0,.3)';fg.fillRect(112,30,2,200);fg.fillRect(56,114,144,2);
   const ft=new THREE.CanvasTexture(fcv);
   const front=mk(Ms('#ffffff',{map:ft,roughness:.55,metalness:.2,envMap:env,envMapIntensity:.5}));
-  const sf=sm(remapUV(new THREE.ShapeGeometry(shp,16)),front,0,0,0,shield);sf.position.z=-.03;sf.rotation.y=Math.PI;
+  const sf=sm(remapUV(new THREE.ShapeGeometry(shp,16)),front,0,0,0,shield);sf.position.z=-.039;sf.rotation.y=Math.PI;   // vor dem Goldrand (der reicht bis −0,035), sonst ist das Feld verdeckt
   const rim=sm(new THREE.ExtrudeGeometry(shp,{depth:.03,bevelEnabled:true,bevelThickness:.01,bevelSize:.015,bevelSegments:2,curveSegments:16}),gold,0,0,0,shield);rim.position.z=-.025;rim.scale.set(1,1,1);
   sm(geo('hBoss',()=>new THREE.SphereGeometry(.06,12,8,0,TAU,0,Math.PI/2)),gold,0,.02,-.04,shield).rotation.x=-Math.PI/2;
   }
@@ -7092,6 +7096,7 @@ function makeHeroRig(ck,col,isPlayer,L){
  if(C.stilUm)stilUmbau({g,neck,head,tor,skirt,arms,legs,chest,C,TXs,TZs,sm,mk,skin,L});
  if(C.candy)zuckerWaffe({wp,wp2,crys,C,sm,mk,mat:wpnM});
  if(C.stilUm){stilFaust({wp,wp2,arms,shield,C});if(C.dualW){wp2=stilZweit(wp,arms[0].hand);C.weapon='dual';}}
+ if(C.ohneW){wp.visible=false;if(wp2)wp2.visible=false;}
  return{g,b,legL:legs[0].th,legR:legs[1].th,armL:arms[0].sh,armR:arms[1].sh,wp,wp2,mats,ck,rig:'hero',
   hips,spine,chest,neck,head,hat,hatTilt,legs,arms,skirt,cape,capeLen:C.capeL||1,crys,glow,sparks,ofs,shield,wtype:C.weapon==='hammer'||C.weapon==='forge'?'axe':C.weapon,
   wk:0,at:0,air:0,yaw:null,ph:0,lx:null,ly:null,spd:0,hatV:0,hatA:0};
@@ -8878,7 +8883,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-13 22:45';
+const BUILD='2026-12-13 23:05';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
