@@ -800,7 +800,7 @@ const ELD_ST={
  magier:{w:['#ece4fa','#dcd4f2','#d4ccec'],m:'stone',r:['#5a3a9a','#3a4aaa','#6a3aaa'],b:[2.4,3],d:[2.8,3.6],h:[3.2,4.2],ch:0,tu:.3}};
 // Wahrzeichen: Viertel, Winkel (Grad, 0 = Osten, 90 = Süden), Abstand zur Mitte als Anteil von ELD_R, freier Platz drumherum (Schritte)
 const ELD_LM=[{k:'markt',a:-67,f:.505,fr:340},{k:'bank',a:-22,f:.82,fr:270},{k:'taverne',a:22,f:.505,fr:240},{k:'hafen',a:24,f:.83,fr:320},
- {k:'schmiede',a:112,f:.505,fr:270},{k:'teemla',a:155,f:640/ELD_R,fr:240,npc:'schmied'},{k:'lilou',a:-155,f:640/ELD_R,fr:240,npc:'alchemist'},{k:'dark',a:25,f:640/ELD_R,fr:240,npc:'teleport'},{k:'arena',a:157,f:.82,fr:350},{k:'kathedrale',a:-112,f:.505,fr:340},{k:'magier',a:-157,f:.82,fr:300}];
+ {k:'schmiede',a:112,f:.505,fr:270},{k:'teemla',a:155,f:640/ELD_R,fr:240,npc:'schmied'},{k:'lilou',a:-155,f:640/ELD_R,fr:240,npc:'alchemist'},{k:'dark',a:25,f:640/ELD_R,fr:240,npc:'teleport'},{k:'arena',a:157,f:.82,fr:350},{k:'kathedrale',a:-112,f:.505,fr:340},{k:'magier',a:-157,f:.82,fr:300},{k:'kit',a:-22,f:640/ELD_R,fr:240}];
 for(const l of ELD_LM){const a=l.a*Math.PI/180;l.dx=Math.cos(a)*l.f*ELD_R;l.dy=Math.sin(a)*l.f*ELD_R;}
 let ELD_HIND=[],ELD_DAECHER=[];
 const ELD_NPC=[['haendler','markt',6,0],['ruest','markt',0,-6],['waffen','markt',0,6],['juwel','markt',-6,0],
@@ -1737,7 +1737,7 @@ function mapGitter(g,N){const v=MAPV,z=v.z,st=z>=5?2:z>=2.5?5:10,L=[];g.save();g
 function mapKoord(g,N,bx,by){const f=`bold ${Math.round(13*MAPU)}px system-ui,sans-serif`,c='#f0d28a';mapBox(g,N,[{t:`✖ Du: ${mapK(bx,N)} / ${mapK(by,N)}`,f,c}],N/2,16,'m');
  if(MAPM){const{x,y}=MAPM,b=mapB(x,y);g.save();g.strokeStyle='rgba(30,18,8,.55)';g.lineWidth=1;g.beginPath();g.moveTo(x-7,y);g.lineTo(x+7,y);g.moveTo(x,y-7);g.lineTo(x,y+7);g.stroke();g.restore();mapBox(g,N,[{t:`${mapK(b.x,N)} / ${mapK(b.y,N)}`,f,c}],x+12,y+10);}}
 // Hauptstadt im Detail (nur Eldoria): Grundriss wie die Bodentextur im Spiel, aber in Kartenfarben; Häuser aus HOUSES mit ihrer Dachfarbe
-const ELD_LMN={markt:'Marktplatz',bank:'Bank',taverne:'Taverne',hafen:'Hafen',schmiede:'Schmiede',teemla:'Teemlas Schmiede',lilou:'Lilous Baumhaus',dark:'Darks Tempel',arena:'Arena',kathedrale:'Kathedrale',magier:'Magierturm'};
+const ELD_LMN={kit:'Fachwerkhaus',markt:'Marktplatz',bank:'Bank',taverne:'Taverne',hafen:'Hafen',schmiede:'Schmiede',teemla:'Teemlas Schmiede',lilou:'Lilous Baumhaus',dark:'Darks Tempel',arena:'Arena',kathedrale:'Kathedrale',magier:'Magierturm'};
 function mapStadt(g,X,Y,k,z,al){const N=720,x0=X(C),y0=Y(C),r=TOWN_R*k,R1=ELD_RINGE[0],R2=ELD_RINGE[1];
  const lab=(t,x,y,f,col)=>{g.font=f;g.lineWidth=3.5;g.lineJoin='round';g.strokeStyle='rgba(240,228,196,.92)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);};
  g.save();g.globalAlpha=al;g.textAlign='center';g.textBaseline='middle';
@@ -4287,6 +4287,46 @@ function weltUV(m,sc){m.userData.mergeOk=1;m.onBeforeCompile=sh=>{sh.vertexShade
 // ---------- Meshy-Modelle für Eldoria: Häuser je Viertel und Wahrzeichen (welt3d/stadt) ----------
 // Häuser ersetzen die im Code gebauten Häuser ihres Viertels (instanziert), Wahrzeichen ersetzen die gebauten Teile, Licht und Kollision bleiben.
 // gr = Grösse in Einheiten, m = 'lang' (längste Seite) oder 'hoch', yaw = Drehung, damit die Vorderseite nach +x (zur Strasse/Stadtmitte) zeigt.
+// ================= Baukasten-Häuser (Medieval Village MegaKit von Quaternius, CC0) =================
+// Häuser aus Baukasten-Teilen sind innen wirklich begehbar: Wände, Fenster und Tür haben eine Innen- und eine Aussenseite.
+// werkzeuge/kithaus.py setzt die Teile zu einer GLB in public/welt3d/kit/ zusammen; jedes Netz heisst "<gruppe>|<material>":
+// dach (verschwindet drinnen), px/mx/pz/mz (Wände, drinnen zur Kamera hin ausgeblendet wie beim Puppenhaus), ecke_…, boden, innen.
+// Masse in der Datei in Metern, im Spiel × KIT3D.GR. Fehlt die Datei, steht an dem Platz nichts (auch keine Kollision).
+const KIT3D={d:{},laedt:false,GR:1.35,T:['fachwerkhaus']};
+KIT3D.lies=function(buf){
+ const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('keine GLB-Datei');
+ const jl=dv.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),bo=20+jl+8;
+ const TA={5126:Float32Array,5125:Uint32Array,5123:Uint16Array},NC={SCALAR:1,VEC2:2,VEC3:3};
+ const acc=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],T=TA[a.componentType],o=bo+(v.byteOffset||0)+(a.byteOffset||0);return new T(buf.slice(o,o+a.count*NC[a.type]*T.BYTES_PER_ELEMENT));};
+ const bild=i=>new Promise(ok=>{const im=j.images[i],iv=j.bufferViews[im.bufferView],u=URL.createObjectURL(new Blob([new Uint8Array(buf,bo+(iv.byteOffset||0),iv.byteLength)],{type:im.mimeType})),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(u);const t=new THREE.Texture(img);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;ok(t);};img.onerror=()=>{URL.revokeObjectURL(u);ok(null);};img.src=u;});
+ return Promise.all((j.textures||[]).map(t=>bild(t.source))).then(tx=>{
+  const mats=j.materials.map(m=>{const p=m.pbrMetallicRoughness||{},b=p.baseColorTexture,n=m.normalTexture;
+   if(m.alphaMode==='BLEND'){const f=p.baseColorFactor||[1,1,1,.3];return new THREE.MeshStandardMaterial({color:new THREE.Color(f[0],f[1],f[2]),transparent:true,opacity:f[3],roughness:.15,metalness:0,side:THREE.DoubleSide,depthWrite:false});}
+   return new THREE.MeshStandardMaterial({map:b?tx[b.index]:null,normalMap:n?tx[n.index]:null,normalScale:new THREE.Vector2(.8,.8),roughness:.88,metalness:0,side:THREE.DoubleSide});});
+  const teile=j.nodes.filter(n=>n.mesh!=null).map(n=>{const pr=j.meshes[n.mesh].primitives[0],at=pr.attributes,g=new THREE.BufferGeometry(),A=(a,k)=>new THREE.BufferAttribute(a,k);
+   g.setAttribute('position',A(acc(at.POSITION),3));g.setAttribute('normal',A(acc(at.NORMAL),3));g.setAttribute('uv',A(acc(at.TEXCOORD_0),2));g.setIndex(A(acc(pr.indices),1));g.computeBoundingSphere();
+   const[grp,mat]=n.name.split('|');return{grp,mat,geo:g,m:mats[pr.material]};});
+  return{teile,ex:j.extras||{}};});};
+KIT3D.lade=function(){if(KIT3D.laedt||!WELT3D_ORT||typeof THREE==='undefined'||location.protocol==='file:')return Promise.resolve();KIT3D.laedt=true;
+ return Promise.all(KIT3D.T.map(n=>fetch(WELT3D_ORT+'kit/'+n+'.glb').then(r=>{if(!r.ok)throw new Error(n+'.glb: '+r.status);return r.arrayBuffer();}).then(KIT3D.lies)
+  .then(D=>{KIT3D.d[n]=D;}).catch(e=>console.warn('Baukasten-Haus „'+n+'“ nicht geladen.',e&&e.message||e))));};
+// Haus in die Gruppe g des Platzes stellen (Tür auf +x, zur Stadtmitte). H(x,z,r) legt Kollision an. Gibt den Eintrag für ELD_DAECHER zurück.
+KIT3D.baue=function(g,n,H){const D=KIT3D.d[n];if(!D)return null;const k=KIT3D.GR,ex=D.ex,hw=(ex.hw||4)*k,hd=(ex.hd||5)*k,tur=3,gr={};
+ const stelle=nm=>{if(gr[nm])return gr[nm];const o=new THREE.Group();let x=0,z=0;
+  if(nm==='px')x=hw;else if(nm==='mx')x=-hw;else if(nm==='pz')z=hd;else if(nm==='mz')z=-hd;else if(nm.startsWith('ecke_')){x=nm[5]==='p'?hw:-hw;z=nm[7]==='p'?hd:-hd;}
+  o.position.set(x,0,z);g.add(o);return gr[nm]=o;};
+ for(const t of D.teile){const p=stelle(t.grp),o=new THREE.Mesh(t.geo,t.m);o.scale.setScalar(k);o.position.set(-p.position.x,0,-p.position.z);o.castShadow=t.mat!=='glas';o.receiveShadow=true;p.add(o);}
+ for(const q of['boden','innen'])if(gr[q])gr[q].position.y=.06;   // Boden knapp über dem Gelände, sonst schaut die Erde durch
+ // Einrichtung: Kisten aus dem Baukasten (in der Datei), dazu Meshy-Möbel der Stadt, falls geladen; Regale gehen mit ihrer Wand
+ const S3=STADT3D,st=(m,p,x,z,ry)=>S3.d[m]?S3.stueck(m,p,x-p.position.x,z-p.position.z,ry):null;
+ if(gr.mx){st('m_regal',gr.mx,-hw+.85,-2.2,0);st('m_regal',gr.mx,-hw+.85,1.6,0);}
+ if(gr.innen&&st('m_tisch',gr.innen,-.6,2.4,0))H(-.6,2.4,1.1);
+ for(const[x,z]of[[-3.1,-4.1],[-1.9,-4.2],[-3,-2.95]])H(x*k,z*k,.75);
+ const L=lightSrc(0xffc070,1.5,16,1.3);L.position.set(0,3,0);g.add(L);
+ const W=(x0,z0,x1,z1)=>{const m=Math.ceil(hyp(x1-x0,z1-z0)/1.15);for(let i=0;i<=m;i++)H(x0+(x1-x0)*i/m,z0+(z1-z0)*i/m,.85);};
+ W(-hw,-hd,-hw,hd);for(const z of[-1,1]){W(-hw,z*hd,hw,z*hd);W(hw,z*hd,hw,z*tur/2);}
+ return{hw,hd,o:gr.dach?[gr.dach]:[],dk:Object.keys(gr).filter(q=>q!=='dach'&&q!=='boden'&&q!=='innen').map(q=>gr[q])};};
 const STADT3D={d:{},laedt:false,T:{
  haus_alt:{},haus_markt:{},haus_handel:{},haus_taverne:{},haus_hafen:{},haus_handwerk:{},haus_kaserne:{},haus_kathedrale:{},haus_magier:{},
  m_thron:{gr:3.8,m:'hoch'},m_ruestung:{gr:3,m:'hoch'},m_esse:{gr:4.4,m:'hoch'},m_amboss:{gr:2.1,m:'lang'},m_waffen:{gr:3.4,m:'lang'},m_kessel:{gr:2,m:'lang'},m_regal:{gr:3.6,m:'hoch'},m_portal:{gr:4.6,m:'hoch'},m_altar:{gr:2.4,m:'lang'},m_feuer:{gr:2.4,m:'hoch'},m_saeule:{gr:5.5,m:'hoch'},m_tisch:{gr:2.6,m:'lang'},
@@ -4298,7 +4338,7 @@ STADT3D.lade=function(){if(STADT3D.laedt||!WELT3D_ORT||typeof THREE==='undefined
   .then(D=>{const b=D.bx;D.geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);D.geo.rotateY(STADT3D.yaw[n]??Math.PI/2);D.geo.computeBoundingBox();D.geo.computeBoundingSphere();D.bx=D.geo.boundingBox;
    D.mat=new THREE.MeshStandardMaterial({map:D.tx||null,roughness:.85,metalness:0});STADT3D.d[n]=D;})
   .catch(e=>console.warn('Stadt-Modell „'+n+'“ nicht geladen.',e&&e.message||e));
- Promise.all(Object.keys(STADT3D.T).map(eins)).then(()=>{if(typeof started!=='undefined'&&started&&!WORLD&&!INDG&&TOWN_R>1000)WELT3D.neuBauen();});};
+ Promise.all([...Object.keys(STADT3D.T).map(eins),KIT3D.lade()]).then(()=>{if(typeof started!=='undefined'&&started&&!WORLD&&!INDG&&TOWN_R>1000)WELT3D.neuBauen();});};
 STADT3D.mass=(n,gr,m)=>{const D=STADT3D.d[n],b=D.bx,sx=b.max.x-b.min.x,sy=b.max.y-b.min.y,sz=b.max.z-b.min.z;return gr/(m==='hoch'?sy:Math.max(sx,sz));};
 STADT3D.stueck=(n,par,x,z,ry,gr,m)=>{const D=STADT3D.d[n],T=STADT3D.T[n],o=new THREE.Mesh(D.geo,D.mat);o.scale.setScalar(STADT3D.mass(n,gr||T.gr,m||T.m));o.position.set(x||0,0,z||0);o.rotation.y=ry||0;o.castShadow=o.receiveShadow=true;par.add(o);return o;};
 // Wahrzeichen: die gebauten Teile ab Index n0 entfernen (Lichter bleiben) und das Modell hinstellen
@@ -6251,6 +6291,7 @@ function eldWahrzeichen(stone,dstone,wood,plaster){
    Kg=(m,x,y,z,r,h)=>{const o=mesh(geo('ekegel'),m,x,y,z,g);o.scale.set(r*2,h,r*2);return o;},
    H=(x,z,r)=>{const c=Math.cos(ph),s=Math.sin(ph);ELD_HIND.push({x:C+l.dx+(x*c-z*s)*S,y:C+l.dy+(x*s+z*c)*S,r:r*S});};
   // H rechnet lokale Einheiten in die Welt um: lokales +x zeigt in Richtung ph, lokales +z ist +x um 90° gedreht (wie rotation.y = -ph)
+  if(l.k==='kit'){const e=KIT3D.baue(g,'fachwerkhaus',H);if(e)ELD_DAECHER.push({x:C+l.dx,y:C+l.dy,ph,hw:e.hw+.6,hd:e.hd+.6,hw0:e.hw,hd0:e.hd,g,o:e.o,m:null,a:[],dk:e.dk});continue;}
   if(l.npc){const hw=6,hd=5.5,wh=5,tur=3,dm=l.k==='teemla'?grauS:l.k==='lilou'?sM('#c8b088',1.35):sM('#4a3a5a',1.5),dd=l.k==='teemla'?schiefer:l.k==='lilou'?rM('#4a7a3a'):rM('#3a2a4a'),roofs=[];
    const hm=STADT3D.d['h_'+l.k],aus=[],n1=g.children.length,sam=()=>{aus.push(...g.children.slice(n1));};
    const tx=(n,gr,c)=>{const m=TEXE.mat(n,gr);if(m)m.color.set(c);return m;},ik=l.k==='teemla'?0:l.k==='lilou'?1:2,
@@ -6400,7 +6441,7 @@ function eldHausZeig(d){const inn=d.inn;for(const o of d.o)o.visible=!inn;if(d.m
 const _HV=new THREE.Vector3();
 const eldSeite=(d,o)=>{const e=1.3,x=o.position.x,z=o.position.z;return(x>d.hw0-e?1:0)|(x<-d.hw0+e?2:0)|(z>d.hd0-e?4:0)|(z<-d.hd0+e?8:0);};
 function eldHausSchnitt(){if(typeof camera3==='undefined'||!camera3)return;
- for(const d of ELD_DAECHER){if(!d.zeig||!d.g||!d.a.length)continue;
+ for(const d of ELD_DAECHER){if(!d.zeig||!d.g||!(d.a.length||d.dw&&d.dw.length))continue;
   if(!d.sw)d.sw=d.a.map(o=>eldSeite(d,o));if(!d.dw)d.dw=[];
   const v=d.g.worldToLocal(_HV.copy(camera3.position)),m=(v.x>d.hw0?1:0)|(v.x<-d.hw0?2:0)|(v.z>d.hd0?4:0)|(v.z<-d.hd0?8:0);
   if(m===d.cm)continue;d.cm=m;d.a.forEach((o,i)=>{o.visible=!(d.sw[i]&m);});for(const q of d.dw)q.o.visible=!(q.s&m);}}
@@ -8910,7 +8951,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-14 00:20';
+const BUILD='2026-12-14 00:40';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
