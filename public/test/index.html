@@ -217,8 +217,8 @@ body.mob .gp{display:block;position:absolute;top:5px;left:0;right:0;text-align:c
 .idm .cell.unq{box-shadow:0 0 0 2px #c9a0ff,0 0 9px #c9a0ff;cursor:pointer}.idm .cell:not(.unq):not(.sca){opacity:.4}.cell.sca{box-shadow:inset 0 0 0 2px #c9a0ff}
 .xg{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}body.mob.land .xg{grid-template-columns:1fr}
 .dvx{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 8px;font-size:12px;margin:4px 0}.dvx label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eq{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:20px}.eq .cell{font-size:17px}
-.eq .lbl{position:absolute;bottom:-13px;font-size:7.5px;white-space:nowrap;color:#aaa;left:0;right:0;text-align:center}
+.eq{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-bottom:20px}.eq .cell{font-size:17px}
+.eq .lbl{position:absolute;bottom:-13px;font-size:7px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;color:#aaa;left:-2px;right:-2px;text-align:center}
 .empty{opacity:.25}
 .row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px;gap:8px}
 .plus{width:24px;height:24px;padding:0;margin-left:8px}
@@ -827,9 +827,9 @@ const EPIC=['Aschenbringer','Sturmruf','Morgenrot','Nachtfrost','Drachenzahn','S
 const LEGW=['Weltenspalter','Sternenfall','Ignaroths Zorn','Königsmörder','Ewigkeit','Morgathuls Ende'];
 const LEGN=['Drachenerbe','Sternenglanz','Ewige Wacht','Urzeit','Himmelszorn','Leerenherz','Königswürde','Aschenkrone','Weltenwanderer','Sonnenfeuer'];   // legendäre Teile außer Waffe und Rüstung
 const TIERS=[[8,''],[16,'Eisen-'],[24,'Stahl-'],[32,'Mithril-'],[42,'Drachen-'],[54,'Leeren-'],[66,'Sonnen-'],[78,'Sturm-'],[90,'Sternen-'],[999,'Äonen-']];
-const SLOTS=['waffe','ruestung','helm','schultern','umhang','handschuhe','stiefel','amulett','ring'];
-const SLOTN={waffe:'Waffe',ruestung:'Rüstung',helm:'Kopf',schultern:'Schulter',umhang:'Umhang',ring:'Ring',handschuhe:'Hände',stiefel:'Füße',amulett:'Amulett'};
-const SLOTI={waffe:'⚔️',ruestung:'🛡️',helm:'⛑️',schultern:'🦺',umhang:'🧥',ring:'💍',handschuhe:'🧤',stiefel:'🥾',amulett:'📿'};
+const SLOTS=['waffe','schild','ruestung','helm','schultern','umhang','handschuhe','stiefel','amulett','ring'];
+const SLOTN={waffe:'Waffe',schild:'Schild',ruestung:'Rüstung',helm:'Kopf',schultern:'Schulter',umhang:'Umhang',ring:'Ring',handschuhe:'Hände',stiefel:'Füße',amulett:'Amulett'};
+const SLOTI={waffe:'⚔️',schild:'🔰',ruestung:'🛡️',helm:'⛑️',schultern:'🦺',umhang:'🧥',ring:'💍',handschuhe:'🧤',stiefel:'🥾',amulett:'📿'};
 // ---------- Aussehen der Ausrüstung: Farbsatz (pal) und Form (lk) je Gegenstand ----------
 const PALS=[{n:'',sw:'#8a8478'},
  {n:'Schatten',cloth:['#1c1826','#8a4ac8'],lea:'#1e1e26',met:'#4a4d5a',acc:'#5a2a8a',gem:'#b070ff',sw:'#3a2a5a'},
@@ -844,12 +844,19 @@ const BODYS={heavy:['Plattenpanzer','Vollplatte','Kettenpanzer'],cloth:['Robe','
 const SHLDS=['Schulterplatten','Stachelschultern','Fellschultern','Löwenschultern'],CAPES=['Umhang','Langer Umhang','Kurzumhang'];
 const WPNS={krieger:['Zweihandaxt','Kriegshammer','Zweihänder'],ritter:['Langschwert','Streitkolben','Kriegsaxt'],priesterin:['Sonnenstab','Kristallstab','Mondstab'],magier:['Kristallstab','Sonnenstab','Mondstab'],assassine:['Zwillingsdolche','Kurzschwerter','Sicheln']};
 const WPNI={krieger:['🪓','🔨','⚔️'],ritter:['🗡️','🔨','🪓'],priesterin:['🪄','🪄','🌙'],magier:['🪄','🪄','🌙'],assassine:['🗡️','⚔️','🌙']};
-const hasPal=sl=>sl!=='ring'&&sl!=='amulett';
+const hasPal=sl=>sl!=='ring'&&sl!=='amulett'&&sl!=='schild';
+// Schild (eigener Platz, seit 13.12.2026): den Platz hat jede Klasse, anlegen können ihn Ritter und Krieger. Er zählt (Werte und Aussehen), wenn der Held
+// mit Schild kämpft: Ritter als Beschützer oder noch ohne Spezialisierung, Krieger als Wächter. Aussehen nach Seltenheit (SCHILDR).
+const schildKlasse=ck=>ck==='ritter'||ck==='krieger';
+function schildAktiv(p){p=p||P;if(!p||!schildKlasse(p.ck))return false;const sp=p.lvl>=SPEC_LV?p.spec:null;return p.ck==='ritter'?sp!==0:sp===1;}
+const SCHILDR=[{k:'holz',feld:['#9a6a3e','#7a4e2c','#53321a'],rand:'#8d939c',motiv:'buckel'},{k:'gruen',feld:['#4f9e5a','#2f7a3e','#1c5228'],rand:'#c3c9d4',motiv:'kreuz',kreuz:'silber'},
+ {k:'blau',feld:['#3d6fd8','#2850b4','#1a3486'],rand:'#c3c9d4',motiv:'kreuz',kreuz:'gold'},{k:'lila',feld:['#9a5ad8','#7236b4','#4a1c86'],rand:'#d8d2e8',motiv:'kreuz',kreuz:'gold'},
+ {k:'gold',feld:['#f6dc84','#e0b546','#a8761c'],rand:'#f4e2a0',motiv:'kreuz',kreuz:'silber'}];
 function lookNames(sl,ck){return sl==='helm'?HELMS:sl==='ruestung'?BODYS[CLASSES[ck].armor]:sl==='schultern'?SHLDS:sl==='umhang'?CAPES:sl==='waffe'?WPNS[ck]:null;}
 const LOOKSL=['waffe','ruestung','helm','schultern','umhang','handschuhe','stiefel'];
 let TRY=null;   // Vorschau beim Händler: {Platz:[Form,Farbsatz,Seltenheit]}
-function lookStr(eq,sk){let s='';for(const sl of LOOKSL){const t=TRY&&TRY[sl],it=eq[sl],k=t?null:shSkin(sl,sk);s+=(t?t.join('.'):k?`${sl==='helm'&&k.helm!=null?k.helm:it&&it.lk!=null?it.lk:lookNames(sl,P.ck)?0:-1}.${k.pal}.${Math.max(it?it.rar|0:1,k.rar|0)}`:it&&it.pal!=null?`${it.lk==null?-1:it.lk}.${it.pal}.${it.rar}`:'')+'|';}return s+(sk&&sk.g&&MODELL.K[sk.g]&&MODELL.K[sk.g].skin?'F'+sk.g:'');}
-function parseLook(s){const L={};if(typeof s!=='string')return L;s.split('|').slice(0,LOOKSL.length).forEach((q,i)=>{if(!q)return;const a=q.split('.').map(v=>parseInt(v,10));if(a.length===3&&a.every(Number.isFinite))L[LOOKSL[i]]=[clamp(a[0],-1,9),palIdx(a[1]),clamp(a[2],0,4)];});const ks=/~([12])$/.exec(s);if(ks)L.stil=+ks[1];const fg=/\|F([a-z0-9]{1,24})(?:~[12])?$/.exec(s);if(fg)L.fig=fg[1];return L;}
+function lookStr(eq,sk){let s='';for(const sl of LOOKSL){const t=TRY&&TRY[sl],it=eq[sl],k=t?null:shSkin(sl,sk);s+=(t?t.join('.'):k?`${sl==='helm'&&k.helm!=null?k.helm:it&&it.lk!=null?it.lk:lookNames(sl,P.ck)?0:-1}.${k.pal}.${Math.max(it?it.rar|0:1,k.rar|0)}`:it&&it.pal!=null?`${it.lk==null?-1:it.lk}.${it.pal}.${it.rar}`:'')+'|';}if(eq.schild&&schildAktiv(P))s+='S'+(eq.schild.rar|0)+'|';return s+(sk&&sk.g&&MODELL.K[sk.g]&&MODELL.K[sk.g].skin?'F'+sk.g:'');}
+function parseLook(s){const L={};if(typeof s!=='string')return L;s.split('|').slice(0,LOOKSL.length).forEach((q,i)=>{if(!q)return;const a=q.split('.').map(v=>parseInt(v,10));if(a.length===3&&a.every(Number.isFinite))L[LOOKSL[i]]=[clamp(a[0],-1,9),palIdx(a[1]),clamp(a[2],0,4)];});const ks=/~([123])$/.exec(s);if(ks)L.stil=+ks[1];const fg=/\|F([a-z0-9]{1,24})(?:~[123])?$/.exec(s);if(fg)L.fig=fg[1];const sr=/\|S([0-4])\|/.exec(s);if(sr)L.sr=+sr[1];return L;}
 
 const CLASSES={
  krieger:{name:'Krieger',icon:'🪓',col:'#c94b3b',tag:'Nahkampf · Fläche',desc:'Robuster Nahkämpfer mit verheerenden Flächenangriffen.',hp:150,hpL:17,mp:40,mpL:4,atk:12,def:6,range:50,aspd:.9,spd:150,main:'str',ranged:false,armor:'heavy',stats:{str:8,dex:4,int:2,con:7},weapon:'Zweihandaxt',wIc:'🪓',
@@ -1115,7 +1122,7 @@ const NPCS_ALL=[
 ];
 let NPCS=NPCS_ALL;
 const isShop=id=>['haendler','ruest','waffen','juwel'].includes(id);
-const GEARSHOP={ruest:{slots:['ruestung','helm','schultern','umhang','handschuhe','stiefel'],txt:'Stahl, Leder oder Stoff – ich habe für jede Klasse das Passende, immer in deiner Stufe. Such dir Form und Farbe aus, dein Held zeigt dir gleich, wie es aussieht.'},waffen:{slots:['waffe'],txt:'Eine gute Klinge ist die halbe Miete. Such dir Art und Farbe aus – je seltener, desto schärfer.'},juwel:{slots:['ring','amulett'],txt:'Schmuck mit ein wenig Magie darin. Nicht billig, aber jeden Taler wert.'}};
+const GEARSHOP={ruest:{slots:['ruestung','helm','schultern','umhang','handschuhe','stiefel'],txt:'Stahl, Leder oder Stoff – ich habe für jede Klasse das Passende, immer in deiner Stufe. Such dir Form und Farbe aus, dein Held zeigt dir gleich, wie es aussieht.'},waffen:{slots:['waffe','schild'],txt:'Eine gute Klinge ist die halbe Miete – und wer Ritter oder Krieger ist, nimmt noch einen Schild dazu. Such dir Art und Farbe aus – je seltener, desto schärfer.'},juwel:{slots:['ring','amulett'],txt:'Schmuck mit ein wenig Magie darin. Nicht billig, aber jeden Taler wert.'}};
 const GEARP=[25,70,160,650];
 const gearPrice=(slot,rar)=>Math.round(P.lvl*GEARP[rar]*(slot==='waffe'?1.3:slot==='ruestung'?1.15:1));
 function gearStats(it){const a=[];if(it.atk)a.push('Angriff +'+it.atk);if(it.def)a.push('Vert. +'+it.def);if(it.hp)a.push('LP +'+it.hp);if(it.mp)a.push('MP +'+it.mp);if(it.crit)a.push('Krit. +'+(+(it.crit*100).toFixed(1))+'%');if(it.spd)a.push('Tempo +'+Math.round(it.spd*100)+'%');return a.join(' · ');}
@@ -1335,7 +1342,7 @@ function eqClick(sl){const it=P.equip[sl];if(PW.vz){profVzOn(it);return;}if(IDM)
 function genItem(lvl,slot,rar,ck,wing,lk,pal){const it=genItem0(lvl,slot,rar,ck,wing,lk,pal);rollExtras(it);it.un=1;return it;}
 function genItem0(lvl,slot,rar,ck,wing,lk,pal){
  ck=ck||P.ck;const c=CLASSES[ck];
- slot=slot||pick(['waffe','waffe','ruestung','helm','ring','handschuhe','stiefel','amulett','schultern','umhang']);
+ slot=slot||pick(['waffe','waffe','ruestung','helm','ring','handschuhe','stiefel','amulett','schultern','umhang',...(schildKlasse(ck)?['schild']:[])]);
  if(rar==null){const r=Math.random();rar=r<.58?0:r<.85?1:r<.97?2:3;}
  const mult=[1,1.25,1.55,2,2.6][rar];
  const it={type:'equip',id:UID++,slot,rar,lvl,req:Math.min(MAXLV,Math.max(1,lvl-2)),upg:0,atk:0,def:0,hp:0,crit:0,ck};
@@ -1347,6 +1354,7 @@ function genItem0(lvl,slot,rar,ck,wing,lk,pal){
  else if(slot==='stiefel'){it.def=Math.round((1.5+lvl*.7)*mult);it.spd=.02+rar*.01;base={heavy:'Plattenstiefel',cloth:'Sandalen',leather:'Lederstiefel'}[c.armor];}
  else if(slot==='schultern'){it.def=Math.round((1.5+lvl*.8)*mult);if(rar>0)it.hp=Math.round(lvl*2*mult);base='Schulterplatten';}
  else if(slot==='umhang'){it.def=Math.round((1+lvl*.5)*mult);if(rar>0)it.mp=Math.round(lvl*1.5*mult);base='Umhang';}
+ else if(slot==='schild'){it.def=Math.round((2.5+lvl*1.25)*mult);it.hp=Math.round(lvl*3.5*mult);base=ck==='krieger'?'Rundschild':ck==='ritter'?'Wappenschild':'Schild';}
  else if(slot==='amulett'){it.hp=Math.round(lvl*4*mult);it.mp=Math.round(lvl*2*mult);it.crit=rar*.005;base='Amulett';}
  else{it.atk=Math.round((2+lvl*.9)*mult);it.crit=rar*.01;base='Ring';}
  if(hasPal(slot)){const ln=lookNames(slot,ck);it.pal=pal!=null?pal:(rar===0&&Math.random()<.6?0:Math.floor(Math.random()*PALS.length));
@@ -1638,8 +1646,8 @@ function refreshGrp(){
 function renderFriends(dt){
  for(const r of NET.rem.values()){
   if(!seeR(r)){if(r.h3){scene.remove(r.h3.g);r.h3=null;}continue;}
-  if(r.h3&&r.h3.lookS!==(r.lo||'')+stilAnh(r.ck,r.sp)&&r.h3.g.parent===scene){scene.remove(r.h3.g);freeHero(r.h3);r.h3=makeHero(r.ck,CLASSES[r.ck].col,undefined,false,(r.lo||'')+stilAnh(r.ck,r.sp));r.h3.lookS=(r.lo||'')+stilAnh(r.ck,r.sp);scene.add(r.h3.g);}
-  if(!r.h3||r.h3.g.parent!==scene){r.h3=makeHero(r.ck,CLASSES[r.ck].col,undefined,false,(r.lo||'')+stilAnh(r.ck,r.sp));r.h3.lookS=(r.lo||'')+stilAnh(r.ck,r.sp);scene.add(r.h3.g);r.x=r.tx;r.y=r.ty;r.face=r.tf;}
+  if(r.h3&&r.h3.lookS!==(r.lo||'')+stilAnh(r.ck,r.sp,r.lo)&&r.h3.g.parent===scene){scene.remove(r.h3.g);freeHero(r.h3);r.h3=makeHero(r.ck,CLASSES[r.ck].col,undefined,false,(r.lo||'')+stilAnh(r.ck,r.sp,r.lo));r.h3.lookS=(r.lo||'')+stilAnh(r.ck,r.sp,r.lo);scene.add(r.h3.g);}
+  if(!r.h3||r.h3.g.parent!==scene){r.h3=makeHero(r.ck,CLASSES[r.ck].col,undefined,false,(r.lo||'')+stilAnh(r.ck,r.sp,r.lo));r.h3.lookS=(r.lo||'')+stilAnh(r.ck,r.sp,r.lo);scene.add(r.h3.g);r.x=r.tx;r.y=r.ty;r.face=r.tf;}
   if(hyp(r.tx-r.x,r.ty-r.y)>400){r.x=r.tx;r.y=r.ty;}
   const k=Math.min(1,dt*9);r.x+=(r.tx-r.x)*k;r.y+=(r.ty-r.y)*k;r.jz+=(r.tj-r.jz)*Math.min(1,dt*14);if(r.jz<.02)r.jz=0;if(r.lunge>0)r.lunge-=dt;
   r.face=angLerp(r.face||0,r.tf,Math.min(1,dt*12));r.alive=r.al;
@@ -3841,7 +3849,7 @@ function stilKlasse(ck,C,col,L){const p=STILK[ck],q=L&&L.ruestung?palOf(L.ruestu
  if(ck==='assassine'||HQ){const hp=(HQ&&HQ.cloth&&stilPalAus(HQ.cloth[0],HQ.cloth[1]))||(stoff?C.stilPal:ck==='assassine'?STILPAL.wald:STILPAL.leder);C.hoodM=stilM('hood',1,hp);if(!stoff)C.trimM=Ms(hp.tr[2],{metalness:.7,roughness:.5});}
  else if(stoff)C.hoodM=stilM('hood',1,C.stilPal);
  if(KSTIL[ck]&&L&&L.stil){if(ck==='krieger'&&C.weapon==='axe'){C.weapon='sword';C.wlk=[2,1,0][C.wlk|0]||0;}
-  if(L.stil===2){if(!C.shield)C.shield=shade2(col,-10);}else{C.shield=null;C.dualW=true;}}}
+  if(L.stil===2)C.shield=SCHILDR[L.sr!=null?L.sr:2].feld[1];else if(L.stil===3)C.shield=null;else{C.shield=null;C.dualW=true;}}}
 // Masse des Rumpfs in einer Höhe: [halbe Breite, Tiefe vorn, Tiefe hinten]
 const STILRT={w:[[.6,.064,.062,.064],[.565,.068,.064,.068],[.51,.118,.07,.082],[.455,.2,.094,.108],[.39,.192,.114,.12],[.3,.176,.124,.12],[.22,.166,.12,.114],[.1,.148,.108,.102],[-.02,.128,.096,.09],[-.1,.15,.108,.105]],
  m:[[.6,.082,.078,.082],[.565,.09,.084,.09],[.53,.135,.092,.1],[.5,.19,.1,.112],[.455,.262,.115,.128],[.39,.262,.14,.138],[.3,.235,.146,.132],[.22,.21,.134,.122],[.1,.185,.12,.11],[-.02,.172,.112,.104],[-.1,.18,.116,.11]]};
@@ -3937,8 +3945,12 @@ const ZUCKER={dreh:0};
 // Je Spezialisierung: 0 = wie bisher, 1 = zwei Waffen, 2 = Einhandwaffe und Schild. Der Stil hängt als „~1“/„~2“ nur am Bau-Schlüssel des Helden
 // (nicht am gesendeten Aussehen) – andere Spieler leiten ihn aus der mitgesendeten Spezialisierung ab.
 const KSTIL={ritter:[1,2],krieger:[0,2]};
-const stilAnh=(ck,sp)=>{const k=KSTIL[ck],n=k&&(sp===0||sp===1)?k[sp]:0;return n?'~'+n:'';};
-const lookVoll=()=>(P.lookS||'')+stilAnh(P.ck,P.lvl>=SPEC_LV?P.spec:null);
+// Stil im Aussehen: ~1 zwei Waffen, ~2 Waffe und Schild (nur mit angelegtem, aktivem Schild – Zeichen |S…| im Aussehen), ~3 Einhandwaffe ohne Schild.
+// Ritter: Vergelter zwei Schwerter; Beschützer Schwert und Schild (ohne Schild nur das Schwert); ohne Spezialisierung mit Schild Schwert und Schild, sonst zwei Schwerter.
+// Krieger: Wächter Axt und Schild (ohne Schild nur die Axt); Berserker und ohne Spezialisierung Zweihandwaffe.
+const stilAnh=(ck,sp,lo)=>{if(!KSTIL[ck])return'';const S=/\|S[0-4]\|/.test(lo||'');
+ if(ck==='ritter')return sp===0?'~1':S?'~2':sp===1?'~3':'~1';return sp===1?(S?'~2':'~3'):'';};
+const lookVoll=()=>(P.lookS||'')+stilAnh(P.ck,P.lvl>=SPEC_LV?P.spec:null,P.lookS);
 // Faust um den Griff: vier Finger als Bögen um die Griffachse, Handrücken, Daumen
 function stilFaustGeo(){return geo('stilFaust',()=>{const L=[];for(let i=0;i<4;i++){const f=new THREE.TorusGeometry(.036,.0115,6,12,4.3);f.rotateX(Math.PI/2);f.rotateY(2.15);f.translate(0,-.033+i*.022,0);L.push(f);}
   const r=new THREE.SphereGeometry(.036,10,8);r.scale(.6,1.28,.98);r.translate(-.03,0,0);L.push(r);
@@ -3966,12 +3978,12 @@ const MODELL={kl:{},wartet:new Set(),lebt:0,MAX:10,HOCH:2.2,BASIS:1.9,
   priesterin:{hoch:2.15,waffe:'sonnenstab',tempo:1.4,frei:{tot:1,treffer:1},trage:[{ober:[-.3,-1,.1],unter:[-.08,-.12,1],spitze:[0,1,0],zauber:{ober:[-.3,-.42,.8],unter:[-.05,-.58,.8],spitze:[0,.72,.6]}}]},
   ritter:{hoch:2.35,waffe:'schwert',tempo:1.4,rau:.7,metall:.15,frei:{tot:1,treffer:1,hit:1,hit2:1,gross:1},
    trage:[{ober:[-.32,-1,.02],unter:[-.12,-.5,.85],spitze:[-.12,.85,.5]},{ober:[.32,-1,.02],unter:[.12,-.5,.85],spitze:[.12,.85,.5]}],
-   schild:{k:'blau',feld:['#3d6fd8','#2850b4','#1a3486'],rand:'#c3c9d4',gr:.25,ab:.05,trage:{ober:[.3,-1,.14],unter:[-.18,-.32,.93],spitze:[.1,.9,.4]}}},
+   schild:{gr:.25,ab:.05,trage:{ober:[.3,-1,.14],unter:[-.18,-.32,.93],spitze:[.1,.9,.4]}}},
   assassine:{hoch:2.2,waffe:'dolch',tempo:1.5,hell:1.3,frei:{tot:1,treffer:1,hit:1,hit2:1,gross:1},
    trage:[{ober:[-.3,-1,-.05],unter:[-.1,-.35,.93],spitze:[-.2,.9,.4]},{ober:[.3,-1,-.05],unter:[.1,-.35,.93],spitze:[.2,.9,.4]}]}}};
 // Ganze Figuren als Skin: ein eigener Eintrag mit eigenen Dateien (<schlüssel>.json/.jpg und Waffenbild), an eine Klasse gebunden. Im Aussehen eines Helden steht er als achtes Feld „F<schlüssel>“.
 // Die Höhe ist so gewählt, dass der Körper so gross ist wie bei der normalen Figur der Klasse (Geweih und Federbusch kommen obendrauf).
-MODELL.K.ritterxmas=Object.assign({},MODELL.K.ritter,{hoch:2.59,koerper:2.35,waffe:'xmasschwert',schild:Object.assign({},MODELL.K.ritter.schild,{k:'rot',feld:['#d8343a','#b0222a','#7a1218'],rand:'#e8e2d0'}),skin:{ck:'ritter',n:'Weihnachtsrüstung',ic:'🎄',d:'Festliche Rüstung mit Geweih-Helm und rotem Federbusch, dazu zwei Zuckerstangen-Schwerter'}});
+MODELL.K.ritterxmas=Object.assign({},MODELL.K.ritter,{hoch:2.59,koerper:2.35,waffe:'xmasschwert',schild:Object.assign({},MODELL.K.ritter.schild,{k:'rot',fest:1,feld:['#d8343a','#b0222a','#7a1218'],rand:'#e8e2d0',motiv:'kreuz',kreuz:'gold'}),skin:{ck:'ritter',n:'Weihnachtsrüstung',ic:'🎄',d:'Festliche Rüstung mit Geweih-Helm und rotem Federbusch, dazu zwei Zuckerstangen-Schwerter'}});
 for(const k in MODELL.K)MODELL.kl[k]={};
 MODELL.d=MODELL.kl.magier;
 MODELL.wahl=function(ck,look){const L=typeof look==='string'?parseLook(look):look||{},K=L.fig&&MODELL.K[L.fig];return K&&K.skin&&K.skin.ck===ck&&!MODELL.kl[L.fig].kaputt?L.fig:ck;};
@@ -4008,7 +4020,7 @@ MODELL.baue=function(D,K,j,tx,sx){const A=(a,n)=>new THREE.BufferAttribute(a,n),
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',A(sp,3));sg.setAttribute('uv',A(su,2));sg.setIndex(six);sg.computeVertexNormals();D.geo=g;D.stabGeo=sg;
  D.mat=new THREE.MeshStandardMaterial({map:tx,roughness:K.rau||.85,metalness:K.metall||.03,skinning:true});if(K.hell)D.mat.color.setScalar(K.hell);D.stabMat=new THREE.MeshStandardMaterial({map:sx,roughness:.6,metalness:.1,side:THREE.DoubleSide});};
 // Eine Figur: eigene Knochen und eigener Mischer, Netz und Material geteilt. Die Faust (Fingerknochen der Waffenhände) wird erst nach dem Binden gedreht, damit sie das Netz verformt.
-MODELL.neu=function(ck,stil){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE.Group(),kn=D.kn.map(k=>{const b=new THREE.Bone();b.name=k.n;b.position.fromArray(k.p);b.quaternion.fromArray(k.q);return b;});
+MODELL.neu=function(ck,stil,sr){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE.Group(),kn=D.kn.map(k=>{const b=new THREE.Bone();b.name=k.n;b.position.fromArray(k.p);b.quaternion.fromArray(k.q);return b;});
  D.kn.forEach((k,i)=>{(k.e>=0?kn[k.e]:o).add(kn[i]);});o.updateMatrixWorld(true);
  const sk=new THREE.Skeleton(kn),netz=new THREE.SkinnedMesh(D.geo,D.mat);o.add(netz);netz.bind(sk);netz.frustumCulled=false;netz.castShadow=true;
  for(const f of D.finger)kn[f[0]].quaternion.fromArray(f,1);
@@ -4017,7 +4029,7 @@ MODELL.neu=function(ck,stil){const D=MODELL.kl[ck],K=MODELL.K[ck],o=new THREE.Gr
   return {arm:kn[G.arm],unter:kn[G.unter],hand:kn[G.hand],halt,f:new THREE.Vector3().fromArray(G.f),t:new THREE.Vector3().fromArray(G.t),T:K.trage[i]};});
  o.scale.setScalar(K.hoch/D.hoehe);o.rotation.y=Math.PI/2;
  const mixer=new THREE.AnimationMixer(o),akt={};for(const nm in D.clips){const a=akt[nm]=mixer.clipAction(D.clips[nm]);if(nm==='hit'||nm==='hit2'||nm==='tot'||nm==='treffer'){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}}
- let schild=null;if(stil===2&&K.schild&&arme[1]){arme[1].halt.visible=false;arme[1].T=K.schild.trage;schild=MODELL.schildNeu(D,K);o.add(schild);}   // Beschützer: Schild statt zweitem Schwert
+ let schild=null;if((stil===2||stil===3)&&K.schild&&arme[1]){arme[1].halt.visible=false;arme[1].T=K.schild.trage;if(stil===2){schild=MODELL.schildNeu(D,K,sr);o.add(schild);}}   // Schild (2) oder nur eine Waffe (3) statt zweitem Schwert
  return {ck,K,o,sk,mixer,akt,jetzt:null,hitBis:0,hk:'hit',hn:0,lz:0,lt:0,w:null,tw:{},totSeit:null,arme,schild,hoch:K.hoch,arm:arme[0].arm,unter:arme[0].unter,hand:arme[0].hand};};
 // Ritter-Schild (Beschützer): Dreieckschild, gemalt wie die Rüstung – königsblaues Feld, Goldborte, goldenes Kreuz mit Kleeblatt-Enden, Stahlrand.
 // Geometrie und Bild je Farbe einmal gebaut; Grösse im Mass der Figur (D.hoehe). Der Schild hängt am linken Unterarm: Mitte zwischen Ellbogen und Hand,
@@ -4031,17 +4043,22 @@ MODELL.schildBild=function(f){const W=512,H=640,c=document.createElement('canvas
  gr=g.createRadialGradient(W*.35,H*.25,20,W*.5,H*.45,W*.75);gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(1,'rgba(0,0,20,.28)');g.fillStyle=gr;g.fillRect(0,0,W,H);
  const gold=(x0,y0,x1,y1)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,'#fff0a8');q.addColorStop(.35,'#f0c24a');q.addColorStop(.7,'#b9801e');q.addColorStop(1,'#7a4c10');return q;};
  // Goldborte innen
- pfad(.86);g.lineJoin='round';g.lineWidth=26;g.strokeStyle='#5a3a0c';g.stroke();g.lineWidth=20;g.strokeStyle=gold(0,0,W,H);g.stroke();g.lineWidth=3;g.strokeStyle='rgba(255,248,200,.7)';pfad(.83);g.stroke();
+ pfad(.86);g.lineJoin='round';g.lineWidth=26;g.strokeStyle=f.motiv==='buckel'?'#262a32':'#5a3a0c';g.stroke();g.lineWidth=20;g.strokeStyle=f.motiv==='buckel'?(q=>{q.addColorStop(0,'#c8ced8');q.addColorStop(1,'#5a6070');return q;})(g.createLinearGradient(0,0,W,H)):gold(0,0,W,H);g.stroke();g.lineWidth=3;g.strokeStyle='rgba(255,248,200,.7)';pfad(.83);g.stroke();
+ if(f.motiv==='buckel'){for(let i=1;i<6;i++){const x=W*i/6;g.strokeStyle='rgba(40,20,5,.55)';g.lineWidth=5;g.beginPath();g.moveTo(x,0);g.lineTo(x+(Math.random()-.5)*6,H);g.stroke();g.strokeStyle='rgba(255,220,170,.12)';g.lineWidth=2;g.beginPath();g.moveTo(x+4,0);g.lineTo(x+4,H);g.stroke();}
+  for(const yy of[.3,.62]){g.fillStyle='#6a7078';g.fillRect(0,H*yy-11,W,22);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,H*yy-11,W,4);}
+  const bx=W/2,by=H*.42,r=g.createRadialGradient(bx-18,by-20,6,bx,by,70);r.addColorStop(0,'#f2f4f8');r.addColorStop(.45,'#9aa1ac');r.addColorStop(1,'#3a3f48');g.fillStyle=r;g.beginPath();g.arc(bx,by,64,0,TAU);g.fill();g.lineWidth=5;g.strokeStyle='#2a2e36';g.stroke();
+  const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return tx;}
+ const kg=f.kreuz==='silber'?['#ffffff','#dfe4ec','#9aa3b2','#5a6272']:['#fff0a8','#f0c24a','#b9801e','#7a4c10'];
  // Kreuz mit Kleeblatt-Enden
  const cx=W/2,cy=H*.42,a=H*.27,b=W*.29,t=W*.075,ende=(x,y,dx,dy)=>{for(const[o,r]of[[0,1.05],[1,.78],[-1,.78]]){const px=x+dx*t*.9+(o?-dy*o*t*.75:0),py=y+dy*t*.9+(o?dx*o*t*.75:0);g.moveTo(px+t*r,py);g.arc(px,py,t*r,0,TAU);}};
  const kreuz=()=>{g.beginPath();g.rect(cx-t/2,cy-a,t,a*2.05);g.rect(cx-b,cy-a*.35-t/2,b*2,t);ende(cx,cy-a,0,-1);ende(cx,cy+a*1.05,0,1);ende(cx-b,cy-a*.35,-1,0);ende(cx+b,cy-a*.35,1,0);};
  g.save();g.translate(5,7);kreuz();g.fillStyle='rgba(0,0,25,.45)';g.fill();g.restore();
- kreuz();g.fillStyle=gold(cx-b,cy-a,cx+b,cy+a);g.fill();g.lineWidth=4;g.strokeStyle='#6a420e';g.stroke();
+ kreuz();{const q=g.createLinearGradient(cx-b,cy-a,cx+b,cy+a);kg.forEach((c,i)=>q.addColorStop(i/3,c));g.fillStyle=q;}g.fill();g.lineWidth=4;g.strokeStyle=f.kreuz==='silber'?'#3a4050':'#6a420e';g.stroke();
  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.25;g.translate(-2,-3);kreuz();g.fillStyle='#fff6c0';g.fill();g.restore();
  // Nieten in der Borte
  for(let i=0;i<14;i++){const u=i/14,y=.42-u*1.1,x=y>.05?.43:.43*Math.max(.05,1-((.05-y)/.85)**1.6);for(const sx of[-1,1]){const px=X(sx*x*.86),py=Y(y*.86);if(py>H*.93)continue;const r=g.createRadialGradient(px-2,py-2,1,px,py,7);r.addColorStop(0,'#ffffff');r.addColorStop(.5,'#c9ced8');r.addColorStop(1,'#4a5060');g.fillStyle=r;g.beginPath();g.arc(px,py,6,0,TAU);g.fill();}}
  const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return tx;};
-MODELL.schildNeu=function(D,K){const f=K.schild,key=f.k+':'+D.hoehe;let S=MODELL.SCH[key];
+MODELL.schildNeu=function(D,K,sr){const f=K.schild.fest?K.schild:Object.assign({},K.schild,SCHILDR[sr!=null?sr:2]),key=f.k+':'+D.hoehe;let S=MODELL.SCH[key];
  if(!S){const form=MODELL.schildForm(),front=new THREE.ShapeGeometry(form,20),pos=front.attributes.position,uv=new Float32Array(pos.count*2);
    for(let i=0;i<pos.count;i++){uv[i*2]=pos.getX(i)+.5;uv[i*2+1]=(pos.getY(i)+.8)/1.32;}front.setAttribute('uv',new THREE.BufferAttribute(uv,2));
    const rand=new THREE.ExtrudeGeometry(form,{depth:.05,bevelEnabled:true,bevelThickness:.025,bevelSize:.03,bevelSegments:3,curveSegments:20});rand.translate(0,0,-.05);
@@ -4055,7 +4072,7 @@ MODELL.schildTakt=function(m){const S=m.schild,a=m.arme[1];if(!S||!a)return;cons
 // Die Flügel saßen bei einer 1.9 hohen Figur (BASIS) richtig und wachsen und wandern mit der Höhe der Figur.
 MODELL.fluegel=function(h){const w=h&&h.wings;if(!w)return;const k=h.modell?(h.modell.K.koerper||h.modell.hoch)/MODELL.BASIS:1;w.scale.setScalar(k);if(h.rig==='hero')w.position.set(-.2*k,1.52*k,0);};
 MODELL.haenge=function(h,ck){ck=ck||h.mk;const D=MODELL.kl[ck];if(h.modell||!D)return;h.mk=ck;if(!D.fertig){if(!D.kaputt){MODELL.wartet.add(h);MODELL.lade(ck);}return;}if(MODELL.lebt>=MODELL.MAX)return;
- const m=MODELL.neu(ck,h.mStil);h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);MODELL.fluegel(h);};
+ const m=MODELL.neu(ck,h.mStil,h.mSr);h.b.visible=false;h.g.add(m.o);h.modell=m;MODELL.lebt++;if(h.wings)h.g.add(h.wings);MODELL.fluegel(h);};
 MODELL.ab=function(h){MODELL.wartet.delete(h);const m=h.modell;if(!m)return;h.modell=null;MODELL.lebt--;m.mixer.stopAllAction();h.g.remove(m.o);m.sk.dispose();h.b.visible=true;if(h.wings)h.b.add(h.wings);MODELL.fluegel(h);};
 // Einstellung umgeschaltet: eigene Figur und Vorschau neu bauen lassen
 MODELL.neuBauen=function(){if(typeof P!=='undefined'&&P&&P.h3)P.h3.lookS=null;if(typeof PV!=='undefined'&&PV)PV.key=null;};
@@ -4836,7 +4853,7 @@ function specHtml(){
 function specPick(i){
  if(P.lvl<SPEC_LV||(i!==0&&i!==1)||P.spec===i||!P.alive)return;
  if(P.spec!=null&&!inTown(P)){toast('⚜️ Die Spezialisierung kannst du nur in der Stadt wechseln.','#f0d28a');return;}
- P.spec=i;const q=SPECS[P.ck][i];
+ P.spec=i;const q=SPECS[P.ck][i];schildGabe();
  CLS.skills.forEach((k,j)=>{if(k.sp!=null&&k.sp!==i){const at=P.bar.indexOf(j);if(at>=0)P.bar[at]=-1;}});
  const ki=CLS.skills.findIndex(k=>k.sp===i),k=CLS.skills[ki];let at=P.bar.indexOf(ki);if(at<0){at=P.bar.indexOf(-1);if(at>=0)P.bar[at]=ki;}
  P.pending=null;P.chan=null;recalc();P.hp=Math.min(P.hp,P.maxHp);buildBar();refreshTal();refreshSkill();refreshChar();save();NET.t=0;
@@ -4870,7 +4887,7 @@ function refreshTal(){
 // ================= Spieler =================
 function newPlayer(name,ck){
  const c=CLASSES[ck];
- const p={kind:'player',name,ck,lvl:1,xp:0,gold:40,stats:{...c.stats},free:0,inv:new Array(30).fill(null),equip:{waffe:null,ruestung:null,helm:null,ring:null,handschuhe:null,stiefel:null,amulett:null},world:0,w2:false,x:C,y:C+60,q:0,qk:0,qDone:false,q2:0};
+ const p={kind:'player',name,ck,lvl:1,xp:0,gold:40,stats:{...c.stats},free:0,inv:new Array(30).fill(null),equip:{waffe:null,schild:null,ruestung:null,helm:null,ring:null,handschuhe:null,stiefel:null,amulett:null},world:0,w2:false,x:C,y:C+60,q:0,qk:0,qDone:false,q2:0};
  P=p;p.equip.waffe=genItem0(1,'waffe',0,ck,undefined,0,0);
  addItem({type:'potion',kind:'hp',count:5});addItem({type:'potion',kind:'mp',count:3});addItem({type:'scroll',count:3});
  return p;
@@ -4882,7 +4899,7 @@ function initRuntime(p){
 function recalc(){
  const c=CLS,p=P,L=p.lvl-1,T=p.T=talCalc(p);setApply(p,T);
  let eA=0,eD=0,eH=0,eC=0,eM=0,eS=0;const B=p.xb={};for(const k in XST)B[k]=0;   // B = aufgedeckte Zusatzwerte aller getragenen Teile
- for(const k in p.equip){const it=p.equip[k];if(!it)continue;eA+=iv(it,'atk');eD+=iv(it,'def');eH+=iv(it,'hp');eM+=iv(it,'mp');eS+=it.spd||0;eC+=it.crit||0;if(it.ex&&!it.un)for(const q of it.ex)if(B[q[0]]!=null)B[q[0]]+=q[1];if(it.vz&&B[it.vz[0]]!=null)B[it.vz[0]]+=it.vz[1];}
+ for(const k in p.equip){const it=p.equip[k];if(!it||(k==='schild'&&!schildAktiv(p)))continue;eA+=iv(it,'atk');eD+=iv(it,'def');eH+=iv(it,'hp');eM+=iv(it,'mp');eS+=it.spd||0;eC+=it.crit||0;if(it.ex&&!it.un)for(const q of it.ex)if(B[q[0]]!=null)B[q[0]]+=q[1];if(it.vz&&B[it.vz[0]]!=null)B[it.vz[0]]+=it.vz[1];}
  for(const k in XST){const cap=XST[k][4];if(cap&&B[k]>cap)B[k]=cap;if(XST[k][1])B[k]=Math.round(B[k]*10000)/10000;}
  const s={str:p.stats.str+B.str,dex:p.stats.dex+B.dex,int:p.stats.int+B.int,con:p.stats.con+B.con};
  eA+=B.atk;eD+=B.def;eH+=B.hp;eM+=B.mp;eC+=B.crit;eS+=B.spd;
@@ -6557,7 +6574,7 @@ function buildTown(){
 
 // ---------- Figuren ----------
 function freeHero(h){MODELL.ab(h);const keep=new Set(Object.values(GEO));h.g.traverse(o=>{if(o.geometry&&!keep.has(o.geometry)&&!o.isSprite)o.geometry.dispose();});h.mats.forEach(m=>m.dispose());}
-function makeHero(ck,col,hair,isPlayer,look,mod){const h=makeHero0(ck,col,hair,isPlayer,look);trimShadows(h.g);h.mStil=look?((typeof look==='string'?parseLook(look):look)||{}).stil||0:0;if(MODELL.will(ck,look,mod))MODELL.haenge(h,MODELL.wahl(ck,look));return h;}
+function makeHero(ck,col,hair,isPlayer,look,mod){const h=makeHero0(ck,col,hair,isPlayer,look);trimShadows(h.g);{const L=look?((typeof look==='string'?parseLook(look):look)||{}):{};h.mStil=L.stil||0;h.mSr=L.sr!=null?L.sr:2;}if(MODELL.will(ck,look,mod))MODELL.haenge(h,MODELL.wahl(ck,look));return h;}
 function makeHero0(ck,col,hair,isPlayer,look){
  if(CLASSES[ck]||['waldlaeuferin','koenig','haendlerin','schmied','schatten','ruestmeister','waffenh','juwelier','seherin'].includes(ck))return makeHeroRig(ck,col,isPlayer,typeof look==='string'?parseLook(look):look);
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
@@ -8264,6 +8281,7 @@ function itemTip(it,equipped){
   else{const n=it.ex.length;s+=`<b style="color:${XCOL[n]}">✦ ${n} Zusatzwert${n===1?'':'e'}</b><br>`;for(const q of it.ex)s+=`<span style="color:#9fd8ff">${xfmt(q[0],q[1])}</span><br>`;}}
  if(it.tst)s+=`<span style="color:#9fd">🧪 Test-Gegenstand · nicht handelbar</span><br>`;
  if(it.vz)s+=`<span style="color:#ffd9a0">✨ Verzaubert: ${xfmt(it.vz[0],it.vz[1])}</span><br>`;
+ if(it.type==='equip'&&it.slot==='schild')s+=`<span class="muted" style="font-size:11px">🔰 Für Ritter (Beschützer oder ohne Spezialisierung) und Krieger (Wächter)</span><br>`+(schildKlasse(P.ck)?schildAktiv()?'':`<span style="color:#ffd34d;font-size:11px">💤 ${P.ck==='ritter'?'Als Vergelter ruht der Schild.':'Zählt nur als Wächter.'}</span><br>`:'<span style="color:#ff7b6b;font-size:11px">Deine Klasse kann keinen Schild tragen.</span><br>');
  if(it.pal!=null){const ln=lookNames(it.slot,it.ck);s+=`<span style="color:#d8c090">👁 Aussehen: ${ln&&it.lk!=null?ln[it.lk]:SLOTN[it.slot]}${it.pal?` · <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${PALS[it.pal].sw};border:1px solid #000;vertical-align:-1px"></span> ${PALS[it.pal].n}`:''}</span><br>`;}
  if(it.set&&SETS[it.set]){const S=SETS[it.set],n=it.ck===P.ck?setCount(P,it.set):0;s+=`<span style="color:${SETC}">◈ ${S.n} (${n}/6 getragen)</span><br>`;for(let i=0;i<3;i++)s+=`<span style="color:${n>=(i+1)*2?SETC:'#777'}">(${(i+1)*2}) ${setTxt(S.b[i])}</span><br>`;}
  if(!equipped){const cur=P.equip[it.slot];const key=it.atk?'atk':it.def?'def':'hp';const diff=iv(it,key)-(cur?iv(cur,key):0);s+=`<span style="color:${diff>=0?'#7fe07f':'#ff7b6b'}">${diff>=0?'▲':'▼'} ${Math.abs(diff)} ${key==='atk'?'Angriff':key==='def'?'Verteidigung':'Lebenspunkte'} ggü. ausgerüstet</span><br>`;}
@@ -8409,13 +8427,13 @@ function refreshInv(){sellSync();
  const w=$('winInv');if(w.classList.contains('hidden')){IVM.on=false;IVM.sel=null;return;}
  tip.classList.add('hidden');
  let h=`<h3>🎒 Inventar<span class="x" onclick="toggleWin('winInv')">✕</span></h3><div class="eq">`;
- for(const sl of SLOTS){const it=P.equip[sl];h+=it?cellHtml(it,'eqc').replace('</div>',`<span class="lbl">${SLOTN[sl]}</span></div>`):`<div class="cell eqc"><span class="empty">${SLOTI[sl]}</span><span class="lbl">${SLOTN[sl]}</span></div>`;}
+ for(const sl of SLOTS){const it=P.equip[sl],zu=sl==='schild'&&!schildKlasse(P.ck),ruht=sl==='schild'&&it&&!schildAktiv();h+=it?cellHtml(it,'eqc').replace('</div>',`<span class="lbl">${SLOTN[sl]}${ruht?' 💤':''}</span></div>`).replace('class="cell',ruht?'style="opacity:.55" class="cell':'class="cell'):`<div class="cell eqc"${zu?' style="opacity:.35"':''}><span class="empty">${zu?'🚫':SLOTI[sl]}</span><span class="lbl">${SLOTN[sl]}</span></div>`;}
  h+='</div>'+invFoot()+'<div class="grid">';
  for(const it of P.inv)h+=it?cellHtml(it,'ic'):'<div class="cell ic"></div>';
  h+=`</div><div class="row" style="border:0;margin-top:6px"><span>💰 ${mny(P.gold)}</span><span class="muted">${TRD.st==='open'?'<span style="color:#7fe07f">⇄ Klick = anbieten / zurücknehmen</span>':IDM?'<span style="color:#c9a0ff">📜 Teil mit ❓ anklicken</span>':openNpcId==='lager'?'Klick = einlagern':isShop(openNpcId)?'Klick = verkaufen · <span style="color:#7fe07f">neu</span> = anlegen':'Klick = ausrüsten / benutzen'}</span></div>`;
  {const u=unidList().length,sc=scrollN();if(u)h+=`<div class="row" style="border:0;margin-top:2px"><span style="color:#c9a0ff">❓ ${u} Teil${u===1?'':'e'} mit verborgenen Werten · 📜 ${sc}</span>${sc?`<button class="btn" onclick="identifyAll()">📜 Alle aufdecken</button>`:'<span class="muted">Schriftrollen: Händlerin Mira, Beute</span>'}</div>`;}
  w.innerHTML=h;w.classList.toggle('idm',IDM);
- w.querySelectorAll('.eqc').forEach((el,i)=>{const sl=SLOTS[i];el.onclick=()=>eqClick(sl);tipOn(el,()=>P.equip[sl]?itemTip(P.equip[sl],true):`<span class="muted">${SLOTN[sl]}: leer</span>`);});
+ w.querySelectorAll('.eqc').forEach((el,i)=>{const sl=SLOTS[i];el.onclick=()=>eqClick(sl);tipOn(el,()=>P.equip[sl]?itemTip(P.equip[sl],true):sl==='schild'?schildLeerTip():`<span class="muted">${SLOTN[sl]}: leer</span>`);});
  w.querySelectorAll('.ic').forEach((el,i)=>{el.onclick=()=>invClick(i);tipOn(el,()=>P.inv[i]?itemTip(P.inv[i],false):'<span class="muted">Leerer Platz</span>',IVM.on);ivWire(el,'inv',i);if(TRD.st==='open'&&P.inv[i]&&TRD.my.it.includes(P.inv[i]))el.classList.add('tro');});
 }
 // Beim Händler verkauft ein Klick im Inventar. Gerade Gekauftes (nb) ist davon ausgenommen, bis das Händlerfenster zugeht –
@@ -8438,8 +8456,15 @@ function invClick(i){
 }
 function equip(i){
  const it=P.inv[i];if(P.lvl<it.req){log(`Du benötigst Stufe ${it.req} für diesen Gegenstand.`,'#ff7b6b');return;}
- TRY=null;snd('equip');delete it.nb;EQT=performance.now();const old=P.equip[it.slot];P.equip[it.slot]=it;P.inv[i]=old;recalc();log(`Ausgerüstet: <span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span>`+(it.un?' <span style="color:#c9a0ff">❓ – die verborgenen Zusatzwerte zählen erst nach dem Aufdecken</span>':''));refreshInv();refreshChar();save();q0Ev('equip');
+ if(it.slot==='schild'&&!schildKlasse(P.ck)){log('🔰 Einen Schild tragen nur Ritter und Krieger.','#ff7b6b');return;}
+ TRY=null;snd('equip');delete it.nb;EQT=performance.now();const old=P.equip[it.slot];P.equip[it.slot]=it;P.inv[i]=old;recalc();if(it.slot==='schild'&&!schildAktiv())log(schildRuhtTxt(),'#ffd34d');log(`Ausgerüstet: <span style="color:${RAR[it.rar].c}">${esc(itemName(it))}</span>`+(it.un?' <span style="color:#c9a0ff">❓ – die verborgenen Zusatzwerte zählen erst nach dem Aufdecken</span>':''));refreshInv();refreshChar();save();q0Ev('equip');
 }
+// Einmal je Held: wer Beschützer oder Wächter ist (oder wird), bekommt einen passenden Schild (selten, Standardwerte, aufgedeckt)
+function schildGabe(){if(!P||P.schildGabe||!schildKlasse(P.ck)||!(P.lvl>=SPEC_LV&&P.spec===1))return false;P.schildGabe=1;
+ const it=genItem(P.lvl,'schild',2,P.ck);delete it.un;it.req=1;
+ if(!P.equip.schild)P.equip.schild=it;else if(!addItem(it))LOOT.push({x:P.x+10,y:P.y+14,it,t:600});
+ log(`🔰 <b>Schilde sind jetzt eigene Ausrüstungsteile.</b> Rüstmeister Garrick schenkt dir einen <span style="color:${RAR[2].c}">${esc(itemName(it))}</span>${P.equip.schild===it?' – er hängt schon an deinem Arm':' – er liegt in deinem Inventar'}. Bessere Schilde gibt es als Beute und bei Waffenhändlerin Kira.`,'#9fd8ff');return true;}
+const schildRuhtTxt=()=>P.ck==='ritter'?'🔰 Als Vergelter kämpfst du mit zwei Schwertern – der Schild ruht und zählt erst wieder als Beschützer.':'🔰 Der Schild zählt nur als Wächter – als Berserker oder ohne Spezialisierung kämpfst du mit der Zweihandwaffe.';
 function unequip(sl){const it=P.equip[sl];if(!it)return;const i=P.inv.findIndex(x=>!x);if(i<0){log('Inventar voll!','#ff7b6b');return;}P.inv[i]=it;P.equip[sl]=null;recalc();refreshInv();refreshChar();}
 function sell(i){
  const it=P.inv[i];const v=sellVal(it);P.gold+=v;snd('coin');
@@ -8475,14 +8500,15 @@ function pvTick(){
  if(PV.w!==bw||PV.hh!==bh){PV.w=bw;PV.hh=bh;PV.r.setSize(bw,bh,false);PV.cam.aspect=bw/bh;PV.cam.updateProjectionMatrix();}
  animRig(PV.h,PV.u,0,PV.ang);PV.r.render(PV.sc,PV.cam);
 }
-function dslot(sl){const it=P.equip[sl];return(it?cellHtml(it,'dslot'):`<div class="cell dslot"><span class="empty">${sl==='waffe'?CLS.wIc:SLOTI[sl]}</span></div>`).replace('<div ',`<div data-sl="${sl}" `).replace(/<\/div>$/,`<span class="lbl">${SLOTN[sl]}</span></div>`);}
+function schildLeerTip(){return schildKlasse(P.ck)?`<b>🔰 Schild</b><br><span class="muted">leer – Schilde findest du als Beute oder bei Waffenhändlerin Kira.${schildAktiv()?'':'<br>'+schildRuhtTxt()}</span>`:'<b>🔰 Schild</b><br><span class="muted">Einen Schild tragen nur Ritter und Krieger.</span>';}
+function dslot(sl){const it=P.equip[sl],zu=sl==='schild'&&!schildKlasse(P.ck),ruht=sl==='schild'&&it&&!schildAktiv();return(it?cellHtml(it,'dslot').replace('class="cell',ruht?'style="opacity:.55" class="cell':'class="cell'):`<div class="cell dslot"${zu?' style="opacity:.35"':''}><span class="empty">${sl==='waffe'?CLS.wIc:zu?'🚫':SLOTI[sl]}</span></div>`).replace('<div ',`<div data-sl="${sl}" `).replace(/<\/div>$/,`<span class="lbl">${SLOTN[sl]}</span></div>`);}
 function refreshChar(){
  const w=$('winChar');if(w.classList.contains('hidden'))return;
  const pv=pvEnsure(),s=P.stats,st=[['str','Stärke',CLS.main==='str'?'+1,3 Angriff':'+0,3 Angriff'],['dex','Geschick',(CLS.main==='dex'?'+1,3 Angriff, ':'')+'+0,4% Krit.'],['int','Intelligenz',(CLS.main==='int'?'+1,3 Angriff, ':'')+'+6 MP'],['con','Konstitution','+10 LP, +0,4 Verteidigung']];
  let h=`<h3>👤 ${esc(P.name)}<span class="x" onclick="toggleWin('winChar')">✕</span></h3><div style="text-align:center;color:#f0d28a;font-size:13px;margin:-4px 0 8px">${CLS.icon} ${CLS.name} · Stufe ${P.lvl} <span class="muted">· EP ${P.lvl>=MAXLV?'max':P.xp.toLocaleString('de-DE')+' / '+need(P.lvl).toLocaleString('de-DE')}</span></div>${chTabs()}<div class="dwrap"><div>`;
  if(CHT==='skin'){h+=chSkins();w.innerHTML=h;w.classList.toggle('idm',IDM);$('pvBox').appendChild(pv.cv);return;}
  h+=`<div class="doll"><div class="dcol">${['helm','schultern','umhang','ruestung'].map(dslot).join('')}</div><div id="pvBox"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div><div class="dcol">${['handschuhe','stiefel','amulett','ring'].map(dslot).join('')}</div></div>`;
- h+=`<div class="dwp">${dslot('waffe')}<span class="muted" style="max-width:250px;font-size:11px">Klick auf einen Platz legt das Teil ab. Anlegen: im Inventar (I) auf einen Gegenstand klicken. Die Figur kannst du mit der Maus oder dem Finger drehen.</span></div></div><div>`;
+ h+=`<div class="dwp">${dslot('waffe')}${dslot('schild')}<span class="muted" style="max-width:250px;font-size:11px">Klick auf einen Platz legt das Teil ab. Anlegen: im Inventar (I) auf einen Gegenstand klicken. Die Figur kannst du mit der Maus oder dem Finger drehen.</span></div></div><div>`;
  h+=`<div class="dstats"><div class="dpn"><div class="ln" style="color:#f0d28a"><span>Freie Punkte</span><b style="color:#f0d28a">${P.free}</b></div>`;
  for(const[k,n,d]of st)h+=`<div class="ln" title="${d}"><span>${n}</span><span style="white-space:nowrap"><button class="btn plus" ${s[k]>CLS.stats[k]?'':'disabled'} onclick="remStat('${k}')">−</button> <b style="display:inline-block;min-width:22px;text-align:center;color:#7fe07f">${s[k]}${P.xb&&P.xb[k]?`<span style="color:#9fd8ff;font-weight:400" title="von der Ausrüstung">+${P.xb[k]}</span>`:''}</b> <button class="btn plus" ${P.free?'':'disabled'} onclick="addStat('${k}')">+</button></span></div>`;
  h+=`<div style="text-align:right;margin-top:4px"><button class="btn" style="font-size:11px;padding:3px 7px" onclick="resetStats()">↺ Zurücksetzen</button></div></div><div class="dpn">`;
@@ -8492,7 +8518,7 @@ function refreshChar(){
  {const xs=XKEYS.filter(k=>P.xb&&P.xb[k]);if(xs.length){h+=`<div class="dpn" style="grid-column:1/-1"><div class="ln" style="color:#9fd8ff"><span>✦ Zusatzwerte deiner Ausrüstung</span><span class="muted" style="font-size:11px">aufgedeckt, zusammengezählt</span></div><div class="xg">`;for(const k of xs)h+=`<div class="ln"><span>${XSH[k]||XST[k][0]}</span><b style="color:#9fd8ff;white-space:nowrap">${xval(k,P.xb[k])}</b></div>`;h+='</div></div>';}}
  h+=`</div></div></div>`;
  w.innerHTML=h;w.classList.toggle('idm',IDM);$('pvBox').appendChild(pv.cv);
- w.querySelectorAll('.dslot').forEach(el=>{const sl=el.dataset.sl;el.onclick=()=>eqClick(sl);tipOn(el,()=>P.equip[sl]?itemTip(P.equip[sl],true):`<span class="muted">${SLOTN[sl]}: leer</span>`);});
+ w.querySelectorAll('.dslot').forEach(el=>{const sl=el.dataset.sl;el.onclick=()=>eqClick(sl);tipOn(el,()=>P.equip[sl]?itemTip(P.equip[sl],true):sl==='schild'?schildLeerTip():`<span class="muted">${SLOTN[sl]}: leer</span>`);});
 }
 function addStat(k){if(P.free<=0)return;P.stats[k]++;P.free--;recalc();refreshChar();save();}
 function remStat(k){if(P.stats[k]<=CLS.stats[k])return;P.stats[k]--;P.free++;recalc();refreshChar();save();}
@@ -8521,7 +8547,7 @@ function renderNpc(){
   h+=`<p class="muted" style="margin-top:10px">Zum Verkaufen klicke im Inventar auf einen Gegenstand – bei einem Stapel wählst du, wie viele. Was du gerade gekauft hast (grün, „neu“), wird beim Anklicken benutzt statt verkauft.</p><button class="btn" onclick="sellJunk()">Alles Gewöhnliche verkaufen</button>`+markShopHtml();
  }else if(GEARSHOP[n.id]){
   const G=GEARSHOP[n.id];h+=`<div class="pvS"><div id="pvShop"><div class="pvb"><button class="btn" onclick="pvTurn(-1)" title="Figur drehen">⟲</button><button class="btn" onclick="pvTurn(1)" title="Figur drehen">⟳</button></div></div><div class="pvT"><p class="muted">„${G.txt}“</p><div class="row" style="border:0;padding:0"><span>💰 Dein Geld</span><b>${mny(P.gold)}</b></div><div class="muted pvH">👁 Vorschau – so sieht deine Auswahl an dir aus</div><div class="muted" style="font-size:11px;margin-top:3px">Hier gibt es Gewöhnliches und Seltenes – auch mit verborgenen ✦ Zusatzwerten (❓). Episches lassen Monster fallen, Legendäres nur Bosse.</div></div></div>`;
-  for(const sl of G.slots){const cur=P.equip[sl];h+=`<div class="qt" style="margin-top:8px">${sl==='waffe'?CLS.wIc:SLOTI[sl]} ${SLOTN[sl]} <span class="muted" style="font-family:system-ui">· Stufe ${P.lvl}${cur?` · trägst: <span style="color:${RAR[cur.rar].c}">${esc(itemName(cur))}</span>`:''}</span></div>`;
+  for(const sl of G.slots){if(sl==='schild'&&!schildKlasse(P.ck))continue;const cur=P.equip[sl];h+=`<div class="qt" style="margin-top:8px">${sl==='waffe'?CLS.wIc:SLOTI[sl]} ${SLOTN[sl]} <span class="muted" style="font-family:system-ui">· Stufe ${P.lvl}${cur?` · trägst: <span style="color:${RAR[cur.rar].c}">${esc(itemName(cur))}</span>`:''}</span></div>`;
    if(hasPal(sl)){const q=vsel(sl),ln=lookNames(sl,P.ck);if(ln)h+=`<div class="lks">Form: ${ln.map((n,i)=>`<button class="btn lkb${q.lk===i?' on':''}" onclick="setLook('${sl}','lk',${i})">${n}</button>`).join('')}</div>`;
     h+=`<div class="lks">Farbe: ${PALS.map((c,i)=>`<span class="sw${q.pal===i?' on':''}" style="background:${i?c.sw:CLS.col}" title="${i?c.n:'Klassenfarbe'}" onclick="setLook('${sl}','pal',${i})"></span>`).join('')}<span style="margin-left:4px">${q.pal?PALS[q.pal].n:'Klassenfarbe'}</span></div>`;}
    h+=`<div class="gshop">`;
@@ -8842,7 +8868,7 @@ function updateDevInfo(){
 // ================= Start =================
 let selCk='krieger',newSlot=-1,delArm=-1;
 function fmtDate(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-const BUILD='2026-12-13 21:15';
+const BUILD='2026-12-13 22:10';
 const fmtBuild=b=>String(b).replace(/^(\d+)-(\d+)-(\d+) /,'$3.$2.$1, ')+' Uhr';
 // ================= Update-Hinweis (eigenständige Seite): schaut regelmäßig nach, ob eine neuere Version online ist =================
 const UPD={seen:'',hideUntil:0};
@@ -8920,6 +8946,7 @@ function startGame(p,fresh){
   if(n){const sc={type:'scroll',count:w+3};if(!addItem(sc))setTimeout(()=>LOOT.push({x:P.x+10,y:P.y+14,it:sc,t:600}),1500);
    setTimeout(()=>log(`✦ <b>Neu: Zusatzwerte.</b> Ausrüstung trägt jetzt 1 bis 10 verborgene Zusatzwerte (❓) – auch deine vorhandene. Mit einer 📜 Schriftrolle der Erkenntnis deckst du sie auf: ${w+3} Stück liegen in deinem Inventar, mehr gibt es bei Händlerin Mira und als Beute.`,'#d8c8ff'),3600);}}
  P.sver=1;IDM=false;
+ if(!('schild' in P.equip))P.equip.schild=null;setTimeout(()=>{if(schildGabe()){recalc();refreshInv();refreshChar();save();}},2200);
  if((P.mver|0)<2&&!fresh)setTimeout(()=>log('💰 <b>Neu: Silber.</b> 100 Silber sind 1 Gold. Dein Vermögen und alle Preise sind umgerechnet – du kannst dir genauso viel leisten wie vorher. Monster und Aufträge bringen ab jetzt weniger Geld.','#f0d28a'),2600);P.mver=2;
  init3D();loadWorld();buildBar();devAuto();initNet();p2pAuto();weltAuto();applyQual();sndGame();
  try{[beamTex,waveTex,arcTex,streakTex,crackTex,swirlTex,runeTex,softTex].forEach(f=>f());}catch(e){}
